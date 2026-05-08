@@ -12,6 +12,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
+import com.wynntils.handlers.playerlist.event.PlayerListColumnUpdatedEvent;
 import com.wynntils.handlers.scoreboard.ScoreboardPart;
 import com.wynntils.mc.event.CommandSentEvent;
 import com.wynntils.mc.event.SetPlayerTeamEvent;
@@ -37,6 +38,9 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.neoforged.bus.api.SubscribeEvent;
 
 /**
@@ -46,6 +50,8 @@ public final class PartyModel extends Model {
     // \uE005\uE002 is for the first line
     // \uE001  is for the other lines
     private static final String PARTY_PREFIX_REGEX = "§e(?:\uE005\uE002|\uE001) ";
+
+    private static final Pattern PARTY_PLAYER_LIST_REGEX = Pattern.compile("§(?<role>c|e)(?<username>\\w{1,16})");
 
     // region Party Regexes
     /*
@@ -108,6 +114,8 @@ public final class PartyModel extends Model {
 
     @Persisted
     public final Config<Boolean> queryPartyMembers = new Config<>(true);
+
+    private boolean useCommands = false;
 
     private boolean expectingPartyMessage = false; // Whether the client is expecting a response from "/party list"
     private long lastPartyRequest = 0; // The last time the client requested party data
@@ -184,6 +192,33 @@ public final class PartyModel extends Model {
                 return;
             }
         }
+    }
+
+    @SubscribeEvent
+    public void onPlayerListColumnUpdated(PlayerListColumnUpdatedEvent.Party event) {
+        if (!event.isExhaustive()) {
+            useCommands = true;
+            if (partyLeader.isEmpty()) {
+                requestData();
+            }
+            return;
+        }
+
+        List<String> newParty = new ArrayList<>();
+        for (ClientboundPlayerInfoUpdatePacket.Entry entry : event.getEntries()) {
+            String displayName = entry.displayName().getString();
+            Matcher matcher = PARTY_PLAYER_LIST_REGEX.matcher(displayName);
+
+            String username = matcher.group("username");
+            newParty.add(username);
+            if (matcher.group("role").charAt(0) == ChatFormatting.RED.getChar()) {
+                partyLeader = username;
+            }
+        }
+
+        partyMembers = newParty;
+        WynntilsMod.postEvent(new HadesRelationsUpdateEvent.PartyList(
+                Set.copyOf(partyMembers), HadesRelationsUpdateEvent.ChangeType.RELOAD));
     }
 
     private boolean tryParsePartyMessages(StyledText styledText) {
@@ -391,7 +426,7 @@ public final class PartyModel extends Model {
      */
     public void requestData() {
         if (!queryPartyMembers.get()) return;
-        if (McUtils.player() == null) return;
+        if (!useCommands || McUtils.player() == null) return;
 
         if (System.currentTimeMillis() - lastPartyRequest < 250) {
             WynntilsMod.info("Skipping party list request because it was requested less than 250ms ago.");
