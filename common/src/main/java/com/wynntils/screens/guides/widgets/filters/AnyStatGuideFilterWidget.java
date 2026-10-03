@@ -17,7 +17,7 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -32,7 +32,8 @@ public class AnyStatGuideFilterWidget<T extends ItemStatProvider<String>> extend
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(
+            GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
         FontRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
@@ -46,7 +47,7 @@ public class AnyStatGuideFilterWidget<T extends ItemStatProvider<String>> extend
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        checkbox.render(guiGraphics, mouseX, mouseY, partialTick);
+        checkbox.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
     }
 
     @Override

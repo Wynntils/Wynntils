@@ -1,7 +1,7 @@
 dependencies {
     // We depend on fabric loader here to use the fabric @Environment annotations and get the mixin dependencies
     // Do NOT use other classes from fabric loader
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
 
     // This dependency is provided by forge naturally and by fabric in its build.gradle
     compileOnly "net.neoforged:bus:${neoforge_eventbus_version}"
@@ -9,7 +9,7 @@ dependencies {
     if (file("${rootDir}/../Hades/build/libs/HadesProtocol-${hades_version}.jar").exists()) {
         implementation(files("${rootDir}/../Hades/build/libs/HadesProtocol-${hades_version}.jar"))
     } else {
-        implementation("com.github.wynntils:hades:v${hades_version}") { transitive false }
+        implementation("com.github.wynntils:hades:v${hades_version}")
     }
     implementation("com.github.wynntils:antiope:v${antiope_version}")
 
