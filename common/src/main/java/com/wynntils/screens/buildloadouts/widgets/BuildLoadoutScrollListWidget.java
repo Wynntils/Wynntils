@@ -130,9 +130,8 @@ public class BuildLoadoutScrollListWidget extends ScrollListWidget implements It
     @Override
     public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         for (AbstractWidget widget : getWidgets()) {
-            if (widget instanceof ItemTooltipProvider itemTooltipProvider
-                    && widget.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-                itemTooltipProvider.renderHoveredItemTooltip(guiGraphics);
+            if (widget instanceof ItemTooltipProvider itemTooltipProvider && isWidgetHovered(widget)) {
+                parent.renderInRealSpace(guiGraphics, () -> itemTooltipProvider.renderHoveredItemTooltip(guiGraphics));
                 return;
             }
         }
