@@ -164,7 +164,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
             initMapScreen();
         }
 
-        this.addRenderableOnly(new GuildOverallProductionWidget(
+        this.renderables.add(new GuildOverallProductionWidget(
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : Math.max(getRenderX() - 216, -8),
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 35 : getRenderY() + 10,
                 200,
