@@ -109,10 +109,10 @@ public class RecipeInfoRegistry {
                 int durabilityMax = durabilityObject.get("maximum").getAsInt() / 1000;
                 durabilityOrDuration = RangedValue.of(durabilityMin, durabilityMax);
             } else {
-                JsonObject durabilityObject = json.get("basicDuration").getAsJsonObject();
-                int durabilityMin = durabilityObject.get("minimum").getAsInt() / 1000;
-                int durabilityMax = durabilityObject.get("maximum").getAsInt() / 1000;
-                durabilityOrDuration = RangedValue.of(durabilityMin, durabilityMax);
+                JsonObject durationObject = json.get("basicDuration").getAsJsonObject();
+                int durationMin = durationObject.get("minimum").getAsInt();
+                int durationMax = durationObject.get("maximum").getAsInt();
+                durabilityOrDuration = RangedValue.of(durationMin, durationMax);
             }
 
             Map<String, Integer> materialAmounts = new HashMap<>();
