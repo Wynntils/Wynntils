@@ -5,8 +5,10 @@
 package com.wynntils.handlers.tooltip.builders;
 
 import com.wynntils.core.components.Handlers;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.wynnfonts.BannerBoxFont;
+import com.wynntils.core.text.fonts.wynnfonts.TooltipIdentificationMeterFont;
 import com.wynntils.handlers.tooltip.TooltipBuilder;
 import com.wynntils.handlers.tooltip.components.DurabilityLineBuilder;
 import com.wynntils.handlers.tooltip.components.HeaderStatsLineBuilder;
@@ -17,16 +19,20 @@ import com.wynntils.handlers.tooltip.type.TooltipElement;
 import com.wynntils.handlers.tooltip.type.TooltipLine;
 import com.wynntils.models.gear.type.GearTier;
 import com.wynntils.models.profession.type.CraftedItemRecipe;
+import com.wynntils.models.profession.type.CraftedItemType;
 import com.wynntils.models.wynnitem.type.ItemEmblem;
 import com.wynntils.utils.EnumUtils;
+import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
 public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
@@ -92,6 +98,46 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
             lines.add(DurabilityLineBuilder.buildDurabilityLine(GearTier.CRAFTED, item.getDurabilityOrDuration()));
 
             lines.addAll(HeaderStatsLineBuilder.buildDefenceLines(item.getDefences()));
+        } else {
+            // TODO: Adjust charges based on ingredients
+            MutableComponent chargesLine = Component.empty()
+                    .append(TooltipIdentificationMeterFont.buildCounterSingleLayerMeter(
+                            new CappedValue(1, 1),
+                            GearTier.CRAFTED.getSecondaryColor(),
+                            CustomColor.fromChatFormatting(ChatFormatting.DARK_GRAY),
+                            ""))
+                    .append(Component.literal(" 3/3").withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT))
+                    .append(Component.literal(" Charges").withStyle(CommonStyles.GRAY_LANGUAGE_WYNNCRAFT));
+
+            lines.add(TooltipLine.left(chargesLine));
+
+            // TODO: Adjust duration based on ingredients
+            MutableComponent durationLine = Component.empty()
+                    .append(Component.literal("\uE00C")
+                            .withStyle(Style.EMPTY
+                                    .withFont(CommonFonts.TOOLTIP_ATTRIBUTE_SPRITE_FONT)
+                                    .withoutShadow()))
+                    .append(Component.literal(" "
+                                    + StringUtils.formatDuration(
+                                            item.getDurabilityOrDuration().low(), false) + " - "
+                                    + StringUtils.formatDuration(
+                                            item.getDurabilityOrDuration().high(), false))
+                            .withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT))
+                    .append(Component.literal(" Duration").withStyle(CommonStyles.GRAY_LANGUAGE_WYNNCRAFT));
+
+            lines.add(TooltipLine.left(durationLine));
+
+            if (item.getCraftedItemType() == CraftedItemType.SCROLL) {
+                MutableComponent areaOfEffectLine = Component.empty()
+                        .append(Component.literal("\uDAFF\uDFFF\uE00D\uDAFF\uDFFF")
+                                .withStyle(Style.EMPTY
+                                        .withFont(CommonFonts.TOOLTIP_ATTRIBUTE_SPRITE_FONT)
+                                        .withoutShadow()))
+                        .append(Component.literal(" 10 Blocks").withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT))
+                        .append(Component.literal(" Area of Effect").withStyle(CommonStyles.GRAY_LANGUAGE_WYNNCRAFT));
+
+                lines.add(TooltipLine.left(areaOfEffectLine));
+            }
         }
 
         return lines;
@@ -128,9 +174,12 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
     private List<TooltipElement> buildPaginator() {
         List<TooltipElement> lines = new ArrayList<>();
 
-        Component pageIcon =
-                Component.literal("\uE001").withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_TOOLTIP_ICONS));
-        lines.add(PaginatorLineBuilder.buildPaginator(pageIcon, 0, 3));
+        if (item.getCraftedItemType().isGear()) {
+            Component pageIcon =
+                    Component.literal("\uE001").withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_TOOLTIP_ICONS));
+            lines.add(PaginatorLineBuilder.buildPaginator(pageIcon, 0, 3));
+        }
+
         lines.add(TooltipLine.empty());
 
         return lines;
