@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
+import java.util.StringJoiner;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.resources.language.I18n;
@@ -92,17 +93,22 @@ public final class StringUtils {
         long minutes = (seconds % 3600) / 60;
         long remainingSeconds = seconds % 60;
 
-        String minuteFormat = padSingleDigits ? "%02d" : "%d";
-        String secondFormat = padSingleDigits ? "%02d" : "%d";
+        String format = padSingleDigits ? "%02d%s" : "%d%s";
+        StringJoiner duration = new StringJoiner(" ");
 
         if (hours > 0) {
-            return String.format(
-                    "%d" + "h " + minuteFormat + "m " + secondFormat + "s", hours, minutes, remainingSeconds);
-        } else if (minutes > 0) {
-            return String.format(minuteFormat + "m " + secondFormat + "s", minutes, remainingSeconds);
-        } else {
-            return String.format(secondFormat + "s", remainingSeconds);
+            duration.add(String.format("%dh", hours));
         }
+
+        if (minutes > 0) {
+            duration.add(String.format(format, minutes, "m"));
+        }
+
+        if (remainingSeconds != 0) {
+            duration.add(String.format(format, remainingSeconds, "s"));
+        }
+
+        return duration.toString();
     }
 
     public static String encodeUrl(String url) {
@@ -186,6 +192,11 @@ public final class StringUtils {
 
     public static String toSignedCommaString(int value) {
         return String.format("%+,d", value);
+    }
+
+    public static String toSignedCommaString(double value, int decimalPlaces) {
+        String format = "%+,.%df".replace("%d", Integer.toString(decimalPlaces));
+        return String.format(format, value);
     }
 
     /**
