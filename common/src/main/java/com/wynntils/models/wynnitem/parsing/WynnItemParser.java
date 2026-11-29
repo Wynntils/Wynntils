@@ -79,12 +79,12 @@ public final class WynnItemParser {
             Pattern.compile(".*?(?<current>\\d+)\\/(?<max>\\d+) Charges$");
 
     // Test in WynnItemParser_CONSUMABLE_DURATION_PATTERN
-    private static final Pattern CONSUMABLE_DURATION_PATTERN =
-            Pattern.compile(".*?(?<duration>(?:(?:\\d+h )?(?:\\d+m )?\\d+s)) Duration$");
+    private static final Pattern CONSUMABLE_DURATION_PATTERN = Pattern.compile(
+            ".*?(?=\\d)(?:(?<hours>\\d+)h\\b)?(?: ?(?<minutes>\\d+)m\\b)?(?: ?(?<seconds>\\d+)s)? Duration$");
 
-    // Test in WynnItemParser_DISPLAY_DURATION_PATTERN
-    private static final Pattern DISPLAY_DURATION_PATTERN =
-            Pattern.compile("(?:(?<hours>\\d+)h )?(?:(?<minutes>\\d+)m )?(?<seconds>\\d+)s");
+    // Test in WynnItemParser_CONSUMABLE_HEALTH_PATTERN
+    private static final Pattern CONSUMABLE_HEALTH_PATTERN =
+            Pattern.compile("§fHealth.+?§#acfac6ff\\+(?<rate>\\d+\\.\\d+)/s");
 
     // Test in WynnItemParser_ITEM_ATTACK_SPEED_PATTERN
     private static final Pattern ITEM_ATTACK_SPEED_PATTERN =
@@ -268,7 +268,7 @@ public final class WynnItemParser {
 
             Matcher durationMatcher = CONSUMABLE_DURATION_PATTERN.matcher(plainText);
             if (durationMatcher.matches()) {
-                durationSeconds = parseDisplayedDuration(durationMatcher.group("duration"));
+                durationSeconds = parseDisplayedDuration(durationMatcher);
                 continue;
             }
 
@@ -480,6 +480,15 @@ public final class WynnItemParser {
                 Matcher rerollMatcher = normalizedCoded.getMatcher(REROLL_PATTERN);
                 if (rerollMatcher.matches()) {
                     rerolls = parseBannerNumber(rerollMatcher.group("banner"));
+                    continue;
+                }
+
+                Matcher healingMatcher = normalizedCoded.getMatcher(CONSUMABLE_HEALTH_PATTERN);
+                if (healingMatcher.matches() && header.durationSeconds() > 0) {
+                    double rate =
+                            Double.parseDouble(healingMatcher.group("rate").replace(",", ""));
+                    long totalHealing = Math.round(rate * header.durationSeconds());
+                    namedEffects.add(new NamedItemEffect(ConsumableEffect.HEAL, (int) totalHealing));
                     continue;
                 }
 
@@ -815,15 +824,10 @@ public final class WynnItemParser {
                 creator);
     }
 
-    private static int parseDisplayedDuration(String durationText) {
-        Matcher matcher = DISPLAY_DURATION_PATTERN.matcher(durationText);
-        if (!matcher.matches()) {
-            return 0;
-        }
-
+    private static int parseDisplayedDuration(Matcher matcher) {
         int hours = matcher.group("hours") != null ? Integer.parseInt(matcher.group("hours")) : 0;
         int minutes = matcher.group("minutes") != null ? Integer.parseInt(matcher.group("minutes")) : 0;
-        int seconds = Integer.parseInt(matcher.group("seconds"));
+        int seconds = matcher.group("seconds") != null ? Integer.parseInt(matcher.group("seconds")) : 0;
         return hours * 3600 + minutes * 60 + seconds;
     }
 

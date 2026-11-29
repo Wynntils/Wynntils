@@ -1089,20 +1089,18 @@ public class TestRegex {
     }
 
     @Test
+    public void WynnItemParser_CONSUMABLE_HEALTH_PATTERN() {
+        PatternTester p = new PatternTester(WynnItemParser.class, "CONSUMABLE_HEALTH_PATTERN");
+        p.shouldMatch("§fHealth\uDAFF\uDFE5\uDB00\uDC69§#acfac6ff+8.33/s");
+        p.shouldMatch("§fHealth\uDAFF\uDFE5\uDB00\uDC69§#acfac6ff+7.67/s");
+        p.shouldMatch("§fHealth\uDAFF\uDFE5\uDB00\uDC58§#acfac6ff+1842.67/s");
+    }
+
+    @Test
     public void WynnItemParser_CRAFTED_BY_PATTERN() {
         PatternTester p = new PatternTester(WynnItemParser.class, "CRAFTED_BY_PATTERN");
         p.shouldMatch("§f\uDB00\uDC0F§#aed4d4ffCrafted by AtaraxiaSeo");
         p.shouldMatch("§f\uDB00\uDC36§#aed4d4ffCrafted by ShadowCat117");
-    }
-
-    @Test
-    public void WynnItemParser_DISPLAY_DURATION_PATTERN() {
-        PatternTester p = new PatternTester(WynnItemParser.class, "DISPLAY_DURATION_PATTERN");
-        p.shouldMatch("30s");
-        p.shouldMatch("2m 10s");
-        p.shouldMatch("1h 2m 3s");
-        p.shouldMatch("1h 0s");
-        p.shouldNotMatch("30s extra");
     }
 
     @Test
