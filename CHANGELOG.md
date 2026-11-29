@@ -1,28 +1,23 @@
-Chat Item
-- Updated styling of shared mount tooltips to match new style
+Item Text Overlays
+- Overall roll marker now displays a crimson star when an item is defective
 
-Party Management Screen
-- Online guild members are now suggested for invites
+Powder Special Bar Overlay
+- The overlay is now a recreation of the vanilla powder overlay
+  - Functions can be used to recreate the original bar
+- Display Original Powder Bar config is now off by default
 
-Custom Lootrun Beacons, Lootrun Overlays & Functions
-- Added support for Violet beacons
-- Updated color of purple and pink beacons
-- Added max blue count to beacon count overlay
-- Updated dark gray max count on beacon count overlay
-
-Raid Progress
-- Added support for new Nexus of Light challenge and moved Cloud Decay to challenge 1
-
-Mount Energy Overlay
-- Renamed to Mount Traits
-- Now displays the energy and toughness bar
-
-Added new lootrun missions and trials
+Functions
+- Character Functions
+  - `powder_special_element` returns the element of your powder special
+    - Return type: `String`
 
 Fixes
-- Fixed ability tracking to now work with class reskins
-  - These should now no longer break until an update is pushed after the resource pack changes
-- Fixed aspect scanning breaking under a few conditions
-- Pressing the party management keybind when not on a world no longer opens the screen
-- Fixed mount potential not being parsed
-- Fixed time trial overlay not working, updated position slightly
+- Fix health/s and mana/s status effects not being listed
+- Fixed issues with auto attack stopping when a spell cast fails
+- Fixed some cases where the settings screen can crash
+- When sharing an item in the player trade menu it will no longer try to scan pages 2 & 3 of the item
+  - Sharing armor during raids and lootruns is still broken, but should be supported in an upcoming Wynncraft patch
+- Fixed the leaderboard_position and xp_overflow functions crashing if player API info had not been retrieved
+- Health potion blocker now ignores extra health
+- Fixed crafted consumable items duration sometimes not being parsed when sharing in chat
+- Fixed the health/s stat not showing on crafted consumable items
