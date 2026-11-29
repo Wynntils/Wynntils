@@ -735,11 +735,12 @@ A crafted consumable's effects.
 
 | Id | Hex | Effect |
 |---:|-----|--------|
-| 0 | `0x00` | Heal |
+| 0 | `0x00` | Heal (total health restored over the duration) |
 | 1 | `0x01` | Mana |
 | 2 | `0x02` | Duration (seconds) |
 
 ## Notes
+- For a crafted consumable that displays healing per second, Wynntils multiplies the rate by the duration in seconds and rounds to the nearest whole health point. For example, `+7.67/s` over 3 seconds is stored as a Heal value of `23`.
 - Wynntils always writes this block for crafted consumables, with a count of `0` if there are no effects.
 
 # 17. Mount Type Block
