@@ -205,6 +205,8 @@ public class CraftedGearTooltipBuilder extends TooltipBuilder {
     private List<TooltipElement> buildIdentificationLines() {
         List<TooltipElement> lines = new ArrayList<>();
 
+        if (item.getIdentifications().isEmpty()) return lines;
+
         lines.add(divider(GearTier.CRAFTED));
 
         lines.addAll(IdentificationLineBuilder.buildIdentificationLines(
