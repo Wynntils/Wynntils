@@ -152,6 +152,8 @@
   "feature.wynntils.arrowShieldTrackerOverlay.overlay.arrowShieldTracker.textColor.name": "Text Color",
   "feature.wynntils.arrowShieldTrackerOverlay.overlay.arrowShieldTracker.textShadow.description": "What should the text shadow look like?",
   "feature.wynntils.arrowShieldTrackerOverlay.overlay.arrowShieldTracker.textShadow.name": "Text Shadow",
+  "feature.wynntils.arrowShieldTrackerOverlay.showLabelText.description": "Show the \"Arrow Shield\" label next to the arrow shield's arrow count",
+  "feature.wynntils.arrowShieldTrackerOverlay.showLabelText.name": "Show Label Text",
   "feature.wynntils.autoApplyResourcePack.description": "Adds the ability to automatically apply the Wynntils resource pack on startup.",
   "feature.wynntils.autoApplyResourcePack.name": "Auto Apply Resource Pack",
   "feature.wynntils.autoAttack.adaptiveLagCorrection.description": "Should auto attack add a small adaptive settle delay when observed melee feedback is lagging behind your current weapon timings?",
