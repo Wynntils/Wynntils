@@ -19,6 +19,7 @@ import com.wynntils.core.persisted.config.HiddenConfig;
 import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerRenderEvent;
 import com.wynntils.mc.event.DropHeldItemEvent;
+import com.wynntils.models.containers.containers.InventoryContainer;
 import com.wynntils.models.containers.containers.MountFeederContainer;
 import com.wynntils.models.containers.type.FullscreenContainerProperty;
 import com.wynntils.models.items.items.game.MultiHealthPotionItem;
@@ -45,7 +46,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 @ConfigCategory(Category.INVENTORY)
 public class ItemLockFeature extends Feature {
     private static final String INTERACT_MODEL_DATA_KEY = "interact";
-    private static final int INVENTORY_SLOTS = 46;
     private static final int OFFHAND_SLOT = 45;
 
     @RegisterKeyBind
@@ -100,15 +100,15 @@ public class ItemLockFeature extends Feature {
         if (!(McUtils.screen() instanceof AbstractContainerScreen<?> abstractContainerScreen)
                 || Models.Container.getCurrentContainer() instanceof FullscreenContainerProperty) return;
         if (Models.Container.getCurrentContainer() instanceof MountFeederContainer) return;
-        if (preventClicksInCutscene.get()
-                && Models.Cutscene.isCutsceneActive()
-                && event.getContainerMenu().slots.size() == INVENTORY_SLOTS) {
-            event.setCanceled(true);
-            return;
-        }
-        if (preventOffhandSlotClicks.get() && event.getSlotNum() == OFFHAND_SLOT) {
-            event.setCanceled(true);
-            return;
+        if (Models.Container.getCurrentContainer() instanceof InventoryContainer) {
+            if (preventClicksInCutscene.get() && Models.Cutscene.isCutsceneActive()) {
+                event.setCanceled(true);
+                return;
+            }
+            if (preventOffhandSlotClicks.get() && event.getSlotNum() == OFFHAND_SLOT) {
+                event.setCanceled(true);
+                return;
+            }
         }
         if (!blockAllActionsOnLockedItems.get() && event.getClickType() != ClickType.THROW) return;
         if (Models.Housing.isInEditMode()) return;
