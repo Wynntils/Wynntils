@@ -46,6 +46,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 public class ItemLockFeature extends Feature {
     private static final String INTERACT_MODEL_DATA_KEY = "interact";
     private static final int INVENTORY_SLOTS = 46;
+    private static final int OFFHAND_SLOT = 45;
 
     @RegisterKeyBind
     private final KeyBind lockSlotKeyBind = KeyBindDefinition.LOCK_SLOT.create(this::tryChangeLockStateOnHoveredSlot);
@@ -64,6 +65,9 @@ public class ItemLockFeature extends Feature {
 
     @Persisted
     private final Config<Boolean> preventClicksInCutscene = new Config<>(true);
+
+    @Persisted
+    private final Config<Boolean> preventOffhandSlotClicks = new Config<>(true);
 
     public ItemLockFeature() {
         super(ProfileDefault.ENABLED);
@@ -99,6 +103,10 @@ public class ItemLockFeature extends Feature {
         if (preventClicksInCutscene.get()
                 && Models.Cutscene.isCutsceneActive()
                 && event.getContainerMenu().slots.size() == INVENTORY_SLOTS) {
+            event.setCanceled(true);
+            return;
+        }
+        if (preventOffhandSlotClicks.get() && event.getSlotNum() == OFFHAND_SLOT) {
             event.setCanceled(true);
             return;
         }
