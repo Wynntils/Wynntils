@@ -7,8 +7,8 @@ package com.wynntils.screens.hadesinteraction;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.features.players.HadesFeature;
@@ -104,7 +104,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
                 .append(WynnFont.asFont("left_click", WynncraftKeybindsFont.class)
                         .withStyle(Style::withoutShadow))
                 .append(Component.translatable("screens.wynntils.hadesInteractionWheel.toSelectAnOption")
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
         FontRenderer.getInstance()
                 .renderText(
@@ -122,7 +122,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
                 .append(WynnFont.asFont("right_click", WynncraftKeybindsFont.class)
                         .withStyle(Style::withoutShadow))
                 .append(Component.translatable("screens.wynntils.hadesInteractionWheel.toClose")
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
         FontRenderer.getInstance()
                 .renderText(
@@ -157,8 +157,8 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
             FontRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
-                            StyledText.fromComponent(Component.literal(option.label())
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                            StyledText.fromComponent(
+                                    Component.literal(option.label()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             buttonX + 4,
                             buttonX + BUTTON_SIZE - 4,
                             buttonY + 4,
@@ -253,7 +253,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.hadesInteractionWheel.scrollToSelect")
-                                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         widgetX + PARTY_MEMBER_WIDGET_WIDTH / 2f,
                         widgetY - 5,
                         CommonColors.WHITE,
@@ -282,8 +282,8 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
             FontRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
-                            StyledText.fromComponent(Component.literal(target)
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                            StyledText.fromComponent(
+                                    Component.literal(target).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             textX,
                             widgetX + PARTY_MEMBER_WIDGET_WIDTH - 4,
                             y,

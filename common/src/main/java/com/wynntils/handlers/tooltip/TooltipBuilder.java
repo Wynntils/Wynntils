@@ -109,8 +109,7 @@ public abstract class TooltipBuilder {
         } else {
             divider.append(Component.literal("\uE000")
                             .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_TOOLTIP_DIVIDER_FONT)))
-                    .append(Component.literal(" " + title + " ")
-                            .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)))
+                    .append(Component.literal(" " + title + " ").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT))
                     .append(Component.literal("\uE001")
                             .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_TOOLTIP_DIVIDER_FONT)));
         }
