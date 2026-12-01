@@ -71,7 +71,7 @@ public class QuickJumpButton extends WynntilsButton {
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.literal(String.valueOf(destination))
-                                    .withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT)),
+                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             getX() + 8,
                             getY() + 8,
                             color,
