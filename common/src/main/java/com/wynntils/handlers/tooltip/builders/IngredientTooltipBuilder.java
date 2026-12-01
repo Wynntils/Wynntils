@@ -231,10 +231,7 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
     private static TooltipLine getEffectsAndRequirementsLine(
             String effectName, int value, String valueSuffix, boolean positive) {
         return TooltipLine.leftRight(
-                Component.literal(effectName)
-                        .withStyle(Style.EMPTY
-                                .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                                .withColor(ChatFormatting.WHITE)),
+                Component.literal(effectName).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT),
                 Component.literal(StringUtils.toSignedCommaString(value) + valueSuffix)
                         .withStyle(Style.EMPTY
                                 .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)

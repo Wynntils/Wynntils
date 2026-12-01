@@ -252,10 +252,10 @@ public class IdentifiableTooltipBuilder<T, U> extends TooltipBuilder {
         MutableComponent nameComponent = Component.literal(itemName).withStyle(style);
         if (options.perfectTitle() && item.isPerfect()) {
             nameComponent = ComponentUtils.makeRainbowStyle("Perfect " + itemName, true)
-                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT));
+                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
         } else if (options.defectiveTitle() && item.isDefective()) {
             nameComponent = ComponentUtils.makeCrimsonStyle("Defective " + itemName, true)
-                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT));
+                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
         }
 
         boolean hasOverallValue = item.hasOverallValue();

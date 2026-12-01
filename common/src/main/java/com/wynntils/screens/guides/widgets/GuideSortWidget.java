@@ -5,8 +5,8 @@
 package com.wynntils.screens.guides.widgets;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.services.itemfilter.type.ItemSearchQuery;
 import com.wynntils.services.itemfilter.type.ItemStatProvider;
 import com.wynntils.services.itemfilter.type.SortDirection;
@@ -23,7 +23,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class GuideSortWidget extends AbstractWidget {
     private final GuideContainerWidget<?> containerWidget;
@@ -53,7 +52,7 @@ public class GuideSortWidget extends AbstractWidget {
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(provider.getDisplayName())
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX() + 4,
                         getY() + height / 2f,
                         width - 20,

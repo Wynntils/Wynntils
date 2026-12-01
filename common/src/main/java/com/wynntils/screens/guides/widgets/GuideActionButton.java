@@ -4,8 +4,8 @@
  */
 package com.wynntils.screens.guides.widgets;
 
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.screens.base.widgets.BasicTexturedButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.render.FontRenderer;
@@ -20,7 +20,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 
 public class GuideActionButton extends BasicTexturedButton {
     public GuideActionButton(
@@ -58,8 +57,7 @@ public class GuideActionButton extends BasicTexturedButton {
 
     @Override
     public void setMessage(Component message) {
-        MutableComponent component =
-                Component.empty().withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT));
+        MutableComponent component = Component.empty().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
         component.append(message);
 
         super.setMessage(component);

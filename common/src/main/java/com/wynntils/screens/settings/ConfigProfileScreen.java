@@ -8,8 +8,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.consumers.screens.WynntilsScreen;
 import com.wynntils.core.persisted.config.ConfigProfile;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.wynnfonts.BannerRibbonFont;
 import com.wynntils.screens.settings.widgets.ConfigProfileReturnButton;
 import com.wynntils.screens.settings.widgets.ConfigProfileWidget;
@@ -45,8 +45,8 @@ public class ConfigProfileScreen extends WynntilsScreen {
             StyledText.fromComponent(Component.literal("\uE005\uDAFF\uDFFF\uE006")
                     .withStyle(Style.EMPTY.withFont(
                             new FontDescription.Resource(Identifier.withDefaultNamespace("screen/static")))));
-    private static final StyledText AMPERSAND_WYNNCRAFT_FONT = StyledText.fromComponent(
-            Component.literal("&").withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+    private static final StyledText AMPERSAND_WYNNCRAFT_FONT =
+            StyledText.fromComponent(Component.literal("&").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
     private static final Identifier WYNNTILS_LOGO_LOCATION = Identifier.fromNamespaceAndPath("wynntils", "logo.png");
 
     private static final int WIDGET_SPACING = 180;
