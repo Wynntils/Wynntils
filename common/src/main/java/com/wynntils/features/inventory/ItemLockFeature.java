@@ -37,6 +37,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
@@ -46,7 +47,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 @ConfigCategory(Category.INVENTORY)
 public class ItemLockFeature extends Feature {
     private static final String INTERACT_MODEL_DATA_KEY = "interact";
-    private static final int OFFHAND_SLOT = 45;
 
     @RegisterKeyBind
     private final KeyBind lockSlotKeyBind = KeyBindDefinition.LOCK_SLOT.create(this::tryChangeLockStateOnHoveredSlot);
@@ -105,7 +105,7 @@ public class ItemLockFeature extends Feature {
                 event.setCanceled(true);
                 return;
             }
-            if (preventOffhandSlotClicks.get() && event.getSlotNum() == OFFHAND_SLOT) {
+            if (preventOffhandSlotClicks.get() && event.getSlotNum() == InventoryMenu.SHIELD_SLOT) {
                 event.setCanceled(true);
                 return;
             }
