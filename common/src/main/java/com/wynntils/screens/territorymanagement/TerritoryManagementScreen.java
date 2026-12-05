@@ -129,6 +129,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         this.mapMode = mapMode;
     }
 
+    @Override
+    protected boolean shouldRenderMapControls() {
+        return mapMode;
+    }
+
     private void switchMapMode(boolean mapMode) {
         setMapMode(mapMode);
 
@@ -159,7 +164,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         this.addRenderableOnly(new GuildOverallProductionWidget(
-                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : getRenderX() - 190,
+                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : Math.max(getRenderX() - 230, -8),
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 35 : getRenderY() + 10,
                 200,
                 150,
@@ -803,6 +808,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         return super.doMouseClicked(event, isDoubleClick);
+    }
+
+    @Override
+    protected boolean isMouseOverZoomHandle(double mouseX, double mouseY) {
+        return this.mapMode && super.isMouseOverZoomHandle(mouseX, mouseY);
     }
 
     @Override
