@@ -19,12 +19,11 @@ import com.wynntils.models.character.event.CharacterUpdateEvent;
 import com.wynntils.models.character.type.ClassType;
 import com.wynntils.models.characterstats.event.CombatXpGainEvent;
 import com.wynntils.models.raid.type.RaidInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.worlds.event.StreamModeEvent;
 import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.CappedValue;
-import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.Position;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -45,14 +44,12 @@ public class DiscordRichPresenceFeature extends Feature {
     private static final int TERRITORY_TICKS_DELAY = 10;
 
     private boolean territoryChecking = false;
-    private TerritoryProfile lastTerritoryProfile = null;
+    private TerritoryInfo lastTerritoryInfo = null;
 
     public DiscordRichPresenceFeature() {
-        super(
-                new ProfileDefault.Builder()
-                        .enabledFor(ConfigProfile.DEFAULT, ConfigProfile.NEW_PLAYER, ConfigProfile.LITE)
-                        .build(),
-                List.of(ConfigDependency.functionality(Models.Territory.lookupApiInfo)));
+        super(new ProfileDefault.Builder()
+                .enabledFor(ConfigProfile.DEFAULT, ConfigProfile.NEW_PLAYER, ConfigProfile.LITE)
+                .build());
     }
 
     @SubscribeEvent
@@ -216,7 +213,7 @@ public class DiscordRichPresenceFeature extends Feature {
     }
 
     private void stopTerritoryCheck() {
-        lastTerritoryProfile = null;
+        lastTerritoryInfo = null;
         territoryChecking = false;
     }
 
@@ -239,10 +236,10 @@ public class DiscordRichPresenceFeature extends Feature {
         } else {
             Position position = McUtils.player().position();
             if (position != null) {
-                TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfileForPosition(
+                TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfoForPosition(
                         McUtils.player().position());
-                if (territoryProfile != null && territoryProfile != lastTerritoryProfile) {
-                    lastTerritoryProfile = territoryProfile;
+                if (territoryProfile != null && territoryProfile != lastTerritoryInfo) {
+                    lastTerritoryInfo = territoryProfile;
                     String location = territoryProfile.getName();
                     Services.Discord.setDetails(location);
                 }

@@ -11,7 +11,7 @@ import com.wynntils.core.consumers.functions.arguments.Argument;
 import com.wynntils.core.consumers.functions.arguments.FunctionArguments;
 import com.wynntils.models.bonustotems.BonusTotem;
 import com.wynntils.models.bonustotems.type.BonusTotemType;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.token.type.TokenGatekeeper;
 import com.wynntils.models.worlds.profile.ServerProfile;
 import com.wynntils.utils.mc.McUtils;
@@ -426,7 +426,7 @@ public class WorldFunctions {
     public static class CurrentTerritoryFunction extends Function<String> {
         @Override
         public String getValue(FunctionArguments arguments) {
-            TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfileForPosition(
+            TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfoForPosition(
                     McUtils.player().position());
 
             if (territoryProfile == null) {
@@ -445,7 +445,7 @@ public class WorldFunctions {
     public static class CurrentTerritoryOwnerFunction extends Function<String> {
         @Override
         public String getValue(FunctionArguments arguments) {
-            TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfileForPosition(
+            TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfoForPosition(
                     McUtils.player().position());
 
             if (territoryProfile == null) {
