@@ -82,8 +82,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
 
         if (isNoneIcon) {
             Font font = FontRenderer.getInstance().getFont();
-            Component noneText =
-                    Component.translatable("screens.wynntils.map.managers.categoryManager.iconOptionWidget.noneText");
+            Component noneText = getNoneText();
             int textWidth = font.width(noneText);
             int textHeight = font.lineHeight;
 
@@ -135,6 +134,10 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
         }
     }
 
+    protected Component getNoneText() {
+        return Component.translatable("screens.wynntils.map.managers.categoryManager.iconOptionWidget.noneText");
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (super.mouseClicked(event, isDoubleClick)) {
@@ -147,7 +150,10 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             this.playDownSound(McUtils.mc().getSoundManager());
 
             McUtils.setScreen(IconSelectionScreen.create(
-                    McUtils.screen(), icon -> setValue(icon == null ? MapIcon.NO_ICON_ID : icon.getIconId()), value));
+                    McUtils.screen(),
+                    icon -> setValue(icon == null ? MapIcon.NO_ICON_ID : icon.getIconId()),
+                    value,
+                    getNoneText()));
             return true;
         }
         return false;

@@ -42,6 +42,7 @@ public abstract class AbstractOptionWidget<T> extends AbstractWidget {
     protected Optional<T> inheritedValue;
 
     protected boolean inherited;
+    protected boolean showInheritanceInTooltip = true;
 
     protected AbstractOptionWidget(
             Component label,
@@ -120,19 +121,19 @@ public abstract class AbstractOptionWidget<T> extends AbstractWidget {
 
         this.generatedTooltip.add(Component.empty().append(this.getMessage()).withStyle(ChatFormatting.GOLD));
 
-        ChatFormatting color = this.inherited ? ChatFormatting.GRAY : ChatFormatting.WHITE;
+        if (showInheritanceInTooltip) {
+            ChatFormatting color = this.inherited ? ChatFormatting.GRAY : ChatFormatting.WHITE;
+            Component label = (this.inherited
+                            ? Component.translatable(
+                                    "screens.wynntils.map.managers.categoryManager.abstractOptionWidget.inheritedText")
+                            : Component.translatable(
+                                    "screens.wynntils.map.managers.categoryManager.abstractOptionWidget.notInheritedText"))
+                    .withStyle(color);
 
-        Component label = (this.inherited
-                        ? Component.translatable(
-                                "screens.wynntils.map.managers.categoryManager.abstractOptionWidget.inheritedText")
-                        : Component.translatable(
-                                "screens.wynntils.map.managers.categoryManager.abstractOptionWidget.notInheritedText"))
-                .withStyle(color);
-
-        this.generatedTooltip.add(
-                Component.literal("- ").withStyle(ChatFormatting.GOLD).append(label));
-
-        this.generatedTooltip.add(Component.empty());
+            this.generatedTooltip.add(
+                    Component.literal("- ").withStyle(ChatFormatting.GOLD).append(label));
+            this.generatedTooltip.add(Component.empty());
+        }
 
         StyledText[] wrappedText = RenderedStringUtils.wrapTextBySize(StyledText.fromComponent(description), 200);
 
