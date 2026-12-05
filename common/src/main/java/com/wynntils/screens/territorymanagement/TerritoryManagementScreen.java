@@ -136,6 +136,8 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
     private void switchMapMode(boolean mapMode) {
         setMapMode(mapMode);
+        Managers.Feature.getFeatureInstance(CustomTerritoryManagementScreenFeature.class)
+                .rememberMapMode(mapMode);
 
         renderAreaWidgets.clear();
         setFocusedTextInput(null);
@@ -164,7 +166,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         this.addRenderableOnly(new GuildOverallProductionWidget(
-                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : Math.max(getRenderX() - 230, -8),
+                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : Math.max(getRenderX() - 216, -8),
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 35 : getRenderY() + 10,
                 200,
                 150,
