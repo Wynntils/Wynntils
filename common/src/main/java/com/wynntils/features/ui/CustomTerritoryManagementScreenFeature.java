@@ -67,6 +67,7 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
 
     private boolean customScreenOpened = false;
     private boolean openTerritoryManagement = false;
+    private Boolean selectedMapMode = null;
 
     public CustomTerritoryManagementScreenFeature() {
         super(
@@ -111,6 +112,7 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
         // Reset the flag when the screen is closed
         customScreenOpened = false;
         openTerritoryManagement = false;
+        selectedMapMode = null;
     }
 
     @SubscribeEvent
@@ -121,8 +123,8 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
             customScreenOpened = false;
         }
 
-        if (event.getScreen() instanceof TerritoryManagementScreen territoryManagementScreen) {
-            territoryManagementScreen.setMapMode(useTerritoryMap.get());
+        if (event.getScreen() instanceof TerritoryManagementScreen territoryManagementScreen && event.isFirstInit()) {
+            territoryManagementScreen.setMapMode(selectedMapMode != null ? selectedMapMode : useTerritoryMap.get());
         }
     }
 
@@ -130,6 +132,7 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
     public void onContainerClick(ContainerClickEvent event) {
         if (StyledText.fromComponent(event.getItemStack().getHoverName()).matches(TERRITORY_MANAGE_ITEM_PATTERN)) {
             shiftClickedTerritoryItem = KeyboardUtils.isShiftDown();
+            selectedMapMode = null;
             return;
         }
 
@@ -172,7 +175,12 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
         }
     }
 
+    public void rememberMapMode(boolean mapMode) {
+        selectedMapMode = mapMode;
+    }
+
     private void updateTerritoryMenu() {
+        selectedMapMode = null;
         openTerritoryManagement = true;
 
         if (Models.War.isWarActive()) {
