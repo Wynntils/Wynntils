@@ -75,7 +75,7 @@ public final class TerritoryModel extends Model {
     // Use Athena by default for territories, but after 3 failures switch to the API
     private static final int MAX_ERRORS = 3;
     private int athenaCheckErrors = 0;
-    private UrlId lookupUrl = UrlId.DATA_ATHENA_TERRITORY_LIST_V2;
+    private UrlId lookupUrl = UrlId.DATA_ATHENA_TERRITORY_LIST_BASIC;
 
     public TerritoryModel() {
         super(List.of());
@@ -269,7 +269,7 @@ public final class TerritoryModel extends Model {
                 onError -> {
                     WynntilsMod.warn("Failed to update territory data.");
 
-                    if (lookupUrl == UrlId.DATA_ATHENA_TERRITORY_LIST_V2) {
+                    if (lookupUrl == UrlId.DATA_ATHENA_TERRITORY_LIST_BASIC) {
                         athenaCheckErrors++;
                         if (athenaCheckErrors >= MAX_ERRORS) {
                             WynntilsMod.warn(

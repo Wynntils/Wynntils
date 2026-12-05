@@ -100,6 +100,13 @@
     "url": "https://athena.wynntils.com/cache/get/serverList"
   },
   {
+    "arguments": [
+      "show"
+    ],
+    "id": "dataAthenaTerritoryListFull",
+    "url": "https://athena.wynntils.com/cache/get/territoryList?show=%{show}"
+  },
+  {
     "id": "dataAthenaTerritoryListV2",
     "url": "https://athena.wynntils.com/cache/get/territoryList"
   },
