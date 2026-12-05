@@ -6,7 +6,6 @@ package com.wynntils.services.mapdata.features.builtin;
 
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.services.mapdata.attributes.impl.AbstractMapAreaAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapAreaAttributes;
 import com.wynntils.services.mapdata.features.type.MapArea;
@@ -18,27 +17,22 @@ import java.util.List;
 import java.util.Optional;
 
 public class TerritoryArea implements MapArea {
-    // TerritoryProfile always must be present for the territory to be displayed
-    private final TerritoryProfile territoryProfile;
-
-    // TerritoryInfo is optional and may be null, if any parsing errors occurred
     private final TerritoryInfo territoryInfo;
 
     private final List<Location> polygonArea;
     private final BoundingPolygon boundingPolygon;
 
-    public TerritoryArea(TerritoryProfile territoryProfile, TerritoryInfo territoryInfo) {
-        this.territoryProfile = territoryProfile;
+    public TerritoryArea(TerritoryInfo territoryInfo) {
         this.territoryInfo = territoryInfo;
 
         // Polygon vertices, with the last vertex connecting to the first,
         // in a counterclockwise orientation
         // The provided coordinates are not trusted to be in a specific order,
         // so we must order them ourselves
-        int startX = Math.max(territoryProfile.getStartX(), territoryProfile.getEndX());
-        int startZ = Math.max(territoryProfile.getStartZ(), territoryProfile.getEndZ());
-        int endX = Math.min(territoryProfile.getStartX(), territoryProfile.getEndX());
-        int endZ = Math.min(territoryProfile.getStartZ(), territoryProfile.getEndZ());
+        int startX = Math.max(territoryInfo.getStartX(), territoryInfo.getEndX());
+        int startZ = Math.max(territoryInfo.getStartZ(), territoryInfo.getEndZ());
+        int endX = Math.min(territoryInfo.getStartX(), territoryInfo.getEndX());
+        int endZ = Math.min(territoryInfo.getStartZ(), territoryInfo.getEndZ());
 
         this.polygonArea = List.of(
                 new Location(startX, 0, startZ),
@@ -60,29 +54,27 @@ public class TerritoryArea implements MapArea {
 
     @Override
     public String getFeatureId() {
-        return MapDataUtils.sanitizeFeatureId(territoryProfile.getName());
+        return MapDataUtils.sanitizeFeatureId(territoryInfo.getName());
     }
 
     @Override
     public String getCategoryId() {
-        return territoryInfo != null && territoryInfo.isHeadquarters()
-                ? "wynntils:territory:headquarters"
-                : "wynntils:territory";
+        return territoryInfo.isHeadquarters() ? "wynntils:territory:headquarters" : "wynntils:territory";
     }
 
     @Override
     public Optional<MapAreaAttributes> getAttributes() {
         return Optional.of(new AbstractMapAreaAttributes() {
-            private CustomColor guildColor = Models.Guild.getColor(territoryProfile.getGuild());
+            private CustomColor guildColor = Models.Guild.getColor(territoryInfo.getGuild());
 
             @Override
             public Optional<String> getLabel() {
-                return Optional.of(territoryProfile.getGuildPrefix());
+                return Optional.of(territoryInfo.getGuildPrefix());
             }
 
             @Override
             public Optional<String> getDescription() {
-                return Optional.of(territoryProfile.getName());
+                return Optional.of(territoryInfo.getName());
             }
 
             @Override
@@ -107,15 +99,7 @@ public class TerritoryArea implements MapArea {
         return List.of();
     }
 
-    public TerritoryProfile getTerritoryProfile() {
-        return territoryProfile;
-    }
-
-    public Optional<TerritoryInfo> getTerritoryInfo() {
-        return Optional.ofNullable(territoryInfo);
-    }
-
-    public boolean isTerritoryProfileOutdated() {
-        return territoryInfo != null && !territoryInfo.getGuildName().equals(territoryProfile.getGuild());
+    public TerritoryInfo getTerritoryInfo() {
+        return territoryInfo;
     }
 }

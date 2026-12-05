@@ -20,12 +20,10 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.mc.event.AdvancementUpdateEvent;
 import com.wynntils.models.items.items.gui.TerritoryItem;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.models.territories.type.TerritoryConnectionType;
 import com.wynntils.screens.territorymanagement.TerritoryManagementHolder;
 import com.wynntils.services.map.pois.TerritoryPoi;
 import com.wynntils.utils.TaskUtils;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Deque;
@@ -51,20 +49,21 @@ import net.neoforged.bus.api.SubscribeEvent;
 public final class TerritoryModel extends Model {
     private static final int IN_GUILD_TERRITORY_UPDATE_MS = 15000;
     private static final int NO_GUILD_TERRITORY_UPDATE_MS = 300000;
-    private static final Gson TERRITORY_PROFILE_GSON = new GsonBuilder()
-            .registerTypeHierarchyAdapter(TerritoryProfile.class, new TerritoryProfile.TerritoryDeserializer())
+    private static final Gson TERRITORY_INFO_GSON = new GsonBuilder()
+            .registerTypeHierarchyAdapter(TerritoryInfo.class, new TerritoryInfo.TerritoryDeserializer())
             .create();
 
     @Persisted
-    public final Config<Boolean> lookupApiInfo = new Config<>(true);
+    public final Config<TerritorySource> territorySource = new Config<>(TerritorySource.API);
 
     // This is territory POIs as returned by the advancement from Wynncraft
-    private final Map<String, TerritoryPoi> territoryPoiMap = new ConcurrentHashMap<>();
+    private final Map<String, TerritoryInfo> advancementInfo = new ConcurrentHashMap<>();
+    private Map<String, TerritoryPoi> territoryPoiMap = new ConcurrentHashMap<>();
 
-    // This is the profiles as downloaded from Athena
-    private Map<String, TerritoryProfile> territoryProfileMap = new HashMap<>();
+    // This is the territory infos as downloaded from Athena
+    private Map<String, TerritoryInfo> territoryInfoMap = new HashMap<>();
 
-    // This is just a cache of TerritoryPois created for all territoryProfileMap values
+    // This is just a cache of TerritoryPois created for all territoryInfoMap values
     private Set<TerritoryPoi> allTerritoryPois = new HashSet<>();
 
     private ScheduledFuture<?> scheduledFuture;
@@ -73,9 +72,11 @@ public final class TerritoryModel extends Model {
     private long lastGuildUpdate = 0;
 
     // Use Athena by default for territories, but after 3 failures switch to the API
-    private static final int MAX_ERRORS = 3;
-    private int athenaCheckErrors = 0;
-    private UrlId lookupUrl = UrlId.DATA_ATHENA_TERRITORY_LIST_V2;
+    private static final int WYNNCRAFT_FALLBACK_THRESHOLD = 3;
+    // After 20 failures from the API (roughly same time for advancements menu to update), switch to advancements to at
+    // least have something more up-to-date
+    private static final int ADVANCEMENT_FALLBACK_THRESHOLD = 20;
+    private int consecutiveFailures;
 
     public TerritoryModel() {
         super(List.of());
@@ -90,47 +91,53 @@ public final class TerritoryModel extends Model {
         }
 
         scheduledFuture = timerExecutor.scheduleWithFixedDelay(
-                this::updateTerritoryProfileMap, 0, IN_GUILD_TERRITORY_UPDATE_MS, TimeUnit.MILLISECONDS);
+                this::updateTerritoryInfoMap, 0, IN_GUILD_TERRITORY_UPDATE_MS, TimeUnit.MILLISECONDS);
     }
 
-    public TerritoryProfile getTerritoryProfile(String name) {
-        return territoryProfileMap.get(name);
+    public TerritoryInfo getApiTerritoryInfo(String name) {
+        return territoryInfoMap.get(name);
     }
 
     /**
-     * Get the territory profile from a short name. This is used when the territory name is cut off, like scoreboards.
+     * Get the territory info from a short name. This is used when the territory name is cut off, like scoreboards.
      *
      * @param shortName           The short name of the territory
      * @param excludedTerritories Territories to exclude from the search
-     * @return The territory profile, or null if not found
+     * @return The territory info, or null if not found
      */
-    public TerritoryProfile getTerritoryProfileFromShortName(String shortName, Collection<String> excludedTerritories) {
-        return territoryProfileMap.values().stream()
-                .filter(profile -> excludedTerritories.stream().noneMatch(ex -> ex.equals(profile.getName())))
-                .filter(profile -> profile.getName().startsWith(shortName))
-                .min(Comparator.comparing(TerritoryProfile::getName))
+    public TerritoryInfo getApiTerritoryInfoFromShortName(String shortName, Collection<String> excludedTerritories) {
+        return territoryInfoMap.values().stream()
+                .filter(info -> excludedTerritories.stream().noneMatch(ex -> ex.equals(info.getName())))
+                .filter(info -> info.getName().startsWith(shortName))
+                .min(Comparator.comparing(TerritoryInfo::getName))
                 .orElse(null);
     }
 
     public Stream<String> getTerritoryNames() {
-        return territoryProfileMap.keySet().stream();
+        return territoryInfoMap.keySet().stream();
     }
 
-    public Set<TerritoryPoi> getTerritoryPois() {
+    public Collection<TerritoryPoi> getTerritoryPois() {
+        if (territorySource.get() == TerritorySource.ADVANCEMENT
+                || (consecutiveFailures >= ADVANCEMENT_FALLBACK_THRESHOLD && !territoryPoiMap.isEmpty())) {
+            return territoryPoiMap.values();
+        }
         return allTerritoryPois;
     }
 
-    public List<TerritoryPoi> getTerritoryPoisFromAdvancement() {
-        return new ArrayList<>(territoryPoiMap.values());
+    public TerritoryInfo getTerritoryInfoForManagement(String name) {
+        TerritoryInfo apiInfo = getApiTerritoryInfo(name);
+        if (apiInfo != null && apiInfo.hasDetails() && consecutiveFailures < ADVANCEMENT_FALLBACK_THRESHOLD) {
+            return apiInfo;
+        }
+
+        TerritoryPoi advancementPoi = territoryPoiMap.get(name);
+        return advancementPoi == null ? apiInfo : advancementPoi.getTerritoryInfo();
     }
 
-    public TerritoryPoi getTerritoryPoiFromAdvancement(String name) {
-        return territoryPoiMap.get(name);
-    }
-
-    public TerritoryProfile getTerritoryProfileForPosition(Position position) {
-        return territoryProfileMap.values().stream()
-                .filter(profile -> profile.insideArea(position))
+    public TerritoryInfo getApiTerritoryInfoForPosition(Position position) {
+        return territoryInfoMap.values().stream()
+                .filter(info -> info.insideArea(position))
                 .findFirst()
                 .orElse(null);
     }
@@ -165,18 +172,24 @@ public final class TerritoryModel extends Model {
             StyledText[] colored = description.split("\n");
             String[] raw = description.getStringWithoutFormatting().split("\n");
 
-            TerritoryInfo container = new TerritoryInfo(raw, colored, headquarters);
+            TerritoryInfo container = new TerritoryInfo(territoryName, raw, colored, headquarters);
             tempMap.put(territoryName, container);
         }
 
-        for (Map.Entry<String, TerritoryInfo> entry : tempMap.entrySet()) {
-            TerritoryProfile territoryProfile = getTerritoryProfile(entry.getKey());
+        advancementInfo.putAll(tempMap);
+        rebuildAdvancementPois();
+    }
 
-            if (territoryProfile == null) continue;
+    private void rebuildAdvancementPois() {
+        Map<String, TerritoryPoi> pois = new HashMap<>();
+        for (Map.Entry<String, TerritoryInfo> entry : advancementInfo.entrySet()) {
+            TerritoryInfo apiInfo = getApiTerritoryInfo(entry.getKey());
+            if (apiInfo == null) continue;
 
-            territoryPoiMap.put(
-                    entry.getKey(), new TerritoryPoi(() -> getTerritoryProfile(entry.getKey()), entry.getValue()));
+            TerritoryInfo info = entry.getValue();
+            pois.put(entry.getKey(), new TerritoryPoi(apiInfo.getLocation(), info));
         }
+        territoryPoiMap = Map.copyOf(pois);
     }
 
     public Map<TerritoryItem, TerritoryConnectionType> getTerritoryConnections(List<TerritoryItem> territoryItems) {
@@ -202,13 +215,11 @@ public final class TerritoryModel extends Model {
         while (!queue.isEmpty()) {
             TerritoryItem current = queue.poll();
 
+            TerritoryInfo currentTerritoryInfo = getTerritoryInfoForManagement(current.getName());
             for (TerritoryItem territoryItem : territoryItems) {
                 if (connectedTerritories.contains(territoryItem)) continue;
 
-                TerritoryInfo currentTerritoryInfo =
-                        getTerritoryPoiFromAdvancement(current.getName()).getTerritoryInfo();
-                TerritoryInfo territoryInfo =
-                        getTerritoryPoiFromAdvancement(territoryItem.getName()).getTerritoryInfo();
+                TerritoryInfo territoryInfo = getTerritoryInfoForManagement(territoryItem.getName());
 
                 // Note: Wynn is bugged, and sometimes forgets to add the bi-directional trading routes to both
                 // territories
@@ -226,8 +237,12 @@ public final class TerritoryModel extends Model {
         }
 
         return territoryItems.stream().collect(Collectors.toMap(item -> item, item -> {
-            if (item.isHeadquarters()) return TerritoryConnectionType.HEADQUARTERS;
-            if (hqConnectedTerritories.contains(item)) return TerritoryConnectionType.HEADQUARTERS_CONNECTION;
+            if (item.isHeadquarters()) {
+                return TerritoryConnectionType.HEADQUARTERS;
+            }
+            if (hqConnectedTerritories.contains(item)) {
+                return TerritoryConnectionType.HEADQUARTERS_CONNECTION;
+            }
 
             return connectedTerritories.contains(item)
                     ? TerritoryConnectionType.CONNECTED
@@ -235,48 +250,70 @@ public final class TerritoryModel extends Model {
         }));
     }
 
-    private void updateTerritoryProfileMap() {
-        if (!lookupApiInfo.get()) return;
+    private void updateTerritoryInfoMap() {
+        boolean locationsOnly = territorySource.get() == TerritorySource.ADVANCEMENT;
+        if (locationsOnly && !territoryInfoMap.isEmpty()) return;
 
-        // If the player is not in a guild, we don't need to update the territory data as often
+        // Guildless players need fewer updates.
         if (!Models.Guild.isInGuild() && System.currentTimeMillis() - lastGuildUpdate < NO_GUILD_TERRITORY_UPDATE_MS) {
             return;
         }
 
-        Download dl = Managers.Net.download(lookupUrl);
+        UrlId lookupUrl = UrlId.DATA_ATHENA_TERRITORY_LIST_FULL;
+        if (locationsOnly) {
+            lookupUrl = UrlId.DATA_ATHENA_TERRITORY_LIST_BASIC;
+        }
+        if (consecutiveFailures >= WYNNCRAFT_FALLBACK_THRESHOLD) {
+            lookupUrl = UrlId.DATA_WYNNCRAFT_TERRITORY_LIST;
+        }
+
+        Map<String, String> arguments = lookupUrl == UrlId.DATA_ATHENA_TERRITORY_LIST_FULL
+                ? Map.of("show", "resources,links,defences,treasury")
+                : Map.of();
+        Download dl = Managers.Net.download(lookupUrl, arguments);
         dl.handleJsonObject(
                 json -> {
-                    Map<String, TerritoryProfile> tempMap = new HashMap<>();
-                    for (Map.Entry<String, JsonElement> entry :
-                            json.getAsJsonObject().entrySet()) {
-                        JsonObject territoryObject = entry.getValue().getAsJsonObject();
+                    Map<String, TerritoryInfo> tempMap = new HashMap<>();
+                    for (Map.Entry<String, JsonElement> entry : json.entrySet()) {
+                        JsonObject territory = entry.getValue().getAsJsonObject();
+                        territory.addProperty("name", entry.getKey());
 
-                        // Inject back the name for the deserializer
-                        territoryObject.addProperty("name", entry.getKey());
-
-                        TerritoryProfile territoryProfile =
-                                TERRITORY_PROFILE_GSON.fromJson(territoryObject, TerritoryProfile.class);
-                        tempMap.put(entry.getKey(), territoryProfile);
+                        TerritoryInfo info = TERRITORY_INFO_GSON.fromJson(territory, TerritoryInfo.class);
+                        if (!locationsOnly && !info.hasDetails()) {
+                            WynntilsMod.warn("Missing API details for territory " + entry.getKey());
+                            continue;
+                        }
+                        tempMap.put(entry.getKey(), info);
+                    }
+                    if (tempMap.isEmpty()) {
+                        WynntilsMod.warn("Territory download returned no usable entries.");
+                        consecutiveFailures++;
+                        return;
                     }
 
-                    territoryProfileMap = tempMap;
-                    allTerritoryPois = territoryProfileMap.values().stream()
-                            .map(TerritoryPoi::new)
-                            .collect(Collectors.toSet());
-
+                    territoryInfoMap = Map.copyOf(tempMap);
+                    if (!locationsOnly) {
+                        allTerritoryPois = tempMap.values().stream()
+                                .map(TerritoryPoi::new)
+                                .collect(Collectors.toUnmodifiableSet());
+                    }
+                    rebuildAdvancementPois();
                     lastGuildUpdate = System.currentTimeMillis();
+                    consecutiveFailures = 0;
                 },
                 onError -> {
                     WynntilsMod.warn("Failed to update territory data.");
 
-                    if (lookupUrl == UrlId.DATA_ATHENA_TERRITORY_LIST_V2) {
-                        athenaCheckErrors++;
-                        if (athenaCheckErrors >= MAX_ERRORS) {
-                            WynntilsMod.warn(
-                                    "Reached maximum errors for Athena territory lookup, switching to Wynncraft API.");
-                            lookupUrl = UrlId.DATA_WYNNCRAFT_TERRITORY_LIST;
-                        }
+                    consecutiveFailures++;
+                    if (consecutiveFailures == WYNNCRAFT_FALLBACK_THRESHOLD) {
+                        WynntilsMod.warn(
+                                "Reached maximum errors for Athena territory lookup, switching to Wynncraft API.");
                     }
                 });
+    }
+
+    public enum TerritorySource {
+        API,
+        ADVANCEMENT
     }
 }

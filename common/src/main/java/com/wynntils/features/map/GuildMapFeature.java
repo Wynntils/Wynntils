@@ -40,7 +40,7 @@ public class GuildMapFeature extends Feature implements ExternalConfigurationScr
                 new ProfileDefault.Builder()
                         .enabledFor(ConfigProfile.DEFAULT, ConfigProfile.LITE, ConfigProfile.MINIMAL)
                         .build(),
-                List.of(ConfigDependency.functionality(Models.Territory.lookupApiInfo)));
+                List.of(ConfigDependency.functionality(Models.Territory.territorySource)));
     }
 
     private void openGuildMap() {

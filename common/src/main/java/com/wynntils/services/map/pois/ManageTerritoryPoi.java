@@ -4,11 +4,12 @@
  */
 package com.wynntils.services.map.pois;
 
+import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.models.emeralds.type.EmeraldUnits;
 import com.wynntils.models.items.items.gui.TerritoryItem;
 import com.wynntils.models.territories.TerritoryInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo.TerritoryLocation;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.TerritoryConnectionType;
 import com.wynntils.models.territories.type.TerritoryUpgrade;
@@ -50,18 +51,17 @@ public class ManageTerritoryPoi implements Poi {
 
     public ManageTerritoryPoi(
             TerritoryManagementHolder holder,
+            TerritoryLocation bounds,
             TerritoryInfo territoryInfo,
-            TerritoryProfile territoryProfile,
             ItemStack itemStack,
             Supplier<TerritoryItem> territoryItemSupplier) {
         this.holder = holder;
         this.territoryInfo = territoryInfo;
         this.itemStack = itemStack;
         this.territoryItemSupplier = territoryItemSupplier;
-        this.width = territoryProfile.getEndX() - territoryProfile.getStartX();
-        this.height = territoryProfile.getEndZ() - territoryProfile.getStartZ();
-        this.territoryCenter = new PoiLocation(
-                territoryProfile.getStartX() + width / 2, null, territoryProfile.getStartZ() + height / 2);
+        this.width = bounds.endX() - bounds.startX();
+        this.height = bounds.endZ() - bounds.startZ();
+        this.territoryCenter = new PoiLocation(bounds.startX() + width / 2, null, bounds.startZ() + height / 2);
 
         getTerritoryItem();
     }
@@ -296,7 +296,8 @@ public class ManageTerritoryPoi implements Poi {
     }
 
     public TerritoryInfo getTerritoryInfo() {
-        return territoryInfo;
+        TerritoryInfo latest = Models.Territory.getTerritoryInfoForManagement(getName());
+        return latest == null ? territoryInfo : latest;
     }
 
     public ItemStack getItemStack() {
