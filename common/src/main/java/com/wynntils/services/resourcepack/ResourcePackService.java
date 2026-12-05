@@ -16,12 +16,22 @@ import com.wynntils.mc.event.WynncraftResourcePackLoadedEvent;
 import com.wynntils.utils.SystemUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.Pair;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.util.Util;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -40,6 +50,31 @@ public final class ResourcePackService extends Service {
     public void setRequestedPreloadHash(UUID id, String hash) {
         WynntilsMod.postEvent(new ServerResourcePackEvent.Change());
         resourcePackIdHash.store(Pair.of(id, hash));
+    }
+
+    // Returns false if the new pack isn't on disk or preloaded yet, so we try again on the next reload
+    public boolean deleteOutdatedPacks(String newHash) {
+        if (isResourcePackInfoMissing()) return false;
+
+        // Only delete packs once the new Wynncraft pack is on disk, and is the pack we preload
+        PackRepository resourcePackRepository = McUtils.mc().getResourcePackRepository();
+        String expectedPackId = getExpectedPackId();
+        if (!expectedPackId.equals(PRELOADED_PACK_PREFIX + newHash)
+                || resourcePackRepository.getPack(expectedPackId) == null) {
+            return false;
+        }
+
+        Set<String> outdatedHashes = resourcePackRepository.getAvailableIds().stream()
+                .filter(id -> id.startsWith(PRELOADED_PACK_PREFIX))
+                .filter(id -> !id.equals(expectedPackId))
+                .filter(id -> !resourcePackRepository.getSelectedIds().contains(id))
+                .map(id -> id.substring(PRELOADED_PACK_PREFIX.length()))
+                .collect(Collectors.toSet());
+
+        if (!outdatedHashes.isEmpty()) {
+            CompletableFuture.runAsync(() -> deletePackFiles(outdatedHashes), Util.ioPool());
+        }
+        return true;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -232,5 +267,38 @@ public final class ResourcePackService extends Service {
 
     private String getExpectedPackId() {
         return PRELOADED_PACK_PREFIX + resourcePackIdHash.get().value();
+    }
+
+    private void deletePackFiles(Set<String> hashes) {
+        Path downloadsPath = McUtils.mc().gameDirectory.toPath().resolve("downloads");
+
+        List<Path> packFiles;
+        try (Stream<Path> paths = Files.walk(downloadsPath, 2)) {
+            packFiles = paths.filter(path -> hashes.contains(path.getFileName().toString()))
+                    .filter(Files::isRegularFile)
+                    .toList();
+        } catch (IOException | UncheckedIOException e) {
+            WynntilsMod.warn("Failed to find outdated Wynncraft resource packs: " + e);
+            return;
+        }
+
+        int deletedCount = 0;
+        for (Path packFile : packFiles) {
+            try {
+                Files.delete(packFile);
+                deletedCount++;
+
+                Path folder = packFile.getParent();
+                if (!folder.equals(downloadsPath)) {
+                    Files.delete(folder);
+                }
+            } catch (DirectoryNotEmptyException ignored) {
+            } catch (IOException e) {
+                // On Windows, this can happen if the pack is still opened
+                WynntilsMod.warn("Failed to delete outdated Wynncraft resource pack " + packFile + ": " + e);
+            }
+        }
+
+        WynntilsMod.info("Deleted " + deletedCount + " outdated Wynncraft resource pack(s).");
     }
 }
