@@ -67,8 +67,7 @@ public class IconGridRowWidget extends AbstractWidget {
                 FontRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
-                                StyledText.fromComponent(Component.translatable(
-                                        "screens.wynntils.map.managers.categoryManager.iconOptionWidget.noneText")),
+                                StyledText.fromComponent(parent.getNoIconText()),
                                 cellX + CELL_SIZE / 2f,
                                 cellY + CELL_SIZE / 2f,
                                 CommonColors.WHITE,

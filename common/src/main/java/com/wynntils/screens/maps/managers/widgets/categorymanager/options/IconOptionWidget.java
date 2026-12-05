@@ -150,7 +150,10 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             this.playDownSound(McUtils.mc().getSoundManager());
 
             McUtils.setScreen(IconSelectionScreen.create(
-                    McUtils.screen(), icon -> setValue(icon == null ? MapIcon.NO_ICON_ID : icon.getIconId()), value));
+                    McUtils.screen(),
+                    icon -> setValue(icon == null ? MapIcon.NO_ICON_ID : icon.getIconId()),
+                    value,
+                    getNoneText()));
             return true;
         }
         return false;
