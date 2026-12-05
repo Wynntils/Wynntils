@@ -53,6 +53,7 @@ public final class PathNoteScreen extends WynntilsScreen {
     private static final int COORDINATE_WIDTH = (INPUT_WIDTH - 2 * INPUT_GAP) / 3;
     private static final int COORDINATE_STEP = COORDINATE_WIDTH + INPUT_GAP;
     private static final int BUTTON_Y = 282;
+    private static final int NEW_BUTTON_WIDTH = NOTE_LIST_WIDTH * 3 / 4;
     private static final int BUTTON_WIDTH = 80;
     private static final int BUTTON_GAP = BUTTON_WIDTH / 2;
     private static final int PREVIEW_PADDING = 5;
@@ -108,11 +109,12 @@ public final class PathNoteScreen extends WynntilsScreen {
         noteList.scrollOffsetY = scroll;
         noteList.setNotes(Services.MapPaths.getNotes(), selected);
 
-        int doneX = x + (WIDTH - BUTTON_WIDTH) / 2;
+        int newX = x + NOTE_LIST_X + (NOTE_LIST_WIDTH - NEW_BUTTON_WIDTH) / 2;
+        int doneX = x + OPTIONS_X + (OPTIONS_WIDTH - (2 * BUTTON_WIDTH + BUTTON_GAP)) / 2;
         newButton = addRenderableWidget(new StyledButton(
-                doneX - BUTTON_GAP - BUTTON_WIDTH,
+                newX,
                 y + BUTTON_Y,
-                BUTTON_WIDTH,
+                NEW_BUTTON_WIDTH,
                 20,
                 text("new"),
                 Texture.MANAGER_WIDGET_BACKGROUND_GREEN,
