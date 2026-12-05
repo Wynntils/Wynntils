@@ -54,8 +54,9 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
                 attributes -> Optional.of(defaultValue),
                 parent,
                 showShaderColors);
-        updateFromAttributes(Optional.empty(), Optional.empty());
-        setInherited(false);
+        showInheritanceInTooltip = false;
+        inheritedValue = Optional.empty();
+        loadedValue = initialValue;
         setValue(initialValue);
         generateTooltip();
     }
