@@ -59,7 +59,9 @@ public class TerritoryInfo {
     private final List<CustomColor> resourceColors = new ArrayList<>();
 
     /**
-     * Holds and generates data based on the Achievement values gave by Wynncraft
+     * This constructor is for territory info parsed and generated from the Wynncraft advancement values.
+     * Not all data a TerritoryInfo has is available from the advancement values.
+     *
      * Example of lore parsed here:
      * <p>
      * Celestial Tigers [TGR]
@@ -151,6 +153,10 @@ public class TerritoryInfo {
         generateResourceColors(generators);
     }
 
+    /**
+     * This constructor is for territory info parsed and generated from the Wynncraft API.
+     * All data is available from the API.
+     */
     private TerritoryInfo(
             String name,
             TerritoryLocation location,
