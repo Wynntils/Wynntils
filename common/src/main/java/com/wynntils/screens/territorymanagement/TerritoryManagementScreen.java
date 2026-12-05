@@ -129,9 +129,13 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         this.mapMode = mapMode;
     }
 
-    @Override
-    protected boolean shouldRenderMapControls() {
-        return mapMode;
+    private void switchMapMode(boolean mapMode) {
+        setMapMode(mapMode);
+
+        renderAreaWidgets.clear();
+        setFocusedTextInput(null);
+
+        rebuildWidgets();
     }
 
     public void setMapPosition(float centerX, float centerZ, float zoomLevel) {
@@ -243,6 +247,18 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         Component.translatable(
                                         "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper2")
                                 .withStyle(ChatFormatting.GRAY)),
+                false));
+
+        // Switch to map mode button
+        this.addRenderableWidget(new BasicTexturedButton(
+                getRenderX() - 20,
+                getRenderY() + 55,
+                Texture.TERRITORY_MAP_MODE.width(),
+                Texture.TERRITORY_MAP_MODE.height(),
+                Texture.TERRITORY_MAP_MODE,
+                (button) -> switchMapMode(true),
+                List.of(Component.translatable("feature.wynntils.customTerritoryManagementScreen.switchToMapDisplay")
+                        .withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD)),
                 false));
 
         // Highlight legend disable button
@@ -373,6 +389,13 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 List.of(Component.literal("[>] ")
                         .withStyle(ChatFormatting.GRAY)
                         .append(Component.translatable("gui.back")))));
+        addMapButton(new MapButton(
+                Texture.TERRITORY_LIST_MODE,
+                (button) -> switchMapMode(false),
+                List.of(Component.literal("[>] ")
+                        .withStyle(ChatFormatting.GREEN)
+                        .append(Component.translatable(
+                                "feature.wynntils.customTerritoryManagementScreen.switchToListDisplay")))));
         addMapButton(new MapButton(
                 Texture.DEFENSE_FILTER_ICON,
                 (button) -> {

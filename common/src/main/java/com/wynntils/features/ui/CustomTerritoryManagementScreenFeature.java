@@ -121,7 +121,7 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
             customScreenOpened = false;
         }
 
-        if (event.getScreen() instanceof TerritoryManagementScreen territoryManagementScreen) {
+        if (event.getScreen() instanceof TerritoryManagementScreen territoryManagementScreen && event.isFirstInit()) {
             territoryManagementScreen.setMapMode(useTerritoryMap.get());
         }
     }
