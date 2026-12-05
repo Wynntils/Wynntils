@@ -11,11 +11,13 @@ import net.minecraft.network.chat.Component;
 
 public final class PathTextureOptionWidget extends IconOptionWidget {
     public PathTextureOptionWidget() {
-        super(
+        this(
                 Component.translatable("screens.wynntils.map.paths.texture"),
-                Component.translatable("screens.wynntils.map.paths.texture.description"),
-                OptionCategory.PATH,
-                MapAttributes::getPathIconId);
+                Component.translatable("screens.wynntils.map.paths.texture.description"));
+    }
+
+    public PathTextureOptionWidget(Component label, Component description) {
+        super(label, description, OptionCategory.PATH, MapAttributes::getPathIconId);
     }
 
     @Override

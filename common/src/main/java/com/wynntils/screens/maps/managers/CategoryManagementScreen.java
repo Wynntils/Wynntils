@@ -29,6 +29,7 @@ import com.wynntils.screens.maps.managers.widgets.categorymanager.options.TextOp
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.TextShadowOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.ToggleOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.VisiblityOptionWidget;
+import com.wynntils.screens.maps.paths.widgets.PathTextureOptionWidget;
 import com.wynntils.services.mapdata.attributes.DefaultMapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
@@ -384,11 +385,9 @@ public final class CategoryManagementScreen extends WynntilsScreen {
                 this,
                 true);
 
-        pathIconOptionWidget = new IconOptionWidget(
+        pathIconOptionWidget = new PathTextureOptionWidget(
                 Component.translatable("screens.wynntils.map.managers.categoryManager.pathIcon"),
-                Component.translatable("screens.wynntils.map.managers.categoryManager.pathIcon.description"),
-                OptionCategory.PATH,
-                MapAttributes::getPathIconId);
+                Component.translatable("screens.wynntils.map.managers.categoryManager.pathIcon.description"));
         pathFillColorOptionWidget = new ColorOptionWidget(
                 Component.translatable("screens.wynntils.map.managers.categoryManager.pathFillColor"),
                 Component.translatable("screens.wynntils.map.managers.categoryManager.pathFillColor.description"),
