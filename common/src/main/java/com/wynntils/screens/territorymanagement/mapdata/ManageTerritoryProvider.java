@@ -6,7 +6,7 @@ package com.wynntils.screens.territorymanagement.mapdata;
 
 import com.wynntils.core.components.Models;
 import com.wynntils.models.items.items.gui.TerritoryItem;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.screens.territorymanagement.TerritoryManagementHolder;
 import com.wynntils.screens.territorymanagement.TerritoryManagementScreen;
 import com.wynntils.services.mapdata.features.type.MapFeature;
@@ -65,10 +65,10 @@ public class ManageTerritoryProvider extends BuiltInProvider {
                 existing.setTerritoryItemSupplier(() -> territoryItem);
                 instance.notifyCallbacks(existing);
             } else {
-                TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfile(name);
-                if (territoryProfile == null) continue;
+                TerritoryInfo apiInfo = Models.Territory.getApiTerritoryInfo(name);
+                if (apiInfo == null) continue;
 
-                FEATURES_BY_NAME.put(name, new ManageTerritoryArea(holder, territoryProfile, () -> territoryItem));
+                FEATURES_BY_NAME.put(name, new ManageTerritoryArea(holder, apiInfo, () -> territoryItem));
             }
         }
 

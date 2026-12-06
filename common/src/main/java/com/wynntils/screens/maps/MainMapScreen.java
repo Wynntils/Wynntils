@@ -443,7 +443,7 @@ public final class MainMapScreen extends AbstractMapScreen {
 
                 // Special case for territories, use the territory name
                 if (mapArea instanceof TerritoryArea territoryArea) {
-                    label = territoryArea.getTerritoryProfile().getName();
+                    label = territoryArea.getTerritoryInfo().getName();
                 }
 
                 Services.UserMarker.addMarkerAtLocation(centroid, label);

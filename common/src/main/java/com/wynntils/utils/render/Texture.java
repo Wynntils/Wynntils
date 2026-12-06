@@ -495,13 +495,15 @@ public enum Texture {
     TRAVEL_BUTTON("seaskipper/travel_button.png", 151, 60),
     // endregion
 
-    // region Territory Management Background
+    // region Territory Management
     TERRITORY_MANAGEMENT_BACKGROUND("territory_management/territory_management_background.png", 256, 136),
     TERRITORY_ITEM("territory_management/territory.png", 16, 16),
     TERRITORY_ITEM_HQ("territory_management/territory_hq.png", 16, 16),
     TERRITORY_ITEM_ALERT("territory_management/territory_alert.png", 16, 16),
     TERRITORY_SIDEBAR("territory_management/territory_sidebar.png", 20, 136),
     TERRITORY_LOADOUT("territory_management/territory_loadout.png", 16, 16),
+    TERRITORY_MAP_MODE("territory_management/map_mode.png", 16, 16),
+    TERRITORY_LIST_MODE("territory_management/list_mode.png", 16, 15),
     // endregion
 
     // region UI Components

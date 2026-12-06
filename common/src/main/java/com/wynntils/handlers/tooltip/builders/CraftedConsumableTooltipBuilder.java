@@ -25,7 +25,9 @@ import com.wynntils.handlers.tooltip.type.TooltipWrappedText;
 import com.wynntils.models.gear.type.ConsumableType;
 import com.wynntils.models.gear.type.GearTier;
 import com.wynntils.models.items.items.game.CraftedConsumableItem;
+import com.wynntils.models.wynnitem.type.ConsumableEffect;
 import com.wynntils.models.wynnitem.type.ItemEmblem;
+import com.wynntils.models.wynnitem.type.NamedItemEffect;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
@@ -222,6 +224,24 @@ public class CraftedConsumableTooltipBuilder extends TooltipBuilder {
         List<TooltipElement> lines = new ArrayList<>();
 
         lines.add(divider(GearTier.CRAFTED));
+
+        int duration = item.getDuration();
+        for (NamedItemEffect effect : item.getNamedEffects()) {
+            if (effect.type() != ConsumableEffect.HEAL) continue;
+
+            int healing = effect.value();
+            String value = StringUtils.toSignedCommaString((double) healing / duration, 2) + "/s";
+
+            lines.add(TooltipLine.leftRight(
+                    Component.literal("Health").withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT),
+                    Component.literal(value)
+                            .withStyle(Style.EMPTY
+                                    .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
+                                    .withColor(CommonColors.WYNNCRAFT_GREEN.asInt()))));
+
+            // If the item has a healing effect it should not have any identifications but just in case we still
+            // add them below
+        }
 
         lines.addAll(IdentificationLineBuilder.buildIdentificationLines(
                 item.getIdentifications(),

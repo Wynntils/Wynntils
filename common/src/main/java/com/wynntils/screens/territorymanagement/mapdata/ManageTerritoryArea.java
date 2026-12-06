@@ -5,7 +5,7 @@
 package com.wynntils.screens.territorymanagement.mapdata;
 
 import com.wynntils.models.items.items.gui.TerritoryItem;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.type.TerritoryConnectionType;
 import com.wynntils.models.territories.type.TerritoryUpgrade;
 import com.wynntils.screens.territorymanagement.TerritoryManagementHolder;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 
 public final class ManageTerritoryArea implements MapArea {
     private final TerritoryManagementHolder holder;
-    private final TerritoryProfile territoryProfile;
+    private final TerritoryInfo territoryInfo;
 
     private final List<Location> polygonArea;
     private final BoundingPolygon boundingPolygon;
@@ -38,19 +38,19 @@ public final class ManageTerritoryArea implements MapArea {
 
     public ManageTerritoryArea(
             TerritoryManagementHolder holder,
-            TerritoryProfile territoryProfile,
+            TerritoryInfo territoryInfo,
             Supplier<TerritoryItem> territoryItemSupplier) {
         this.holder = holder;
-        this.territoryProfile = territoryProfile;
+        this.territoryInfo = territoryInfo;
         this.territoryItemSupplier = territoryItemSupplier;
 
         // Polygon vertices, with the last vertex connecting to the first, in a counterclockwise
         // orientation. Mirrors TerritoryArea: the provided coordinates are not trusted to already
         // be in a specific order, so we must order them ourselves.
-        int startX = Math.max(territoryProfile.getStartX(), territoryProfile.getEndX());
-        int startZ = Math.max(territoryProfile.getStartZ(), territoryProfile.getEndZ());
-        int endX = Math.min(territoryProfile.getStartX(), territoryProfile.getEndX());
-        int endZ = Math.min(territoryProfile.getStartZ(), territoryProfile.getEndZ());
+        int startX = Math.max(territoryInfo.getStartX(), territoryInfo.getEndX());
+        int startZ = Math.max(territoryInfo.getStartZ(), territoryInfo.getEndZ());
+        int endX = Math.min(territoryInfo.getStartX(), territoryInfo.getEndX());
+        int endZ = Math.min(territoryInfo.getStartZ(), territoryInfo.getEndZ());
 
         this.polygonArea = List.of(
                 new Location(startX, 0, startZ),
@@ -75,7 +75,7 @@ public final class ManageTerritoryArea implements MapArea {
 
     @Override
     public String getFeatureId() {
-        return MapDataUtils.sanitizeFeatureId(territoryProfile.getName());
+        return MapDataUtils.sanitizeFeatureId(territoryInfo.getName());
     }
 
     /**
@@ -110,7 +110,7 @@ public final class ManageTerritoryArea implements MapArea {
             public Optional<String> getDescription() {
                 // MapFeatureRenderer draws the description under the label on hover, reproducing
                 // the old "full name on hover" behavior for free.
-                return Optional.of(territoryProfile.getName());
+                return Optional.of(territoryInfo.getName());
             }
 
             @Override
@@ -140,8 +140,8 @@ public final class ManageTerritoryArea implements MapArea {
         return List.of();
     }
 
-    public TerritoryProfile getTerritoryProfile() {
-        return territoryProfile;
+    public TerritoryInfo getTerritoryInfo() {
+        return territoryInfo;
     }
 
     public List<CustomColor> getInfoColors() {

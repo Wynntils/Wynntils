@@ -45,6 +45,7 @@ import com.wynntils.core.persisted.upfixers.config.SacredSurgeToHolyPowerUpfixer
 import com.wynntils.core.persisted.upfixers.config.ShowAdditonalTextAboveToShowAdditionalTextAboveUpfixer;
 import com.wynntils.core.persisted.upfixers.config.SkillPointLoadoutsToBuildLoadoutsUpfixer;
 import com.wynntils.core.persisted.upfixers.config.TelemetryFeatureToWynntilsTelemetryFeatureUpfixer;
+import com.wynntils.core.persisted.upfixers.config.TerritoryLookupApiInfoToTerritorySourceUpfixer;
 import com.wynntils.core.persisted.upfixers.config.TowerAuraVignetteAndOverlayMovedToCommonFeature;
 import com.wynntils.core.persisted.upfixers.config.TowerAuraVignetteNameUpfixer;
 import com.wynntils.core.persisted.upfixers.config.TradeMarketAutoOpenChatToTradeMarketQuickSearchUpfixer;
@@ -115,6 +116,7 @@ public class UpfixerManager extends Manager {
         registerConfigUpfixer(new AbilityCooldownRedirectToFeatureUpfixer());
         registerConfigUpfixer(new ItemStatInfoRollStyleUpfixer());
         registerConfigUpfixer(new MountEnergyToMountTraitsOverlayUpfixer());
+        registerConfigUpfixer(new TerritoryLookupApiInfoToTerritorySourceUpfixer());
         registerConfigUpfixer(new WorldMarkersRenameUpfixer());
         registerConfigUpfixer(new WorldMarkersWaypointConfigsRenameUpfixer());
         registerConfigUpfixer(new WorldMarkersFeatureRenamesUpfixer());

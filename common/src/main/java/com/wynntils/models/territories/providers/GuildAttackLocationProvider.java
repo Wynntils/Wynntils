@@ -6,7 +6,7 @@ package com.wynntils.models.territories.providers;
 
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryAttackTimer;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.services.mapdata.attributes.MapMarkerOptionsBuilder;
 import com.wynntils.services.mapdata.attributes.impl.AbstractMapLocationAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapLocationAttributes;
@@ -33,7 +33,7 @@ public class GuildAttackLocationProvider extends BuiltInProvider {
         Map<String, TerritoryAttackTimer> attackedTerritories = Models.GuildAttackTimer.getUpcomingTimers()
                 .collect(Collectors.toMap(TerritoryAttackTimer::territoryName, timer -> timer));
 
-        return Models.Territory.getTerritoryProfiles().stream()
+        return Models.Territory.getApiTerritoryInfos().stream()
                 .map(profile -> {
                     TerritoryAttackTimer attackTimer = attackedTerritories.get(profile.getName());
                     return Pair.of(profile, attackTimer);
@@ -53,16 +53,16 @@ public class GuildAttackLocationProvider extends BuiltInProvider {
     }
 
     public static class TerritoryAttackLocation extends MapLocationImpl {
-        private final TerritoryProfile territoryProfile;
+        private final TerritoryInfo territoryInfo;
         private final TerritoryAttackTimer attackTimer;
 
-        public TerritoryAttackLocation(TerritoryProfile territoryProfile, TerritoryAttackTimer attackTimer) {
+        public TerritoryAttackLocation(TerritoryInfo territoryInfo, TerritoryAttackTimer attackTimer) {
             super(
-                    MapDataUtils.sanitizeFeatureId("territory-attack-" + territoryProfile.getName()),
+                    MapDataUtils.sanitizeFeatureId("territory-attack-" + territoryInfo.getName()),
                     "wynntils:territory:attack",
                     null,
-                    territoryProfile.getCenterLocation().asLocation());
-            this.territoryProfile = territoryProfile;
+                    territoryInfo.getCenterLocation().asLocation());
+            this.territoryInfo = territoryInfo;
             this.attackTimer = attackTimer;
         }
 
@@ -102,7 +102,7 @@ public class GuildAttackLocationProvider extends BuiltInProvider {
                             .map(TerritoryAttackTimer::territoryName)
                             .orElse(null);
                     return Optional.of(
-                            territoryProfile.getName().equals(minAttackTimerTerritory)
+                            territoryInfo.getName().equals(minAttackTimerTerritory)
                                     ? MapIconsProvider.getIconIdFromTexture(Texture.STAR)
                                     : MapIconsProvider.getIconIdFromTexture(Texture.WALL));
                 }

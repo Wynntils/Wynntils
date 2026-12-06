@@ -5,6 +5,7 @@
 package com.wynntils.models.territories.providers;
 
 import com.wynntils.core.components.Models;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.event.TerritoriesUpdatedEvent;
 import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
 import com.wynntils.services.mapdata.features.type.MapFeature;
@@ -15,7 +16,9 @@ import java.util.stream.Stream;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public class TerritoryProvider extends BuiltInProvider {
-    private static final List<MapFeature> PROVIDED_FEATURES = new ArrayList<>();
+    private final List<MapFeature> apiTerritories = new ArrayList<>();
+    private final List<MapFeature> advancementTerritories = new ArrayList<>();
+    private boolean usingAdvancements;
 
     @SubscribeEvent
     public void onTerritoryApiUpdate(TerritoriesUpdatedEvent.Api event) {
@@ -28,20 +31,33 @@ public class TerritoryProvider extends BuiltInProvider {
     }
 
     private void updateTerritories() {
-        PROVIDED_FEATURES.forEach(this::notifyCallbacks);
-        PROVIDED_FEATURES.clear();
-        Models.Territory.getTerritoryProfiles().stream()
-                .map(profile -> new TerritoryArea(profile, Models.Territory.getTerritoryInfo(profile.getName())))
-                .forEach(TerritoryProvider::registerFeature);
-    }
+        apiTerritories.forEach(this::notifyCallbacks);
+        advancementTerritories.forEach(this::notifyCallbacks);
+        apiTerritories.clear();
+        advancementTerritories.clear();
 
-    private static void registerFeature(MapFeature territory) {
-        PROVIDED_FEATURES.add(territory);
+        for (TerritoryInfo apiInfo : Models.Territory.getApiTerritoryInfos()) {
+            if (apiInfo.hasDetails()) {
+                apiTerritories.add(new TerritoryArea(apiInfo.getLocation(), apiInfo));
+            }
+
+            TerritoryInfo advancementInfo = Models.Territory.getAdvancementTerritoryInfo(apiInfo.getName());
+            if (advancementInfo != null) {
+                advancementTerritories.add(new TerritoryArea(apiInfo.getLocation(), advancementInfo));
+            }
+        }
     }
 
     @Override
     public Stream<MapFeature> getFeatures() {
-        return PROVIDED_FEATURES.stream();
+        boolean useAdvancements = Models.Territory.useAdvancementTerritories(!advancementTerritories.isEmpty());
+        if (useAdvancements != usingAdvancements) {
+            // Drop resolved attributes for the old source before it becomes inactive.
+            (usingAdvancements ? advancementTerritories : apiTerritories).forEach(this::notifyCallbacks);
+            usingAdvancements = useAdvancements;
+        }
+
+        return (useAdvancements ? advancementTerritories : apiTerritories).stream();
     }
 
     @Override

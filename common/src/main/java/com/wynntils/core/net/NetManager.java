@@ -76,14 +76,18 @@ public final class NetManager extends Manager {
      * @return The download object
      */
     public Download download(UrlId urlId) {
+        return download(urlId, Map.of());
+    }
+
+    /**
+     * Download a file from the given URL with arguments and save it to the cache directory.
+     * @param urlId The url id to download from
+     * @param arguments The values for the URL placeholders
+     * @return The download object
+     */
+    public Download download(UrlId urlId, Map<String, String> arguments) {
         UrlManager.UrlInfo urlInfo = Managers.Url.getUrlInfo(urlId);
-        URI uri;
-        if (urlInfo.path().isPresent()) {
-            uri = URI.create(
-                    Managers.Url.getDownloadSourceUrl() + urlInfo.path().get());
-        } else {
-            uri = URI.create(urlInfo.url());
-        }
+        URI uri = URI.create(Managers.Url.buildUrl(urlInfo, arguments));
         String localFileName = urlId.getId();
         File localFile = new File(CACHE_DIR, localFileName);
 

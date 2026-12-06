@@ -16,7 +16,6 @@ import com.wynntils.handlers.scoreboard.ScoreboardPart;
 import com.wynntils.handlers.scoreboard.ScoreboardSegment;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.territories.event.GuildWarQueuedEvent;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.models.territories.providers.GuildAttackLocationProvider;
 import com.wynntils.models.territories.type.GuildResourceValues;
 import com.wynntils.utils.mc.McUtils;
@@ -198,8 +197,8 @@ public final class GuildAttackTimerModel extends Model {
 
                 // Only use the scoreboard timer if we didn't find a chat timer
                 // (eg. we joined the server after the war was announced)
-                TerritoryProfile territoryProfile =
-                        Models.Territory.getTerritoryProfileFromShortName(shortTerritoryName, usedTerritories);
+                TerritoryInfo territoryProfile =
+                        Models.Territory.getApiTerritoryInfoFromShortName(shortTerritoryName, usedTerritories);
 
                 if (territoryProfile == null) {
                     if (usedTerritories.stream().noneMatch(ex -> ex.equals(shortTerritoryName))) {

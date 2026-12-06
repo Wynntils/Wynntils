@@ -19,7 +19,6 @@ import com.wynntils.handlers.wrappedscreen.type.WrappedScreenInfo;
 import com.wynntils.models.emeralds.type.EmeraldUnits;
 import com.wynntils.models.items.items.gui.TerritoryItem;
 import com.wynntils.models.territories.TerritoryInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.TerritoryUpgrade;
 import com.wynntils.screens.base.TooltipProvider;
@@ -138,6 +137,17 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         return mapMode;
     }
 
+    private void switchMapMode(boolean mapMode) {
+        setMapMode(mapMode);
+        Managers.Feature.getFeatureInstance(CustomTerritoryManagementScreenFeature.class)
+                .rememberMapMode(mapMode);
+
+        renderAreaWidgets.clear();
+        setFocusedTextInput(null);
+
+        rebuildWidgets();
+    }
+
     public void setMapPosition(float centerX, float centerZ, float zoomLevel) {
         this.setZoomLevel(zoomLevel);
         this.updateMapCenter(centerX, centerZ);
@@ -159,7 +169,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         this.addRenderableOnly(new GuildOverallProductionWidget(
-                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : getRenderX() - 190,
+                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : Math.max(getRenderX() - 216, -8),
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 35 : getRenderY() + 10,
                 200,
                 150,
@@ -247,6 +257,18 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         Component.translatable(
                                         "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper2")
                                 .withStyle(ChatFormatting.GRAY)),
+                false));
+
+        // Switch to map mode button
+        this.addRenderableWidget(new BasicTexturedButton(
+                getRenderX() - 20,
+                getRenderY() + 55,
+                Texture.TERRITORY_MAP_MODE.width(),
+                Texture.TERRITORY_MAP_MODE.height(),
+                Texture.TERRITORY_MAP_MODE,
+                (button) -> switchMapMode(true),
+                List.of(Component.translatable("feature.wynntils.customTerritoryManagementScreen.switchToMapDisplay")
+                        .withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD)),
                 false));
 
         // Highlight legend disable button
@@ -377,6 +399,13 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 List.of(Component.literal("[>] ")
                         .withStyle(ChatFormatting.GRAY)
                         .append(Component.translatable("gui.back")))));
+        addMapButton(new MapButton(
+                Texture.TERRITORY_LIST_MODE,
+                (button) -> switchMapMode(false),
+                List.of(Component.literal("[>] ")
+                        .withStyle(ChatFormatting.GREEN)
+                        .append(Component.translatable(
+                                "feature.wynntils.customTerritoryManagementScreen.switchToListDisplay")))));
         addMapButton(new MapButton(
                 Texture.DEFENSE_FILTER_ICON,
                 (button) -> {
@@ -564,15 +593,15 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         Map<String, ManageTerritoryArea> territoryAreasByName = territoryAreas.stream()
                 .collect(Collectors.toMap(
-                        area -> area.getTerritoryProfile().getName(), area -> area, (first, second) -> first));
+                        area -> area.getTerritoryInfo().getName(), area -> area, (first, second) -> first));
 
         // Accumulate every trading-route line into a single batch, submitted once below, instead of
         // one GuiElementRenderState submission per route
         List<ColoredLineBatchRenderState.Segment> segments = new ArrayList<>();
 
         for (ManageTerritoryArea territoryArea : territoryAreas) {
-            TerritoryInfo territoryInfo = Models.Territory.getTerritoryInfo(
-                    territoryArea.getTerritoryProfile().getName());
+            TerritoryInfo territoryInfo = Models.Territory.getTerritoryInfoForManagement(
+                    territoryArea.getTerritoryInfo().getName());
             if (territoryInfo == null) continue;
 
             for (String tradingRoute : territoryInfo.getTradingRoutes()) {
@@ -618,7 +647,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         for (ManageTerritoryArea territoryArea : territoryAreas) {
             TerritoryItem territoryItem = territoryArea.getTerritoryItem();
-            TerritoryProfile territoryProfile = territoryArea.getTerritoryProfile();
+            TerritoryInfo territoryProfile = territoryArea.getTerritoryInfo();
 
             final int width = Math.abs(territoryProfile.getEndX() - territoryProfile.getStartX());
             final int height = Math.abs(territoryProfile.getEndZ() - territoryProfile.getStartZ());
@@ -929,6 +958,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     }
 
     @Override
+    protected boolean isMouseOverZoomHandle(double mouseX, double mouseY) {
+        return this.mapMode && super.isMouseOverZoomHandle(mouseX, mouseY);
+    }
+
+    @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         draggingScroll = false;
         return super.mouseReleased(event);
@@ -1093,17 +1127,19 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                                 + item.getDefenseDifficulty().getAsString()));
         tooltipLines.add(defences.getComponent());
 
-        TerritoryProfile territoryProfile = territoryArea.getTerritoryProfile();
-        TerritoryInfo territoryInfo = Models.Territory.getTerritoryInfo(item.getName());
+        TerritoryInfo apiInfo = Models.Territory.getApiTerritoryInfo(item.getName());
+        TerritoryInfo territoryInfo = Models.Territory.getTerritoryInfoForManagement(item.getName());
 
-        String timeHeldString =
-                territoryInfo != null && territoryProfile.getGuild().equals(territoryInfo.getGuildName())
-                        ? territoryProfile.getTimeAcquiredColor() + territoryProfile.getReadableRelativeTimeAcquired()
-                        : "-";
+        String timeHeldString = apiInfo != null
+                        && apiInfo.getAcquired() != null
+                        && territoryInfo != null
+                        && apiInfo.getGuild().equals(territoryInfo.getGuild())
+                ? apiInfo.getTimeAcquiredColor() + apiInfo.getReadableRelativeTimeAcquired()
+                : "-";
         tooltipLines.add(StyledText.fromString(ChatFormatting.GRAY + "Time Held: " + timeHeldString)
                 .getComponent());
 
-        if (territoryInfo != null && item.getTreasuryBonus() > 0) {
+        if (territoryInfo != null && territoryInfo.getTreasury() != null && item.getTreasuryBonus() > 0) {
             tooltipLines.add(Component.literal(""));
 
             StyledText treasury = StyledText.fromString(ChatFormatting.LIGHT_PURPLE
@@ -1208,8 +1244,8 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 .filter((item) -> item.b().isHeadquarters())
                 .findFirst();
         if (hqItem.isPresent()) {
-            TerritoryProfile territoryProfile =
-                    Models.Territory.getTerritoryProfile(hqItem.get().b().getName());
+            TerritoryInfo territoryProfile =
+                    Models.Territory.getApiTerritoryInfo(hqItem.get().b().getName());
             // The API territory list may not have loaded yet, or may not know this territory
             if (territoryProfile == null) return;
 

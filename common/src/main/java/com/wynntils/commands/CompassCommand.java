@@ -12,7 +12,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.consumers.commands.Command;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.services.mapdata.features.builtin.ServiceLocation;
 import com.wynntils.services.mapdata.features.type.MapLocation;
 import com.wynntils.utils.StringUtils;
@@ -257,7 +257,7 @@ public class CompassCommand extends Command {
     public int territory(CommandContext<CommandSourceStack> context) {
         String territoryArg = context.getArgument("territory", String.class);
 
-        TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfile(territoryArg);
+        TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfo(territoryArg);
 
         if (territoryProfile == null) {
             context.getSource()
