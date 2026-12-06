@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2025.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.commands;
@@ -15,7 +15,7 @@ import com.wynntils.core.components.Services;
 import com.wynntils.core.consumers.commands.Command;
 import com.wynntils.features.map.WorldWaypointDistanceFeature;
 import com.wynntils.models.marker.type.MarkerInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.services.map.pois.Poi;
 import com.wynntils.services.map.pois.ServicePoi;
 import com.wynntils.services.map.type.ServiceKind;
@@ -265,7 +265,7 @@ public class CompassCommand extends Command {
     public int territory(CommandContext<CommandSourceStack> context) {
         String territoryArg = context.getArgument("territory", String.class);
 
-        TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfile(territoryArg);
+        TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfo(territoryArg);
 
         if (territoryProfile == null) {
             context.getSource()

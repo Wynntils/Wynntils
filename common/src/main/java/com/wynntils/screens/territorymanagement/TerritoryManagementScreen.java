@@ -18,7 +18,6 @@ import com.wynntils.handlers.wrappedscreen.WrappedScreen;
 import com.wynntils.handlers.wrappedscreen.type.WrappedScreenInfo;
 import com.wynntils.models.items.items.gui.TerritoryItem;
 import com.wynntils.models.territories.TerritoryInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.TerritoryUpgrade;
 import com.wynntils.screens.base.TooltipProvider;
@@ -884,13 +883,12 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
             territoryPois.clear();
             for (Pair<ItemStack, TerritoryItem> entry : territoryItems) {
                 TerritoryItem item = entry.value();
-                TerritoryPoi advancementPoi = Models.Territory.getTerritoryPoiFromAdvancement(item.getName());
-                territoryPois.add(new ManageTerritoryPoi(
-                        holder,
-                        advancementPoi.getTerritoryInfo(),
-                        advancementPoi.getTerritoryProfile(),
-                        entry.key(),
-                        () -> item));
+                TerritoryInfo apiInfo = Models.Territory.getApiTerritoryInfo(item.getName());
+                TerritoryInfo territoryInfo = Models.Territory.getTerritoryInfoForManagement(item.getName());
+                if (apiInfo == null || territoryInfo == null) continue;
+
+                territoryPois.add(
+                        new ManageTerritoryPoi(holder, apiInfo.getLocation(), territoryInfo, entry.key(), () -> item));
             }
         }
     }
@@ -1007,10 +1005,12 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                                 + item.getDefenseDifficulty().getAsString()));
         tooltipLines.add(defences.getComponent());
 
-        TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfile(item.getName());
+        TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfo(item.getName());
         TerritoryInfo territoryInfo = territoryPoi.getTerritoryInfo();
 
-        String timeHeldString = territoryProfile.getGuild().equals(territoryInfo.getGuildName())
+        String timeHeldString = territoryProfile != null
+                        && territoryProfile.getAcquired() != null
+                        && territoryProfile.getGuild().equals(territoryInfo.getGuild())
                 ? territoryProfile.getTimeAcquiredColor() + territoryProfile.getReadableRelativeTimeAcquired()
                 : "-";
         tooltipLines.add(StyledText.fromString(ChatFormatting.GRAY + "Time Held: " + timeHeldString)
@@ -1121,7 +1121,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 .filter((item) -> item.b().isHeadquarters())
                 .findFirst();
         if (hqItem.isPresent()) {
-            PoiLocation location = Models.Territory.getTerritoryProfile(
+            PoiLocation location = Models.Territory.getApiTerritoryInfo(
                             hqItem.get().b().getName())
                     .getCenterLocation();
             updateMapCenter(location.getX(), location.getZ());

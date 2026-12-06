@@ -76,7 +76,7 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
                         .build(),
                 List.of(
                         ConfigDependency.functionality(Models.Guild.queryGuildDiplomacyMenu),
-                        ConfigDependency.functionality(Models.Territory.lookupApiInfo)));
+                        ConfigDependency.functionality(Models.Territory.territorySource)));
     }
 
     @SubscribeEvent

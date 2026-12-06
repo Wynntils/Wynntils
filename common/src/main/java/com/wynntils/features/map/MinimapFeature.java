@@ -45,7 +45,7 @@ public class MinimapFeature extends Feature {
                         .enabledFor(ConfigProfile.DEFAULT, ConfigProfile.NEW_PLAYER, ConfigProfile.LITE)
                         .build(),
                 List.of(
-                        ConfigDependency.functionality(Models.Territory.lookupApiInfo),
+                        ConfigDependency.functionality(Models.Territory.territorySource),
                         ConfigDependency.functionality(Services.Hades.connectToHades)));
     }
 }
