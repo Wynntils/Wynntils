@@ -129,6 +129,22 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         this.mapMode = mapMode;
     }
 
+    @Override
+    protected boolean shouldRenderMapControls() {
+        return mapMode;
+    }
+
+    private void switchMapMode(boolean mapMode) {
+        setMapMode(mapMode);
+        Managers.Feature.getFeatureInstance(CustomTerritoryManagementScreenFeature.class)
+                .rememberMapMode(mapMode);
+
+        renderAreaWidgets.clear();
+        setFocusedTextInput(null);
+
+        rebuildWidgets();
+    }
+
     public void setMapPosition(float centerX, float centerZ, float zoomLevel) {
         this.setZoomLevel(zoomLevel);
         this.updateMapCenter(centerX, centerZ);
@@ -150,7 +166,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         this.addRenderableOnly(new GuildOverallProductionWidget(
-                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : getRenderX() - 190,
+                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : Math.max(getRenderX() - 216, -8),
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 35 : getRenderY() + 10,
                 200,
                 150,
@@ -238,6 +254,18 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         Component.translatable(
                                         "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper2")
                                 .withStyle(ChatFormatting.GRAY)),
+                false));
+
+        // Switch to map mode button
+        this.addRenderableWidget(new BasicTexturedButton(
+                getRenderX() - 20,
+                getRenderY() + 55,
+                Texture.TERRITORY_MAP_MODE.width(),
+                Texture.TERRITORY_MAP_MODE.height(),
+                Texture.TERRITORY_MAP_MODE,
+                (button) -> switchMapMode(true),
+                List.of(Component.translatable("feature.wynntils.customTerritoryManagementScreen.switchToMapDisplay")
+                        .withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD)),
                 false));
 
         // Highlight legend disable button
@@ -368,6 +396,13 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 List.of(Component.literal("[>] ")
                         .withStyle(ChatFormatting.GRAY)
                         .append(Component.translatable("gui.back")))));
+        addMapButton(new MapButton(
+                Texture.TERRITORY_LIST_MODE,
+                (button) -> switchMapMode(false),
+                List.of(Component.literal("[>] ")
+                        .withStyle(ChatFormatting.GREEN)
+                        .append(Component.translatable(
+                                "feature.wynntils.customTerritoryManagementScreen.switchToListDisplay")))));
         addMapButton(new MapButton(
                 Texture.DEFENSE_FILTER_ICON,
                 (button) -> {
@@ -775,6 +810,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         return super.doMouseClicked(event, isDoubleClick);
+    }
+
+    @Override
+    protected boolean isMouseOverZoomHandle(double mouseX, double mouseY) {
+        return this.mapMode && super.isMouseOverZoomHandle(mouseX, mouseY);
     }
 
     @Override
