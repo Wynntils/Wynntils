@@ -61,7 +61,7 @@ public class HadesClientHandler implements IHadesClientAdapter {
 
     @Override
     public void onDisconnect() {
-        WynntilsMod.postEvent(new HadesEvent.Disconnected());
+        McUtils.mc().execute(() -> WynntilsMod.postEvent(new HadesEvent.Disconnected()));
 
         if (Managers.Connection.onServer()) {
             McUtils.sendErrorToClient("Disconnected from the remote player server.");
@@ -82,7 +82,7 @@ public class HadesClientHandler implements IHadesClientAdapter {
                 userComponent = Component.literal("Successfully connected to the remote player server.")
                         .withStyle(ChatFormatting.GREEN);
 
-                WynntilsMod.postEvent(new HadesEvent.Authenticated());
+                McUtils.mc().execute(() -> WynntilsMod.postEvent(new HadesEvent.Authenticated()));
             }
             case INVALID_TOKEN -> {
                 WynntilsMod.error(
