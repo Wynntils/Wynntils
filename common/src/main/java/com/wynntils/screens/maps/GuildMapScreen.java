@@ -44,6 +44,7 @@ import com.wynntils.utils.type.BoundingPolygon;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -73,6 +74,10 @@ public final class GuildMapScreen extends AbstractMapScreen {
     private static final TerritoryAreaResourceGenerationColorsOverrideProvider
             TERRITORY_RESOURCE_GENERATION_OVERRIDE_PROVIDER =
                     new TerritoryAreaResourceGenerationColorsOverrideProvider();
+
+    private static final String TERRITORY_NAME_OVERRIDE_PROVIDER_ID = "override:territory_name";
+    private static final TerritoryAreaNameOverrideProvider TERRITORY_NAME_OVERRIDE_PROVIDER =
+            new TerritoryAreaNameOverrideProvider();
 
     private boolean resourceMode = false;
     private boolean territoryNameMode = false;
@@ -138,25 +143,22 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         addMapButton(new MapButton(
                 Texture.SIGN_ICON,
-                (b) -> territoryNameMode = !territoryNameMode,
+                (b) -> {
+                    territoryNameMode = !territoryNameMode;
+
+                    if (territoryNameMode) {
+                        Services.MapData.registerOverrideProvider(
+                                TERRITORY_NAME_OVERRIDE_PROVIDER_ID, TERRITORY_NAME_OVERRIDE_PROVIDER);
+                    } else {
+                        Services.MapData.unregisterOverrideProvider(TERRITORY_NAME_OVERRIDE_PROVIDER_ID);
+                    }
+                },
                 List.of(
                         Component.literal("[>] ")
                                 .withStyle(ChatFormatting.GOLD)
                                 .append(Component.translatable("screens.wynntils.guildMap.toggleTerritoryNames.name")),
                         Component.translatable("screens.wynntils.guildMap.toggleTerritoryNames.description")
                                 .withStyle(ChatFormatting.GRAY))));
-
-        // TODO: Reimplement
-        //        addMapButton(new MapButton(
-        //                Texture.SIGN_ICON,
-        //                (b) -> territoryNameMode = !territoryNameMode,
-        //                List.of(
-        //                        Component.literal("[>] ")
-        //                                .withStyle(ChatFormatting.GOLD)
-        //
-        // .append(Component.translatable("screens.wynntils.guildMap.toggleTerritoryNames.name")),
-        //                        Component.translatable("screens.wynntils.guildMap.toggleTerritoryNames.description")
-        //                                .withStyle(ChatFormatting.GRAY))));
 
         territoryDefenseFilterButton = new MapButton(
                 Texture.DEFENSE_FILTER_ICON,
@@ -875,6 +877,35 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         private static List<CustomColor> getResourceColors(TerritoryArea territoryArea) {
             return territoryArea.getTerritoryInfo().getResourceColors();
+        }
+    }
+
+    private static final class TerritoryAreaNameOverrideProvider extends AbstractMapDataOverrideProvider {
+        @Override
+        public MapAttributes getOverrideAttributes(MapFeature mapFeature) {
+            if (!(mapFeature instanceof TerritoryArea territoryArea)) return new AbstractMapAreaAttributes() {};
+
+            return new AbstractMapAreaAttributes() {
+                @Override
+                public Optional<String> getLabel() {
+                    if (territoryArea.getTerritoryInfo().isHeadquarters()) return Optional.of("");
+
+                    return Optional.of(Arrays.stream(
+                                    territoryArea.getTerritoryInfo().getName().split(" "))
+                            .map(s -> s.substring(0, 1))
+                            .collect(Collectors.joining()));
+                }
+            };
+        }
+
+        @Override
+        public Stream<String> getOverridenFeatureIds() {
+            return Stream.empty();
+        }
+
+        @Override
+        public Stream<String> getOverridenCategoryIds() {
+            return Stream.of("wynntils:territory", "wynntils:territory:headquarters");
         }
     }
 }
