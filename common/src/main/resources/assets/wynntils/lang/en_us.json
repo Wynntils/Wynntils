@@ -1037,6 +1037,8 @@
   "feature.wynntils.itemLock.name": "Item Lock",
   "feature.wynntils.itemLock.preventClicksInCutscene.description": "Should clicks be blocked in cutscenes?",
   "feature.wynntils.itemLock.preventClicksInCutscene.name": "Block Clicks in Cutscenes",
+  "feature.wynntils.itemLock.preventOffhandSlotClicks.description": "Should offhand slot clicks be blocked?",
+  "feature.wynntils.itemLock.preventOffhandSlotClicks.name": "Block Offhand Slot",
   "feature.wynntils.itemScreenshot.copy.error": "Error while copying screenshot to clipboard",
   "feature.wynntils.itemScreenshot.copy.message": "Copied screenshot to clipboard",
   "feature.wynntils.itemScreenshot.copy.osWarning": "Item screenshot cannot be copied to clipboard on macOS or on Linux when using Wayland.",
