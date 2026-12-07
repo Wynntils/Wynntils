@@ -19,7 +19,16 @@ public class LootrunMissionDetails {
         this.missions = new ArrayList<>(missions);
     }
 
-    public void addMission(MissionType newMission) {
-        missions.add(newMission);
+    public void addMission(MissionType mission) {
+        missions.add(mission);
+    }
+
+    public boolean addMissionIfAbsent(MissionType mission) {
+        if (missions.contains(mission)) return false;
+        return missions.add(mission);
+    }
+
+    public boolean removeMission(MissionType mission) {
+        return missions.remove(mission);
     }
 }

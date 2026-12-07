@@ -44,7 +44,8 @@ public enum MissionType {
     HIGH_ROLLER("High Roller", ChatFormatting.WHITE, 0, 1),
     REDEMPTION("Redemption", ChatFormatting.WHITE, 1, 0),
     SACRIFICIAL_RITUAL("Sacrificial Ritual", ChatFormatting.WHITE),
-    COMPLETE_CHAOS("Complete Chaos", ChatFormatting.WHITE);
+    COMPLETE_CHAOS("Complete Chaos", ChatFormatting.WHITE),
+    BALANCING_ACT("Balancing Act", ChatFormatting.DARK_PURPLE);
 
     private final String name;
     private final ChatFormatting color;
@@ -86,6 +87,9 @@ public enum MissionType {
     }
 
     public static MissionType fromName(String name) {
+        if ("奥菲翁的恩惠".equals(name) || "Orphion 的恩典".equals(name)) return ORPHIONS_GRACE;
+        if (name != null) name = name.replace('’', '\'');
+
         for (MissionType type : values()) {
             if (type == UNKNOWN || type == FAILED) continue;
             if (type.getName().equalsIgnoreCase(name)) {

@@ -8,7 +8,6 @@ import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.storage.Storage;
-import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
 import com.wynntils.handlers.chat.type.RecipientType;
 import com.wynntils.models.character.event.CharacterUpdateEvent;
@@ -24,27 +23,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class MissionModel extends Model {
-    private static final Pattern MISSION_COMPLETED_PATTERN =
-            Pattern.compile("(?:[^\u0000-\u007F]+)?§b§lMission Completed");
-
-    // Some missions don't have a mission completed message, so we also look for "active" missions
-    // (missions that apply effects on challenge completion)
-    private static final Pattern COMPLETED_MISSION_PATTERN = Pattern.compile("(?:[^\\u0000-\\u007F]+)?§.(?<mission>"
-            + MissionType.missionTypes().stream().map(MissionType::getName).collect(Collectors.joining("|")) + ")");
-    private static final Pattern ACTIVE_MISSION_PATTERN = Pattern.compile("[À\\s]*?§b§l(?<mission>"
-            + MissionType.missionTypes().stream().map(MissionType::getName).collect(Collectors.joining("|")) + ")");
+    private final MissionMessageParser missionMessages = new MissionMessageParser();
 
     private String currentMission = "";
     private List<String> currentMissionObjective = new ArrayList<>();
     private List<CappedValue> currentMissionProgress = new ArrayList<>();
-
-    private boolean expectMissionComplete = false;
 
     @Persisted
     private final Storage<Map<String, LootrunMissionDetails>> lootrunMissionDetailsStorage =
@@ -56,6 +42,7 @@ public final class MissionModel extends Model {
 
     @SubscribeEvent
     public void onCharacterChange(CharacterUpdateEvent event) {
+        missionMessages.reset();
         String id = Models.Character.getId();
 
         lootrunMissionDetailsStorage.get().putIfAbsent(id, new LootrunMissionDetails());
@@ -64,6 +51,7 @@ public final class MissionModel extends Model {
 
     @SubscribeEvent
     public void onLootrunStarted(LootrunStartedEvent event) {
+        missionMessages.reset();
         // Ensure we start with fresh details
         lootrunMissionDetailsStorage.get().put(Models.Character.getId(), new LootrunMissionDetails());
         lootrunMissionDetailsStorage.touched();
@@ -72,28 +60,14 @@ public final class MissionModel extends Model {
     @SubscribeEvent
     public void onChatMessage(ChatMessageEvent.Match event) {
         if (event.getRecipientType() != RecipientType.INFO) return;
-        StyledText styledText = event.getMessage();
-
-        Matcher matcher = MISSION_COMPLETED_PATTERN.matcher(styledText.getString());
-        if (matcher.matches()) {
-            expectMissionComplete = true;
-            return;
-        }
-
-        if (expectMissionComplete) {
-            matcher = COMPLETED_MISSION_PATTERN.matcher(styledText.getString());
-            if (matcher.matches()) {
-                MissionType mission = MissionType.fromName(matcher.group("mission"));
-                addMission(mission);
-                return;
+        var message = event.getMessage();
+        missionMessages.parseMessage(message.getStringWithoutFormatting(), message.getString(), update -> {
+            if (update.action() == MissionMessageParser.Action.REMOVE) {
+                removeMission(update.mission());
+            } else {
+                addMission(update.mission());
             }
-        }
-
-        matcher = ACTIVE_MISSION_PATTERN.matcher(styledText.getString());
-        if (matcher.find()) {
-            MissionType mission = MissionType.fromName(matcher.group("mission"));
-            addMission(mission);
-        }
+        });
     }
 
     @SubscribeEvent
@@ -112,15 +86,20 @@ public final class MissionModel extends Model {
         }
     }
 
+    private void removeMission(MissionType mission) {
+        if (getCurrentLootrunMissionDetails().removeMission(mission)) {
+            lootrunMissionDetailsStorage.touched();
+        }
+    }
+
     private void resetMissions() {
+        missionMessages.reset();
         getCurrentLootrunMissionDetails().setMissions(new ArrayList<>());
         lootrunMissionDetailsStorage.touched();
     }
 
     private void addMission(MissionType mission) {
-        if (!getCurrentLootrunMissionDetails().getMissions().contains(mission)) {
-            getCurrentLootrunMissionDetails().addMission(mission);
-        }
+        if (!getCurrentLootrunMissionDetails().addMissionIfAbsent(mission)) return;
 
         int rerolls = mission.getRerolls();
         if (rerolls > 0) {
@@ -133,7 +112,6 @@ public final class MissionModel extends Model {
         }
 
         lootrunMissionDetailsStorage.touched();
-        expectMissionComplete = false;
     }
 
     public void setCurrentMission(String currentMission) {
