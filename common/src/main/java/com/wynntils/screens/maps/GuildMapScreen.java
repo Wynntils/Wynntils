@@ -295,6 +295,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
     public void removed() {
         Services.MapData.unregisterOverrideProvider(TERRITORY_AREA_HQ_LABEL_REMOVER_OVERRIDE_PROVIDER_ID);
         Services.MapData.unregisterOverrideProvider(TERRITORY_RESOURCE_GENERATION_OVERRIDE_PROVIDER_ID);
+        Services.MapData.unregisterOverrideProvider(TERRITORY_NAME_OVERRIDE_PROVIDER_ID);
     }
 
     @Override
