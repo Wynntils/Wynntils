@@ -906,7 +906,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         @Override
         public Stream<String> getOverridenCategoryIds() {
-            return Stream.of("wynntils:territory", "wynntils:territory:headquarters");
+            return Stream.of("wynntils:territory");
         }
     }
 }
