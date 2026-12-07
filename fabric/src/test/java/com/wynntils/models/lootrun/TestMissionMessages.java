@@ -144,6 +144,40 @@ class TestMissionMessages {
     }
 
     @Test
+    void keepsTheCompletionHeaderUntilTheNameAfterTheMissionCount() {
+        String space = "\uDB00\uDC62";
+        var updates = new ArrayList<MissionMessageParser.Update>();
+        parser.parseMessage(space + "Mission Completed", space + "§b§lMission Completed", updates::add);
+        parser.parseMessage(
+                space + "You have finished 1 Mission!", space + "§7You have finished 1 Mission!", updates::add);
+        parser.parseMessage("", "", updates::add);
+        assertTrue(updates.isEmpty());
+        parser.parseMessage(space + "Inner Peace", space + "§eInner Peace", updates::add);
+        parser.parseMessage(space + "Curses are now 33% less", space + "§7Curses are now 33% less", updates::add);
+        assertEquals(
+                List.of(new MissionMessageParser.Update(MissionMessageParser.Action.COMPLETE, MissionType.INNER_PEACE)),
+                updates);
+    }
+
+    @Test
+    void missionCountOnlyContinuesAnExistingCompletion() {
+        var updates = new ArrayList<MissionMessageParser.Update>();
+        parser.parseMessage(
+                "You have finished 1 Mission!\nInner Peace",
+                "§7You have finished 1 Mission!\n§eInner Peace",
+                updates::add);
+        parser.parseMessage(
+                "Mission Removed\nYou have finished 1 Mission!\nInner Peace",
+                "§8§lMission Removed\n§7You have finished 1 Mission!\n§eInner Peace",
+                updates::add);
+        assertTrue(updates.isEmpty());
+        parser.parseMessage("使命完成\n你完成了 1 项使命！\n\n心如止水", "使命完成\n你完成了 1 项使命！\n\n心如止水", updates::add);
+        assertEquals(
+                List.of(new MissionMessageParser.Update(MissionMessageParser.Action.COMPLETE, MissionType.INNER_PEACE)),
+                updates);
+    }
+
+    @Test
     void tracksInnerPeaceAcrossLocalizedAndPaddedMissionRows() {
         var updates = new ArrayList<MissionMessageParser.Update>();
         for (String name : List.of("Inner Peace", "心如止水", "內心澄明", "心如止水 (Inner Peace)")) {

@@ -24,6 +24,8 @@ final class MissionMessageParser {
             .collect(Collectors.joining("|", "(?<mission>", ")"));
     private static final Pattern ANNOUNCEMENT = Pattern.compile(
             "Mission (?<action>Completed|Removed)(?:[:!]?\\s+" + MISSION + ")?[.!:]?", Pattern.CASE_INSENSITIVE);
+    private static final Pattern COMPLETION_COUNT =
+            Pattern.compile("You have finished [0-9]+ Missions?!|你完成了\\h*[0-9]+\\h*[项項]使命[！!]");
     private static final Pattern REMOVED = Pattern.compile(
             "You (?:have )?removed (?:(?:the )?mission |the )?" + MISSION + "(?: mission)?(?: from your Lootrun)?[.!]?",
             Pattern.CASE_INSENSITIVE);
@@ -100,6 +102,8 @@ final class MissionMessageParser {
                 pending = Action.COMPLETE;
                 return null;
             }
+
+            if (pending == Action.COMPLETE && COMPLETION_COUNT.matcher(line).matches()) return null;
 
             if (pending != null) {
                 MissionType mission = MissionType.fromName(line);
