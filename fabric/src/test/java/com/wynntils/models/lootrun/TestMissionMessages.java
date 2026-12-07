@@ -144,6 +144,30 @@ class TestMissionMessages {
     }
 
     @Test
+    void tracksInnerPeaceAcrossLocalizedAndPaddedMissionRows() {
+        var updates = new ArrayList<MissionMessageParser.Update>();
+        for (String name : List.of("Inner Peace", "心如止水", "內心澄明", "心如止水 (Inner Peace)")) {
+            String row = "?[+1 Enemy Damage]?" + name + "\uDB00\uDC01";
+            parser.parseMessage("?Curses?使命完成", "?§5§lCurses§r?§b§l使命完成", updates::add);
+            parser.parseMessage(row, row, updates::add);
+            parser.parseMessage("?Mission Removed\n?" + name, "?§8§lMission Removed\n?§7" + name, updates::add);
+            assertEquals(
+                    List.of(
+                            new MissionMessageParser.Update(
+                                    MissionMessageParser.Action.COMPLETE, MissionType.INNER_PEACE),
+                            new MissionMessageParser.Update(
+                                    MissionMessageParser.Action.REMOVE, MissionType.INNER_PEACE)),
+                    updates);
+            updates.clear();
+        }
+        parser.parseMessage(
+                "?Curses?Mission Started\n?[+1 Enemy Damage]?Inner Peace",
+                "?§5§lCurses§r?§b§lMission Started\n?§7[+1 Enemy Damage]§r?§7Inner Peace",
+                updates::add);
+        assertTrue(updates.isEmpty());
+    }
+
+    @Test
     void localizedReplayCannotRemoveTheAdjacentEffect() {
         List<MissionMessageParser.Update> updates = new ArrayList<>();
         parser.parseMessage(

@@ -36,7 +36,7 @@ final class MissionMessageParser {
 
     // Wynncraft uses space-font glyphs between columns as well as for indentation.
     private static final String SPACER = "[À?\\p{Co}\\x{CFC00}-\\x{D03FF}]";
-    private static final Pattern INDENT = Pattern.compile("^(?:\\h|" + SPACER + ")+");
+    private static final Pattern PADDING = Pattern.compile("^(?:\\h|" + SPACER + ")+|(?:\\h|" + SPACER + ")+$");
     private static final Pattern COLUMN_BREAK = Pattern.compile(SPACER + "+");
     private final Column left = new Column();
     private final Column right = new Column();
@@ -46,7 +46,7 @@ final class MissionMessageParser {
         String[] rows = plain.replace('’', '\'').split("\\R", -1);
         String[] styledRows = formatted.replace('’', '\'').split("\\R", -1);
         for (int i = 0; i < rows.length; i++) {
-            String row = INDENT.matcher(rows[i]).replaceFirst("").stripTrailing();
+            String row = PADDING.matcher(rows[i]).replaceAll("");
             if (row.isEmpty()) continue;
 
             Matcher separator = COLUMN_BREAK.matcher(row);
@@ -81,7 +81,7 @@ final class MissionMessageParser {
     }
 
     Update parse(String plain, String formatted) {
-        return left.parse(INDENT.matcher(plain).replaceFirst("").stripTrailing(), formatted, false);
+        return left.parse(PADDING.matcher(plain).replaceAll(""), formatted, false);
     }
 
     private static final class Column {

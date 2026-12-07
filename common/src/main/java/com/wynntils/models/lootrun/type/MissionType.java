@@ -87,8 +87,15 @@ public enum MissionType {
     }
 
     public static MissionType fromName(String name) {
+        if (name == null) return UNKNOWN;
+        // Bilingual mission labels include the original English name in parentheses.
+        int originalName = name.lastIndexOf(" (");
+        if (originalName > 0 && name.endsWith(")")) {
+            name = name.substring(originalName + 2, name.length() - 1);
+        }
+        if ("心如止水".equals(name) || "內心澄明".equals(name)) return INNER_PEACE;
         if ("奥菲翁的恩惠".equals(name) || "Orphion 的恩典".equals(name)) return ORPHIONS_GRACE;
-        if (name != null) name = name.replace('’', '\'');
+        name = name.replace('’', '\'');
 
         for (MissionType type : values()) {
             if (type == UNKNOWN || type == FAILED) continue;
