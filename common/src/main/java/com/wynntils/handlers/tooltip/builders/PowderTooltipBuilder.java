@@ -15,13 +15,11 @@ import com.wynntils.handlers.tooltip.type.TooltipWrappedText;
 import com.wynntils.models.elements.type.Powder;
 import com.wynntils.models.elements.type.PowderTierInfo;
 import com.wynntils.utils.MathUtils;
-import com.wynntils.utils.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 
 public class PowderTooltipBuilder extends TooltipBuilder {
     private final PowderTierInfo powderTierInfo;
@@ -46,67 +44,75 @@ public class PowderTooltipBuilder extends TooltipBuilder {
         List<TooltipElement> lines = new ArrayList<>();
 
         Component name = Component.empty()
-                .withStyle(Style.EMPTY.withColor(element.getLightColor()))
+                .withColor(element.getLightColor())
                 .append(Component.literal(String.valueOf(element.getSymbol()))
                         .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))
                 .append(Component.literal(" " + element.getName() + " Powder " + MathUtils.toRoman(tier)));
         lines.add(TooltipWrappedText.left(name, 200));
 
-        String tierStringBuilder = element.getDarkColor()
-                + "■".repeat(Math.max(0, tier))
-                + ChatFormatting.DARK_GRAY
-                + "■".repeat(Math.max(0, 7 - tier));
+        Component activeTier = Component.literal("■".repeat(Math.max(0, tier))).withColor(element.getDarkColor());
+        Component inactiveTier =
+                Component.literal("■".repeat(Math.max(0, 7 - tier))).withColor(TextColor.DARK_GRAY);
 
-        String elementName = element.getName();
         Powder opposingElement = Models.Element.getOpposingElement(element);
 
         lines.add(TooltipLine.left(Component.literal("Tier " + tier + " [")
-                .withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(tierStringBuilder))
-                .append(Component.literal("]").withStyle(ChatFormatting.GRAY))));
+                .withColor(TextColor.GRAY)
+                .append(activeTier)
+                .append(inactiveTier)
+                .append(Component.literal("]").withColor(TextColor.GRAY))));
 
         lines.add(TooltipLine.empty());
 
         lines.add(TooltipLine.left(Component.literal("Effect on Weapons:").withColor(element.getDarkColor())));
-        lines.add(TooltipLine.left(Component.empty()
-                .append(Component.literal(element.getDarkColor() + "- " + ChatFormatting.GRAY + "+"
-                        + powderTierInfo.min() + "-" + powderTierInfo.max() + " " + element.getLightColor()))
+        lines.add(TooltipLine.left(Component.literal("- ")
+                .withColor(element.getDarkColor())
+                .append(Component.literal("+" + powderTierInfo.min() + "-" + powderTierInfo.max() + " ")
+                        .withColor(TextColor.GRAY))
                 .append(Component.literal(String.valueOf(element.getSymbol()))
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT).withColor(element.getLightColor())))
-                .append(Component.literal(
-                        element.getLightColor() + " " + elementName + " " + ChatFormatting.GRAY + "Damage"))));
-        lines.add(TooltipLine.left(Component.empty()
-                .append(Component.literal(element.getDarkColor() + "- " + ChatFormatting.GRAY + "+"
-                        + powderTierInfo.convertedFromNeutral() + "% " + ChatFormatting.GOLD + "✣ Neutral"
-                        + ChatFormatting.GRAY + " to " + element.getLightColor()))
+                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT))
+                        .withColor(element.getLightColor()))
+                .append(Component.literal(" " + element.getName()).withColor(element.getLightColor()))
+                .append(Component.literal(" Damage").withColor(TextColor.GRAY))));
+        lines.add(TooltipLine.left(Component.literal("- ")
+                .withColor(element.getDarkColor())
+                .append(Component.literal("+" + powderTierInfo.convertedFromNeutral() + "% ")
+                        .withColor(TextColor.GRAY))
+                .append(Component.literal("✣ Neutral").withColor(TextColor.GOLD))
+                .append(Component.literal(" to ").withColor(TextColor.GRAY))
                 .append(Component.literal(String.valueOf(element.getSymbol()))
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT).withColor(element.getLightColor())))
-                .append(Component.literal(element.getLightColor() + " " + elementName))));
+                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT))
+                        .withColor(element.getLightColor()))
+                .append(Component.literal(" " + element.getName()).withColor(element.getLightColor()))));
 
         lines.add(TooltipLine.empty());
 
         lines.add(TooltipLine.left(Component.literal("Effect on Armour:").withColor(element.getDarkColor())));
-        lines.add(TooltipLine.left(Component.literal(
-                element.getDarkColor() + "- " + ChatFormatting.GRAY + "+" + powderTierInfo.health() + " Health")));
-        lines.add(TooltipLine.left(Component.empty()
-                .append(Component.literal(element.getDarkColor() + "- " + ChatFormatting.GRAY + "+"
-                        + powderTierInfo.addedDefence() + " " + element.getLightColor()))
+        lines.add(TooltipLine.left(Component.literal("- ")
+                .withColor(element.getDarkColor())
+                .append(Component.literal("+" + powderTierInfo.health() + " Health")
+                        .withColor(TextColor.GRAY))));
+        lines.add(TooltipLine.left(Component.literal("- ")
+                .withColor(element.getDarkColor())
+                .append(Component.literal("+" + powderTierInfo.addedDefence() + " ")
+                        .withColor(TextColor.GRAY))
                 .append(Component.literal(String.valueOf(element.getSymbol()))
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT).withColor(element.getLightColor())))
-                .append(Component.literal(
-                        element.getLightColor() + " " + elementName + " " + ChatFormatting.GRAY + "Defence"))));
-        lines.add(TooltipLine.left(Component.empty()
-                .append(Component.literal(element.getDarkColor() + "- " + ChatFormatting.GRAY + "-"
-                        + powderTierInfo.removedDefence() + " " + opposingElement.getLightColor()))
+                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT))
+                        .withColor(element.getLightColor()))
+                .append(Component.literal(" " + element.getName()).withColor(element.getLightColor()))
+                .append(Component.literal(" Defence").withColor(TextColor.GRAY))));
+        lines.add(TooltipLine.left(Component.literal("- ")
+                .withColor(element.getDarkColor())
+                .append(Component.literal("-" + powderTierInfo.removedDefence() + " ")
+                        .withColor(TextColor.GRAY))
                 .append(Component.literal(String.valueOf(opposingElement.getSymbol()))
-                        .withStyle(Style.EMPTY
-                                .withFont(CommonFonts.COMMON_FONT)
-                                .withColor(opposingElement.getLightColor())))
-                .append(Component.literal(opposingElement.getLightColor() + " "
-                        + StringUtils.capitalizeFirst(opposingElement.name().toLowerCase(Locale.ROOT)) + " "
-                        + ChatFormatting.GRAY + "Defence"))));
-        lines.add(TooltipLine.left(Component.literal(
-                element.getDarkColor() + "Ingredient Effectiveness: " + ChatFormatting.GRAY + "50%")));
+                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT))
+                        .withColor(opposingElement.getLightColor()))
+                .append(Component.literal(" " + opposingElement.getName()).withColor(opposingElement.getLightColor()))
+                .append(Component.literal(" Defence").withColor(TextColor.GRAY))));
+        lines.add(TooltipLine.left(Component.literal("Ingredient Effectiveness: ")
+                .withColor(element.getDarkColor())
+                .append(Component.literal("50%").withColor(TextColor.GRAY))));
 
         lines.add(TooltipLine.empty());
 
@@ -115,14 +121,14 @@ public class PowderTooltipBuilder extends TooltipBuilder {
                                 "Hold this and right-click on a "
                                         + (tier > 1 ? "Lv. " + powderTierInfo.levelRequirement() + "+" : "piece of")
                                         + " equipment to socket it or use it as an ingredient when crafting. Powders are refunded when removed.")
-                        .withStyle(ChatFormatting.DARK_GRAY),
+                        .withColor(TextColor.DARK_GRAY),
                 164));
 
         if (sourceType == ItemSourceType.GUIDE && tier > 3) {
             lines.add(TooltipLine.empty());
             lines.add(TooltipWrappedText.left(
                     Component.literal("Adding 2 powders of Tier 4 or higher will unlock a special attack/effect")
-                            .withStyle(ChatFormatting.DARK_GRAY),
+                            .withColor(TextColor.DARK_GRAY),
                     164));
         }
 
