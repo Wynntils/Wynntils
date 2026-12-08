@@ -188,7 +188,7 @@ public class ContainerSearchFeature extends Feature {
         Boolean result = wynnItemOpt.get().getData().get(WynnItemData.SEARCHED_KEY);
         if (result == null || !result) return;
 
-        RenderUtils.drawArc(e.getGuiGraphics(), highlightColor.get(), e.getSlot().x, e.getSlot().y, 1f, 6, 8);
+        RenderUtils.drawArc(e.getGuiGraphics(), highlightColor.get(), e.itemX(), e.itemY(), 1f, 6, 8);
     }
 
     @SubscribeEvent

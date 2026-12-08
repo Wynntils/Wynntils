@@ -84,7 +84,7 @@ public class EnhancedStreamerModeFeature extends Feature {
         }
 
         if (event.getSlot().index >= INVENTORY_FIRST_HOTBAR_SLOT && hideHotbarWeapons.get()) {
-            handleWeapon(event, itemStack, event.getGuiGraphics(), event.getSlot().x, event.getSlot().y);
+            handleWeapon(event, itemStack, event.getGuiGraphics(), event.itemX(), event.itemY());
         } else if (event.getSlot().index <= LAST_GEAR_SLOT && hideEquippedGear.get()) {
             event.setCanceled(true);
 
@@ -92,7 +92,7 @@ public class EnhancedStreamerModeFeature extends Feature {
             Identifier noItemIcon = event.getSlot().getNoItemIcon();
             if (noItemIcon != null) {
                 event.getGuiGraphics()
-                        .blitSprite(GuiPipeline.TEXTURED, noItemIcon, event.getSlot().x, event.getSlot().y, 16, 16);
+                        .blitSprite(GuiPipeline.TEXTURED, noItemIcon, event.itemX(), event.itemY(), 16, 16);
             }
         }
     }

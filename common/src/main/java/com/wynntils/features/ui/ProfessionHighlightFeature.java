@@ -106,7 +106,11 @@ public class ProfessionHighlightFeature extends Feature {
         if (!professionItemPropertyOpt.get().getProfessionTypes().contains(selectedProfession)) return;
 
         RenderUtils.drawSprite(
-                event.getGuiGraphics(), Texture.HIGHLIGHT_WYNN, highlightColor.get(), slot.x - 8, slot.y - 8);
+                event.getGuiGraphics(),
+                Texture.HIGHLIGHT_WYNN,
+                highlightColor.get(),
+                event.itemX() - 8,
+                event.itemY() - 8);
     }
 
     private void setSelectedProfession(ProfessionType professionType) {

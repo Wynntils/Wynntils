@@ -133,8 +133,8 @@ public class ItemFavoriteFeature extends Feature {
         RenderUtils.drawScalingTexturedRect(
                 event.getGuiGraphics(),
                 Texture.FAVORITE_ICON.identifier(),
-                event.getSlot().x + 10,
-                event.getSlot().y,
+                event.itemX() + 10,
+                event.itemY(),
                 9,
                 9,
                 Texture.FAVORITE_ICON.width(),

@@ -47,7 +47,7 @@ public class EmeraldPouchFillArcFeature extends Feature {
     @SubscribeEvent
     public void onRenderSlot(SlotRenderEvent.Post e) {
         if (!renderFillArcInventory.get()) return;
-        drawFilledArc(e.getGuiGraphics(), e.getSlot().getItem(), e.getSlot().x, e.getSlot().y);
+        drawFilledArc(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY());
     }
 
     private void drawFilledArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {

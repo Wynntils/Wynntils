@@ -57,7 +57,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
@@ -125,8 +124,7 @@ public class ItemCompareFeature extends Feature {
 
     @SubscribeEvent
     public void onSlotRenderEvent(SlotRenderEvent.Pre event) {
-        Slot slot = event.getSlot();
-        drawSelectionArc(event.getGuiGraphics(), slot.getItem(), slot.x, slot.y);
+        drawSelectionArc(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
     }
 
     @SubscribeEvent

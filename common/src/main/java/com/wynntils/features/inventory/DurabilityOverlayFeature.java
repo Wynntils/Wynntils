@@ -28,7 +28,6 @@ import com.wynntils.utils.type.CappedValue;
 import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -87,8 +86,7 @@ public class DurabilityOverlayFeature extends Feature {
     @SubscribeEvent
     public void onRenderSlot(SlotRenderEvent.Post event) {
         if (!renderDurabilityOverlayInventories.get()) return;
-        Slot slot = event.getSlot();
-        drawDurability(event.getGuiGraphics(), slot.getItem(), slot.x, slot.y);
+        drawDurability(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
     }
 
     private void drawDurability(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {

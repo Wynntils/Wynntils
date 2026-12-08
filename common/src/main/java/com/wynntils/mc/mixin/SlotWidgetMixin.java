@@ -70,7 +70,9 @@ public class SlotWidgetMixin {
             at = @At("HEAD"),
             cancellable = true)
     private void extractSlotPre(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
-        SlotRenderEvent.Pre event = new SlotRenderEvent.Pre(guiGraphics, slot);
+        SlotWidget slotWidget = (SlotWidget) (Object) this;
+        SlotRenderEvent.Pre event =
+                new SlotRenderEvent.Pre(guiGraphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -86,11 +88,13 @@ public class SlotWidgetMixin {
                             target =
                                     "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
     private void extractSlotPreCount(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
-        MixinHelper.post(new SlotRenderEvent.CountPre(guiGraphics, slot));
+        SlotWidget slotWidget = (SlotWidget) (Object) this;
+        MixinHelper.post(new SlotRenderEvent.CountPre(guiGraphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
     }
 
     @Inject(method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
     private void extractSlotPost(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
-        MixinHelper.post(new SlotRenderEvent.Post(guiGraphics, slot));
+        SlotWidget slotWidget = (SlotWidget) (Object) this;
+        MixinHelper.post(new SlotRenderEvent.Post(guiGraphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
     }
 }

@@ -167,7 +167,7 @@ public class ItemTextOverlayFeature extends Feature {
     public void onRenderSlot(SlotRenderEvent.Post e) {
         if (!inventoryTextOverlayEnabled.get()) return;
 
-        drawTextOverlay(e.getGuiGraphics(), e.getSlot().getItem(), e.getSlot().x, e.getSlot().y, false);
+        drawTextOverlay(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY(), false);
     }
 
     @SubscribeEvent

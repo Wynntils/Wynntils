@@ -81,7 +81,7 @@ public class UnidentifiedItemIconFeature extends Feature {
 
     @SubscribeEvent
     public void onSlotRender(SlotRenderEvent.Post e) {
-        drawIcon(e.getGuiGraphics(), e.getSlot().getItem(), e.getSlot().x, e.getSlot().y, 200);
+        drawIcon(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY(), 200);
     }
 
     @SubscribeEvent
