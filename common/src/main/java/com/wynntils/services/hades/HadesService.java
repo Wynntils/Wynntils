@@ -107,6 +107,8 @@ public final class HadesService extends Service {
     private long firstFailureTime = 0;
     private boolean failureMessageShown = false;
     private boolean announceNextConnection = true;
+    // Hades usually authenticates while Minecraft is still connecting, when chat messages are lost
+    private Component pendingAnnouncement;
 
     @Persisted
     private final Storage<GearShareOptions> gearShareOptions = new Storage<>(new GearShareOptions());
@@ -283,6 +285,7 @@ public final class HadesService extends Service {
         firstFailureTime = 0;
         failureMessageShown = false;
         announceNextConnection = true;
+        pendingAnnouncement = null;
     }
 
     private void cancelRetry() {
@@ -299,21 +302,30 @@ public final class HadesService extends Service {
     }
 
     private synchronized void announceAndResetRetries() {
-        if (Managers.Connection.onServer()) {
-            if (failureMessageShown) {
-                McUtils.sendWynntilsPrefixMessage(Component.translatable("service.wynntils.hades.reconnected")
-                        .withStyle(ChatFormatting.GREEN));
-            } else if (announceNextConnection) {
-                McUtils.sendWynntilsPrefixMessage(
-                        Component.literal("Successfully connected to the remote player server.")
-                                .withStyle(ChatFormatting.GREEN));
-            }
+        if (failureMessageShown) {
+            announce(
+                    Component.translatable("service.wynntils.hades.reconnected").withStyle(ChatFormatting.GREEN));
+        } else if (announceNextConnection) {
+            announce(Component.literal("Successfully connected to the remote player server.")
+                    .withStyle(ChatFormatting.GREEN));
         }
 
         resetBackoff();
         firstFailureTime = 0;
         failureMessageShown = false;
         announceNextConnection = false;
+    }
+
+    private synchronized void announce(Component message) {
+        pendingAnnouncement = message;
+        sendPendingAnnouncement();
+    }
+
+    private synchronized void sendPendingAnnouncement() {
+        if (pendingAnnouncement == null || !Models.WorldState.onWorld()) return;
+
+        McUtils.sendWynntilsPrefixMessage(pendingAnnouncement);
+        pendingAnnouncement = null;
     }
 
     private synchronized void showFailureMessageIfStillDisconnected() {
@@ -467,6 +479,7 @@ public final class HadesService extends Service {
 
     @SubscribeEvent
     public void onTick(TickEvent event) {
+        sendPendingAnnouncement();
         showFailureMessageIfStillDisconnected();
 
         if (!isConnected()) return;
