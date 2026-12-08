@@ -7,7 +7,6 @@ package com.wynntils.neoforge.mixins;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.RenderEvent;
 import com.wynntils.utils.type.RenderElementType;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -24,13 +23,9 @@ public abstract class NeoForgeHudMixin {
     @Final
     protected Minecraft minecraft;
 
-    @Inject(
-            method =
-                    "extractHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
-            at = @At("HEAD"))
+    @Inject(method = "extractHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
     private void onExtractHotbarPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        MixinHelper.post(
-                new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.HOTBAR));
+        MixinHelper.post(new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.HOTBAR));
     }
 
     @Inject(
@@ -40,8 +35,8 @@ public abstract class NeoForgeHudMixin {
     private void onExtractSelectedItemNamePre(GuiGraphicsExtractor guiGraphics, int yShift, CallbackInfo ci) {
         if (!MixinHelper.onWynncraft()) return;
 
-        RenderEvent.Pre event = new RenderEvent.Pre(
-                guiGraphics, this.minecraft.getWindow(), RenderElementType.SELECTED_ITEM);
+        RenderEvent.Pre event =
+                new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.SELECTED_ITEM);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
