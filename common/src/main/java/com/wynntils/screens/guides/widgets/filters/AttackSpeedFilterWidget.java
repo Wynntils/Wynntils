@@ -5,8 +5,8 @@
 package com.wynntils.screens.guides.widgets.filters;
 
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.StringStatFilter;
@@ -26,7 +26,6 @@ import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class AttackSpeedFilterWidget extends GuideFilterWidget {
     private final List<AttackSpeedCheckbox> attackSpeedCheckboxes = new ArrayList<>();
@@ -44,8 +43,8 @@ public class AttackSpeedFilterWidget extends GuideFilterWidget {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Attack Speed")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(
+                                Component.literal("Attack Speed").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         CommonColors.WHITE,

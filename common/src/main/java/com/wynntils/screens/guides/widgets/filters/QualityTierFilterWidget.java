@@ -6,8 +6,8 @@ package com.wynntils.screens.guides.widgets.filters;
 
 import com.google.common.collect.Lists;
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
@@ -32,7 +32,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 
 public class QualityTierFilterWidget extends GuideFilterWidget {
     private final List<QualityTierButton> qualityTierButtons = new ArrayList<>();
@@ -50,8 +49,8 @@ public class QualityTierFilterWidget extends GuideFilterWidget {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Quality Tier")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(
+                                Component.literal("Quality Tier").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         CommonColors.WHITE,
@@ -154,8 +153,8 @@ public class QualityTierFilterWidget extends GuideFilterWidget {
             FontRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
-                            StyledText.fromComponent(Component.literal("Tier " + tier)
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                            StyledText.fromComponent(
+                                    Component.literal("Tier " + tier).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             getX() + 18,
                             getY() + 8,
                             getWidth() - 20,
@@ -180,8 +179,7 @@ public class QualityTierFilterWidget extends GuideFilterWidget {
                 MutableComponent toggleComponent = Component.empty()
                         .append(WynnFont.asFont("left_click", WynncraftKeybindsFont.class))
                         .append(" ")
-                        .append(Component.literal("/")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)))
+                        .append(Component.literal("/").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT))
                         .append(" ")
                         .append(WynnFont.asFont("right_click", WynncraftKeybindsFont.class))
                         .append(" ")

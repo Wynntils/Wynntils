@@ -5,6 +5,7 @@
 package com.wynntils.handlers.tooltip.builders;
 
 import com.wynntils.core.components.Handlers;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.wynnfonts.BannerBoxFont;
 import com.wynntils.handlers.tooltip.TooltipBuilder;
@@ -65,10 +66,7 @@ public class WardTooltipBuilder extends TooltipBuilder {
                 .append(Component.literal("\uE00A")
                         .withStyle(
                                 Style.EMPTY.withFont(CommonFonts.MERCHANT_FONT).withoutShadow()))
-                .append(Component.literal(" Item Upgrader")
-                        .withStyle(Style.EMPTY
-                                .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                                .withColor(ChatFormatting.WHITE)))
+                .append(Component.literal(" Item Upgrader").withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT))
                 .append(Component.literal(".")
                         .withStyle(Style.EMPTY
                                 .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)

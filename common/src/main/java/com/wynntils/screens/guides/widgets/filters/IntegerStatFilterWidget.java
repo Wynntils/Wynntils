@@ -5,8 +5,8 @@
 package com.wynntils.screens.guides.widgets.filters;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.AnyStatFilters;
 import com.wynntils.services.itemfilter.filters.RangedStatFilters;
@@ -31,7 +31,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends GuideFilterWidget {
     private static final int COLLAPSED_HEIGHT = 30;
@@ -127,7 +126,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(provider.getDisplayName())
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         getWidth(),
@@ -379,8 +378,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         }
 
         private void updateMessage() {
-            setMessage(Component.literal("Value: " + filterMode.label)
-                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+            setMessage(Component.literal("Value: " + filterMode.label).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
         }
 
         private FilterMode nextMode(FilterMode mode) {
@@ -431,7 +429,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         @Override
         protected void updateMessage() {
             setMessage(Component.literal((minSlider ? "Min: " : "Max: ") + statValue)
-                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
         }
 
         @Override

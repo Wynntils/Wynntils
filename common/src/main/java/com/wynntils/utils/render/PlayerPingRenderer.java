@@ -6,7 +6,7 @@ package com.wynntils.utils.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.wynntils.core.text.fonts.CommonFonts;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.hades.protocol.enums.PlayerPingType;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -770,10 +769,8 @@ public final class PlayerPingRenderer {
         poseStack.mulPose(McUtils.mc().gameRenderer.getMainCamera().rotation());
         poseStack.scale(0.025f, -0.025f, 0.025f);
 
-        List<FormattedCharSequence> lines = font.split(
-                Component.literal(targetName)
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)),
-                200);
+        List<FormattedCharSequence> lines =
+                font.split(Component.literal(targetName).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT), 200);
 
         int offsetY = -(font.lineHeight * lines.size()) / 2;
 

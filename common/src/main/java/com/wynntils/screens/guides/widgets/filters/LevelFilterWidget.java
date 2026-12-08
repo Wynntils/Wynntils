@@ -7,8 +7,8 @@ package com.wynntils.screens.guides.widgets.filters;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.RangedStatFilters;
 import com.wynntils.services.itemfilter.statproviders.LevelStatProvider;
@@ -25,7 +25,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class LevelFilterWidget extends GuideFilterWidget {
     private static final int MIN_LEVEL = 1;
@@ -50,8 +49,7 @@ public class LevelFilterWidget extends GuideFilterWidget {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Level")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(Component.literal("Level").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         CommonColors.WHITE,
@@ -166,7 +164,7 @@ public class LevelFilterWidget extends GuideFilterWidget {
                     128,
                     20,
                     Component.literal((minSlider ? "Min: " : "Max: ") + initalLevel)
-                            .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)),
+                            .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT),
                     (double) (initalLevel - MIN_LEVEL) / (maxLevel - MIN_LEVEL));
 
             level = initalLevel;
@@ -210,7 +208,7 @@ public class LevelFilterWidget extends GuideFilterWidget {
         @Override
         protected void updateMessage() {
             this.setMessage(Component.literal((minSlider ? "Min: " : "Max: ") + level)
-                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
         }
 
         @Override

@@ -4,8 +4,8 @@
  */
 package com.wynntils.screens.guides.widgets.filters;
 
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.AnyStatFilters;
 import com.wynntils.services.itemfilter.type.ItemSearchQuery;
@@ -20,7 +20,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class AnyStatGuideFilterWidget<T extends ItemStatProvider<String>> extends GuideFilterWidget {
     private final T provider;
@@ -38,7 +37,7 @@ public class AnyStatGuideFilterWidget<T extends ItemStatProvider<String>> extend
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(provider.getDisplayName())
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         getWidth(),
