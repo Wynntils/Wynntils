@@ -228,7 +228,7 @@ public final class ResourcePackService extends Service {
     }
 
     public List<Pack> useDownloadedPreload(List<Pack> serverPacks) {
-        if (!SystemUtils.usingOpenGL() || !Managers.Connection.onServer() || isResourcePackInfoMissing()) {
+        if (!Managers.Connection.onServer() || isResourcePackInfoMissing()) {
             return serverPacks;
         }
 
