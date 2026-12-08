@@ -4086,6 +4086,7 @@
   "service.wynntils.hades.connectToHades.name": "Connect To Hades",
   "service.wynntils.hades.failedToConnect": "Trying to connect to Hades failed. Until you reconnect you will be unable to see friends or party members on your map and minimap. ",
   "service.wynntils.hades.name": "Hades",
+  "service.wynntils.hades.reconnected": "Reconnected to the remote player server.",
   "service.wynntils.itemFilter.filter.anyCappedValue.description": "Filters whether an item has a capped value stat",
   "service.wynntils.itemFilter.filter.anyCappedValue.name": "Any (CappedValue)",
   "service.wynntils.itemFilter.filter.anyCappedValue.usage": "\"durability: *\" would match any item with a durability",

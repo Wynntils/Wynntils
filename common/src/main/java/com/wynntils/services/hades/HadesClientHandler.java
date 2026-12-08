@@ -32,6 +32,9 @@ public class HadesClientHandler implements IHadesClientAdapter {
     private final HadesConnection hadesConnection;
     private final HadesUserRegistry userRegistry;
 
+    private volatile boolean explicitDisconnect = false;
+    private volatile long lastPongTime = System.currentTimeMillis();
+
     public HadesClientHandler(HadesConnection hadesConnection, HadesUserRegistry userRegistry) {
         this.hadesConnection = hadesConnection;
         this.userRegistry = userRegistry;
@@ -41,10 +44,19 @@ public class HadesClientHandler implements IHadesClientAdapter {
         Thread.currentThread().setContextClassLoader(WynntilsMod.class.getClassLoader());
     }
 
+    public void disconnect() {
+        explicitDisconnect = true;
+        hadesConnection.disconnect();
+    }
+
+    public long getLastPongTime() {
+        return lastPongTime;
+    }
+
     @Override
     public void onConnect() {
         if (!Services.WynntilsAccount.isLoggedIn()) {
-            hadesConnection.disconnect();
+            disconnect();
 
             if (Managers.Connection.onServer()) {
                 McUtils.sendErrorToClient(
@@ -61,9 +73,10 @@ public class HadesClientHandler implements IHadesClientAdapter {
 
     @Override
     public void onDisconnect() {
-        McUtils.mc().execute(() -> WynntilsMod.postEvent(new HadesEvent.Disconnected()));
+        boolean unexpected = !explicitDisconnect;
+        McUtils.mc().execute(() -> WynntilsMod.postEvent(new HadesEvent.Disconnected(unexpected)));
 
-        if (Managers.Connection.onServer()) {
+        if (!unexpected && Managers.Connection.onServer()) {
             McUtils.sendErrorToClient("Disconnected from the remote player server.");
         }
 
@@ -79,23 +92,22 @@ public class HadesClientHandler implements IHadesClientAdapter {
         switch (packet.getResponse()) {
             case SUCCESS -> {
                 WynntilsMod.info("Successfully connected to the remote player server: " + packet.getMessage());
-                userComponent = Component.literal("Successfully connected to the remote player server.")
-                        .withStyle(ChatFormatting.GREEN);
-
+                lastPongTime = System.currentTimeMillis();
                 McUtils.mc().execute(() -> WynntilsMod.postEvent(new HadesEvent.Authenticated()));
+                return;
             }
             case INVALID_TOKEN -> {
                 WynntilsMod.error(
                         "Got invalid token when trying to connect to the remote player server: " + packet.getMessage());
                 userComponent = Component.literal("Got invalid token when connecting the remote player server.")
                         .withStyle(ChatFormatting.RED);
-                hadesConnection.disconnect();
+                disconnect();
             }
             case ERROR -> {
                 WynntilsMod.error("Got an error trying to connect to the remote player server: " + packet.getMessage());
                 userComponent = Component.literal("Got error when connecting the remote player server.")
                         .withStyle(ChatFormatting.RED);
-                hadesConnection.disconnect();
+                disconnect();
             }
         }
 
@@ -106,8 +118,7 @@ public class HadesClientHandler implements IHadesClientAdapter {
 
     @Override
     public void handlePing(HSPacketPong packet) {
-        // noop at the moment
-        // todo eventually calculate ping
+        lastPongTime = System.currentTimeMillis();
     }
 
     @Override
@@ -157,6 +168,6 @@ public class HadesClientHandler implements IHadesClientAdapter {
         }
 
         userRegistry.getHadesUserMap().clear();
-        hadesConnection.disconnect();
+        disconnect();
     }
 }
