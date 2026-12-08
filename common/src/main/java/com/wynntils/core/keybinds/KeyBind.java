@@ -29,8 +29,8 @@ public class KeyBind {
         this.onInventoryPress = onInventoryPress;
     }
 
-    public String getName() {
-        return definition.name();
+    public String getId() {
+        return definition.id();
     }
 
     public KeyMapping getKeyMapping() {
