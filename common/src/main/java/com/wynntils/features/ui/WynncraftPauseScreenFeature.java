@@ -90,7 +90,7 @@ public class WynncraftPauseScreenFeature extends Feature {
                         },
                         true)
                 .width(20)
-                .sprite(Identifier.fromNamespaceAndPath("wynntils", "player"), 16, 16)
+                .sprite(Identifier.fromNamespaceAndPath("wynntils", "character"), 16, 16)
                 .withTootip()
                 .build();
     }
