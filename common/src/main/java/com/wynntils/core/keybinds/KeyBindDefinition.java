@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import org.lwjgl.sdl.SDLScancode;
 
 public record KeyBindDefinition(
         String id,
@@ -353,7 +354,8 @@ public record KeyBindDefinition(
             "Hold to compare",
             Managers.KeyBind.TOOLTIPS_CATEGORY,
             InputConstants.Type.KEYBOARD,
-            InputConstants.KEY_NUMPADENTER,
+            // InputConstants does not have a mapping for SDL_SCANCODE_KP_PERIOD
+            SDLScancode.SDL_SCANCODE_KP_PERIOD,
             false);
 
     public static final KeyBindDefinition SELECT_FOR_COMPARING = register(
