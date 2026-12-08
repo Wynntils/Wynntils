@@ -44,6 +44,8 @@ public class SlotWidgetMixin {
 
         ItemStack itemStack = slot.getItem();
 
+        if (itemStack.isEmpty()) return;
+
         ItemTooltipRenderEvent event =
                 new ItemTooltipRenderEvent(graphics, itemStack, Screen.getTooltipFromItem(McUtils.mc(), itemStack));
         MixinHelper.post(event);
