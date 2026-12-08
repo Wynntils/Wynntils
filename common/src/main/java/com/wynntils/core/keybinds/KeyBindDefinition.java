@@ -491,6 +491,14 @@ public record KeyBindDefinition(
             InputConstants.Type.KEYBOARD,
             InputConstants.UNKNOWN.getValue(),
             true);
+
+    public static final KeyBindDefinition REVEAL_STREAMER_TOOLTIPS = register(
+            "revealStreamerTooltips",
+            "Reveal Streamer Tooltips",
+            Managers.KeyBind.UTILITIES_CATEGORY,
+            InputConstants.Type.KEYBOARD,
+            InputConstants.KEY_R,
+            true);
     // endregion
 
     private static KeyBindDefinition register(

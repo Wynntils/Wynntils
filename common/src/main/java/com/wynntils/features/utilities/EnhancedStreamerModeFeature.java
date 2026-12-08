@@ -4,10 +4,12 @@
  */
 package com.wynntils.features.utilities;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.consumers.features.Feature;
 import com.wynntils.core.consumers.features.ProfileDefault;
+import com.wynntils.core.consumers.features.properties.RegisterKeyBind;
+import com.wynntils.core.keybinds.KeyBind;
+import com.wynntils.core.keybinds.KeyBindDefinition;
 import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
@@ -49,6 +51,9 @@ public class EnhancedStreamerModeFeature extends Feature {
 
     @Persisted
     private final Config<Boolean> hideGearTooltips = new Config<>(false);
+
+    @RegisterKeyBind
+    private final KeyBind revealTooltip = KeyBindDefinition.REVEAL_STREAMER_TOOLTIPS.create(null, null);
 
     public EnhancedStreamerModeFeature() {
         super(ProfileDefault.DISABLED);
@@ -101,14 +106,16 @@ public class EnhancedStreamerModeFeature extends Feature {
     public void onRenderTooltip(ItemTooltipRenderEvent event) {
         if (!Models.StreamerMode.isInStream()) return;
         if (!hideGearTooltips.get()) return;
-        if (KeyboardUtils.isKeyDown(InputConstants.KEY_SPACE)) return;
+        if (KeyboardUtils.isKeybindDown(revealTooltip)) return;
         if (!McUtils.inventory().contains(event.getItemStack())) return;
 
         Optional<GearTypeItemProperty> gearItemOpt =
                 Models.Item.asWynnItemProperty(event.getItemStack(), GearTypeItemProperty.class);
         if (gearItemOpt.isEmpty()) return;
 
-        event.setTooltips(List.of(Component.translatable("feature.wynntils.enhancedStreamerMode.tooltipHidden")));
+        event.setTooltips(List.of(Component.translatable(
+                "feature.wynntils.enhancedStreamerMode.tooltipHidden",
+                revealTooltip.getKeyMapping().getTranslatedKeyMessage())));
     }
 
     private void handleWeapon(
