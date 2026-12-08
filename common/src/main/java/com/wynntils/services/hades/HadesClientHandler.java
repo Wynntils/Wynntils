@@ -33,6 +33,7 @@ public class HadesClientHandler implements IHadesClientAdapter {
     private final HadesUserRegistry userRegistry;
 
     private volatile boolean explicitDisconnect = false;
+    private volatile boolean disconnectReasonShown = false;
     private volatile long lastPongTime = System.currentTimeMillis();
 
     public HadesClientHandler(HadesConnection hadesConnection, HadesUserRegistry userRegistry) {
@@ -49,6 +50,11 @@ public class HadesClientHandler implements IHadesClientAdapter {
         hadesConnection.disconnect();
     }
 
+    private void disconnectWithReasonShown() {
+        disconnectReasonShown = true;
+        disconnect();
+    }
+
     public long getLastPongTime() {
         return lastPongTime;
     }
@@ -56,7 +62,7 @@ public class HadesClientHandler implements IHadesClientAdapter {
     @Override
     public void onConnect() {
         if (!Services.WynntilsAccount.isLoggedIn()) {
-            disconnect();
+            disconnectWithReasonShown();
 
             if (Managers.Connection.onServer()) {
                 McUtils.sendErrorToClient(
@@ -76,7 +82,7 @@ public class HadesClientHandler implements IHadesClientAdapter {
         boolean unexpected = !explicitDisconnect;
         McUtils.mc().execute(() -> WynntilsMod.postEvent(new HadesEvent.Disconnected(unexpected)));
 
-        if (!unexpected && Managers.Connection.onServer()) {
+        if (!unexpected && !disconnectReasonShown && Managers.Connection.onServer()) {
             McUtils.sendErrorToClient("Disconnected from the remote player server.");
         }
 
@@ -101,13 +107,13 @@ public class HadesClientHandler implements IHadesClientAdapter {
                         "Got invalid token when trying to connect to the remote player server: " + packet.getMessage());
                 userComponent = Component.literal("Got invalid token when connecting the remote player server.")
                         .withStyle(ChatFormatting.RED);
-                disconnect();
+                disconnectWithReasonShown();
             }
             case ERROR -> {
                 WynntilsMod.error("Got an error trying to connect to the remote player server: " + packet.getMessage());
                 userComponent = Component.literal("Got error when connecting the remote player server.")
                         .withStyle(ChatFormatting.RED);
-                disconnect();
+                disconnectWithReasonShown();
             }
         }
 
@@ -161,13 +167,14 @@ public class HadesClientHandler implements IHadesClientAdapter {
     public void handleDisconnect(HSPacketDisconnect packet) {
         WynntilsMod.info("Disconnected from the remote player server. Reason: " + packet.getReason());
 
-        if (Managers.Connection.onServer()) {
-            McUtils.sendWynntilsPrefixMessage(
-                    Component.literal("[Wynntils] Disconnected from the remote player server.")
-                            .withStyle(ChatFormatting.YELLOW));
-        }
-
+        // Mark the disconnect as explicit before anything that can throw, or the close would be retried
+        disconnectWithReasonShown();
         userRegistry.getHadesUserMap().clear();
-        disconnect();
+
+        if (Managers.Connection.onServer()) {
+            Component message = Component.literal("Disconnected from the remote player server: " + packet.getReason())
+                    .withStyle(ChatFormatting.YELLOW);
+            McUtils.mc().execute(() -> McUtils.sendWynntilsPrefixMessage(message));
+        }
     }
 }
