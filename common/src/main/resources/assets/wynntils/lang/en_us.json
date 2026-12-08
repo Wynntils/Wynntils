@@ -850,8 +850,6 @@
   "feature.wynntils.hideLabels.name": "Hide Labels",
   "feature.wynntils.hideSwapItemAnimation.description": "Hides the animation of swapping items when pressing the swap item key.",
   "feature.wynntils.hideSwapItemAnimation.name": "Hide Swap Item Animation",
-  "feature.wynntils.hideTripwires.description": "Renders tripwires as invisible to fix an incompatibility between Sodium and the Wynncraft resource pack.",
-  "feature.wynntils.hideTripwires.name": "Hide Tripwires",
   "feature.wynntils.highlightGatheringNodes.alwaysShow.description": "Whether the box should be shown regardless of held item",
   "feature.wynntils.highlightGatheringNodes.alwaysShow.name": "Always Show",
   "feature.wynntils.highlightGatheringNodes.description": "Adds a box around active gathering nodes that you can see through walls when holding related gathering tool",
