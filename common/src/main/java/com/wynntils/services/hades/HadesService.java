@@ -48,7 +48,6 @@ import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.ErrorOr;
 import com.wynntils.utils.wynn.RaycastUtils;
-import java.io.IOException;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +63,6 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
-import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
@@ -97,18 +95,17 @@ public final class HadesService extends Service {
     private final HadesUserRegistry userRegistry = new HadesUserRegistry();
 
     private CompletableFuture<Void> connectionFuture;
-    private HadesConnection hadesConnection;
-    private HadesClientHandler clientHandler;
+    private volatile HadesConnection hadesConnection;
+    private volatile HadesClientHandler clientHandler;
     private int tickCountUntilUpdate = 0;
     private PlayerStatus lastSentStatus;
-    private ScheduledExecutorService pingScheduler;
+    private ScheduledExecutorService heartbeatScheduler;
     private Future<?> retryFuture;
     private int retryAttempt = 0;
-    private long firstFailureTime = 0;
-    private boolean failureMessageShown = false;
+    private volatile long firstFailureTime = 0;
+    private volatile boolean failureMessageShown = false;
     private boolean announceNextConnection = true;
-    // Hades usually authenticates while Minecraft is still connecting, when chat messages are lost
-    private Component pendingAnnouncement;
+    private volatile Component announcementAwaitingWorld;
 
     @Persisted
     private final Storage<GearShareOptions> gearShareOptions = new Storage<>(new GearShareOptions());
@@ -171,14 +168,22 @@ public final class HadesService extends Service {
         if (!connectToHades.get()) return;
 
         // Try to log in to Hades, if we're not already connected or trying to connect
-        if (!isConnected() && (connectionFuture == null || connectionFuture.isDone())) {
-            connectionFuture = CompletableFuture.runAsync(this::tryCreateConnection);
+        if (!isConnected() && !isConnecting()) {
+            connectionFuture = CompletableFuture.runAsync(this::tryCreateConnection)
+                    .exceptionally(e -> {
+                        WynntilsMod.error("Unexpected error while connecting to Hades.", e);
+                        return null;
+                    });
         }
+    }
+
+    private boolean isConnecting() {
+        return connectionFuture != null && !connectionFuture.isDone();
     }
 
     private void tryCreateConnection() {
         try {
-            hadesConnection = new HadesNetworkBuilder()
+            HadesConnection newConnection = new HadesNetworkBuilder()
                     .setAddress(InetAddress.getByName("io.wynntils.com"), 9000)
                     .setDirection(PacketDirection.SERVER)
                     .setCompressionThreshold(256)
@@ -188,9 +193,11 @@ public final class HadesService extends Service {
                     })
                     .buildClient();
 
+            hadesConnection = newConnection;
             tickCountUntilUpdate = 0;
             lastSentStatus = null;
-        } catch (IOException e) {
+            startHeartbeat(newConnection, clientHandler);
+        } catch (Exception e) {
             WynntilsMod.error("Could not connect to Hades.", e);
             McUtils.mc().execute(this::scheduleRetry);
         }
@@ -214,20 +221,11 @@ public final class HadesService extends Service {
             tryResendWorldData();
         }
         sendGearUpdate();
-
-        WynntilsMod.info("Starting Hades Ping Scheduler Task");
-
-        pingScheduler = TaskUtils.createSingleThreadScheduledExecutor("Wynntils-hades-ping-%d");
-        pingScheduler.scheduleAtFixedRate(this::sendPing, 0, MS_PER_PING, TimeUnit.MILLISECONDS);
     }
 
     @SubscribeEvent
     public void onDisconnect(HadesEvent.Disconnected event) {
-        if (pingScheduler != null) {
-            pingScheduler.shutdown();
-            pingScheduler = null;
-        }
-        connectionFuture = null;
+        if (event.getHandler() != clientHandler) return;
 
         if (event.isUnexpected()) {
             scheduleRetry();
@@ -236,21 +234,39 @@ public final class HadesService extends Service {
         }
     }
 
-    private void sendPing() {
-        if (!isConnected()) return;
+    private synchronized void startHeartbeat(HadesConnection connection, HadesClientHandler handler) {
+        if (heartbeatScheduler != null) {
+            heartbeatScheduler.shutdown();
+        }
 
-        if (System.currentTimeMillis() - clientHandler.getLastPongTime() > PONG_TIMEOUT_MS) {
-            WynntilsMod.warn("No pong from the remote player server in 30 seconds, dropping the connection.");
-            hadesConnection.disconnect();
+        ScheduledExecutorService scheduler = TaskUtils.createSingleThreadScheduledExecutor("Wynntils-hades-ping-%d");
+        scheduler.scheduleAtFixedRate(
+                () -> heartbeat(connection, handler, scheduler), MS_PER_PING, MS_PER_PING, TimeUnit.MILLISECONDS);
+        heartbeatScheduler = scheduler;
+    }
+
+    private void heartbeat(HadesConnection connection, HadesClientHandler handler, ScheduledExecutorService scheduler) {
+        if (!connection.isOpen()) {
+            scheduler.shutdown();
             return;
         }
 
-        hadesConnection.sendPacketAndFlush(new HCPacketPing(System.currentTimeMillis()));
+        long now = System.currentTimeMillis();
+        if (now - handler.getLastPongTime() > PONG_TIMEOUT_MS) {
+            WynntilsMod.warn("No response from the remote player server in 30 seconds, dropping the connection.");
+            connection.disconnect();
+            return;
+        }
+
+        if (handler.isAuthenticated()) {
+            connection.sendPacketAndFlush(new HCPacketPing(now));
+        }
     }
 
-    // Random first delay so clients don't all return at once, then 1, 2, 4 minutes, capped at 5
-    static int retryDelaySeconds(int attempt, RandomGenerator random) {
-        if (attempt == 0) return random.nextInt(FIRST_RETRY_MIN_SECONDS, FIRST_RETRY_MAX_SECONDS + 1);
+    private static int retryDelaySeconds(int attempt) {
+        if (attempt == 0) {
+            return ThreadLocalRandom.current().nextInt(FIRST_RETRY_MIN_SECONDS, FIRST_RETRY_MAX_SECONDS + 1);
+        }
 
         int doublings = Math.min(attempt - 1, 8);
         return Math.min(RETRY_BASE_SECONDS << doublings, MAX_RETRY_SECONDS);
@@ -264,7 +280,7 @@ public final class HadesService extends Service {
         }
 
         cancelRetry();
-        int delay = retryDelaySeconds(retryAttempt++, ThreadLocalRandom.current());
+        int delay = retryDelaySeconds(retryAttempt++);
         WynntilsMod.info("Retrying connection to the remote player server in " + delay + " seconds.");
         retryFuture = TaskUtils.schedule(() -> McUtils.mc().execute(this::retry), delay);
     }
@@ -285,7 +301,7 @@ public final class HadesService extends Service {
         firstFailureTime = 0;
         failureMessageShown = false;
         announceNextConnection = true;
-        pendingAnnouncement = null;
+        announcementAwaitingWorld = null;
     }
 
     private void cancelRetry() {
@@ -317,19 +333,20 @@ public final class HadesService extends Service {
     }
 
     private synchronized void announce(Component message) {
-        pendingAnnouncement = message;
-        sendPendingAnnouncement();
+        announcementAwaitingWorld = message;
+        sendAnnouncementIfOnWorld();
     }
 
-    private synchronized void sendPendingAnnouncement() {
-        if (pendingAnnouncement == null || !Models.WorldState.onWorld()) return;
+    private synchronized void sendAnnouncementIfOnWorld() {
+        if (announcementAwaitingWorld == null || !Models.WorldState.onWorld()) return;
 
-        McUtils.sendWynntilsPrefixMessage(pendingAnnouncement);
-        pendingAnnouncement = null;
+        McUtils.sendWynntilsPrefixMessage(announcementAwaitingWorld);
+        announcementAwaitingWorld = null;
     }
 
     private synchronized void showFailureMessageIfStillDisconnected() {
         if (failureMessageShown || firstFailureTime == 0) return;
+        if (isConnected()) return;
         if (System.currentTimeMillis() - firstFailureTime < FAILURE_MESSAGE_DELAY_MS) return;
         if (!canConnect()) return;
 
@@ -408,12 +425,9 @@ public final class HadesService extends Service {
 
         userRegistry.reset();
 
-        if (event.isFirstJoinWorld()) {
-            if (!isConnected()) {
-                sendFailedToConnectMessage();
-
-                return;
-            }
+        if (event.isFirstJoinWorld() && !isConnected() && !isConnecting()) {
+            sendFailedToConnectMessage();
+            return;
         }
 
         tryResendWorldData();
@@ -479,8 +493,12 @@ public final class HadesService extends Service {
 
     @SubscribeEvent
     public void onTick(TickEvent event) {
-        sendPendingAnnouncement();
-        showFailureMessageIfStillDisconnected();
+        if (announcementAwaitingWorld != null) {
+            sendAnnouncementIfOnWorld();
+        }
+        if (firstFailureTime != 0 && !failureMessageShown) {
+            showFailureMessageIfStillDisconnected();
+        }
 
         if (!isConnected()) return;
         if (!Models.WorldState.onWorld() || McUtils.player().hasEffect(MobEffects.NIGHT_VISION)) return;
