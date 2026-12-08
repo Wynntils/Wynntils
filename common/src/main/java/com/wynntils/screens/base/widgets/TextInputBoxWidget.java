@@ -353,6 +353,11 @@ public class TextInputBoxWidget extends AbstractWidget {
     }
 
     @Override
+    public boolean capturesInput() {
+        return isFocused();
+    }
+
+    @Override
     public boolean charTyped(CharacterEvent event) {
         if (!isFocused()) return false;
 
