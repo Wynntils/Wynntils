@@ -37,6 +37,7 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
@@ -470,6 +471,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
                 .collect(TreeMap::new, (map, savedItem) -> map.put(map.size(), savedItem), TreeMap::putAll);
 
         int rowOffset = ITEMS_PER_ROW * itemScrollOffset;
+        ClientPacketListener connection = McUtils.mc().getConnection();
 
         for (int i = rowOffset; i < (MAX_ITEMS + rowOffset); i++) {
             if (i >= savedItems.size()) break;
@@ -482,7 +484,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
                 itemStack = gearItem.getItemInfo().metaInfo().material().itemStack();
             } else {
                 // Anything else we have to rely on what was stored
-                itemStack = savedItem.itemStack();
+                itemStack = connection == null ? ItemStack.EMPTY : savedItem.itemStack(connection.registryAccess());
             }
 
             itemStack = new FakeItemStack(
