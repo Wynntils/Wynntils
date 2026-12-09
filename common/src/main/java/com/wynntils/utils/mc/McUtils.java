@@ -104,7 +104,7 @@ public final class McUtils {
     }
 
     public static void playSoundUI(SoundEvent sound) {
-        playSoundUI(sound, 1.0F, 1.0F);
+        playSoundUI(sound, 0.25F, 1.0F);
     }
 
     public static void playSoundUI(SoundEvent sound, float volume, float pitch) {
