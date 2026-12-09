@@ -341,7 +341,7 @@ public final class ItemHandler extends Handler {
 
     private boolean isTooltipPlaceholder(ItemStack itemStack) {
         return !itemStack.has(DataComponents.CUSTOM_NAME)
-                && itemStack.get(DataComponents.ITEM_NAME) == null
+                && !itemStack.hasNonDefault(DataComponents.ITEM_NAME)
                 && LoreUtils.getLore(itemStack).isEmpty();
     }
 
