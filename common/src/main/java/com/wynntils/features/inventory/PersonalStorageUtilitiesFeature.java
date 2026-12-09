@@ -125,6 +125,9 @@ public class PersonalStorageUtilitiesFeature extends Feature {
             }
         }
 
+        // Don't toggle edit mode if the user is hovering over the edit widgets
+        if (widget.hoveringEditWidgets()) return;
+
         widget.toggleEditMode(false);
     }
 

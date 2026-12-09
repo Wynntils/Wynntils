@@ -150,6 +150,10 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
         return button.getIcon();
     }
 
+    public boolean hoveringEditWidgets() {
+        return editButton.isHovered() || editInput.isHovered();
+    }
+
     private void addJumpButtons() {
         int renderX = getX() + 6;
         int renderY = getY() + 23;
