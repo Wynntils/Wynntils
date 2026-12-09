@@ -88,7 +88,7 @@ public class ItemCompareFeature extends Feature {
     private static final String SELECTED_KEY = "feature.wynntils.itemCompare.tag.selected";
     private static final String HOVERED_SELECTED_KEY = "feature.wynntils.itemCompare.tag.hovered_selected";
 
-    private List<Tooltip> queuedTooltips;
+    private List<Tooltip> queuedTooltips = new ArrayList<>();
     private boolean changePositioner = false;
 
     public ItemCompareFeature() {
