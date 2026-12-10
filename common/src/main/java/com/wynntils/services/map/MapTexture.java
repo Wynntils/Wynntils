@@ -50,15 +50,17 @@ public class MapTexture {
     public Identifier identifier() {
         if (!registered) {
             registered = true;
-            GpuSampler sampler = RenderSystem.getSamplerCache()
-                    .getSampler(
-                            AddressMode.CLAMP_TO_EDGE,
-                            AddressMode.CLAMP_TO_EDGE,
-                            FilterMode.NEAREST,
-                            FilterMode.NEAREST,
-                            false);
-            TextureResources tex = TextureResources.from2dImage(() -> name, texture, sampler);
-            McUtils.mc().getTextureManager().registerProvider(mapIdentifier, new ExternalTextureProvider(tex));
+            try (texture) {
+                GpuSampler sampler = RenderSystem.getSamplerCache()
+                        .getSampler(
+                                AddressMode.CLAMP_TO_EDGE,
+                                AddressMode.CLAMP_TO_EDGE,
+                                FilterMode.NEAREST,
+                                FilterMode.NEAREST,
+                                false);
+                TextureResources tex = TextureResources.from2dImage(() -> name, texture, sampler);
+                McUtils.mc().getTextureManager().registerProvider(mapIdentifier, new ExternalTextureProvider(tex));
+            }
         }
 
         return mapIdentifier;

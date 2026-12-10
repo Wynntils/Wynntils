@@ -37,8 +37,10 @@ public class MapIconImpl implements MapIcon {
         if (!registered) {
             // We cannot do this in the constructor since GL is not initiated at that time
             registered = true;
-            TextureResources texture = TextureResources.from2dImage(() -> iconId, nativeImage);
-            McUtils.mc().getTextureManager().registerProvider(resource, new ExternalTextureProvider(texture));
+            try (nativeImage) {
+                TextureResources texture = TextureResources.from2dImage(() -> iconId, nativeImage);
+                McUtils.mc().getTextureManager().registerProvider(resource, new ExternalTextureProvider(texture));
+            }
         }
 
         return resource;

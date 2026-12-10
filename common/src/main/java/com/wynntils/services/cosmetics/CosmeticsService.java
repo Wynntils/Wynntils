@@ -105,14 +105,12 @@ public class CosmeticsService extends Service {
     }
 
     public void loadCosmeticTextures(UUID uuid, WynntilsUser user) {
-        try {
-            if (user.cosmetics().texture() == null || user.cosmetics().texture().isEmpty()) return;
-            if (cosmeticTextures.containsKey(uuid)) return;
+        if (user.cosmetics().texture() == null || user.cosmetics().texture().isEmpty()) return;
+        if (cosmeticTextures.containsKey(uuid)) return;
 
-            byte[] textureBytes = Base64.getDecoder().decode(user.cosmetics().texture());
-            ByteArrayInputStream byteStream = new ByteArrayInputStream(textureBytes);
-            NativeImage image = NativeImage.read(byteStream);
-
+        byte[] textureBytes = Base64.getDecoder().decode(user.cosmetics().texture());
+        ByteArrayInputStream byteStream = new ByteArrayInputStream(textureBytes);
+        try (NativeImage image = NativeImage.read(byteStream)) {
             int frames = (image.getHeight() * 2) / image.getWidth();
             int frameHeight = image.getHeight() / frames;
 
@@ -125,15 +123,16 @@ public class CosmeticsService extends Service {
                 McUtils.mc().getTextureManager().registerProvider(locations[0], new ExternalTextureProvider(texture));
             } else { // animated
                 for (int i = 0; i < frames; i++) {
-                    NativeImage frame = new NativeImage(frameHeight * 2, frameHeight, false);
-                    image.copyRect(frame, 0, frameHeight * i, 0, 0, frameHeight * 2, frameHeight, false, false);
+                    try (NativeImage frame = new NativeImage(frameHeight * 2, frameHeight, false)) {
+                        image.copyRect(frame, 0, frameHeight * i, 0, 0, frameHeight * 2, frameHeight, false, false);
 
-                    locations[i] = Identifier.parse(baseLocation + "/" + i);
-                    String label = uuid + " Wynntils Cape frame " + i;
-                    TextureResources texture = TextureResources.from2dImage(() -> label, frame);
-                    McUtils.mc()
-                            .getTextureManager()
-                            .registerProvider(locations[i], new ExternalTextureProvider(texture));
+                        locations[i] = Identifier.parse(baseLocation + "/" + i);
+                        String label = uuid + " Wynntils Cape frame " + i;
+                        TextureResources texture = TextureResources.from2dImage(() -> label, frame);
+                        McUtils.mc()
+                                .getTextureManager()
+                                .registerProvider(locations[i], new ExternalTextureProvider(texture));
+                    }
                 }
             }
 
