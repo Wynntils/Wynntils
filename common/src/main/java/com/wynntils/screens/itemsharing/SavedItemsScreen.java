@@ -62,7 +62,12 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
     private List<Pair<String, String>> selectedItems = new ArrayList<>();
 
     private SavedItemsScreen(SavedItemsMenu abstractContainerMenu) {
-        super(abstractContainerMenu, McUtils.inventory(), Component.literal("Saved Items Screen"));
+        super(
+                abstractContainerMenu,
+                McUtils.inventory(),
+                Component.literal("Saved Items Screen"),
+                Texture.ITEM_RECORD.width(),
+                Texture.ITEM_RECORD.height());
     }
 
     public static Screen create() {
@@ -75,9 +80,6 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
 
         // If our encoding breaks for some reason, we need to clean up the item record to prevent crashes
         Services.ItemRecord.cleanupItemRecord();
-
-        this.leftPos = (this.width - Texture.ITEM_RECORD.width()) / 2;
-        this.topPos = (this.height - Texture.ITEM_RECORD.height()) / 2;
 
         // region Side buttons
         this.addRenderableWidget(new SavedItemsButton(

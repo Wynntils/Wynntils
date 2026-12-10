@@ -17,6 +17,11 @@ public abstract class WynntilsContainerScreen<T extends AbstractContainerMenu> e
         super(abstractContainerMenu, inventory, component);
     }
 
+    protected WynntilsContainerScreen(
+            T abstractContainerMenu, Inventory inventory, Component component, int imageWidth, int imageHeight) {
+        super(abstractContainerMenu, inventory, component, imageWidth, imageHeight);
+    }
+
     private void failure(String method, Throwable e) {
         WynntilsMod.error("Failure in " + this.getClass().getSimpleName() + "." + method + "()", e);
         McUtils.sendErrorToClient("Wynntils: Failure in " + this.getClass().getSimpleName() + " during " + method

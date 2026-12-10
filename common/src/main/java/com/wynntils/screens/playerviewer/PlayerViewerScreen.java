@@ -69,7 +69,12 @@ public final class PlayerViewerScreen extends WynntilsContainerScreen<PlayerView
     private static boolean noGear = true;
 
     private PlayerViewerScreen(Player player, PlayerViewerMenu menu) {
-        super(menu, player.getInventory(), Component.empty());
+        super(
+                menu,
+                player.getInventory(),
+                Component.empty(),
+                Texture.PLAYER_VIEWER_BACKGROUND.width(),
+                Texture.PLAYER_VIEWER_BACKGROUND.height());
 
         this.player = player;
         this.scoreboard = player.level().getScoreboard();
@@ -161,9 +166,9 @@ public final class PlayerViewerScreen extends WynntilsContainerScreen<PlayerView
 
     @Override
     protected void doInit() {
+        super.doInit();
+
         interactionButtons.clear();
-        this.leftPos = (this.width - Texture.PLAYER_VIEWER_BACKGROUND.width()) / 2;
-        this.topPos = (this.height - Texture.PLAYER_VIEWER_BACKGROUND.height()) / 2;
 
         String playerName = StyledText.fromComponent(player.getName()).getStringWithoutFormatting();
 
