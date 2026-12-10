@@ -167,6 +167,17 @@ public final class GuildAttackTimerModel extends Model {
         return Optional.ofNullable(territoryDefenses.get(territory));
     }
 
+    static boolean matchesChatTimer(
+            String territoryName, String shortTerritoryName, boolean shortNameIsCompleteTerritory) {
+        if (territoryName.equals(shortTerritoryName)) return true;
+
+        // Only a genuinely truncated scoreboard name may prefix-match a longer territory name.
+        // The length guard keeps a complete short name (e.g. "Almuj") from matching "Almuj Slums".
+        return !shortNameIsCompleteTerritory
+                && shortTerritoryName.length() < territoryName.length()
+                && territoryName.startsWith(shortTerritoryName);
+    }
+
     void processScoreboardChanges(ScoreboardSegment segment) {
         Set<String> usedTerritories = new HashSet<>();
 
@@ -179,8 +190,12 @@ public final class GuildAttackTimerModel extends Model {
                 // Scoreboard cuts off long territory names, so we need to "guess" the full name
                 // There could be multiple matches, so we need to sort by the timer difference, the closest one is the
                 // correct one
+                // A scoreboard name that is already a complete territory name (e.g. "Almuj") must only match the
+                // equally named chat timer, not a longer sibling (e.g. "Almuj Slums"), or a ghost queue is shown
+                boolean shortNameIsCompleteTerritory = Models.Territory.getApiTerritoryInfo(shortTerritoryName) != null;
                 Optional<TerritoryAttackTimer> chatTimerOpt = chatAttackTimers.values().stream()
-                        .filter(timer -> timer.territoryName().startsWith(shortTerritoryName))
+                        .filter(timer -> matchesChatTimer(
+                                timer.territoryName(), shortTerritoryName, shortNameIsCompleteTerritory))
                         .min((a, b) -> (int) (a.timerEnd() - b.timerEnd()));
 
                 // If we found a chat timer, use it

@@ -106,6 +106,13 @@ public final class TerritoryModel extends Model {
      * @return The territory info, or null if not found
      */
     public TerritoryInfo getApiTerritoryInfoFromShortName(String shortName, Collection<String> excludedTerritories) {
+        // A complete territory name must not be attributed to a longer sibling (e.g. "Almuj Slums"),
+        // or a ghost queue is shown for that sibling. Truncated names still prefix-match below.
+        boolean exactNameIsExcluded = territoryInfoMap.values().stream()
+                .anyMatch(info -> info.getName().equals(shortName)
+                        && excludedTerritories.stream().anyMatch(ex -> ex.equals(info.getName())));
+        if (exactNameIsExcluded) return null;
+
         return territoryInfoMap.values().stream()
                 .filter(info -> excludedTerritories.stream().noneMatch(ex -> ex.equals(info.getName())))
                 .filter(info -> info.getName().startsWith(shortName))
