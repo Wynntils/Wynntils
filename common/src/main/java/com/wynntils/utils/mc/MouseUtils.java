@@ -11,10 +11,10 @@ import net.minecraft.world.item.component.SwingAnimation;
 
 public final class MouseUtils {
     public static void sendLeftClickInput(boolean weaponSwing) {
+        McUtils.sendPacket(new ServerboundPunchPacket());
+
         if (weaponSwing) {
             McUtils.player().swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-        } else {
-            McUtils.sendPacket(new ServerboundPunchPacket());
         }
     }
 
