@@ -56,7 +56,7 @@ jobs:
             .gradle/loom-cache
             common/.gradle/loom-cache
             fabric/.gradle/loom-cache
-            neoforge/.gradle/loom-cache
+#            neoforge/.gradle/loom-cache
           key: ${{ runner.os }}-loom-v2-${{ hashFiles('**/*.gradle', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-loom-v2-${{ hashFiles('**/*.gradle', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}-
@@ -87,7 +87,7 @@ jobs:
           name: build
           path: |
             **/build/libs/*-fabric+MC-*.jar
-            **/build/libs/*-neoforge+MC-*.jar
+#            **/build/libs/*-neoforge+MC-*.jar
           if-no-files-found: error
           overwrite: true
 
@@ -166,7 +166,7 @@ jobs:
           prerelease: true
           files: |
             **/build/libs/*-fabric+MC-*.jar
-            **/build/libs/*-neoforge+MC-*.jar
+#            **/build/libs/*-neoforge+MC-*.jar
 
       - name: Generate artifact links
         id: artifact_links
@@ -247,7 +247,7 @@ jobs:
     name: Release to Modrinth and CurseForge
     strategy:
       matrix:
-        modloader: [fabric, neoforge]
+        modloader: [fabric]
     runs-on: ubuntu-latest
     needs: [build, set-version, release-github]
     steps:
