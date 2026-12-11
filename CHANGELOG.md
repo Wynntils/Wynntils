@@ -1,23 +1,22 @@
-Item Text Overlays
-- Overall roll marker now displays a crimson star when an item is defective
+Auto Apply Resource Pack
+- Old pack versions are no longer listed in the resource pack selection
+- The position of the preloaded pack in the resource pack order now stays the same between updates
+- The preloaded pack can now be moved immediately after a new update without requiring a relog
 
-Powder Special Bar Overlay
-- The overlay is now a recreation of the vanilla powder overlay
-  - Functions can be used to recreate the original bar
-- Display Original Powder Bar config is now off by default
+Guild Map
+- Territory data is now fully sourced from the API by default so it should now be more accurate
+- Removed hybrid mode button
+  - Data source is now decided by the territory core config
+- When the territory source is set to advancement the time held is unavailable
 
-Functions
-- Character Functions
-  - `powder_special_element` returns the element of your powder special
-    - Return type: `String`
+Item Lock
+- New config Block Offhand Slot, prevents placing items in the offhand slot, default enabled
+
+Territory Management Screen
+- Added buttons to both the map and list screens to swap between the different screen types
+
+Territory core component Lookup API Info config changed to Territory Source for where the territory info should come from, API or advancements. When using advancements the mod will now do 1 lookup of the API on launch to get territory locations
 
 Fixes
-- Fix health/s and mana/s status effects not being listed
-- Fixed issues with auto attack stopping when a spell cast fails
-- Fixed some cases where the settings screen can crash
-- When sharing an item in the player trade menu it will no longer try to scan pages 2 & 3 of the item
-  - Sharing armor during raids and lootruns is still broken, but should be supported in an upcoming Wynncraft patch
-- Fixed the leaderboard_position and xp_overflow functions crashing if player API info had not been retrieved
-- Health potion blocker now ignores extra health
-- Fixed crafted consumable items duration sometimes not being parsed when sharing in chat
-- Fixed the health/s stat not showing on crafted consumable items
+- Fix bank quick jump button text not being colored
+- Fixed cases where party management screen can crash
