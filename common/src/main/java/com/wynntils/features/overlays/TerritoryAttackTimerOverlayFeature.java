@@ -25,6 +25,6 @@ public class TerritoryAttackTimerOverlayFeature extends Feature {
     public final Config<Boolean> displayBeaconBeam = new Config<>(true);
 
     public TerritoryAttackTimerOverlayFeature() {
-        super(ProfileDefault.onlyDefault(), List.of(ConfigDependency.functionality(Models.Territory.lookupApiInfo)));
+        super(ProfileDefault.onlyDefault(), List.of(ConfigDependency.functionality(Models.Territory.territorySource)));
     }
 }

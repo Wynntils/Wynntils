@@ -5,8 +5,8 @@
 package com.wynntils.screens.guides.widgets.filters;
 
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.models.gear.type.GearRestrictions;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.StringStatFilter;
@@ -26,7 +26,6 @@ import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class GearRestrictionFilterWidget extends GuideFilterWidget {
     private final List<GearRestrictionCheckbox> restrictionCheckboxes = new ArrayList<>();
@@ -44,8 +43,8 @@ public class GearRestrictionFilterWidget extends GuideFilterWidget {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Restriction")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(
+                                Component.literal("Restriction").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         CommonColors.WHITE,

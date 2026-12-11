@@ -5,8 +5,8 @@
 package com.wynntils.screens.guides.widgets.filters;
 
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.models.rewards.type.TomeType;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.StringStatFilter;
@@ -28,7 +28,6 @@ import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class TomeTypeFilterWidget extends GuideFilterWidget {
     private final List<TomeTypeButton> tomeTypeButtons = new ArrayList<>();
@@ -46,8 +45,8 @@ public class TomeTypeFilterWidget extends GuideFilterWidget {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Tome Type")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(
+                                Component.literal("Tome Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         CommonColors.WHITE,
@@ -158,7 +157,7 @@ public class TomeTypeFilterWidget extends GuideFilterWidget {
                             guiGraphics,
                             StyledText.fromComponent(Component.literal(
                                             EnumUtils.toNiceString(tomeType).replace(" Tome", ""))
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             getX() + 18,
                             getY() + 8,
                             getWidth() - 20,

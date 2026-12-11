@@ -9,6 +9,7 @@ import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
@@ -102,7 +103,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
 
     public void setParsingPage(int page) {
         parsingMessage = Component.translatable("screens.wynntils.itemSharing.parsingPage", page + 1, 3)
-                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT));
+                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
     }
 
     public void parsingFailed() {

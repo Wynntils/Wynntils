@@ -24,6 +24,7 @@
     "CustomHeadLayerMixin",
     "DataComponentHolderMixin",
     "DimensionTypeMixin",
+    "DownloadedPackSourceMixin",
     "EditBoxMixin",
     "EntityLookupMixin",
     "EntityMixin",

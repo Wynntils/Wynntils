@@ -36,33 +36,33 @@ public class GuildOverallProductionWidget extends AbstractWidget {
             return;
         }
 
-        int emeraldProduction = holder.getOverallProductionForResource(GuildResource.EMERALDS)
-                + Models.Guild.getReceivedTributesForResource(GuildResource.EMERALDS);
+        int emeraldProduction = holder.getOverallProductionForResource(GuildResource.EMERALD)
+                + Models.Guild.getReceivedTributesForResource(GuildResource.EMERALD);
         int oreProduction = holder.getOverallProductionForResource(GuildResource.ORE)
                 + Models.Guild.getReceivedTributesForResource(GuildResource.ORE);
         int woodProduction = holder.getOverallProductionForResource(GuildResource.WOOD)
                 + Models.Guild.getReceivedTributesForResource(GuildResource.WOOD);
         int fishProduction = holder.getOverallProductionForResource(GuildResource.FISH)
                 + Models.Guild.getReceivedTributesForResource(GuildResource.FISH);
-        int cropsProduction = holder.getOverallProductionForResource(GuildResource.CROPS)
-                + Models.Guild.getReceivedTributesForResource(GuildResource.CROPS);
+        int cropsProduction = holder.getOverallProductionForResource(GuildResource.CROP)
+                + Models.Guild.getReceivedTributesForResource(GuildResource.CROP);
 
-        CappedValue emeraldStorage = holder.getOverallStorageForResource(GuildResource.EMERALDS);
+        CappedValue emeraldStorage = holder.getOverallStorageForResource(GuildResource.EMERALD);
         CappedValue oreStorage = holder.getOverallStorageForResource(GuildResource.ORE);
         CappedValue woodStorage = holder.getOverallStorageForResource(GuildResource.WOOD);
         CappedValue fishStorage = holder.getOverallStorageForResource(GuildResource.FISH);
-        CappedValue cropsStorage = holder.getOverallStorageForResource(GuildResource.CROPS);
+        CappedValue cropsStorage = holder.getOverallStorageForResource(GuildResource.CROP);
 
-        long emeraldUsage = holder.getOverallUsageForResource(GuildResource.EMERALDS)
-                + Models.Guild.getSentTributesForResource(GuildResource.EMERALDS);
+        long emeraldUsage = holder.getOverallUsageForResource(GuildResource.EMERALD)
+                + Models.Guild.getSentTributesForResource(GuildResource.EMERALD);
         long oreUsage = holder.getOverallUsageForResource(GuildResource.ORE)
                 + Models.Guild.getSentTributesForResource(GuildResource.ORE);
         long woodUsage = holder.getOverallUsageForResource(GuildResource.WOOD)
                 + Models.Guild.getSentTributesForResource(GuildResource.WOOD);
         long fishUsage = holder.getOverallUsageForResource(GuildResource.FISH)
                 + Models.Guild.getSentTributesForResource(GuildResource.FISH);
-        long cropsUsage = holder.getOverallUsageForResource(GuildResource.CROPS)
-                + Models.Guild.getSentTributesForResource(GuildResource.CROPS);
+        long cropsUsage = holder.getOverallUsageForResource(GuildResource.CROP)
+                + Models.Guild.getSentTributesForResource(GuildResource.CROP);
 
         List<Component> lines = new ArrayList<>();
         lines.add(Component.literal("Guild Output").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));

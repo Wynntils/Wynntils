@@ -8,6 +8,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Models;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.WynnFont;
@@ -177,7 +178,7 @@ public class SetGuideButton extends GuideButton {
                                         "screens.wynntils.wynntilsGuides.sets.setsButton.click"
                                                 + (equippedCount + 1 != 1 ? "Plural" : "Singular"),
                                         equippedCount + 1)
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
                 tooltipLines.add(TooltipLine.left(incrementLine));
             }
             if (equippedCount > 1) {
@@ -189,7 +190,7 @@ public class SetGuideButton extends GuideButton {
                                         "screens.wynntils.wynntilsGuides.sets.setsButton.click"
                                                 + (equippedCount != 2 ? "Plural" : "Singular"),
                                         equippedCount - 1)
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
                 tooltipLines.add(TooltipLine.left(decrementLine));
             }
         } else {
@@ -198,14 +199,12 @@ public class SetGuideButton extends GuideButton {
                 setInfo.items().forEach(item -> {
                     tooltipLines.add(TooltipLine.left(Component.empty()
                             .append(Component.literal(item).withStyle(ChatFormatting.WHITE))
-                            .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))));
+                            .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)));
                 });
             } else {
                 Component noItemsLine = Component.translatable(
                                 "screens.wynntils.wynntilsGuides.sets.setsButton.noItems")
-                        .withStyle(Style.EMPTY
-                                .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                                .withColor(ChatFormatting.WHITE));
+                        .withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT);
                 tooltipLines.add(TooltipLine.center(noItemsLine));
             }
         }

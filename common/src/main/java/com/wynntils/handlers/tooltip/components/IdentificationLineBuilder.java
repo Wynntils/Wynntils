@@ -146,7 +146,7 @@ public final class IdentificationLineBuilder {
                                 .withColor(color));
             } else if (!identified) {
                 statValue = Component.empty()
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
                         .append(Component.literal(StringUtils.toSignedCommaString(range.a())
                                         + statType.getUnit().getDisplayName())
                                 .withColor(color))
@@ -179,7 +179,7 @@ public final class IdentificationLineBuilder {
         int value = actualValue.value();
         int valueToShow = statType.calculateAsInverted() ? -value : value;
         MutableComponent statValue = Component.empty()
-                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))
+                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
                 .append(Component.literal(StringUtils.toSignedCommaString(valueToShow)
                                 + statType.getUnit().getDisplayName())
                         .withColor(color));
@@ -220,8 +220,7 @@ public final class IdentificationLineBuilder {
         } else if (display == IdentificationDisplay.REROLL_CHANCE) {
             statValue
                     .append(Component.literal(" "))
-                    .append(Component.literal("✮")
-                            .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)))
+                    .append(Component.literal("✮").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT))
                     .append(Component.literal(String.format(
                                     Locale.ROOT, "%.2f%%", StatCalculator.getPerfectChance(possibleValues)))
                             .withColor(CommonColors.WYNNCRAFT_AQUA.asInt()))
@@ -276,7 +275,7 @@ public final class IdentificationLineBuilder {
         int value = actualValue.value();
         int valueToShow = statType.calculateAsInverted() ? -value : value;
         MutableComponent statValue = Component.empty()
-                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))
+                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
                 .append(Component.literal(StringUtils.toSignedCommaString(valueToShow)
                                 + statType.getUnit().getDisplayName())
                         .withColor(color));

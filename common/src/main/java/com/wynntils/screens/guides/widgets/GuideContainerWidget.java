@@ -7,8 +7,8 @@ package com.wynntils.screens.guides.widgets;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.screens.base.TextboxScreen;
@@ -214,7 +214,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         this.width / 2f - 56,
                         this.width / 2f + 56,
                         9,
@@ -229,7 +229,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(String.valueOf(getItemCount()))
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         this.width / 2f - 56,
                         this.width / 2f + 56,
                         8 + 19,
