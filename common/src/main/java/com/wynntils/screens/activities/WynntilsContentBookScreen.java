@@ -20,6 +20,7 @@ import com.wynntils.screens.activities.widgets.ContentBookSearchWidget;
 import com.wynntils.screens.activities.widgets.ContentBookWidget;
 import com.wynntils.screens.activities.widgets.WynntilsMenuTag;
 import com.wynntils.screens.base.TooltipProvider;
+import com.wynntils.screens.base.WynntilsMenuScreenBase;
 import com.wynntils.screens.base.widgets.SearchWidget;
 import com.wynntils.screens.wynntilsmenu.WynntilsMenuScreen;
 import com.wynntils.utils.EnumUtils;
@@ -145,7 +146,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
             // will close the screen before opening the new one which is a bit disorienting
             McUtils.sendPacket(new ServerboundContainerClosePacket(wrappedScreenInfo.containerId()));
             McUtils.player().containerMenu = McUtils.player().inventoryMenu;
-            McUtils.setScreen(WynntilsMenuScreen.create());
+            WynntilsMenuScreenBase.openBook(WynntilsMenuScreen.create());
         }));
 
         holder.reloadActions();

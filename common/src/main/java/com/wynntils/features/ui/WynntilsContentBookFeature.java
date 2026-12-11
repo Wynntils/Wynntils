@@ -18,6 +18,7 @@ import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.wrappedscreen.event.WrappedScreenOpenEvent;
 import com.wynntils.mc.event.ArmSwingEvent;
+import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.PlayerInteractEvent;
 import com.wynntils.mc.event.UseItemEvent;
 import com.wynntils.screens.activities.WynntilsContentBookScreen;
@@ -94,6 +95,17 @@ public class WynntilsContentBookFeature extends Feature {
     @SubscribeEvent
     public void onInteract(PlayerInteractEvent.Interact event) {
         handleClick(event);
+    }
+
+    @SubscribeEvent
+    public void onContainerClick(ContainerClickEvent event) {
+        if (Models.WorldState.inCharacterWardrobe()) return;
+
+        ItemStack clicked = event.getItemStack();
+        if (clicked.isEmpty()) return;
+        if (StyledText.fromComponent(clicked.getHoverName()).equals(CONTENT_BOOK_NAME)) {
+            shiftClickedBookItem = McUtils.player().isShiftKeyDown();
+        }
     }
 
     @SubscribeEvent
