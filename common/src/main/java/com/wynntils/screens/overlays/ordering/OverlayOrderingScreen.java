@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -70,8 +70,7 @@ public class OverlayOrderingScreen extends WynntilsScreen {
         offsetX = (int) ((this.width - Texture.OVERLAY_ORDERING_BACKGROUND.width()) / 2f);
         offsetY = (int) ((this.height - Texture.OVERLAY_ORDERING_BACKGROUND.height()) / 2f);
 
-        saveButton = new Button.Builder(
-                        Component.translatable("screens.wynntils.overlayOrdering.save"), (b) -> onClose())
+        saveButton = Button.builder(Component.translatable("screens.wynntils.overlayOrdering.save"), (b) -> onClose())
                 .size(80, 20)
                 .pos(
                         offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() / 2 - 40,
@@ -89,14 +88,14 @@ public class OverlayOrderingScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
         RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
 
         renderScroll(guiGraphics);
 
         RenderUtils.enableScissor(guiGraphics, offsetX + 9, offsetY + 15, 200, 181);
-        widgets.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        widgets.forEach(widget -> widget.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
 
         int helpWidth = this.width / 2 - Texture.OVERLAY_ORDERING_BACKGROUND.width() / 2 - 10;
@@ -128,14 +127,18 @@ public class OverlayOrderingScreen extends WynntilsScreen {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (!draggingScroll && widgets.size() > WIDGETS_PER_PAGE) {
             if (MathUtils.isInside(
-                    mouseX, mouseY, offsetX + 217, offsetX + 217 + Texture.SCROLL_BUTTON.width(), (int) scrollY, (int)
-                            (scrollY + Texture.SCROLL_BUTTON.height()))) {
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY(),
+                    offsetX + 217,
+                    offsetX + 217 + Texture.SCROLL_BUTTON.width(),
+                    (int) scrollY,
+                    (int) (scrollY + Texture.SCROLL_BUTTON.height()))) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             }
         }
     }
 
-    private void renderScroll(GuiGraphics guiGraphics) {
+    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
         scrollY = 14
                 + offsetY
                 + MathUtils.map(
@@ -249,7 +252,7 @@ public class OverlayOrderingScreen extends WynntilsScreen {
         for (AbstractWidget widget : widgets) {
             int newY = 16 + offsetY + (widgets.indexOf(widget) * 20) - scrollOffset;
             widget.setY(newY);
-            widget.visible = (newY <= offsetY + 15 + 181) && (newY + 20 >= offsetY + 15);
+            widget.setVisible((newY <= offsetY + 15 + 181) && (newY + 20 >= offsetY + 15));
         }
     }
 

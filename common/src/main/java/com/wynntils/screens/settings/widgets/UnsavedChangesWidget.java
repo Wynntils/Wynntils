@@ -14,7 +14,7 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -33,19 +33,19 @@ public class UnsavedChangesWidget extends AbstractWidget {
                 Texture.SETTINGS_WARNING_BACKGROUND.height(),
                 Component.literal("Unsaved Changes Widget"));
 
-        yesButton = new Button.Builder(Component.literal("Yes"), (button -> settingsScreen.handleSaveChoice(true)))
+        yesButton = Button.builder(Component.literal("Yes"), (button -> settingsScreen.handleSaveChoice(true)))
                 .pos(getX() + 10, getY() + 70)
                 .size(60, 20)
                 .build();
 
-        noButton = new Button.Builder(Component.literal("No"), (button -> settingsScreen.handleSaveChoice(false)))
+        noButton = Button.builder(Component.literal("No"), (button -> settingsScreen.handleSaveChoice(false)))
                 .pos(getX() + getWidth() - 70, getY() + 70)
                 .size(60, 20)
                 .build();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
 
         FontRenderer.getInstance()
@@ -64,8 +64,8 @@ public class UnsavedChangesWidget extends AbstractWidget {
                         TextShadow.NORMAL,
                         1.25f);
 
-        yesButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        noButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        yesButton.extractRenderState(guiGraphics);
+        noButton.extractRenderState(guiGraphics);
     }
 
     @Override

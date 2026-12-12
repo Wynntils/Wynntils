@@ -1,9 +1,8 @@
 {
   "client": [
-    "NeoForgeAbstractContainerScreenMixin",
-    "NeoForgeGuiGraphicsMixin",
-    "NeoForgeLevelRendererMixin",
-    "NeoForgeGuiMixin"
+    "NeoForgeGuiGraphicsExtractorMixin",
+    "NeoForgeHudMixin",
+    "NeoForgeLevelExtractorMixin"
   ],
   "compatibilityLevel": "JAVA_17",
   "injectors": {

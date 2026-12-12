@@ -4,6 +4,7 @@
  */
 package com.wynntils.screens.guides.widgets.filters;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
@@ -26,7 +27,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -121,7 +122,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
@@ -135,13 +136,13 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        enabledCheckbox.render(guiGraphics, mouseX, mouseY, partialTick);
+        enabledCheckbox.extractRenderState(guiGraphics);
         if (!enabledCheckbox.selected) return;
 
-        modeButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        modeButton.extractRenderState(guiGraphics);
         if (filterMode == FilterMode.CUSTOM) {
-            minSlider.render(guiGraphics, mouseX, mouseY, partialTick);
-            maxSlider.render(guiGraphics, mouseX, mouseY, partialTick);
+            minSlider.extractRenderState(guiGraphics);
+            maxSlider.extractRenderState(guiGraphics);
         }
     }
 
@@ -225,13 +226,12 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
     protected List<StatProviderAndFilterPair> getFilters() {
         if (!enabledCheckbox.selected) return List.of();
 
-        Optional<? extends StatFilter<?>> statFilter =
-                switch (filterMode) {
-                    case ANY -> Optional.of(anyFilterSupplier.get());
-                    case POSITIVE -> rangedFilterFactory.apply(">=1");
-                    case NEGATIVE -> rangedFilterFactory.apply("<=-1");
-                    case CUSTOM -> rangedFilterFactory.apply(minSlider.getValue() + "-" + maxSlider.getValue());
-                };
+        Optional<? extends StatFilter<?>> statFilter = switch (filterMode) {
+            case ANY -> Optional.of(anyFilterSupplier.get());
+            case POSITIVE -> rangedFilterFactory.apply(">=1");
+            case NEGATIVE -> rangedFilterFactory.apply("<=-1");
+            case CUSTOM -> rangedFilterFactory.apply(minSlider.getValue() + "-" + maxSlider.getValue());
+        };
 
         return statFilter
                 .map(filter -> List.of(new StatProviderAndFilterPair(provider, filter)))
@@ -339,7 +339,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.drawRect(
                     guiGraphics,
                     (isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY).withAlpha(0.5f),
@@ -366,9 +366,9 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-            if (event.button() == 0) {
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 filterMode = nextMode(filterMode);
-            } else if (event.button() == 1) {
+            } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
                 filterMode = previousMode(filterMode);
             }
 

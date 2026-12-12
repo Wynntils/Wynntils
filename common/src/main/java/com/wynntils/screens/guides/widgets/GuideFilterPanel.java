@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -47,18 +47,18 @@ public class GuideFilterPanel extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.GUIDE_BACKGROUND, getX(), getY(), getWidth(), getHeight());
 
         RenderUtils.enableScissor(guiGraphics, getX(), getScrollAreaStartY() + 2, 135, getScrollAreaHeight());
         for (AbstractWidget filterWidget : filterWidgets) {
-            filterWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+            filterWidget.extractRenderState(guiGraphics);
         }
         RenderUtils.disableScissor(guiGraphics);
 
-        renderCategoryShortcuts(guiGraphics, mouseX, mouseY);
-        renderScroll(guiGraphics, mouseX, mouseY);
+        renderCategoryShortcuts(guiGraphics);
+        renderScroll(guiGraphics);
     }
 
     public void updateLayout() {
@@ -76,7 +76,8 @@ public class GuideFilterPanel extends AbstractWidget {
 
         for (AbstractWidget filterWidget : filterWidgets) {
             filterWidget.setPosition(widgetX, currentY);
-            filterWidget.visible = currentY + filterWidget.getHeight() >= scrollAreaStartY && currentY < scrollAreaEndY;
+            filterWidget.setVisible(
+                    currentY + filterWidget.getHeight() >= scrollAreaStartY && currentY < scrollAreaEndY);
 
             Optional<String> category = getWidgetCategory(filterWidget);
             if (category.isPresent()) {
@@ -111,7 +112,7 @@ public class GuideFilterPanel extends AbstractWidget {
                         getScrollAreaHeight() - Texture.SCROLL_BUTTON.height());
     }
 
-    private void renderScroll(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
         updateScrollY();
@@ -120,30 +121,33 @@ public class GuideFilterPanel extends AbstractWidget {
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
-        } else if (isOverScrollBar(mouseX, mouseY)) {
+        } else if (isOverScrollBar(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 
-    private void renderCategoryShortcuts(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderCategoryShortcuts(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
-        boolean overScrollBar = isOverScrollBar(mouseX, mouseY);
+        boolean overScrollBar = isOverScrollBar(guiGraphics.mouseX(), guiGraphics.mouseY());
 
         for (GuideFilterCategoryShortcut shortcut : categoryShortcuts) {
             int shortcutY = getShortcutY(shortcut.getContentOffset());
             RenderUtils.drawRect(
                     guiGraphics,
                     CommonColors.WHITE.withAlpha(
-                            !overScrollBar && isOverShortcut(shortcut, mouseX, mouseY) ? 0.9f : 0.55f),
+                            !overScrollBar && isOverShortcut(shortcut, guiGraphics.mouseX(), guiGraphics.mouseY())
+                                    ? 0.9f
+                                    : 0.55f),
                     getScrollBarX(),
                     shortcutY,
                     Texture.SCROLL_BUTTON.width(),
                     2);
 
-            if (!overScrollBar && isOverShortcut(shortcut, mouseX, mouseY)) {
+            if (!overScrollBar && isOverShortcut(shortcut, guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
-                RenderUtils.renderTooltip(guiGraphics, shortcut.getTooltip(), mouseX, mouseY);
+                RenderUtils.renderTooltip(
+                        guiGraphics, shortcut.getTooltip(), guiGraphics.mouseX(), guiGraphics.mouseY());
             }
         }
     }
@@ -168,7 +172,7 @@ public class GuideFilterPanel extends AbstractWidget {
         }
 
         for (AbstractWidget filterWidget : filterWidgets) {
-            if (filterWidget.visible && filterWidget.isMouseOver(event.x(), event.y())) {
+            if (filterWidget.isVisible() && filterWidget.isMouseOver(event.x(), event.y())) {
                 int oldHeight = filterWidget.getHeight();
                 boolean clicked = filterWidget.mouseClicked(event, isDoubleClick);
 
@@ -188,7 +192,7 @@ public class GuideFilterPanel extends AbstractWidget {
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (!draggingScroll) {
             for (AbstractWidget filterWidget : filterWidgets) {
-                if (filterWidget.visible && filterWidget.isMouseOver(event.x(), event.y())) {
+                if (filterWidget.isVisible() && filterWidget.isMouseOver(event.x(), event.y())) {
                     return filterWidget.mouseDragged(event, dragX, dragY);
                 }
             }

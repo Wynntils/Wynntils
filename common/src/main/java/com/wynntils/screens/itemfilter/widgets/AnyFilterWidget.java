@@ -11,7 +11,7 @@ import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -22,7 +22,7 @@ public class AnyFilterWidget extends GeneralFilterWidget {
     protected AnyFilterWidget(int x, int y, ProviderFilterListWidget parent) {
         super(x, y, 195, 145, Component.literal("Any Filter Widget"), parent);
 
-        this.removeButton = new Button.Builder(Component.translatable("screens.wynntils.itemFilter.removeAny"), (b -> {
+        this.removeButton = Button.builder(Component.translatable("screens.wynntils.itemFilter.removeAny"), (b -> {
                     parent.updateQuery();
                     parent.createWidgets();
                 }))
@@ -32,7 +32,7 @@ public class AnyFilterWidget extends GeneralFilterWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
@@ -49,7 +49,7 @@ public class AnyFilterWidget extends GeneralFilterWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        removeButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        removeButton.extractRenderState(guiGraphics);
     }
 
     @Override

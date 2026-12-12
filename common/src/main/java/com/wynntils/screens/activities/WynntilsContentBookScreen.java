@@ -44,7 +44,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
@@ -159,17 +159,13 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         renderBackgroundTexture(guiGraphics);
 
-        contentBookWidgets
-                .get(currentPage)
-                .forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
-        contentBookActionWidgets
-                .values()
-                .forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
+        contentBookWidgets.get(currentPage).forEach(renderable -> renderable.extractRenderState(guiGraphics));
+        contentBookActionWidgets.values().forEach(renderable -> renderable.extractRenderState(guiGraphics));
 
-        renderables.forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
+        renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
 
         if (!Models.CombatXp.getCombatLevel().isAtCap()) {
             FontRenderer.getInstance()
@@ -232,7 +228,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
                                 TextShadow.NORMAL,
                                 0.9f);
 
-                trackedRewards.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+                trackedRewards.forEach(widget -> widget.extractRenderState(guiGraphics));
             }
         } else {
             FontRenderer.getInstance()
@@ -251,7 +247,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
                             TextShadow.NORMAL);
         }
 
-        renderTooltips(guiGraphics, mouseX, mouseY);
+        renderTooltips(guiGraphics);
     }
 
     @Override
@@ -449,21 +445,22 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
     }
 
     private void updateScrollButtonsVisibility() {
-        scrollUpButton.visible = scrollUpActive || currentPage != 0;
-        scrollDownButton.visible = scrollDownActive || currentPage < contentBookWidgets.size() - 1;
+        scrollUpButton.setVisible(scrollUpActive || currentPage != 0);
+        scrollDownButton.setVisible(scrollDownActive || currentPage < contentBookWidgets.size() - 1);
     }
 
-    private void renderBackgroundTexture(GuiGraphics guiGraphics) {
+    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.CUSTOM_CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : getWidgetsForIteration().toList()) {
-            if (child instanceof TooltipProvider tooltipProvider && child.isMouseOver(mouseX, mouseY)) {
+            if (child instanceof TooltipProvider tooltipProvider
+                    && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 guiGraphics.setTooltipForNextFrame(
                         Lists.transform(tooltipProvider.getTooltipLines(), Component::getVisualOrderText),
-                        mouseX,
-                        mouseY);
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
                 break;
             }
         }

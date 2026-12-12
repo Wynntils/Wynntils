@@ -9,7 +9,7 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -26,7 +26,7 @@ public class ColorPickerWidget extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRectBorders(
                 guiGraphics,
                 isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY,
@@ -39,7 +39,7 @@ public class ColorPickerWidget extends WynntilsButton {
         RenderUtils.drawRect(guiGraphics, value, getX(), getY(), width, height);
 
         if (isHovered) {
-            guiGraphics.setTooltipForNextFrame(TOOLTIP, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(TOOLTIP, guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 

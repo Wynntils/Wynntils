@@ -16,7 +16,7 @@ import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -41,7 +41,7 @@ public class SecretInputWidget extends AbstractWidget {
                 (s) -> Services.Secrets.setSecret(wynntilsSecret, s),
                 textboxScreen,
                 Services.Secrets.getSecret(wynntilsSecret));
-        this.openLinkButton = new Button.Builder(Component.literal("🌐"), (b) -> {
+        this.openLinkButton = Button.builder(Component.literal("🌐"), (b) -> {
                     Managers.Net.openLink(wynntilsSecret.getUrl());
                 })
                 .size(20, 20)
@@ -52,7 +52,7 @@ public class SecretInputWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
@@ -65,12 +65,14 @@ public class SecretInputWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        maskedTextInputWidget.render(guiGraphics, mouseX, mouseY, partialTick);
-        openLinkButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        maskedTextInputWidget.extractRenderState(guiGraphics);
+        openLinkButton.extractRenderState(guiGraphics);
 
         if (isHovered && !openLinkButton.isHovered()) {
             guiGraphics.setTooltipForNextFrame(
-                    Component.translatable(wynntilsSecret.getDescriptionKey()), mouseX, mouseY);
+                    Component.translatable(wynntilsSecret.getDescriptionKey()),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
     }
 

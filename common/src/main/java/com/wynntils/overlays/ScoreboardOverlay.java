@@ -27,9 +27,8 @@ import com.wynntils.utils.type.RenderElementType;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -76,7 +75,7 @@ public class ScoreboardOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
         if (linesToRender.isEmpty()) return;
 
         FontRenderer fontRenderer = FontRenderer.getInstance();
@@ -90,19 +89,17 @@ public class ScoreboardOverlay extends Overlay {
         float y1 = getRenderY();
         float y2 = y1 + getHeight();
 
-        float bgX =
-                switch (getRenderHorizontalAlignment()) {
-                    case RIGHT -> x2 - scaledContentWidth;
-                    case CENTER -> (x1 + x2) * 0.5f - scaledContentWidth * 0.5f;
-                    case LEFT -> x1;
-                };
+        float bgX = switch (getRenderHorizontalAlignment()) {
+            case RIGHT -> x2 - scaledContentWidth;
+            case CENTER -> (x1 + x2) * 0.5f - scaledContentWidth * 0.5f;
+            case LEFT -> x1;
+        };
 
-        float bgY =
-                switch (getRenderVerticalAlignment()) {
-                    case TOP -> y1;
-                    case MIDDLE -> (y1 + y2) * 0.5f + (scaledTotalHeight / 3f) - scaledTotalHeight;
-                    case BOTTOM -> y2 - scaledTotalHeight;
-                };
+        float bgY = switch (getRenderVerticalAlignment()) {
+            case TOP -> y1;
+            case MIDDLE -> (y1 + y2) * 0.5f + (scaledTotalHeight / 3f) - scaledTotalHeight;
+            case BOTTOM -> y2 - scaledTotalHeight;
+        };
 
         float headerBoxHeight = fontRenderer.getFont().lineHeight * fontScale.get();
         if (renderHeader.get()) {

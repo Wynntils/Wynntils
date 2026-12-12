@@ -7,7 +7,7 @@ package com.wynntils.screens.base.widgets;
 import com.wynntils.screens.base.TextboxScreen;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -33,7 +33,7 @@ public class MaskedTextInputWidget extends AbstractWidget {
                 new MaskedTextInputBoxWidget(x, y, width - 42, height, onUpdateConsumer, textboxScreen);
         this.maskedTextInputBoxWidget.setTextBoxInput(initialText);
 
-        this.toggleMaskButton = new Button.Builder(
+        this.toggleMaskButton = Button.builder(
                         masked
                                 ? Component.translatable("screens.wynntils.widget.show")
                                 : Component.translatable("screens.wynntils.widget.hide"),
@@ -49,10 +49,10 @@ public class MaskedTextInputWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        maskedTextInputBoxWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        maskedTextInputBoxWidget.extractRenderState(guiGraphics);
 
-        toggleMaskButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        toggleMaskButton.extractRenderState(guiGraphics);
     }
 
     @Override
@@ -110,8 +110,8 @@ public class MaskedTextInputWidget extends AbstractWidget {
         }
 
         @Override
-        protected void doRenderWidget(
-                GuiGraphics guiGraphics,
+        protected void doExtractWidgetRenderState(
+                GuiGraphicsExtractor guiGraphics,
                 String renderedText,
                 int renderedTextStart,
                 String firstPortion,
@@ -120,10 +120,8 @@ public class MaskedTextInputWidget extends AbstractWidget {
                 Font font,
                 int firstWidth,
                 int highlightedWidth,
-                int lastWidth,
-                int mouseX,
-                int mouseY) {
-            super.doRenderWidget(
+                int lastWidth) {
+            super.doExtractWidgetRenderState(
                     guiGraphics,
                     masked ? "*".repeat(renderedText.length()) : renderedText,
                     renderedTextStart,
@@ -133,9 +131,7 @@ public class MaskedTextInputWidget extends AbstractWidget {
                     font,
                     firstWidth,
                     highlightedWidth,
-                    lastWidth,
-                    mouseX,
-                    mouseY);
+                    lastWidth);
         }
     }
 }

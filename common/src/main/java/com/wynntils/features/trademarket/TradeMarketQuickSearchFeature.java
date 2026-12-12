@@ -40,13 +40,14 @@ import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -166,7 +167,7 @@ public class TradeMarketQuickSearchFeature extends Feature {
         if (guessedGearList.isEmpty()) return;
 
         for (AbstractButton button : guessedGearList) {
-            button.render(event.getGuiGraphics(), event.getMouseX(), event.getMouseY(), event.getPartialTicks());
+            button.extractRenderState(event.getGuiGraphics());
         }
     }
 
@@ -201,15 +202,16 @@ public class TradeMarketQuickSearchFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onItemTooltipRender(ItemTooltipRenderEvent.Pre event) {
+    public void onItemTooltipRender(ItemTooltipRenderEvent event) {
         if (!Models.TradeMarket.getTradeMarketState().isResults()) return;
 
         if (guessedGearList.isEmpty()) return;
 
         // Don't render item tooltips if mouse is hovering a button.
         // Otherwise tooltip will be rendered over it and block the view.
+        GuiGraphicsExtractor graphics = event.getGuiGraphics();
         for (AbstractButton button : guessedGearList) {
-            if (button.isMouseOver(event.getMouseX(), event.getMouseY())) {
+            if (button.isMouseOver(graphics.mouseX(), graphics.mouseY())) {
                 event.setCanceled(true);
                 return;
             }
@@ -225,13 +227,14 @@ public class TradeMarketQuickSearchFeature extends Feature {
         }
     }
 
-    private void tryQuickSearch(Slot hoveredSlot) {
-        if (!Models.TradeMarket.getTradeMarketState().isResults() || hoveredSlot == null || !hoveredSlot.hasItem())
-            return;
+    private void tryQuickSearch(SlotWidget hoveredSlot) {
+        if (!Models.TradeMarket.getTradeMarketState().isResults()
+                || hoveredSlot == null
+                || !hoveredSlot.slot().hasItem()) return;
 
         boolean shouldInstantSearch = instantSearch.get() != KeyboardUtils.isKeyDown(InputConstants.KEY_LSHIFT);
 
-        ItemStack itemStack = hoveredSlot.getItem();
+        ItemStack itemStack = hoveredSlot.slot().getItem();
         Optional<GearBoxItem> gearBoxItemOpt = Models.Item.asWynnItem(itemStack, GearBoxItem.class);
         if (gearBoxItemOpt.isPresent()) {
             guessedGearList.clear();
@@ -266,7 +269,7 @@ public class TradeMarketQuickSearchFeature extends Feature {
             final int yStart = (screen.height - listHeight) / 2;
             for (int col = 0; col < colCount; col++) {
                 for (int row = 0; row < rowCount; row++) {
-                    guessedGearList.add(new Button.Builder(
+                    guessedGearList.add(Button.builder(
                                     Component.literal(possibleGear
                                             .get(col * rowCount + row)
                                             .name()),
@@ -292,7 +295,7 @@ public class TradeMarketQuickSearchFeature extends Feature {
                                             "feature.wynntils.tradeMarketQuickSearch.guessGearList.help2")
                                     .withStyle(ChatFormatting.GRAY))));
 
-            guessedGearList.add(new Button.Builder(
+            guessedGearList.add(Button.builder(
                             Component.literal("X").withStyle(ChatFormatting.RED), button -> guessedGearList.clear())
                     .pos(xStart + listWidth - BUTTON_SIZE, yStart - BUTTON_SIZE)
                     .size(BUTTON_SIZE, BUTTON_SIZE)

@@ -18,7 +18,7 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -57,19 +57,19 @@ public class OverlayOrderWidget extends AbstractWidget {
             textToRender = overlay.getTranslatedName();
         }
 
-        downButton = new Button.Builder(Component.literal("🠟"), (button) -> orderingScreen.reorderOverlay(overlay, -1))
+        downButton = Button.builder(Component.literal("🠟"), (button) -> orderingScreen.reorderOverlay(overlay, -1))
                 .pos(x + width - 40, y)
                 .size(20, 20)
                 .build();
 
-        upButton = new Button.Builder(Component.literal("🠝"), (button) -> orderingScreen.reorderOverlay(overlay, 1))
+        upButton = Button.builder(Component.literal("🠝"), (button) -> orderingScreen.reorderOverlay(overlay, 1))
                 .pos(x + width - 20, y)
                 .size(20, 20)
                 .build();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.WIDGET_BACKGROUND_LONG, getX(), getY());
 
         textStyle = textStyle.withBold(isHovered);
@@ -88,8 +88,8 @@ public class OverlayOrderWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        downButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        upButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        downButton.extractRenderState(guiGraphics);
+        upButton.extractRenderState(guiGraphics);
 
         if (this.isHovered) {
             List<Component> tooltipToRender = TOOLTIP;
@@ -102,8 +102,8 @@ public class OverlayOrderWidget extends AbstractWidget {
 
             guiGraphics.setTooltipForNextFrame(
                     Lists.transform(ComponentUtils.wrapTooltips(tooltipToRender, 250), Component::getVisualOrderText),
-                    mouseX,
-                    mouseY);
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
     }
 

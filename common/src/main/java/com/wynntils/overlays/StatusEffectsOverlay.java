@@ -28,8 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public class StatusEffectsOverlay extends Overlay {
@@ -89,7 +88,7 @@ public class StatusEffectsOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
         FontRenderer.getInstance()
                 .renderTextsWithAlignment(
                         guiGraphics,
@@ -104,7 +103,7 @@ public class StatusEffectsOverlay extends Overlay {
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         FontRenderer.getInstance()
                 .renderTextsWithAlignment(
                         guiGraphics,
@@ -204,12 +203,11 @@ public class StatusEffectsOverlay extends Overlay {
                 return this.effect.asString();
             }
 
-            StyledText modifierText =
-                    switch (stackingBehaviour.get()) {
-                        case SUM -> getStackedSum();
-                        case GROUP -> getStackedGroup();
-                        case NONE -> StyledText.EMPTY; // This shouldn't be reached
-                    };
+            StyledText modifierText = switch (stackingBehaviour.get()) {
+                case SUM -> getStackedSum();
+                case GROUP -> getStackedGroup();
+                case NONE -> StyledText.EMPTY; // This shouldn't be reached
+            };
 
             return this.effect
                     .getPrefix()
