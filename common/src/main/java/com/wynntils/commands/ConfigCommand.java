@@ -30,7 +30,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -38,12 +38,11 @@ import net.minecraft.network.chat.MutableComponent;
 import org.apache.commons.lang3.StringUtils;
 
 public class ConfigCommand extends Command {
-    private static final SuggestionProvider<CommandSourceStack> FEATURE_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
-                    Managers.Feature.getFeatures().stream().map(Feature::getShortName), builder);
+    private static final SuggestionProvider<CommandSourceStack> FEATURE_SUGGESTION_PROVIDER = (context, builder) ->
+            SuggestionContext.suggest(Managers.Feature.getFeatures().stream().map(Feature::getShortName), builder);
 
     private static final SuggestionProvider<CommandSourceStack> OVERLAY_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     () -> {
                         String featureName = context.getArgument("feature", String.class);
 
@@ -58,7 +57,7 @@ public class ConfigCommand extends Command {
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> FEATURE_CONFIG_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     () -> {
                         String featureName = context.getArgument("feature", String.class);
 
@@ -73,7 +72,7 @@ public class ConfigCommand extends Command {
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> OVERLAY_GROUP_FEATURE_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Managers.Feature.getFeatures().stream()
                             .filter(feature -> !Managers.Overlay.getFeatureOverlayGroups(feature)
                                     .isEmpty())
@@ -81,7 +80,7 @@ public class ConfigCommand extends Command {
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> OVERLAY_CONFIG_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     () -> {
                         String featureName = context.getArgument("feature", String.class);
                         String overlayName = context.getArgument("overlay", String.class);
@@ -111,10 +110,10 @@ public class ConfigCommand extends Command {
                 Config<?> config = getConfigFromArguments(context, featureName, configName);
 
                 if (config == null) {
-                    return SharedSuggestionProvider.suggest(Stream.of(), builder);
+                    return SuggestionContext.suggest(Stream.of(), builder);
                 }
 
-                return SharedSuggestionProvider.suggest(config.getValidLiterals(), builder);
+                return SuggestionContext.suggest(config.getValidLiterals(), builder);
             };
 
     private static final SuggestionProvider<CommandSourceStack> OVERLAY_CONFIG_VALUE_SUGGESTION_PROVIDER =
@@ -126,14 +125,14 @@ public class ConfigCommand extends Command {
                 Config<?> config = getOverlayConfigFromArguments(context, featureName, overlayName, configName);
 
                 if (config == null) {
-                    return SharedSuggestionProvider.suggest(Stream.of(), builder);
+                    return SuggestionContext.suggest(Stream.of(), builder);
                 }
 
-                return SharedSuggestionProvider.suggest(config.getValidLiterals(), builder);
+                return SuggestionContext.suggest(config.getValidLiterals(), builder);
             };
 
     private static final SuggestionProvider<CommandSourceStack> OVERLAY_GROUP_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     () -> {
                         String featureName = context.getArgument("feature", String.class);
 
@@ -148,7 +147,7 @@ public class ConfigCommand extends Command {
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> OVERLAY_GROUP_REMOVE_ID_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     () -> {
                         String featureName = context.getArgument("feature", String.class);
                         String groupName = context.getArgument("group", String.class);
@@ -166,7 +165,7 @@ public class ConfigCommand extends Command {
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> CONFIG_PROFILES_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     () -> {
                         return Arrays.stream(ConfigProfile.values())
                                 .map(Enum::name)
@@ -200,16 +199,16 @@ public class ConfigCommand extends Command {
         // /wynntils config get <feature> <field>
         // /wynntils config get <feature> overlay <overlay>
         // /wynntils config get <feature> overlay <overlay> <field>
-        getConfigArgBuilder.then(Commands.argument("feature", StringArgumentType.word())
+        getConfigArgBuilder.then(argument("feature", StringArgumentType.word())
                 .suggests(FEATURE_SUGGESTION_PROVIDER)
                 .then(Commands.literal("overlay")
-                        .then(Commands.argument("overlay", StringArgumentType.word())
+                        .then(argument("overlay", StringArgumentType.word())
                                 .suggests(OVERLAY_SUGGESTION_PROVIDER)
-                                .then(Commands.argument("config", StringArgumentType.word())
+                                .then(argument("config", StringArgumentType.word())
                                         .suggests(OVERLAY_CONFIG_SUGGESTION_PROVIDER)
                                         .executes(this::getSpecificOverlayConfigOption))
                                 .executes(this::listAllOverlayConfigs)))
-                .then(Commands.argument("config", StringArgumentType.word())
+                .then(argument("config", StringArgumentType.word())
                         .suggests(FEATURE_CONFIG_SUGGESTION_PROVIDER)
                         .executes(this::getSpecificConfigOption))
                 .executes(this::listAllConfigOptions));
@@ -222,19 +221,19 @@ public class ConfigCommand extends Command {
 
         // /wynntils config set <feature> <field> <newValue>
         // /wynntils config set <feature> overlay <overlay> <field> <newValue>
-        setConfigArgBuilder.then(Commands.argument("feature", StringArgumentType.word())
+        setConfigArgBuilder.then(argument("feature", StringArgumentType.word())
                 .suggests(FEATURE_SUGGESTION_PROVIDER)
                 .then(Commands.literal("overlay")
-                        .then(Commands.argument("overlay", StringArgumentType.word())
+                        .then(argument("overlay", StringArgumentType.word())
                                 .suggests(OVERLAY_SUGGESTION_PROVIDER)
-                                .then(Commands.argument("config", StringArgumentType.word())
+                                .then(argument("config", StringArgumentType.word())
                                         .suggests(OVERLAY_CONFIG_SUGGESTION_PROVIDER)
-                                        .then(Commands.argument("newValue", StringArgumentType.greedyString())
+                                        .then(argument("newValue", StringArgumentType.greedyString())
                                                 .suggests(OVERLAY_CONFIG_VALUE_SUGGESTION_PROVIDER)
                                                 .executes(this::changeOverlayConfig)))))
-                .then(Commands.argument("config", StringArgumentType.word())
+                .then(argument("config", StringArgumentType.word())
                         .suggests(FEATURE_CONFIG_SUGGESTION_PROVIDER)
-                        .then(Commands.argument("newValue", StringArgumentType.greedyString())
+                        .then(argument("newValue", StringArgumentType.greedyString())
                                 .suggests(CONFIG_VALUE_SUGGESTION_PROVIDER)
                                 .executes(this::changeFeatureConfig))));
 
@@ -250,16 +249,16 @@ public class ConfigCommand extends Command {
         // /wynntils config reset <feature> <field>
         // /wynntils config reset <feature> overlay <overlay>
         // /wynntils config reset <feature> overlay <overlay> <field>
-        resetConfigArgBuilder.then(Commands.argument("feature", StringArgumentType.word())
+        resetConfigArgBuilder.then(argument("feature", StringArgumentType.word())
                 .suggests(FEATURE_SUGGESTION_PROVIDER)
                 .then(Commands.literal("overlay")
-                        .then(Commands.argument("overlay", StringArgumentType.word())
+                        .then(argument("overlay", StringArgumentType.word())
                                 .suggests(OVERLAY_SUGGESTION_PROVIDER)
-                                .then(Commands.argument("config", StringArgumentType.word())
+                                .then(argument("config", StringArgumentType.word())
                                         .suggests(OVERLAY_CONFIG_SUGGESTION_PROVIDER)
                                         .executes(this::resetOverlayConfigOption))
                                 .executes(this::resetAllOverlayConfigOptions)))
-                .then(Commands.argument("config", StringArgumentType.word())
+                .then(argument("config", StringArgumentType.word())
                         .suggests(FEATURE_CONFIG_SUGGESTION_PROVIDER)
                         .executes(this::resetFeatureConfigOption))
                 .executes(this::resetAllConfigOptions));
@@ -280,13 +279,13 @@ public class ConfigCommand extends Command {
     private LiteralCommandNode<CommandSourceStack> buildOverlayGroupNode() {
         LiteralArgumentBuilder<CommandSourceStack> overlayGroupArgBuilder = Commands.literal("overlaygroup");
 
-        overlayGroupArgBuilder.then(Commands.argument("feature", StringArgumentType.word())
+        overlayGroupArgBuilder.then(argument("feature", StringArgumentType.word())
                 .suggests(OVERLAY_GROUP_FEATURE_SUGGESTION_PROVIDER)
-                .then(Commands.argument("group", StringArgumentType.word())
+                .then(argument("group", StringArgumentType.word())
                         .suggests(OVERLAY_GROUP_SUGGESTION_PROVIDER)
                         .then(Commands.literal("add").executes(this::addOverlayGroup))
                         .then(Commands.literal("remove")
-                                .then(Commands.argument("id", StringArgumentType.word())
+                                .then(argument("id", StringArgumentType.word())
                                         .suggests(OVERLAY_GROUP_REMOVE_ID_SUGGESTION_PROVIDER)
                                         .executes(this::removeOverlayGroup)))));
 
@@ -295,7 +294,7 @@ public class ConfigCommand extends Command {
 
     private LiteralCommandNode<CommandSourceStack> buildProfileNode() {
         return Commands.literal("profile")
-                .then(Commands.argument("profileName", StringArgumentType.word())
+                .then(argument("profileName", StringArgumentType.word())
                         .suggests(CONFIG_PROFILES_SUGGESTION_PROVIDER)
                         .executes(this::setConfigProfile))
                 .executes(this::openProfilesScreen)

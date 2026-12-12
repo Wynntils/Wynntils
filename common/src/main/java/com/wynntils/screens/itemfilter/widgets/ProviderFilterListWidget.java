@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -65,7 +65,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         this.filterPairs = new ArrayList<>(filterPairs);
 
         if (provider.getType().equals(String.class) && provider.getValidInputs().isEmpty()) {
-            addStringFilterButton = new Button.Builder(
+            addStringFilterButton = Button.builder(
                             Component.translatable("screens.wynntils.itemFilter.addNewFilter"), (button -> {
                                 int renderY;
 
@@ -89,12 +89,12 @@ public class ProviderFilterListWidget extends AbstractWidget {
                     .build();
         } else if (!provider.getType().equals(Boolean.class)
                 && !provider.getType().equals(String.class)) {
-            numericChoiceButton = new Button.Builder(Component.literal(EnumUtils.toNiceString(numericChoice)), null)
+            numericChoiceButton = Button.builder(Component.literal(EnumUtils.toNiceString(numericChoice)), null)
                     .pos(getX(), getY() + 125)
                     .size(85, 20)
                     .build();
 
-            addNumericFilterButton = new Button.Builder(
+            addNumericFilterButton = Button.builder(
                             Component.translatable("screens.wynntils.itemFilter.addNewFilter"), (button -> {
                                 int renderY;
 
@@ -125,12 +125,12 @@ public class ProviderFilterListWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (addStringFilterButton != null) {
-            addStringFilterButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            addStringFilterButton.extractRenderState(guiGraphics);
         } else if (addNumericFilterButton != null) {
-            addNumericFilterButton.render(guiGraphics, mouseX, mouseY, partialTick);
-            numericChoiceButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            addNumericFilterButton.extractRenderState(guiGraphics);
+            numericChoiceButton.extractRenderState(guiGraphics);
         }
 
         if (widgets.isEmpty()) {
@@ -154,7 +154,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         RenderUtils.enableScissor(guiGraphics, getX(), getY() - 2, getWidth(), (int) (getScrollbarHeight() + 5));
 
         for (GeneralFilterWidget widget : widgets) {
-            widget.render(guiGraphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(guiGraphics);
         }
 
         RenderUtils.disableScissor(guiGraphics);
@@ -166,8 +166,8 @@ public class ProviderFilterListWidget extends AbstractWidget {
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (MathUtils.isInside(
-                mouseX,
-                mouseY,
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
                 getX() + SCROLLBAR_RENDER_X,
                 getX() + SCROLLBAR_RENDER_X + SCROLLBAR_WIDTH,
                 scrollRenderY,
@@ -280,10 +280,10 @@ public class ProviderFilterListWidget extends AbstractWidget {
                     widgets.add(new AnyFilterWidget(getX(), getY(), this));
 
                     if (addStringFilterButton != null) {
-                        addStringFilterButton.visible = false;
+                        addStringFilterButton.setVisible(false);
                     } else if (addNumericFilterButton != null) {
-                        addNumericFilterButton.visible = false;
-                        numericChoiceButton.visible = false;
+                        addNumericFilterButton.setVisible(false);
+                        numericChoiceButton.setVisible(false);
                     }
 
                     return;
@@ -341,12 +341,12 @@ public class ProviderFilterListWidget extends AbstractWidget {
         }
 
         if (provider.getType().equals(String.class)) {
-            addStringFilterButton.visible = true;
+            addStringFilterButton.setVisible(true);
             addStringFilterButton.active = true;
         } else if (!provider.getType().equals(Boolean.class)) {
-            addNumericFilterButton.visible = true;
+            addNumericFilterButton.setVisible(true);
             addNumericFilterButton.active = true;
-            numericChoiceButton.visible = true;
+            numericChoiceButton.setVisible(true);
             numericChoiceButton.active = true;
         }
 
@@ -444,7 +444,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         numericChoiceButton.setMessage(Component.literal(EnumUtils.toNiceString(numericChoice)));
     }
 
-    private void renderScrollBar(GuiGraphics guiGraphics) {
+    private void renderScrollBar(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,
@@ -472,7 +472,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
             int newY = getY() + 2 + (widgets.indexOf(filterWidget) * 24) - scrollOffset;
 
             filterWidget.updateY(newY);
-            filterWidget.visible = newY >= (getY() + 2 - 24) && newY <= (getY() + 2 + (getScrollbarHeight()));
+            filterWidget.setVisible(newY >= (getY() + 2 - 24) && newY <= (getY() + 2 + (getScrollbarHeight())));
         }
     }
 

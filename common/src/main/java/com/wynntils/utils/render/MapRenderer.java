@@ -8,7 +8,6 @@ import com.wynntils.services.map.MapTexture;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.pipelines.CustomRenderPipelines;
 import com.wynntils.utils.render.state.CircleMaskRenderState;
 import com.wynntils.utils.render.state.ColoredLineBatchRenderState;
 import com.wynntils.utils.render.state.TexturedPolygonRenderState;
@@ -19,10 +18,10 @@ import com.wynntils.utils.type.BoundingBox;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
@@ -74,7 +73,7 @@ public final class MapRenderer {
     }
 
     public static void renderMapTile(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             MapTexture map,
             float mapCenterX,
             float mapCenterZ,
@@ -121,11 +120,13 @@ public final class MapRenderer {
     }
 
     public static void renderCircularBackground(
-            GuiGraphics guiGraphics, CustomColor color, float x, float y, float width, float height) {
+            GuiGraphicsExtractor guiGraphics, CustomColor color, float x, float y, float width, float height) {
         // The circle is rendered as a single quad; CIRCLE_MASK_PIPELINE's fragment shader masks it
         // to an exact ellipse per-pixel.
-        guiGraphics.guiRenderState.submitGuiElement(new CircleMaskRenderState(
-                CustomRenderPipelines.CIRCLE_MASK_PIPELINE,
+        guiGraphics.guiRenderState.addGuiElement(new CircleMaskRenderState(
+                // FIXME: Port to CustomGuiPipelines
+                //                CustomRenderPipelines.CIRCLE_MASK_PIPELINE,
+                null,
                 TextureSetup.noTexture(),
                 new Matrix3x2f(guiGraphics.pose()),
                 x,
@@ -137,7 +138,7 @@ public final class MapRenderer {
     }
 
     public static void renderCircularMapTile(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             MapTexture map,
             float mapCenterX,
             float mapCenterZ,
@@ -187,7 +188,7 @@ public final class MapRenderer {
     }
 
     public static void renderCursor(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             float renderX,
             float renderY,
             float pointerScale,
@@ -197,7 +198,7 @@ public final class MapRenderer {
         float rotationAngle;
         if (followPlayerRotation) {
             rotationAngle = McUtils.player().getYRot()
-                    - McUtils.mc().gameRenderer.getMainCamera().yRot();
+                    - McUtils.mc().gameRenderer.mainCamera().yRot();
         } else {
             rotationAngle = 180 + McUtils.player().getYRot();
         }
@@ -227,7 +228,7 @@ public final class MapRenderer {
     }
 
     public static void renderChunks(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             BoundingBox renderedWorldBoundingBox,
             Set<Long> mappedChunks,
             float mapCenterX,
@@ -235,10 +236,10 @@ public final class MapRenderer {
             float mapCenterZ,
             float centerZ,
             float zoomRenderScale) {
-        ChunkPos topLeft =
-                new ChunkPos(new BlockPos((int) renderedWorldBoundingBox.x1(), 0, (int) renderedWorldBoundingBox.z1()));
-        ChunkPos bottomRight =
-                new ChunkPos(new BlockPos((int) renderedWorldBoundingBox.x2(), 0, (int) renderedWorldBoundingBox.z2()));
+        ChunkPos topLeft = ChunkPos.containing(
+                new BlockPos((int) renderedWorldBoundingBox.x1(), 0, (int) renderedWorldBoundingBox.z1()));
+        ChunkPos bottomRight = ChunkPos.containing(
+                new BlockPos((int) renderedWorldBoundingBox.x2(), 0, (int) renderedWorldBoundingBox.z2()));
 
         // Accumulate every grid line into a single batch, submitted once below, instead of one
         // GuiElementRenderState submission per line (which is O(visible chunks) submissions/frame
@@ -246,8 +247,8 @@ public final class MapRenderer {
         List<ColoredLineBatchRenderState.Segment> segments = new ArrayList<>();
 
         // Render the chunk grid, with a 1px border around each chunk.
-        for (int x = topLeft.x; x <= bottomRight.x; x++) {
-            for (int z = topLeft.z; z <= bottomRight.z; z++) {
+        for (int x = topLeft.x(); x <= bottomRight.x(); x++) {
+            for (int z = topLeft.z(); z <= bottomRight.z(); z++) {
                 ChunkPos chunkPos = new ChunkPos(x, z);
 
                 float worldX1 = chunkPos.getMinBlockX() - 1;
@@ -261,12 +262,12 @@ public final class MapRenderer {
                 float z2 = getRenderZ((int) worldZ2, mapCenterZ, centerZ, zoomRenderScale);
 
                 CustomColor renderColor =
-                        mappedChunks.contains(chunkPos.toLong()) ? CommonColors.GREEN : CommonColors.RED;
+                        mappedChunks.contains(chunkPos.pack()) ? CommonColors.GREEN : CommonColors.RED;
 
                 CustomColor topRenderColor =
-                        mappedChunks.contains(new ChunkPos(x, z - 1).toLong()) ? CommonColors.GREEN : renderColor;
+                        mappedChunks.contains(new ChunkPos(x, z - 1).pack()) ? CommonColors.GREEN : renderColor;
                 CustomColor leftRenderColor =
-                        mappedChunks.contains(new ChunkPos(x - 1, z).toLong()) ? CommonColors.GREEN : renderColor;
+                        mappedChunks.contains(new ChunkPos(x - 1, z).pack()) ? CommonColors.GREEN : renderColor;
 
                 // Render the top and left borders of the chunk
                 segments.add(new ColoredLineBatchRenderState.Segment(x1, z1, x2, z1, CHUNK_LINE_WIDTH, topRenderColor));
@@ -274,20 +275,20 @@ public final class MapRenderer {
                         new ColoredLineBatchRenderState.Segment(x1, z1, x1, z2, CHUNK_LINE_WIDTH, leftRenderColor));
 
                 // Render the right border, if the chunk is the rightmost chunk
-                if (x == bottomRight.x) {
+                if (x == bottomRight.x()) {
                     // Check if the chunk on the right is mapped, if it is, render with the correct color
                     CustomColor rightRenderColor =
-                            mappedChunks.contains(new ChunkPos(x + 1, z).toLong()) ? CommonColors.GREEN : renderColor;
+                            mappedChunks.contains(new ChunkPos(x + 1, z).pack()) ? CommonColors.GREEN : renderColor;
 
                     segments.add(new ColoredLineBatchRenderState.Segment(
                             x2, z1, x2, z2, CHUNK_LINE_WIDTH, rightRenderColor));
                 }
 
                 // Render the bottom border, if the chunk is the bottommost chunk
-                if (z == bottomRight.z) {
+                if (z == bottomRight.z()) {
                     // Check if the chunk on the top is mapped, if it is, render with the correct color
                     CustomColor bottomRenderColor =
-                            mappedChunks.contains(new ChunkPos(x, z + 1).toLong()) ? CommonColors.GREEN : renderColor;
+                            mappedChunks.contains(new ChunkPos(x, z + 1).pack()) ? CommonColors.GREEN : renderColor;
 
                     segments.add(new ColoredLineBatchRenderState.Segment(
                             x1, z2, x2, z2, CHUNK_LINE_WIDTH, bottomRenderColor));
@@ -297,8 +298,8 @@ public final class MapRenderer {
 
         if (segments.isEmpty()) return;
 
-        guiGraphics.guiRenderState.submitGuiElement(new ColoredLineBatchRenderState(
-                RenderPipelines.GUI,
+        guiGraphics.guiRenderState.addGuiElement(new ColoredLineBatchRenderState(
+                GuiPipeline.DEFAULT,
                 TextureSetup.noTexture(),
                 new Matrix3x2f(guiGraphics.pose()),
                 segments,
@@ -316,7 +317,7 @@ public final class MapRenderer {
     }
 
     private static void renderCircleMaskedTexturedRect(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             Identifier identifier,
             CustomColor color,
             float x1,
@@ -328,14 +329,14 @@ public final class MapRenderer {
             float v1,
             float v2,
             CircleMask mask) {
-        AbstractTexture texture = McUtils.mc().getTextureManager().getTexture(identifier);
+        TextureHandle textureHandle = McUtils.mc().getTextureManager().getTexture(identifier);
         Matrix3x2f pose = new Matrix3x2f(guiGraphics.pose());
         List<Vertex> vertices = clipTexturedRectToCircle(pose, x1, y1, x2, y2, u1, u2, v1, v2, mask);
         if (vertices.isEmpty()) return;
 
-        guiGraphics.guiRenderState.submitGuiElement(new TexturedPolygonRenderState(
-                RenderPipelines.GUI_TEXTURED,
-                TextureSetup.singleTexture(texture.getTextureView(), texture.getSampler()),
+        guiGraphics.guiRenderState.addGuiElement(new TexturedPolygonRenderState(
+                GuiPipeline.TEXTURED,
+                TextureSetup.singleTexture(textureHandle.textureView(), textureHandle.sampler()),
                 pose,
                 vertices,
                 color,

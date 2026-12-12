@@ -4,6 +4,7 @@
  */
 package com.wynntils.commands;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -30,20 +31,19 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 
 public class MapCommand extends Command {
     private static final SuggestionProvider<CommandSourceStack> PROVIDER_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Services.MapData.getProviderInfos().entrySet().stream()
                             .filter(entry -> entry.getValue().toggleable())
                             .map(Map.Entry::getKey)
@@ -51,7 +51,7 @@ public class MapCommand extends Command {
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> REMOVABLE_PROVIDER_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Services.MapData.getJsonProviderInfos().values().stream()
                             .filter(info -> info.providerType() == JsonProviderInfo.JsonProviderType.REMOTE)
                             .map(JsonProviderInfo::providerId)
@@ -72,17 +72,17 @@ public class MapCommand extends Command {
                         .then(Commands.literal("browse").executes(context1 -> openProviderScreen()))
                         .then(Commands.literal("remote")
                                 .then(Commands.literal("add")
-                                        .then(Commands.argument("name", StringArgumentType.string())
-                                                .then(Commands.argument("url", StringArgumentType.string())
+                                        .then(argument("name", StringArgumentType.string())
+                                                .then(argument("url", StringArgumentType.string())
                                                         .executes(this::addProvider))))
                                 .then(Commands.literal("remove")
-                                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                                        .then(argument("name", StringArgumentType.greedyString())
                                                 .suggests(REMOVABLE_PROVIDER_SUGGESTION_PROVIDER)
                                                 .executes(this::removeProvider))))
                         .then(Commands.literal("local")
                                 .then(Commands.literal("folder").executes(this::localProvidersFolder)))
                         .then(Commands.literal("toggle")
-                                .then(Commands.argument("name", StringArgumentType.greedyString())
+                                .then(argument("name", StringArgumentType.greedyString())
                                         .suggests(PROVIDER_SUGGESTION_PROVIDER)
                                         .executes(this::toggleProvider)))
                         .then(Commands.literal("reload").executes(this::reloadProviders))
@@ -102,7 +102,7 @@ public class MapCommand extends Command {
     }
 
     private int localProvidersFolder(CommandContext<CommandSourceStack> context) {
-        Util.getPlatform().openFile(MapDataService.LOCAL_PROVIDERS);
+        Blaze3D.openPath(MapDataService.LOCAL_PROVIDERS.toPath());
         return 1;
     }
 
@@ -401,29 +401,27 @@ public class MapCommand extends Command {
         root.then(Commands.literal("record").executes(MapCommand::recordPath));
         root.then(Commands.literal("cancel").executes(MapCommand::cancelPath));
         root.then(Commands.literal("save")
-                .then(Commands.argument("label", StringArgumentType.string()).executes(MapCommand::savePath)));
+                .then(argument("label", StringArgumentType.string()).executes(MapCommand::savePath)));
         root.then(Commands.literal("edit")
-                .then(Commands.argument("name", StringArgumentType.string())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                .then(argument("name", StringArgumentType.string())
+                        .suggests((context, builder) -> SuggestionContext.suggest(
                                 Services.MapPaths.getStoredPaths().stream()
                                         .map(path -> StringArgumentType.escapeIfRequired(path.label())),
                                 builder))
                         .executes(MapCommand::editPath)));
         root.then(Commands.literal("highlight")
                 .then(Commands.literal("add")
-                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
+                        .then(argument("pos", BlockPosArgument.blockPos())
                                 .executes(context ->
                                         addHighlight(context, BlockPosArgument.getBlockPos(context, "pos")))))
                 .then(Commands.literal("remove")
-                        .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .executes(MapCommand::removeHighlight))));
+                        .then(argument("pos", BlockPosArgument.blockPos()).executes(MapCommand::removeHighlight))));
         LiteralArgumentBuilder<CommandSourceStack> notes = Commands.literal("note");
         notes.then(Commands.literal("add")
-                .then(Commands.argument("text", StringArgumentType.greedyString())
-                        .executes(MapCommand::addNote)));
+                .then(argument("text", StringArgumentType.greedyString()).executes(MapCommand::addNote)));
         notes.then(Commands.literal("list").executes(MapCommand::listNotes));
         notes.then(Commands.literal("delete")
-                .then(Commands.argument("pos", BlockPosArgument.blockPos()).executes(MapCommand::deleteNote)));
+                .then(argument("pos", BlockPosArgument.blockPos()).executes(MapCommand::deleteNote)));
         root.then(notes);
 
         return root;

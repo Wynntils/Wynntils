@@ -32,13 +32,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.ClickType;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 
 public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMenu> {
@@ -61,7 +62,12 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
     private List<Pair<String, String>> selectedItems = new ArrayList<>();
 
     private SavedItemsScreen(SavedItemsMenu abstractContainerMenu) {
-        super(abstractContainerMenu, McUtils.inventory(), Component.literal("Saved Items Screen"));
+        super(
+                abstractContainerMenu,
+                McUtils.inventory(),
+                Component.literal("Saved Items Screen"),
+                Texture.ITEM_RECORD.width(),
+                Texture.ITEM_RECORD.height());
     }
 
     public static Screen create() {
@@ -74,9 +80,6 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
 
         // If our encoding breaks for some reason, we need to clean up the item record to prevent crashes
         Services.ItemRecord.cleanupItemRecord();
-
-        this.leftPos = (this.width - Texture.ITEM_RECORD.width()) / 2;
-        this.topPos = (this.height - Texture.ITEM_RECORD.height()) / 2;
 
         // region Side buttons
         this.addRenderableWidget(new SavedItemsButton(
@@ -163,23 +166,23 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.ITEM_RECORD, this.leftPos, this.topPos);
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         // We don't want a label
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ClickType type) {
+    protected void slotClicked(SlotWidget slotWidget, int slotId, int mouseButton, ContainerInput containerInput) {
         // Saved items are handled directly by mouseClicked; ignore inventory keyboard actions.
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
 
         if (!addingCategory && !editingCategory) {
             FontRenderer.getInstance()
@@ -209,19 +212,17 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
         }
 
         renderScrollButton(guiGraphics);
-
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        Slot slot = getHoveredSlot(event.x(), event.y());
-        if (slot != null && slot.getItem() instanceof FakeItemStack fakeItemStack) {
+        SlotWidget slotWidget = getHoveredSlot();
+        if (slotWidget != null && slotWidget.slot().getItem() instanceof FakeItemStack fakeItemStack) {
             if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 fakeItemStack.cyclePage();
                 return true;
             } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
-                int index = slot.index + ITEMS_PER_ROW * itemScrollOffset;
+                int index = slotWidget.slot().index + ITEMS_PER_ROW * itemScrollOffset;
                 if (KeyboardUtils.isShiftDown()) {
                     String base64 = encodedItems.get(index).base64();
                     selectedItems.removeIf(selectedItem -> selectedItem.b().equals(base64));
@@ -289,8 +290,9 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
         draggingScroll = false;
 
         if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && dragSelectionStartIndex != -1) {
-            Slot endSlot = getHoveredSlot(event.x(), event.y());
-            int endIndex = endSlot == null ? dragSelectionStartIndex : endSlot.index + ITEMS_PER_ROW * itemScrollOffset;
+            SlotWidget endSlot = getHoveredSlot();
+            int endIndex =
+                    endSlot == null ? dragSelectionStartIndex : endSlot.slot().index + ITEMS_PER_ROW * itemScrollOffset;
 
             for (int i = Math.min(dragSelectionStartIndex, endIndex);
                     i <= Math.max(dragSelectionStartIndex, endIndex) && i < encodedItems.size();
@@ -365,7 +367,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
         populateItems();
     }
 
-    private void renderScrollButton(GuiGraphics guiGraphics) {
+    private void renderScrollButton(GuiGraphicsExtractor guiGraphics) {
         float renderX = this.leftPos + 155;
         float renderY =
                 this.topPos + 18 + MathUtils.map(itemScrollOffset, 0, getMaxScrollOffset(), 0, SCROLL_AREA_HEIGHT);
@@ -471,6 +473,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
                 .collect(TreeMap::new, (map, savedItem) -> map.put(map.size(), savedItem), TreeMap::putAll);
 
         int rowOffset = ITEMS_PER_ROW * itemScrollOffset;
+        ClientPacketListener connection = McUtils.mc().getConnection();
 
         for (int i = rowOffset; i < (MAX_ITEMS + rowOffset); i++) {
             if (i >= savedItems.size()) break;
@@ -483,7 +486,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
                 itemStack = gearItem.getItemInfo().metaInfo().material().itemStack();
             } else {
                 // Anything else we have to rely on what was stored
-                itemStack = savedItem.itemStack();
+                itemStack = connection == null ? ItemStack.EMPTY : savedItem.itemStack(connection.registryAccess());
             }
 
             itemStack = new FakeItemStack(

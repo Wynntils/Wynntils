@@ -84,10 +84,6 @@ public class ProfessionHighlightFeature extends Feature {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onRenderSlot(SlotRenderEvent.Post event) {
-        Screen screen = event.getScreen();
-
-        if (!(screen instanceof AbstractContainerScreen<?>)) return;
-
         if (!(Models.Container.getCurrentContainer()
                 instanceof HighlightableProfessionProperty highlightableProfessionProperty)) {
             return;
@@ -110,7 +106,11 @@ public class ProfessionHighlightFeature extends Feature {
         if (!professionItemPropertyOpt.get().getProfessionTypes().contains(selectedProfession)) return;
 
         RenderUtils.drawSprite(
-                event.getGuiGraphics(), Texture.HIGHLIGHT_WYNN, highlightColor.get(), slot.x - 8, slot.y - 8);
+                event.getGuiGraphics(),
+                Texture.HIGHLIGHT_WYNN,
+                highlightColor.get(),
+                event.itemX() - 8,
+                event.itemY() - 8);
     }
 
     private void setSelectedProfession(ProfessionType professionType) {

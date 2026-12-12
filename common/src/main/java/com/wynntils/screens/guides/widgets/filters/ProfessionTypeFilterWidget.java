@@ -7,8 +7,8 @@ package com.wynntils.screens.guides.widgets.filters;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.models.profession.type.ProfessionType;
@@ -34,11 +34,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 
 public class ProfessionTypeFilterWidget extends GuideFilterWidget {
     private final boolean gatheringTypes;
@@ -55,12 +54,12 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Profession Type")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(
+                                Component.literal("Profession Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         CommonColors.WHITE,
@@ -68,7 +67,7 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        professionTypeButtons.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        professionTypeButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override
@@ -193,14 +192,14 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.drawTexturedRect(guiGraphics, texture, getX(), getY());
 
             FontRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(professionType))
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             getX() + 18,
                             getY() + 8,
                             getWidth() - 20,
@@ -228,8 +227,7 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
                 MutableComponent toggleComponent = Component.empty()
                         .append(WynnFont.asFont("left_click", WynncraftKeybindsFont.class))
                         .append(" ")
-                        .append(Component.literal("/")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)))
+                        .append(Component.literal("/").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT))
                         .append(" ")
                         .append(WynnFont.asFont("right_click", WynncraftKeybindsFont.class))
                         .append(" ")
@@ -245,8 +243,8 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
                         Lists.transform(
                                 ComponentUtils.wrapTooltips(List.of(toggleComponent, removeComponent), 250),
                                 Component::getVisualOrderText),
-                        mouseX,
-                        mouseY);
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             }
         }
 

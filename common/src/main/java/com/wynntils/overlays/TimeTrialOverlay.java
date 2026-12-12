@@ -27,8 +27,7 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -66,7 +65,7 @@ public class TimeTrialOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
         if (lines.isEmpty()) return;
 
         float scale = fontScale.get();
@@ -75,19 +74,17 @@ public class TimeTrialOverlay extends Overlay {
                 (lines.size() - 1) * lineSpacing + FontRenderer.getInstance().getFont().lineHeight * scale;
 
         HorizontalAlignment horizontalAlignment = this.getRenderHorizontalAlignment();
-        float renderX =
-                switch (horizontalAlignment) {
-                    case LEFT -> this.getRenderX();
-                    case CENTER -> this.getRenderX() + this.getWidth() / 2f;
-                    case RIGHT -> this.getRenderX() + this.getWidth();
-                };
+        float renderX = switch (horizontalAlignment) {
+            case LEFT -> this.getRenderX();
+            case CENTER -> this.getRenderX() + this.getWidth() / 2f;
+            case RIGHT -> this.getRenderX() + this.getWidth();
+        };
 
-        float renderY =
-                switch (this.getRenderVerticalAlignment()) {
-                    case TOP -> this.getRenderY();
-                    case MIDDLE -> this.getRenderY() + (this.getHeight() - totalHeight) / 2f;
-                    case BOTTOM -> this.getRenderY() + this.getHeight() - totalHeight;
-                };
+        float renderY = switch (this.getRenderVerticalAlignment()) {
+            case TOP -> this.getRenderY();
+            case MIDDLE -> this.getRenderY() + (this.getHeight() - totalHeight) / 2f;
+            case BOTTOM -> this.getRenderY() + this.getHeight() - totalHeight;
+        };
 
         for (StyledText line : lines) {
             FontRenderer.getInstance()
@@ -106,7 +103,7 @@ public class TimeTrialOverlay extends Overlay {
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         List<StyledText> previewLines = new ArrayList<>();
 
         MutableComponent elapsedTimeLine = Component.empty()
@@ -137,19 +134,17 @@ public class TimeTrialOverlay extends Overlay {
                 + FontRenderer.getInstance().getFont().lineHeight * scale;
 
         HorizontalAlignment horizontalAlignment = this.getRenderHorizontalAlignment();
-        float renderX =
-                switch (horizontalAlignment) {
-                    case LEFT -> this.getRenderX();
-                    case CENTER -> this.getRenderX() + this.getWidth() / 2f;
-                    case RIGHT -> this.getRenderX() + this.getWidth();
-                };
+        float renderX = switch (horizontalAlignment) {
+            case LEFT -> this.getRenderX();
+            case CENTER -> this.getRenderX() + this.getWidth() / 2f;
+            case RIGHT -> this.getRenderX() + this.getWidth();
+        };
 
-        float renderY =
-                switch (this.getRenderVerticalAlignment()) {
-                    case TOP -> this.getRenderY();
-                    case MIDDLE -> this.getRenderY() + (this.getHeight() - totalHeight) / 2f;
-                    case BOTTOM -> this.getRenderY() + this.getHeight() - totalHeight;
-                };
+        float renderY = switch (this.getRenderVerticalAlignment()) {
+            case TOP -> this.getRenderY();
+            case MIDDLE -> this.getRenderY() + (this.getHeight() - totalHeight) / 2f;
+            case BOTTOM -> this.getRenderY() + this.getHeight() - totalHeight;
+        };
 
         for (StyledText line : previewLines) {
             FontRenderer.getInstance()

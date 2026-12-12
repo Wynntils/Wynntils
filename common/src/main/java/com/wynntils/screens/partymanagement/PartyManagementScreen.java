@@ -29,7 +29,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -84,7 +84,7 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
                 inviteInput);
         this.addRenderableWidget(inviteInput);
 
-        inviteButton = new Button.Builder(
+        inviteButton = Button.builder(
                         Component.translatable("screens.wynntils.partyManagementGui.invite"),
                         (button) -> inviteFromField())
                 .pos((int) (dividedWidth * 57) + 1, (int) (dividedHeight * START_HEIGHT) + 1)
@@ -94,7 +94,7 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
         // endregion
 
         // region Management button row (except create/leave)
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.partyManagementGui.refreshButton")
                                 .withStyle(ChatFormatting.GREEN),
                         (button) -> refreshAll())
@@ -102,7 +102,7 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
                 .size(mgmtButtonWidth, BUTTON_SIZE)
                 .build());
 
-        kickOfflineButton = new Button.Builder(
+        kickOfflineButton = Button.builder(
                         Component.translatable("screens.wynntils.partyManagementGui.kickOfflineButton")
                                 .withStyle(ChatFormatting.RED),
                         (button) -> Models.Party.partyKickOffline())
@@ -138,13 +138,13 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
 
         boolean inParty = Models.Party.isInParty();
 
         // Update button states before rendering them
-        createLeaveButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        createLeaveButton.extractRenderState(guiGraphics);
         kickOfflineButton.active = inParty
                 && !Models.Party.getOfflineMembers().isEmpty()
                 && Models.Party.isPartyLeader(McUtils.playerName());
@@ -249,7 +249,7 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
 
-            partyMembersWidgets.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+            partyMembersWidgets.forEach(widget -> widget.extractRenderState(guiGraphics));
         } else {
             FontRenderer.getInstance()
                     .renderAlignedTextInBox(
@@ -307,7 +307,7 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
                         VerticalAlignment.BOTTOM,
                         TextShadow.NORMAL);
 
-        suggestedPlayersWidgets.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        suggestedPlayersWidgets.forEach(widget -> widget.extractRenderState(guiGraphics));
         // endregion
     }
 

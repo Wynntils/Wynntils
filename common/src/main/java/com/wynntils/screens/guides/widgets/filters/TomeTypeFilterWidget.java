@@ -5,8 +5,8 @@
 package com.wynntils.screens.guides.widgets.filters;
 
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.models.rewards.type.TomeType;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.StringStatFilter;
@@ -25,10 +25,9 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class TomeTypeFilterWidget extends GuideFilterWidget {
     private final List<TomeTypeButton> tomeTypeButtons = new ArrayList<>();
@@ -42,12 +41,12 @@ public class TomeTypeFilterWidget extends GuideFilterWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Tome Type")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(
+                                Component.literal("Tome Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         CommonColors.WHITE,
@@ -55,7 +54,7 @@ public class TomeTypeFilterWidget extends GuideFilterWidget {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        tomeTypeButtons.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        tomeTypeButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override
@@ -150,7 +149,7 @@ public class TomeTypeFilterWidget extends GuideFilterWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.drawTexturedRect(guiGraphics, texture, getX(), getY());
 
             FontRenderer.getInstance()
@@ -158,7 +157,7 @@ public class TomeTypeFilterWidget extends GuideFilterWidget {
                             guiGraphics,
                             StyledText.fromComponent(Component.literal(
                                             EnumUtils.toNiceString(tomeType).replace(" Tome", ""))
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             getX() + 18,
                             getY() + 8,
                             getWidth() - 20,

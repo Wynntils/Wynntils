@@ -137,8 +137,7 @@ public class MountTooltipBuilder extends TooltipBuilder {
         for (Map.Entry<MountStat, CappedValue> statEntry :
                 item.getMountInfo().stats().entrySet()) {
             MutableComponent statName = Component.empty()
-                    .append(Component.literal(statEntry.getKey().getName())
-                            .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                    .append(Component.literal(statEntry.getKey().getName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
             MutableComponent statValue = Component.empty()
                     .append(Component.literal(

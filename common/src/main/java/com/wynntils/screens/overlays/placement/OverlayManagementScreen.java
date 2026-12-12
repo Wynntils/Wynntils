@@ -41,7 +41,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
@@ -150,8 +150,8 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        updateHelpHover(mouseX, mouseY);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        updateHelpHover(guiGraphics.mouseX(), guiGraphics.mouseY());
         renderScreenGuides(guiGraphics);
         if (selectionMode != SelectionMode.NONE) {
             renderAlignmentLines(guiGraphics);
@@ -162,13 +162,14 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 .collect(Collectors.toSet());
 
         // We want to render the tooltip for what will actually be interacted with
-        boolean hoveringPanel = (positionPanel != null && positionPanel.contains(mouseX, mouseY))
-                || (helpPanel != null && helpPanel.contains(mouseX, mouseY));
+        boolean hoveringPanel =
+                (positionPanel != null && positionPanel.contains(guiGraphics.mouseX(), guiGraphics.mouseY()))
+                        || (helpPanel != null && helpPanel.contains(guiGraphics.mouseX(), guiGraphics.mouseY()));
         boolean renderedTooltip = positionPanel != null || helpPanel != null || pendingPanelClick;
 
         // Buttons have the highest priority so check those first
         for (GuiEventListener listener : this.children) {
-            if (listener.isMouseOver(mouseX, mouseY)) {
+            if (listener.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 renderedTooltip = true;
                 break;
             }
@@ -218,19 +219,17 @@ public final class OverlayManagementScreen extends WynntilsScreen {
 
             // Only display overlay name when not rendering preview of the overlay
             if (!showPreview) {
-                float yOffset =
-                        switch (overlay.getRenderVerticalAlignment()) {
-                            case TOP -> 1.8f;
-                            case MIDDLE -> 0f;
-                            case BOTTOM -> -1.8f;
-                        };
+                float yOffset = switch (overlay.getRenderVerticalAlignment()) {
+                    case TOP -> 1.8f;
+                    case MIDDLE -> 0f;
+                    case BOTTOM -> -1.8f;
+                };
 
-                float xOffset =
-                        switch (overlay.getRenderHorizontalAlignment()) {
-                            case LEFT -> 1.8f;
-                            case CENTER -> 0f;
-                            case RIGHT -> -1.8f;
-                        };
+                float xOffset = switch (overlay.getRenderHorizontalAlignment()) {
+                    case LEFT -> 1.8f;
+                    case CENTER -> 0f;
+                    case RIGHT -> -1.8f;
+                };
 
                 float renderX = overlay.getRenderX() + xOffset;
                 float renderY = overlay.getRenderY() + yOffset;
@@ -250,7 +249,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                                 TextShadow.OUTLINE);
             }
 
-            boolean hovering = isMouseHoveringOverlay(overlay, mouseX, mouseY);
+            boolean hovering = isMouseHoveringOverlay(overlay, guiGraphics.mouseX(), guiGraphics.mouseY());
 
             if (hovering && !hoveringPanel && selectionMode == SelectionMode.NONE) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
@@ -262,7 +261,8 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                     && hovering
                     && (!fixedSelection || overlay == selectedOverlay)
                     && selectionMode == SelectionMode.NONE) {
-                guiGraphics.setTooltipForNextFrame(Component.literal(overlayName), mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(
+                        Component.literal(overlayName), guiGraphics.mouseX(), guiGraphics.mouseY());
                 renderedTooltip = true;
             }
         }
@@ -270,11 +270,16 @@ public final class OverlayManagementScreen extends WynntilsScreen {
         // Render widgets
         for (Renderable renderable : this.renderables) {
             if (positionPanel != null && positionPanel.getWidgets().contains(renderable)) continue;
-            renderable.render(guiGraphics, hoveringPanel ? -1 : mouseX, hoveringPanel ? -1 : mouseY, partialTick);
+
+            if (hoveringPanel) {
+                guiGraphics.extractWithoutMouse(() -> renderable.extractRenderState(guiGraphics));
+            } else {
+                renderable.extractRenderState(guiGraphics);
+            }
         }
         if (positionPanel != null) {
             positionPanel.render(guiGraphics);
-            positionPanel.getWidgets().forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+            positionPanel.getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
         }
 
         if (helpPanel != null) {
@@ -283,10 +288,10 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    protected void renderBlurredBackground(GuiGraphics guiGraphics) {}
+    protected void extractBlurredBackground(GuiGraphicsExtractor guiGraphics) {}
 
     @Override
-    protected void renderMenuBackground(GuiGraphics guiGraphics) {}
+    protected void extractMenuBackground(GuiGraphicsExtractor guiGraphics) {}
 
     @Override
     public void tick() {
@@ -317,7 +322,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 setFocused(null);
                 setDragging(false);
                 for (AbstractWidget widget : positionPanel.getWidgets()) {
-                    if (!widget.visible || !widget.active) continue;
+                    if (!widget.isVisible() || !widget.active) continue;
                     if (widget.mouseClicked(event, isDoubleClick)) {
                         setFocused(widget);
                         setDragging(event.button() == InputConstants.MOUSE_BUTTON_LEFT);
@@ -385,8 +390,8 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 && !KeyboardUtils.isShiftDown()
                 && !KeyboardUtils.isControlDown()
                 && !KeyboardUtils.isAltDown()
-                && !KeyboardUtils.isKeyDown(InputConstants.KEY_LSUPER)
-                && !KeyboardUtils.isKeyDown(InputConstants.KEY_RSUPER)) {
+                && !KeyboardUtils.isKeyDown(InputConstants.KEY_LGUI)
+                && !KeyboardUtils.isKeyDown(InputConstants.KEY_RGUI)) {
             if (!isMouseHoveringOverlay(selected, event.x(), event.y())) return false;
 
             togglePlacementLock(!selected.isPlacementLocked());
@@ -516,7 +521,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (helpPanel != null) return true;
         if (positionPanel != null) {
-            if (getFocusedTextInput() != null && getFocusedTextInput().visible && getFocusedTextInput().active) {
+            if (getFocusedTextInput() != null && getFocusedTextInput().isVisible() && getFocusedTextInput().active) {
                 getFocusedTextInput().mouseDragged(event, dragX, dragY);
             }
             return true;
@@ -552,7 +557,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         if (positionPanel != null) {
-            if (getFocusedTextInput() != null && getFocusedTextInput().visible && getFocusedTextInput().active) {
+            if (getFocusedTextInput() != null && getFocusedTextInput().isVisible() && getFocusedTextInput().active) {
                 getFocusedTextInput().mouseReleased(event);
             }
             setDragging(false);
@@ -608,7 +613,8 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 closePositionPanel();
                 return true;
             }
-            if (getFocusedTextInput() != null && (!getFocusedTextInput().visible || !getFocusedTextInput().active)) {
+            if (getFocusedTextInput() != null
+                    && (!getFocusedTextInput().isVisible() || !getFocusedTextInput().active)) {
                 setFocusedTextInput(null);
                 setFocused(null);
             }
@@ -883,13 +889,12 @@ public final class OverlayManagementScreen extends WynntilsScreen {
             return new Pair<>(dragX, dragY);
         }
 
-        List<Edge> edges =
-                switch (selectionMode) {
-                    case NONE -> List.of();
-                    case CORNER -> selectedCorner.getEdges();
-                    case EDGE -> List.of(selectedEdge);
-                    case AREA -> Arrays.stream(Edge.values()).toList();
-                };
+        List<Edge> edges = switch (selectionMode) {
+            case NONE -> List.of();
+            case CORNER -> selectedCorner.getEdges();
+            case EDGE -> List.of(selectedEdge);
+            case AREA -> Arrays.stream(Edge.values()).toList();
+        };
 
         double minX = Double.NEGATIVE_INFINITY;
         double maxX = Double.POSITIVE_INFINITY;
@@ -944,12 +949,12 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                         maxY));
     }
 
-    private void renderScreenGuides(GuiGraphics guiGraphics) {
+    private void renderScreenGuides(GuiGraphicsExtractor guiGraphics) {
         verticalScreenGuides.forEach((x, color) -> RenderUtils.drawLine(guiGraphics, color, x, 0, x, this.height, 1));
         horizontalScreenGuides.forEach((y, color) -> RenderUtils.drawLine(guiGraphics, color, 0, y, this.width, y, 1));
     }
 
-    private void renderAlignmentLines(GuiGraphics guiGraphics) {
+    private void renderAlignmentLines(GuiGraphicsExtractor guiGraphics) {
         SnapTarget horizontalTarget = horizontalSnap.getTarget();
         if (horizontalTarget != null) {
             float x = horizontalTarget.position();
@@ -1077,7 +1082,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                         List.of(Component.translatable("screens.wynntils.overlayManagement.showPreviewTooltip")),
                         150)));
 
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.overlayManagement.close"), button -> {
                             onClose();
                             McUtils.setScreen(previousScreen);
@@ -1087,7 +1092,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.overlayManagement.closeTooltip")))
                 .build());
 
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         buttonsAtBottom ? Component.literal("🠝") : Component.literal("🠟"), button -> {
                             buttonsAtBottom = !buttonsAtBottom;
                             setupButtons();
@@ -1100,7 +1105,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                                 : Component.translatable("screens.wynntils.overlayManagement.moveButtonsDownTooltip")))
                 .build());
 
-        this.addRenderableWidget(new Button.Builder(Component.literal("☰"), button -> {
+        this.addRenderableWidget(Button.builder(Component.literal("☰"), button -> {
                     Managers.Config.saveConfig();
                     onClose();
                     McUtils.setScreen(OverlayOrderingScreen.create(this));
@@ -1110,7 +1115,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.overlayManagement.orderTooltip")))
                 .build());
 
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.overlayManagement.apply"), button -> {
                             Managers.Config.saveConfig();
                             onClose();

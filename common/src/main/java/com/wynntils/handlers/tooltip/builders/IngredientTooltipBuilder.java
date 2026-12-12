@@ -231,10 +231,7 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
     private static TooltipLine getEffectsAndRequirementsLine(
             String effectName, int value, String valueSuffix, boolean positive) {
         return TooltipLine.leftRight(
-                Component.literal(effectName)
-                        .withStyle(Style.EMPTY
-                                .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                                .withColor(ChatFormatting.WHITE)),
+                Component.literal(effectName).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT),
                 Component.literal(StringUtils.toSignedCommaString(value) + valueSuffix)
                         .withStyle(Style.EMPTY
                                 .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
@@ -254,18 +251,16 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
     }
 
     private MutableComponent getPaddedProfessionIcon(ProfessionType profession) {
-        String prefix =
-                switch (profession) {
-                    case ALCHEMISM, ARMOURING, JEWELING -> "\uDB00\uDC01";
-                    default -> "";
-                };
+        String prefix = switch (profession) {
+            case ALCHEMISM, ARMOURING, JEWELING -> "\uDB00\uDC01";
+            default -> "";
+        };
 
-        String suffix =
-                switch (profession) {
-                    case COOKING, JEWELING, SCRIBING, WOODWORKING -> "\uDAFF\uDFFE";
-                    case ALCHEMISM, ARMOURING, WEAPONSMITHING -> "\uDAFF\uDFFF";
-                    default -> "";
-                };
+        String suffix = switch (profession) {
+            case COOKING, JEWELING, SCRIBING, WOODWORKING -> "\uDAFF\uDFFE";
+            case ALCHEMISM, ARMOURING, WEAPONSMITHING -> "\uDAFF\uDFFF";
+            default -> "";
+        };
 
         return Component.empty()
                 .withStyle(Style.EMPTY.withFont(CommonFonts.SPACE_FONT))
@@ -275,14 +270,13 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
     }
 
     private String getPaddedProfessionName(ProfessionType profession) {
-        String suffix =
-                switch (profession) {
-                    case ALCHEMISM, ARMOURING, COOKING, WEAPONSMITHING -> "\uDB00\uDC04 ";
-                    case JEWELING, TAILORING -> "\uDB00\uDC05 ";
-                    case SCRIBING -> "\uDB00\uDC06 ";
-                    case WOODWORKING -> "\uDB00\uDC0B ";
-                    default -> " ";
-                };
+        String suffix = switch (profession) {
+            case ALCHEMISM, ARMOURING, COOKING, WEAPONSMITHING -> "\uDB00\uDC04 ";
+            case JEWELING, TAILORING -> "\uDB00\uDC05 ";
+            case SCRIBING -> "\uDB00\uDC06 ";
+            case WOODWORKING -> "\uDB00\uDC0B ";
+            default -> " ";
+        };
 
         return " " + profession.getDisplayName() + suffix;
     }

@@ -17,7 +17,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public class FilterOptionsButton extends BasicTexturedButton {
@@ -50,13 +50,13 @@ public class FilterOptionsButton extends BasicTexturedButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         // Only count as hovered if the mouse is outside of the background area as a slight bit
         // of the button is rendered underneath the background
         if (isHovered
                 && MathUtils.isInside(
-                        mouseX,
-                        mouseY,
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY(),
                         offsetX,
                         Texture.ITEM_FILTER_BACKGROUND.width(),
                         offsetY,

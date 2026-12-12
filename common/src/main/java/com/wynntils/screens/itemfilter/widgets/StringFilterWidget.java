@@ -11,7 +11,7 @@ import com.wynntils.services.itemfilter.filters.StringStatFilter;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -70,17 +70,17 @@ public class StringFilterWidget extends GeneralFilterWidget {
                 },
                 List.of(Component.translatable("screens.wynntils.itemFilter.strictTooltip")));
 
-        this.removeButton = new Button.Builder(Component.literal("🗑"), (button -> parent.removeWidget(this)))
+        this.removeButton = Button.builder(Component.literal("🗑"), (button -> parent.removeWidget(this)))
                 .pos(getX() + inputWidth + 54, getY())
                 .size(20, 20)
                 .build();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        entryInput.render(guiGraphics, mouseX, mouseY, partialTick);
-        strictCheckbox.render(guiGraphics, mouseX, mouseY, partialTick);
-        removeButton.render(guiGraphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        entryInput.extractRenderState(guiGraphics);
+        strictCheckbox.extractRenderState(guiGraphics);
+        removeButton.extractRenderState(guiGraphics);
     }
 
     @Override

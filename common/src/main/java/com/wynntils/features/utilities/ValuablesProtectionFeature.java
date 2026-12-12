@@ -46,7 +46,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -116,8 +116,8 @@ public class ValuablesProtectionFeature extends Feature {
                 e.getGuiGraphics(),
                 CIRCLE_TEXTURE,
                 CommonColors.RED,
-                e.getSlot().x - 16,
-                e.getSlot().y - 16,
+                e.itemX() - 16,
+                e.itemY() - 16,
                 48,
                 48,
                 0,
@@ -223,7 +223,7 @@ public class ValuablesProtectionFeature extends Feature {
                                             : "selling"))),
                     HorizontalAlignment.CENTER,
                     CommonColors.WHITE);
-            cs.addRenderableOnly(ctrlHintTextWidget);
+            cs.renderables.add(ctrlHintTextWidget);
         }
     }
 
@@ -270,7 +270,7 @@ public class ValuablesProtectionFeature extends Feature {
                                     I18n.get("feature.wynntils.valuablesProtection.selling")),
                             HorizontalAlignment.LEFT,
                             CommonColors.WHITE);
-                    cs.addRenderableOnly(ctrlHintTextWidget);
+                    cs.renderables.add(ctrlHintTextWidget);
                     hintTextY += 20;
                 }
 
@@ -299,7 +299,7 @@ public class ValuablesProtectionFeature extends Feature {
                         HorizontalAlignment.LEFT,
                         CommonColors.GRAY));
 
-                tmHintTextWidgets.forEach(cs::addRenderableOnly);
+                cs.renderables.addAll(tmHintTextWidgets);
             } else {
                 resetAll();
             }
@@ -383,7 +383,7 @@ public class ValuablesProtectionFeature extends Feature {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             FontRenderer.getInstance()
                     .renderText(
                             guiGraphics,

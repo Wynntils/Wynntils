@@ -8,8 +8,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.consumers.screens.WynntilsScreen;
 import com.wynntils.core.persisted.config.ConfigProfile;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.wynnfonts.BannerRibbonFont;
 import com.wynntils.screens.settings.widgets.ConfigProfileReturnButton;
 import com.wynntils.screens.settings.widgets.ConfigProfileWidget;
@@ -29,7 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -45,8 +45,8 @@ public class ConfigProfileScreen extends WynntilsScreen {
             StyledText.fromComponent(Component.literal("\uE005\uDAFF\uDFFF\uE006")
                     .withStyle(Style.EMPTY.withFont(
                             new FontDescription.Resource(Identifier.withDefaultNamespace("screen/static")))));
-    private static final StyledText AMPERSAND_WYNNCRAFT_FONT = StyledText.fromComponent(
-            Component.literal("&").withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+    private static final StyledText AMPERSAND_WYNNCRAFT_FONT =
+            StyledText.fromComponent(Component.literal("&").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
     private static final Identifier WYNNTILS_LOGO_LOCATION = Identifier.fromNamespaceAndPath("wynntils", "logo.png");
 
     private static final int WIDGET_SPACING = 180;
@@ -114,8 +114,8 @@ public class ConfigProfileScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
 
         if (showWelcomePrompt) {
             int logoX = (int) (this.width / 2f);
@@ -227,7 +227,7 @@ public class ConfigProfileScreen extends WynntilsScreen {
             int newX = (int) (startX + (targetX - startX) * cardAnimationPercentage.getAnimation());
             widget.setX(newX);
 
-            widget.render(guiGraphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(guiGraphics);
         }
     }
 

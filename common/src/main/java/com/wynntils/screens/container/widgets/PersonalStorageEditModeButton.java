@@ -12,7 +12,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -37,7 +37,7 @@ public class PersonalStorageEditModeButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawScalingTexturedRect(
                 guiGraphics,
                 Texture.EDIT_NAME_ICON.identifier(),
@@ -52,7 +52,9 @@ public class PersonalStorageEditModeButton extends WynntilsButton {
             List<Component> tooltipToUse = Models.Bank.isEditingMode() ? CONFIRM_TOOLTIP : EDIT_TOOLTIP;
 
             guiGraphics.setTooltipForNextFrame(
-                    Lists.transform(tooltipToUse, Component::getVisualOrderText), mouseX, mouseY);
+                    Lists.transform(tooltipToUse, Component::getVisualOrderText),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
     }
 

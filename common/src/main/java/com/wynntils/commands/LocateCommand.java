@@ -22,7 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Position;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -30,12 +30,12 @@ import net.minecraft.network.chat.MutableComponent;
 
 public class LocateCommand extends Command {
     public static final SuggestionProvider<CommandSourceStack> SERVICE_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Arrays.stream(ServiceLocation.ServiceKind.values()).map(ServiceLocation.ServiceKind::getName),
                     builder);
 
     public static final SuggestionProvider<CommandSourceStack> PLACES_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Services.MapData.getFeaturesForCategory("wynntils:place")
                             .map(f -> Services.MapData.resolveMapAttributes(f).label()),
                     builder);
@@ -49,18 +49,18 @@ public class LocateCommand extends Command {
     public LiteralArgumentBuilder<CommandSourceStack> getCommandBuilder(
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("service")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .suggests(LocateCommand.SERVICE_SUGGESTION_PROVIDER)
                                 .executes(this::locateService)))
                 .then(Commands.literal("place")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .suggests(LocateCommand.PLACES_SUGGESTION_PROVIDER)
                                 .executes(this::locatePlace)))
                 .then(Commands.literal("npc")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .executes(this::notImplemented)))
                 .then(Commands.literal("other")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .executes(this::notImplemented)))
                 .executes(this::syntaxError);
     }

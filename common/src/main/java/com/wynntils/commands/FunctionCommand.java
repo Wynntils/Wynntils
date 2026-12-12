@@ -28,7 +28,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -36,7 +36,7 @@ import net.minecraft.network.chat.MutableComponent;
 
 public class FunctionCommand extends Command {
     private static final SuggestionProvider<CommandSourceStack> FUNCTION_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Stream.concat(
                             Managers.Function.getFunctions().stream().map(Function::getName),
                             Managers.Function.getFunctions().stream()
@@ -45,14 +45,14 @@ public class FunctionCommand extends Command {
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> CRASHED_FUNCTION_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Managers.Function.getFunctions().stream()
                             .filter(Managers.Function::isCrashed)
                             .map(Function::getName),
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> FUNCTION_LIST_TYPES_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Arrays.stream(ListType.values())
                             .map(Enum::name)
                             .map(s -> s.toLowerCase(Locale.ROOT))
@@ -71,29 +71,28 @@ public class FunctionCommand extends Command {
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("list")
                         .executes(this::listFunctions)
-                        .then(Commands.argument("page", IntegerArgumentType.integer(1))
-                                .executes(this::listFunctions))
-                        .then(Commands.argument("type", StringArgumentType.word())
+                        .then(argument("page", IntegerArgumentType.integer(1)).executes(this::listFunctions))
+                        .then(argument("type", StringArgumentType.word())
                                 .suggests(FUNCTION_LIST_TYPES_SUGGESTION_PROVIDER)
                                 .executes(this::listFunctions)
-                                .then(Commands.argument("page", IntegerArgumentType.integer(1))
+                                .then(argument("page", IntegerArgumentType.integer(1))
                                         .executes(this::listFunctions))))
                 .then(Commands.literal("enable")
-                        .then(Commands.argument("function", StringArgumentType.word())
+                        .then(argument("function", StringArgumentType.word())
                                 .suggests(CRASHED_FUNCTION_SUGGESTION_PROVIDER)
                                 .executes(this::enableFunction)))
                 .then(Commands.literal("get")
-                        .then(Commands.argument("function", StringArgumentType.word())
+                        .then(argument("function", StringArgumentType.word())
                                 .suggests(FUNCTION_SUGGESTION_PROVIDER)
                                 .executes(this::getValue)
-                                .then(Commands.argument("argument", StringArgumentType.greedyString())
+                                .then(argument("argument", StringArgumentType.greedyString())
                                         .executes(this::getValue))))
                 .then(Commands.literal("help")
-                        .then(Commands.argument("function", StringArgumentType.word())
+                        .then(argument("function", StringArgumentType.word())
                                 .suggests(FUNCTION_SUGGESTION_PROVIDER)
                                 .executes(this::helpForFunction)))
                 .then(Commands.literal("test")
-                        .then(Commands.argument("template", StringArgumentType.greedyString())
+                        .then(argument("template", StringArgumentType.greedyString())
                                 .executes(this::testExpression))
                         .build())
                 .executes(this::syntaxError);

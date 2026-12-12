@@ -5,8 +5,8 @@
 package com.wynntils.screens.guides.widgets.filters;
 
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.StringStatFilter;
@@ -23,10 +23,9 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class AttackSpeedFilterWidget extends GuideFilterWidget {
     private final List<AttackSpeedCheckbox> attackSpeedCheckboxes = new ArrayList<>();
@@ -40,12 +39,12 @@ public class AttackSpeedFilterWidget extends GuideFilterWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Attack Speed")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(
+                                Component.literal("Attack Speed").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         CommonColors.WHITE,
@@ -53,7 +52,7 @@ public class AttackSpeedFilterWidget extends GuideFilterWidget {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        attackSpeedCheckboxes.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        attackSpeedCheckboxes.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override
@@ -140,8 +139,8 @@ public class AttackSpeedFilterWidget extends GuideFilterWidget {
         }
 
         @Override
-        public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            super.renderContents(guiGraphics, mouseX, mouseY, partialTick);
+        public void extractContents(GuiGraphicsExtractor guiGraphics) {
+            super.extractContents(guiGraphics);
         }
 
         @Override

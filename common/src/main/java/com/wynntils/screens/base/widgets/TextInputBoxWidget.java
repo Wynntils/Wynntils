@@ -25,7 +25,7 @@ import java.util.function.Consumer;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
@@ -33,7 +33,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 
 public class TextInputBoxWidget extends AbstractWidget {
     private static final Component DEFAULT_TEXT =
@@ -93,7 +92,7 @@ public class TextInputBoxWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         Pair<String, Integer> renderedTextDetails = getRenderedText(getMaxTextWidth());
         String renderedText = renderedTextDetails.a();
         int renderedTextStart = renderedTextDetails.b();
@@ -113,7 +112,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         int highlightedWidth = font.width(highlightedPortion);
         int lastWidth = font.width(lastPortion);
 
-        doRenderWidget(
+        doExtractWidgetRenderState(
                 guiGraphics,
                 renderedText,
                 renderedTextStart,
@@ -123,13 +122,11 @@ public class TextInputBoxWidget extends AbstractWidget {
                 font,
                 firstWidth,
                 highlightedWidth,
-                lastWidth,
-                mouseX,
-                mouseY);
+                lastWidth);
     }
 
-    protected void doRenderWidget(
-            GuiGraphics guiGraphics,
+    protected void doExtractWidgetRenderState(
+            GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
             String firstPortion,
@@ -138,9 +135,7 @@ public class TextInputBoxWidget extends AbstractWidget {
             Font font,
             int firstWidth,
             int highlightedWidth,
-            int lastWidth,
-            int mouseX,
-            int mouseY) {
+            int lastWidth) {
         if (this.isHovered) {
             guiGraphics.requestCursor(CursorTypes.IBEAM);
         }
@@ -207,7 +202,10 @@ public class TextInputBoxWidget extends AbstractWidget {
                 false);
 
         if (isHovered && tooltip != null && !tooltip.isEmpty()) {
-            guiGraphics.setTooltipForNextFrame(Lists.transform(tooltip, Component::getVisualOrderText), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(
+                    Lists.transform(tooltip, Component::getVisualOrderText),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
 
         guiGraphics.pose().popMatrix();
@@ -279,8 +277,8 @@ public class TextInputBoxWidget extends AbstractWidget {
             b = Math.min(renderedInterval.b(), highlightedInterval.b());
         }
 
-        a = Mth.clamp(a, 0, length);
-        b = Mth.clamp(b, 0, length);
+        a = Math.clamp(a, 0, length);
+        b = Math.clamp(b, 0, length);
 
         return Pair.of(a, b);
     }
@@ -297,13 +295,11 @@ public class TextInputBoxWidget extends AbstractWidget {
             }
             isDragging = true;
             textboxScreen.setFocusedTextInput(this);
-            this.setFocused(true);
             return true;
         }
         if (isFocused()) {
             McUtils.playSoundUI(SoundEvents.UI_BUTTON_CLICK.value());
             setCursorAndHighlightPositions(cursorPosition); // remove highlights when clicking off
-            this.setFocused(false);
             textboxScreen.setFocusedTextInput(null);
         }
 
@@ -354,6 +350,11 @@ public class TextInputBoxWidget extends AbstractWidget {
         }
 
         return closestWidthCharIndex + shift;
+    }
+
+    @Override
+    public boolean capturesInput() {
+        return isFocused();
     }
 
     @Override
@@ -523,6 +524,13 @@ public class TextInputBoxWidget extends AbstractWidget {
     }
 
     @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+
+        McUtils.mc().onTextInputFocusChange(this, focused);
+    }
+
+    @Override
     public boolean isFocused() {
         return textboxScreen.getFocusedTextInput() == this;
     }
@@ -550,7 +558,7 @@ public class TextInputBoxWidget extends AbstractWidget {
     }
 
     protected void drawCursor(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             float x,
             float y,
             VerticalAlignment verticalAlignment,
@@ -567,12 +575,11 @@ public class TextInputBoxWidget extends AbstractWidget {
         if (isFocused() || forceUnfocusedCursor) {
             Font font = FontRenderer.getInstance().getFont();
 
-            float cursorRenderY =
-                    switch (verticalAlignment) {
-                        case TOP -> y - (CURSOR_PADDING - 1);
-                        case MIDDLE -> y - font.lineHeight + (CURSOR_PADDING - 1);
-                        case BOTTOM -> y - font.lineHeight - (CURSOR_PADDING - 1);
-                    };
+            float cursorRenderY = switch (verticalAlignment) {
+                case TOP -> y - (CURSOR_PADDING - 1);
+                case MIDDLE -> y - font.lineHeight + (CURSOR_PADDING - 1);
+                case BOTTOM -> y - font.lineHeight - (CURSOR_PADDING - 1);
+            };
 
             RenderUtils.drawRect(guiGraphics, CommonColors.WHITE, x + 1, cursorRenderY, 1, font.lineHeight + 3);
         }
@@ -623,7 +630,7 @@ public class TextInputBoxWidget extends AbstractWidget {
 
     protected void setHighlightPosition(int position) {
         int length = this.textBoxInput.length();
-        this.highlightPosition = Mth.clamp(position, 0, length);
+        this.highlightPosition = Math.clamp(position, 0, length);
     }
 
     private void replaceHighlighted(String text) {

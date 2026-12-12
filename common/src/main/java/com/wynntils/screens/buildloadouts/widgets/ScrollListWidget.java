@@ -9,7 +9,7 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -53,7 +53,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
     protected abstract List<AbstractWidget> getWidgets();
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
@@ -71,19 +71,19 @@ public abstract class ScrollListWidget extends AbstractWidget {
                 this.y + widgetHeightEdgePadding,
                 this.width,
                 this.height - widgetHeightEdgePadding * 2);
-        getWidgets().forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
 
         renderScroll(guiGraphics);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
-        } else if (isOntopOfScrollDragButton(mouseX, mouseY)) {
+        } else if (isOntopOfScrollDragButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 
-    private void renderScroll(GuiGraphics guiGraphics) {
+    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
         int maxScrollOffset = getMaxScrollOffset();
         scrollY = maxScrollOffset <= 0
                 ? getScrollTrackTop()
@@ -154,8 +154,8 @@ public abstract class ScrollListWidget extends AbstractWidget {
         for (AbstractWidget widget : getWidgets()) {
             int newY = currentY - scrollOffset;
             widget.setY(newY);
-            widget.visible = (newY <= this.y + this.height + widgetHeight + widgetHeightPadding)
-                    && (newY >= this.y - widgetHeight - widgetHeightPadding);
+            widget.setVisible((newY <= this.y + this.height + widgetHeight + widgetHeightPadding)
+                    && (newY >= this.y - widgetHeight - widgetHeightPadding));
             currentY += widgetHeight + widgetHeightPadding;
         }
     }

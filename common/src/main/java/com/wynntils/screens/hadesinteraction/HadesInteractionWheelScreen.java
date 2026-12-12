@@ -7,8 +7,8 @@ package com.wynntils.screens.hadesinteraction;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.features.players.HadesFeature;
@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -99,12 +99,12 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         MutableComponent selectMessage = Component.empty()
                 .append(WynnFont.asFont("left_click", WynncraftKeybindsFont.class)
                         .withStyle(Style::withoutShadow))
                 .append(Component.translatable("screens.wynntils.hadesInteractionWheel.toSelectAnOption")
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
         FontRenderer.getInstance()
                 .renderText(
@@ -122,7 +122,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
                 .append(WynnFont.asFont("right_click", WynncraftKeybindsFont.class)
                         .withStyle(Style::withoutShadow))
                 .append(Component.translatable("screens.wynntils.hadesInteractionWheel.toClose")
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
         FontRenderer.getInstance()
                 .renderText(
@@ -136,7 +136,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
                         TextShadow.NORMAL,
                         1.5f);
 
-        hoveredOption = getHoveredOption(mouseX, mouseY);
+        hoveredOption = getHoveredOption(guiGraphics.mouseX(), guiGraphics.mouseY());
         for (int i = 0; i < options.size(); i++) {
             WheelOption option = options.get(i);
             Pair<Integer, Integer> centerPos = buttonPositions.get(i);
@@ -157,8 +157,8 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
             FontRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
-                            StyledText.fromComponent(Component.literal(option.label())
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                            StyledText.fromComponent(
+                                    Component.literal(option.label()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             buttonX + 4,
                             buttonX + BUTTON_SIZE - 4,
                             buttonY + 4,
@@ -175,10 +175,10 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
     }
 
     @Override
-    protected void renderBlurredBackground(GuiGraphics guiGraphics) {}
+    protected void extractBlurredBackground(GuiGraphicsExtractor guiGraphics) {}
 
     @Override
-    protected void renderMenuBackground(GuiGraphics partialTick) {}
+    protected void extractMenuBackground(GuiGraphicsExtractor partialTick) {}
 
     @Override
     public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
@@ -240,7 +240,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         pingTarget = "";
     }
 
-    private void renderPingTargetSelector(GuiGraphics guiGraphics) {
+    private void renderPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
         int widgetX = Math.min(
                 centerX + DIST_FROM_CENTER + BUTTON_SIZE / 2 + PARTY_MEMBER_WIDGET_MARGIN,
                 width - PARTY_MEMBER_WIDGET_WIDTH - PARTY_MEMBER_SELECTOR_INDICATOR_WIDTH - PARTY_MEMBER_WIDGET_MARGIN);
@@ -253,7 +253,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.hadesInteractionWheel.scrollToSelect")
-                                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         widgetX + PARTY_MEMBER_WIDGET_WIDTH / 2f,
                         widgetY - 5,
                         CommonColors.WHITE,
@@ -282,8 +282,8 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
             FontRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
-                            StyledText.fromComponent(Component.literal(target)
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                            StyledText.fromComponent(
+                                    Component.literal(target).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             textX,
                             widgetX + PARTY_MEMBER_WIDGET_WIDTH - 4,
                             y,
@@ -310,7 +310,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         }
     }
 
-    private void renderPlayerHead(GuiGraphics guiGraphics, String playerName, int x, int y) {
+    private void renderPlayerHead(GuiGraphicsExtractor guiGraphics, String playerName, int x, int y) {
         PlayerInfo playerInfo = McUtils.mc().getConnection() == null
                 ? null
                 : McUtils.mc().getConnection().getPlayerInfo(playerName);
@@ -354,7 +354,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         return hoveredOption == index ? playerPingFeature.textColorHovered.get() : playerPingFeature.textColor.get();
     }
 
-    private void renderWheelStyle(GuiGraphics guiGraphics, CustomColor color, int buttonNum) {
+    private void renderWheelStyle(GuiGraphicsExtractor guiGraphics, CustomColor color, int buttonNum) {
         float segmentFillPercent = (float) 1 / options.size();
         double segmentAngleDegrees = 360.0 / options.size();
         int innerRadius = DIST_FROM_CENTER - 5 - BUTTON_SIZE / 2;

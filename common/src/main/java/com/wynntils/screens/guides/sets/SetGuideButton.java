@@ -8,6 +8,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Models;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.WynnFont;
@@ -34,7 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -68,7 +69,7 @@ public class SetGuideButton extends GuideButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics,
                 isHovered ? BUTTON_COLOR_HOVERED : BUTTON_COLOR,
@@ -93,7 +94,7 @@ public class SetGuideButton extends GuideButton {
                         TextShadow.NONE);
 
         if (isHovered) {
-            renderTooltip(guiGraphics, mouseX, mouseY);
+            renderTooltip(guiGraphics);
         }
     }
 
@@ -128,7 +129,7 @@ public class SetGuideButton extends GuideButton {
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
         if (generatedTooltip == null) {
             generatedTooltip = buildTooltip();
         }
@@ -136,8 +137,8 @@ public class SetGuideButton extends GuideButton {
         guiGraphics.setTooltipForNextFrame(
                 FontRenderer.getInstance().getFont(),
                 Lists.transform(generatedTooltip, Component::getVisualOrderText),
-                mouseX,
-                mouseY,
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
                 Identifier.withDefaultNamespace(setTier.getApiName()));
     }
 
@@ -177,7 +178,7 @@ public class SetGuideButton extends GuideButton {
                                         "screens.wynntils.wynntilsGuides.sets.setsButton.click"
                                                 + (equippedCount + 1 != 1 ? "Plural" : "Singular"),
                                         equippedCount + 1)
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
                 tooltipLines.add(TooltipLine.left(incrementLine));
             }
             if (equippedCount > 1) {
@@ -189,7 +190,7 @@ public class SetGuideButton extends GuideButton {
                                         "screens.wynntils.wynntilsGuides.sets.setsButton.click"
                                                 + (equippedCount != 2 ? "Plural" : "Singular"),
                                         equippedCount - 1)
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
                 tooltipLines.add(TooltipLine.left(decrementLine));
             }
         } else {
@@ -198,14 +199,12 @@ public class SetGuideButton extends GuideButton {
                 setInfo.items().forEach(item -> {
                     tooltipLines.add(TooltipLine.left(Component.empty()
                             .append(Component.literal(item).withStyle(ChatFormatting.WHITE))
-                            .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))));
+                            .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)));
                 });
             } else {
                 Component noItemsLine = Component.translatable(
                                 "screens.wynntils.wynntilsGuides.sets.setsButton.noItems")
-                        .withStyle(Style.EMPTY
-                                .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                                .withColor(ChatFormatting.WHITE));
+                        .withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT);
                 tooltipLines.add(TooltipLine.center(noItemsLine));
             }
         }

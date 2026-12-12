@@ -9,11 +9,10 @@ import com.wynntils.screens.colorpicker.ColorPickerScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.type.RenderDirection;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public class AlphaSlider extends AbstractSliderButton {
     private final ColorPickerScreen colorPickerScreen;
@@ -25,7 +24,7 @@ public class AlphaSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.fillGradient(
                 guiGraphics,
                 getX(),
@@ -73,7 +72,7 @@ public class AlphaSlider extends AbstractSliderButton {
     private void updateValue(double mouseX) {
         int newAlpha = (int) ((mouseX - getX()) / getWidth() * 255);
 
-        colorPickerScreen.setAlpha(Mth.clamp(newAlpha, 0, 255));
+        colorPickerScreen.setAlpha(Math.clamp(newAlpha, 0, 255));
         setValue((mouseX - (this.getX() + 0.5)) / (double) (this.width - 1));
     }
 }

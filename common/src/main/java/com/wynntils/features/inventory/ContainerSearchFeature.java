@@ -188,7 +188,7 @@ public class ContainerSearchFeature extends Feature {
         Boolean result = wynnItemOpt.get().getData().get(WynnItemData.SEARCHED_KEY);
         if (result == null || !result) return;
 
-        RenderUtils.drawArc(e.getGuiGraphics(), highlightColor.get(), e.getSlot().x, e.getSlot().y, 1f, 6, 8);
+        RenderUtils.drawArc(e.getGuiGraphics(), highlightColor.get(), e.itemX(), e.itemY(), 1f, 6, 8);
     }
 
     @SubscribeEvent
@@ -264,7 +264,7 @@ public class ContainerSearchFeature extends Feature {
     @SubscribeEvent
     public void onInventoryKeyPress(InventoryKeyPressEvent event) {
         // Don't want to be able to search whilst the edit widget is open
-        if ((event.getKeyCode() == InputConstants.KEY_RETURN || event.getKeyCode() == InputConstants.KEY_NUMPADENTER)
+        if ((event.getKey() == InputConstants.KEY_RETURN || event.getKey() == InputConstants.KEY_NUMPADENTER)
                 && !Models.Bank.isEditingMode()) {
             if (lastSearchWidget == null
                     || lastSearchWidget.getTextBoxInput().isEmpty()
@@ -289,10 +289,11 @@ public class ContainerSearchFeature extends Feature {
             }
 
             // Set direction based on hovered slot
-            if (abstractContainerScreen.hoveredSlot != null) {
-                if (abstractContainerScreen.hoveredSlot.index == currentContainer.getNextItemSlot()) {
+            if (abstractContainerScreen.getHoveredSlot() != null) {
+                if (abstractContainerScreen.getHoveredSlot().slot().index == currentContainer.getNextItemSlot()) {
                     direction = 1;
-                } else if (abstractContainerScreen.hoveredSlot.index == currentContainer.getPreviousItemSlot()) {
+                } else if (abstractContainerScreen.getHoveredSlot().slot().index
+                        == currentContainer.getPreviousItemSlot()) {
                     direction = -1;
                 }
             }

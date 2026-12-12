@@ -52,7 +52,7 @@ public final class HeaderStatsLineBuilder {
 
     public static TooltipElement buildAttackSpeedLine(GearAttackSpeed attackSpeed) {
         Component attackSpeedLine = Component.empty()
-                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))
+                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
                 .append(Component.literal("\uE007")
                         .withStyle(Style.EMPTY
                                 .withFont(CommonFonts.TOOLTIP_ATTRIBUTE_SPRITE_FONT)
@@ -75,8 +75,7 @@ public final class HeaderStatsLineBuilder {
 
     public static TooltipGrid buildDamageGrid(List<Pair<DamageType, RangedValue>> damages) {
         TooltipGrid.Builder grid = TooltipGrid.builder(DAMAGE_GRID_COLUMNS)
-                .spacing(Component.literal(" ")
-                        .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                .spacing(Component.literal(" ").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
         for (Pair<DamageType, RangedValue> damage : damages) {
             Component cell = Component.empty()
@@ -109,8 +108,7 @@ public final class HeaderStatsLineBuilder {
                             .append(Component.literal(
                                             paddedAttributeSprite(defence.a().getTooltipSprite()))
                                     .withStyle(Style.EMPTY.withFont(CommonFonts.TOOLTIP_ATTRIBUTE_SPRITE_FONT)))
-                            .append(Component.literal(" ")
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))))
+                            .append(Component.literal(" ").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)))
                     .append(Component.literal(StringUtils.toSignedCommaString(defence.b()))
                             .withStyle(Style.EMPTY
                                     .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)

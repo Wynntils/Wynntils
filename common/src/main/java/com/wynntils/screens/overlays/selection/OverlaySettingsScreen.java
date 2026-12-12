@@ -24,7 +24,6 @@ import com.wynntils.overlays.infobox.InfoBoxOverlay;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.base.widgets.HoverableTexturedButton;
 import com.wynntils.screens.base.widgets.SearchWidget;
-import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.screens.base.widgets.WynntilsCheckbox;
 import com.wynntils.screens.overlays.placement.OverlayManagementScreen;
@@ -48,7 +47,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -79,7 +78,6 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
     private HoverableTexturedButton builtInButton;
     private HoverableTexturedButton customButton;
     private HoverableTexturedButton selectedFilterButton;
-    private TextInputBoxWidget focusedTextInput;
     private WynntilsCheckbox renderOverlaysCheckbox;
 
     // UI size, positions, etc
@@ -134,7 +132,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         addOptionButtons();
 
         // region Preview renderables
-        exitPreviewButton = this.addRenderableWidget(new Button.Builder(
+        exitPreviewButton = this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.overlaySettings.exitPreview"),
                         (button) -> togglePreview(false))
                 .pos((int) ((Texture.OVERLAY_SELECTION_GUI.width() / 2f) - 40) + offsetX, this.height - 25)
@@ -165,14 +163,14 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         // When not rendering a preview of the selected overlay
         if (!renderPreview) {
             RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_SELECTION_GUI, offsetX, offsetY);
 
-            searchWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+            searchWidget.extractRenderState(guiGraphics);
 
-            renderWidgets(guiGraphics, mouseX, mouseY, partialTick);
+            extractWidgetRenderStates(guiGraphics);
 
             if (selectedOverlay != null) {
                 String textToRender = selectedOverlay.getTranslatedName();
@@ -225,16 +223,16 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             if (draggingOverlayScroll || draggingConfigScroll) {
                 guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
             } else if (MathUtils.isInside(
-                    mouseX,
-                    mouseY,
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY(),
                     offsetX + 133,
                     offsetX + 133 + Texture.SCROLL_BUTTON.width(),
                     (int) overlayScrollY,
                     (int) (overlayScrollY + Texture.SCROLL_BUTTON.height()))) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             } else if (MathUtils.isInside(
-                    mouseX,
-                    mouseY,
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY(),
                     offsetX + 344,
                     offsetX + 344 + Texture.SCROLL_BUTTON.width(),
                     (int) configScrollY,
@@ -242,15 +240,15 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             }
 
-            renderTooltips(guiGraphics, mouseX, mouseY);
+            renderTooltips(guiGraphics);
         } else {
             if (selectedOverlay == null) {
                 renderPreview = false;
                 return;
             }
 
-            renderOverlaysCheckbox.render(guiGraphics, mouseX, mouseY, partialTick);
-            exitPreviewButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            renderOverlaysCheckbox.extractRenderState(guiGraphics);
+            exitPreviewButton.extractRenderState(guiGraphics);
 
             RenderUtils.drawRectBorders(
                     guiGraphics,
@@ -264,16 +262,16 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
     }
 
     @Override
-    protected void renderBlurredBackground(GuiGraphics guiGraphics) {
+    protected void extractBlurredBackground(GuiGraphicsExtractor guiGraphics) {
         if (!renderPreview) {
-            super.renderBlurredBackground(guiGraphics);
+            super.extractBlurredBackground(guiGraphics);
         }
     }
 
     @Override
-    protected void renderMenuBackground(GuiGraphics guiGraphics) {
+    protected void extractMenuBackground(GuiGraphicsExtractor guiGraphics) {
         if (!renderPreview) {
-            this.renderMenuBackground(guiGraphics, 0, 0, this.width, this.height);
+            this.extractMenuBackground(guiGraphics, 0, 0, this.width, this.height);
         }
     }
 
@@ -421,7 +419,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return focusedTextInput != null && focusedTextInput.charTyped(event);
+        return getFocusedTextInput() != null && getFocusedTextInput().charTyped(event);
     }
 
     @Override
@@ -444,17 +442,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             }
         }
 
-        return focusedTextInput != null && focusedTextInput.keyPressed(event);
-    }
-
-    @Override
-    public TextInputBoxWidget getFocusedTextInput() {
-        return focusedTextInput;
-    }
-
-    @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
-        this.focusedTextInput = focusedTextInput;
+        return getFocusedTextInput() != null && getFocusedTextInput().keyPressed(event);
     }
 
     public boolean configOptionContains(Config<?> config) {
@@ -642,10 +630,10 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
 
         // Toggle visibility of buttons
         for (HoverableTexturedButton optionsButton : optionButtons) {
-            optionsButton.visible = !enabled;
+            optionsButton.setVisible(!enabled);
         }
 
-        exitPreviewButton.visible = enabled;
+        exitPreviewButton.setVisible(enabled);
 
         // Either clear or repopulate the overlay/config lists
         if (enabled) {
@@ -664,7 +652,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             int newY = 31 + offsetY + (overlays.indexOf(overlay) * 21) - overlayScrollOffset;
 
             overlay.setY(newY);
-            overlay.visible = newY >= (31 + offsetY - 21) && newY <= (31 + offsetY + (MAX_OVERLAYS_PER_PAGE) * 21);
+            overlay.setVisible(newY >= (31 + offsetY - 21) && newY <= (31 + offsetY + (MAX_OVERLAYS_PER_PAGE) * 21));
         }
     }
 
@@ -679,7 +667,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             int newY = 31 + offsetY + (configs.indexOf(config) * 43) - configScrollOffset;
 
             config.setY(newY);
-            config.visible = newY >= (31 + offsetY - 43) && newY <= (31 + offsetY + (CONFIGS_PER_PAGE + 1) * 43);
+            config.setVisible(newY >= (31 + offsetY - 43) && newY <= (31 + offsetY + (CONFIGS_PER_PAGE + 1) * 43));
         }
     }
 
@@ -872,8 +860,8 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 offsetY);
 
         optionButtons.add(deleteButton);
-        deleteButton.visible = selectedOverlay != null
-                && (selectedOverlay instanceof InfoBoxOverlay || selectedOverlay instanceof CustomBarOverlayBase);
+        deleteButton.setVisible(selectedOverlay != null
+                && (selectedOverlay instanceof InfoBoxOverlay || selectedOverlay instanceof CustomBarOverlayBase));
         // endregion
 
         // region Edit buttons
@@ -963,15 +951,15 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         // endregion
     }
 
-    private void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void extractWidgetRenderStates(GuiGraphicsExtractor guiGraphics) {
         for (HoverableTexturedButton optionsButton : optionButtons) {
-            optionsButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            optionsButton.extractRenderState(guiGraphics);
         }
 
         RenderUtils.enableScissor(guiGraphics, 6 + offsetX, 28 + offsetY, 122, MAX_OVERLAYS_PER_PAGE * 21 + 2);
 
         for (AbstractWidget widget : overlays) {
-            widget.render(guiGraphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(guiGraphics);
         }
 
         RenderUtils.disableScissor(guiGraphics);
@@ -979,13 +967,13 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         RenderUtils.enableScissor(guiGraphics, 148 + offsetX, 28 + offsetY, 188, CONFIGS_PER_PAGE * 43 - 2);
 
         for (AbstractWidget widget : configs) {
-            widget.render(guiGraphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(guiGraphics);
         }
 
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderOverlayScroll(GuiGraphics guiGraphics) {
+    private void renderOverlayScroll(GuiGraphicsExtractor guiGraphics) {
         overlayScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -998,7 +986,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, overlayScrollY);
     }
 
-    private void renderConfigScroll(GuiGraphics guiGraphics) {
+    private void renderConfigScroll(GuiGraphicsExtractor guiGraphics) {
         configScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -1011,12 +999,12 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
         // The option buttons have a slight bit rendered underneath the background, we don't want to render the tooltip
         // when hovering that bit.
         if (MathUtils.isInside(
-                mouseX,
-                mouseY,
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
                 offsetX,
                 Texture.OVERLAY_SELECTION_GUI.width(),
                 offsetY,
@@ -1025,11 +1013,12 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         }
 
         for (GuiEventListener child : optionButtons) {
-            if (child instanceof TooltipProvider tooltipProvider && child.isMouseOver(mouseX, mouseY)) {
+            if (child instanceof TooltipProvider tooltipProvider
+                    && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 guiGraphics.setTooltipForNextFrame(
                         Lists.transform(tooltipProvider.getTooltipLines(), Component::getVisualOrderText),
-                        mouseX,
-                        mouseY);
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
                 break;
             }
         }

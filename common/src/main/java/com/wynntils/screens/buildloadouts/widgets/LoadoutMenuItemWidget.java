@@ -34,7 +34,7 @@ import com.wynntils.utils.type.ErrorOr;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -62,7 +62,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
@@ -125,7 +125,8 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
         return new int[] {bx, by};
     }
 
-    private void renderBoxItem(GuiGraphics guiGraphics, List<ItemStack> boxItemStacks, int index, int bx, int by) {
+    private void renderBoxItem(
+            GuiGraphicsExtractor guiGraphics, List<ItemStack> boxItemStacks, int index, int bx, int by) {
         ItemStack itemStack = index < boxItemStacks.size() ? boxItemStacks.get(index) : ItemStack.EMPTY;
 
         if (itemStack.isEmpty()) {
@@ -138,10 +139,10 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         List<ItemStack> boxItemStacks = getBoxItemStacks();
 
-        int hoveredIndex = getHoveredBoxIndex(mouseX, mouseY);
+        int hoveredIndex = getHoveredBoxIndex(guiGraphics.mouseX(), guiGraphics.mouseY());
         if (hoveredIndex == -1 || hoveredIndex >= boxItemStacks.size()) return;
 
         ItemStack hoveredStack = boxItemStacks.get(hoveredIndex);
@@ -149,7 +150,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
         handleCursor(guiGraphics);
 
-        RenderUtils.renderTooltip(guiGraphics, hoveredStack, mouseX, mouseY);
+        RenderUtils.renderTooltip(guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     private int getHoveredBoxIndex(int mouseX, int mouseY) {

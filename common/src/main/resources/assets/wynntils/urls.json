@@ -122,13 +122,13 @@
   },
   {
     "id": "dataStaticAbilitiesV2",
-    "md5": "0c5ba4fb6cca16ef9936c67a5cfccc64",
+    "md5": "c19ca2b740be6d9a07647a8ca0d3584d",
     "path": "Reference/abilities_v2.json",
     "url": "https://cdn.wynntils.com/static/Reference/abilities_v2.json"
   },
   {
     "id": "dataStaticAspects",
-    "md5": "04565450fb7db49fbb9afba84a0c8c0d",
+    "md5": "62103b6d5644ecb59afba255f58060ec",
     "path": "Reference/aspects.json",
     "url": "https://cdn.wynntils.com/static/Reference/aspects.json"
   },
@@ -146,13 +146,13 @@
   },
   {
     "id": "dataStaticCombatLocations",
-    "md5": "fabc7bf6de2e231a33500240fe85be12",
+    "md5": "fd16b51bd6ccba774525f34081e58294",
     "path": "Data-Storage/combat_locations.json",
     "url": "https://cdn.wynntils.com/static/Data-Storage/combat_locations.json"
   },
   {
     "id": "dataStaticCombatMapFeatures",
-    "md5": "d7b4c5943284f7d6b6e8da6c58516be1",
+    "md5": "25fe1178f27fc27c24f3f19bca21b1c0",
     "path": "Reference/combat_mapfeatures.json",
     "url": "https://cdn.wynntils.com/static/Reference/combat_mapfeatures.json"
   },
@@ -176,7 +176,7 @@
   },
   {
     "id": "dataStaticGear",
-    "md5": "97e66ae87810ea2354f4ae00f46459fb",
+    "md5": "e33df1167961a49857a881d793622220",
     "path": "Reference/gear.json",
     "url": "https://cdn.wynntils.com/static/Reference/gear.json"
   },
@@ -206,7 +206,7 @@
   },
   {
     "id": "dataStaticIngredients",
-    "md5": "531f60948980ea945004716694d2ab59",
+    "md5": "fbc5181a13170294c46f1840d6fd9d6d",
     "path": "Reference/ingredients.json",
     "url": "https://cdn.wynntils.com/static/Reference/ingredients.json"
   },
@@ -278,7 +278,7 @@
   },
   {
     "id": "dataStaticModelData",
-    "md5": "8cb8412124456bc4daea87f037821813",
+    "md5": "132bb547b1b4a5a8f5eff41c8ce83c7d",
     "path": "Data-Storage/model_data.json",
     "url": "https://cdn.wynntils.com/static/Data-Storage/model_data.json"
   },

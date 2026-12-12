@@ -38,7 +38,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -118,7 +118,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
     protected void doInit() {
         // region exit button
         this.addRenderableWidget(
-                new Button.Builder(Component.literal("X").withStyle(ChatFormatting.RED), (button) -> this.onClose())
+                Button.builder(Component.literal("X").withStyle(ChatFormatting.RED), (button) -> this.onClose())
                         .pos((int) (getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() + 10), (int)
                                 (getTranslationY() - 25))
                         .size(20, 20)
@@ -144,7 +144,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         // endregion
 
         // region import/export
-        importButton = new Button.Builder(
+        importButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.import"),
                         (button) -> importFromClipboard())
                 .pos((width / 2) - 102, (int) (getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() + 10))
@@ -155,7 +155,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         this.addRenderableWidget(importButton);
 
-        exportButton = new Button.Builder(
+        exportButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.export"),
                         (button) -> exportToClipboard())
                 .pos((width / 2) + 42, (int) (getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() + 10))
@@ -168,7 +168,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         // endregion
 
         // region delete buttons
-        undoDeleteButton = new Button.Builder(
+        undoDeleteButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.undo"), (button) -> undoDelete())
                 .pos((int) (getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() + 10), (int)
                         (getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() + 10))
@@ -177,7 +177,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         this.addRenderableWidget(undoDeleteButton);
 
-        deleteSelectedButton = new Button.Builder(
+        deleteSelectedButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.deleteSelected"),
                         (button) -> deleteSelectedWaypoints())
                 .pos(
@@ -192,7 +192,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         // endregion
 
         // region add waypoint button
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.add"),
                         (button) -> McUtils.setScreen(WaypointCreationScreen.create(this)))
                 .pos(
@@ -203,7 +203,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         // endregion
 
         // region marker buttons
-        setMarkersButton = new Button.Builder(
+        setMarkersButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.setMarkers"),
                         (button) -> toggleMarkers(true))
                 .pos(
@@ -218,7 +218,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         this.addRenderableWidget(setMarkersButton);
 
-        removeMarkersButton = new Button.Builder(
+        removeMarkersButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.removeMarkers"),
                         (button) -> toggleMarkers(false))
                 .pos(
@@ -235,7 +235,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         // endregion
 
         // region select buttons
-        deselectAllButton = new Button.Builder(
+        deselectAllButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.deselectAll"),
                         (button) -> toggleSelectAll(false))
                 .pos((int) (getTranslationX() - 100), (int)
@@ -247,7 +247,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         this.addRenderableWidget(deselectAllButton);
 
-        selectAllButton = new Button.Builder(
+        selectAllButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.selectAll"),
                         (button) -> toggleSelectAll(true))
                 .pos(
@@ -262,21 +262,21 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         // endregion
 
         // region up/down buttons
-        upButton = new Button.Builder(Component.literal("🠝"), (button) -> updateSelectedWaypointPositions(-1))
+        upButton = Button.builder(Component.literal("🠝"), (button) -> updateSelectedWaypointPositions(-1))
                 .pos((width / 2) - 22, (int) (getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() + 10))
                 .size(20, 20)
                 .build();
 
-        upButton.visible = false;
+        upButton.setVisible(false);
 
         this.addRenderableWidget(upButton);
 
-        downButton = new Button.Builder(Component.literal("🠟"), (button) -> updateSelectedWaypointPositions(1))
+        downButton = Button.builder(Component.literal("🠟"), (button) -> updateSelectedWaypointPositions(1))
                 .pos((width / 2) + 2, (int) (getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() + 10))
                 .size(20, 20)
                 .build();
 
-        downButton.visible = false;
+        downButton.setVisible(false);
 
         this.addRenderableWidget(downButton);
         // endregion
@@ -359,12 +359,12 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         waypoints = Services.Waypoints.getWaypoints();
 
         if (waypoints.isEmpty()) {
-            searchInput.visible = false;
-            iconSortButton.visible = false;
-            nameSortButton.visible = false;
-            xSortButton.visible = false;
-            ySortButton.visible = false;
-            zSortButton.visible = false;
+            searchInput.setVisible(false);
+            iconSortButton.setVisible(false);
+            nameSortButton.setVisible(false);
+            xSortButton.setVisible(false);
+            ySortButton.setVisible(false);
+            zSortButton.setVisible(false);
             exportButton.active = false;
         }
 
@@ -378,8 +378,8 @@ public final class WaypointManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
         renderScroll(guiGraphics);
 
         if (Services.Waypoints.getWaypoints().isEmpty()) {
@@ -439,16 +439,16 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         } else {
             RenderUtils.enableScissor(
                     guiGraphics, (int) (getTranslationX() + 12), (int) (getTranslationY() + 15), 320, 181);
-            waypointManagerWidgets.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+            waypointManagerWidgets.forEach(widget -> widget.extractRenderState(guiGraphics));
             RenderUtils.disableScissor(guiGraphics);
         }
 
-        iconButtons.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        iconButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
         RenderUtils.drawTexturedRect(
                 guiGraphics, Texture.WAYPOINT_MANAGER_BACKGROUND, getTranslationX(), getTranslationY());
@@ -472,7 +472,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         for (AbstractWidget widget : Stream.concat(waypointManagerWidgets.stream(), iconButtons.stream())
                 .toList()) {
-            if (widget.isMouseOver((double) event.x(), (double) event.y())) {
+            if (widget.isMouseOver(event.x(), event.y())) {
                 return widget.mouseClicked(event, isDoubleClick);
             }
         }
@@ -534,8 +534,8 @@ public final class WaypointManagementScreen extends WynntilsScreen {
             setMarkersButton.active = addedWaypoint;
             removeMarkersButton.active = addedWaypoint;
 
-            upButton.visible = addedWaypoint;
-            downButton.visible = addedWaypoint;
+            upButton.setVisible(addedWaypoint);
+            downButton.setVisible(addedWaypoint);
 
             // Export tooltip should display how many of the waypoints will be exported
             Component tooltip = addedWaypoint
@@ -574,12 +574,12 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         undoDeleteButton.active = true;
 
         if (Services.Waypoints.getWaypoints().isEmpty()) {
-            searchInput.visible = false;
-            iconSortButton.visible = false;
-            nameSortButton.visible = false;
-            xSortButton.visible = false;
-            ySortButton.visible = false;
-            zSortButton.visible = false;
+            searchInput.setVisible(false);
+            iconSortButton.setVisible(false);
+            nameSortButton.setVisible(false);
+            xSortButton.setVisible(false);
+            ySortButton.setVisible(false);
+            zSortButton.setVisible(false);
             selectAllButton.active = false;
             exportButton.active = false;
         }
@@ -614,7 +614,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         return Collections.unmodifiableList(waypoints);
     }
 
-    private void renderScroll(GuiGraphics guiGraphics) {
+    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
         if (waypoints.size() <= MAX_WIDGETS_PER_PAGE) return;
 
         scrollY = getTranslationY()
@@ -632,7 +632,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         for (AbstractWidget widget : waypointManagerWidgets) {
             int newY = currentY - waypointsScrollOffset;
             widget.setY(newY);
-            widget.visible = (newY <= getTranslationY() + 16 + 179) && (newY + 20 >= getTranslationY() + 16);
+            widget.setVisible((newY <= getTranslationY() + 16 + 179) && (newY + 20 >= getTranslationY() + 16));
             currentY += 20;
         }
     }
@@ -660,11 +660,11 @@ public final class WaypointManagementScreen extends WynntilsScreen {
                 .collect(Collectors.toList());
 
         // Hide buttons if no filtered waypoints
-        iconSortButton.visible = !waypoints.isEmpty();
-        nameSortButton.visible = !waypoints.isEmpty();
-        xSortButton.visible = !waypoints.isEmpty();
-        ySortButton.visible = !waypoints.isEmpty();
-        zSortButton.visible = !waypoints.isEmpty();
+        iconSortButton.setVisible(!waypoints.isEmpty());
+        nameSortButton.setVisible(!waypoints.isEmpty());
+        xSortButton.setVisible(!waypoints.isEmpty());
+        ySortButton.setVisible(!waypoints.isEmpty());
+        zSortButton.setVisible(!waypoints.isEmpty());
         exportButton.active = !waypoints.isEmpty();
         selectAllButton.active = !waypoints.isEmpty();
         deselectAllButton.active = !selectedWaypoints.isEmpty();
@@ -673,7 +673,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         // Only hide search bar & filter button if no waypoints at all
         // Can't check if filtered waypoints is empty as they may be empty due to the filters
-        searchInput.visible = !Services.Waypoints.getWaypoints().isEmpty();
+        searchInput.setVisible(!Services.Waypoints.getWaypoints().isEmpty());
 
         // No filtered waypoints
         if (waypoints.isEmpty()) return;
@@ -690,7 +690,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
             WaypointManagerWidget waypointManagerWidget = new WaypointManagerWidget(
                     renderX, renderY, 320, 20, waypoint, this, selectionMode, selectedWaypoints.contains(waypoint));
 
-            waypointManagerWidget.visible = renderY <= getTranslationY() + 16 + 179;
+            waypointManagerWidget.setVisible(renderY <= getTranslationY() + 16 + 179);
 
             waypointManagerWidgets.add(waypointManagerWidget);
             renderY += 20;
@@ -748,8 +748,8 @@ public final class WaypointManagementScreen extends WynntilsScreen {
     private void toggleSelectAll(boolean select) {
         selectionMode = select;
 
-        upButton.visible = select;
-        downButton.visible = select;
+        upButton.setVisible(select);
+        downButton.setVisible(select);
         deleteSelectedButton.active = select;
 
         Component tooltip;
@@ -851,7 +851,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
             int renderX = (int) (getTranslationX() + 15 + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f);
 
             if (filteredIcons.size() > MAX_ICONS_NO_PAGE) {
-                previousIconButton = new Button.Builder(Component.literal("<"), (b) -> {
+                previousIconButton = Button.builder(Component.literal("<"), (b) -> {
                             if (iconsScrollOffset - 1 < 0) {
                                 iconsScrollOffset = filteredIcons.size() - 1;
                             } else {
@@ -902,7 +902,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
             }
 
             if (filteredIcons.size() > MAX_ICONS_NO_PAGE) {
-                nextIconButton = new Button.Builder(Component.literal(">"), (b) -> {
+                nextIconButton = Button.builder(Component.literal(">"), (b) -> {
                             if (iconsScrollOffset + 1 >= filteredIcons.size()) {
                                 iconsScrollOffset = 0;
                             } else {
@@ -950,11 +950,11 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         if (Services.Waypoints.getWaypoints().isEmpty()) {
             selectAllButton.active = false;
-            iconSortButton.visible = false;
-            nameSortButton.visible = false;
-            xSortButton.visible = false;
-            ySortButton.visible = false;
-            zSortButton.visible = false;
+            iconSortButton.setVisible(false);
+            nameSortButton.setVisible(false);
+            xSortButton.setVisible(false);
+            ySortButton.setVisible(false);
+            zSortButton.setVisible(false);
         }
 
         // If any waypoint widgets were selected, deselect them all as they were deleted
@@ -972,7 +972,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         if (importedWaypoints >= 0) {
             // Enable search after importing new waypoints
             if (!Services.Waypoints.getWaypoints().isEmpty()) {
-                searchInput.visible = true;
+                searchInput.setVisible(true);
             }
 
             updateAllUsedIcons();

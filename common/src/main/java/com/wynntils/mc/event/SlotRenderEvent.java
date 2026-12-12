@@ -4,50 +4,55 @@
  */
 package com.wynntils.mc.event;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.inventory.Slot;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
 public abstract class SlotRenderEvent extends Event {
-    private final GuiGraphics guiGraphics;
-    private final Screen screen;
+    private final GuiGraphicsExtractor guiGraphics;
     private final Slot slot;
+    private final int itemX;
+    private final int itemY;
 
-    protected SlotRenderEvent(GuiGraphics guiGraphics, Screen screen, Slot slot) {
+    protected SlotRenderEvent(GuiGraphicsExtractor guiGraphics, Slot slot, int itemX, int itemY) {
         this.guiGraphics = guiGraphics;
-        this.screen = screen;
         this.slot = slot;
+        this.itemX = itemX;
+        this.itemY = itemY;
     }
 
-    public GuiGraphics getGuiGraphics() {
+    public GuiGraphicsExtractor getGuiGraphics() {
         return guiGraphics;
-    }
-
-    public Screen getScreen() {
-        return screen;
     }
 
     public Slot getSlot() {
         return slot;
     }
 
+    public int itemX() {
+        return itemX;
+    }
+
+    public int itemY() {
+        return itemY;
+    }
+
     public static class Pre extends SlotRenderEvent implements ICancellableEvent {
-        public Pre(GuiGraphics guiGraphics, Screen screen, Slot slot) {
-            super(guiGraphics, screen, slot);
+        public Pre(GuiGraphicsExtractor guiGraphics, Slot slot, int itemX, int itemY) {
+            super(guiGraphics, slot, itemX, itemY);
         }
     }
 
     public static class CountPre extends SlotRenderEvent {
-        public CountPre(GuiGraphics guiGraphics, Screen screen, Slot slot) {
-            super(guiGraphics, screen, slot);
+        public CountPre(GuiGraphicsExtractor guiGraphics, Slot slot, int itemX, int itemY) {
+            super(guiGraphics, slot, itemX, itemY);
         }
     }
 
     public static class Post extends SlotRenderEvent {
-        public Post(GuiGraphics guiGraphics, Screen screen, Slot slot) {
-            super(guiGraphics, screen, slot);
+        public Post(GuiGraphicsExtractor guiGraphics, Slot slot, int itemX, int itemY) {
+            super(guiGraphics, slot, itemX, itemY);
         }
     }
 }

@@ -18,7 +18,7 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -47,7 +47,7 @@ public class ChatTabsWidget extends AbstractWidget {
         this.gridDivisions = gridDivisions;
         this.parent = parent;
 
-        this.deleteButton = new Button.Builder(
+        this.deleteButton = Button.builder(
                         Component.translatable("screens.wynntils.chatTabsGui.delete")
                                 .withStyle(ChatFormatting.RED),
                         (button) -> {
@@ -57,19 +57,19 @@ public class ChatTabsWidget extends AbstractWidget {
                 .pos((int) (this.getX() + (this.width / this.gridDivisions * 17)), this.getY() + (this.height / 2) - 10)
                 .size((int) (this.width / gridDivisions * 5) - 3, 20)
                 .build();
-        this.moveUpButton = new Button.Builder(Component.literal("🠝"), (button) -> setChatTabIndex(-1))
+        this.moveUpButton = Button.builder(Component.literal("🠝"), (button) -> setChatTabIndex(-1))
                 .pos((int) (this.getX() + (this.width / this.gridDivisions * 22)), this.getY() + (this.height / 2) - 10)
                 .size((int) (this.width / gridDivisions * 2) - 2, 20)
                 .build();
-        this.moveDownButton = new Button.Builder(Component.literal("🠟"), (button) -> setChatTabIndex(1))
+        this.moveDownButton = Button.builder(Component.literal("🠟"), (button) -> setChatTabIndex(1))
                 .pos((int) (this.getX() + (this.width / this.gridDivisions * 24)), this.getY() + (this.height / 2) - 10)
                 .size((int) (this.width / gridDivisions * 2) - 2, 20)
                 .build();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (this.isMouseOver(mouseX, mouseY)) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        if (this.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             RenderUtils.drawRect(
                     guiGraphics, CommonColors.GRAY.withAlpha(70), this.getX(), this.getY(), this.width, this.height);
         }
@@ -89,9 +89,9 @@ public class ChatTabsWidget extends AbstractWidget {
 
         handleCursor(guiGraphics);
 
-        deleteButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        moveUpButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        moveDownButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        deleteButton.extractRenderState(guiGraphics);
+        moveUpButton.extractRenderState(guiGraphics);
+        moveDownButton.extractRenderState(guiGraphics);
     }
 
     @Override

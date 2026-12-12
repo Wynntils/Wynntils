@@ -19,6 +19,7 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerCloseEvent;
+import com.wynntils.mc.event.ContainerRenderEvent;
 import com.wynntils.mc.event.HotbarSlotRenderEvent;
 import com.wynntils.mc.event.ItemTooltipRenderEvent;
 import com.wynntils.mc.event.SlotRenderEvent;
@@ -45,7 +46,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
@@ -55,7 +57,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
@@ -87,8 +88,7 @@ public class ItemCompareFeature extends Feature {
     private static final String SELECTED_KEY = "feature.wynntils.itemCompare.tag.selected";
     private static final String HOVERED_SELECTED_KEY = "feature.wynntils.itemCompare.tag.hovered_selected";
 
-    // First equippedCount items in itemsToCompare will have "Equipped" tag, others will have "Selected" tag
-    private int equippedCount = 0;
+    private List<Tooltip> queuedTooltips = new ArrayList<>();
     private boolean changePositioner = false;
 
     public ItemCompareFeature() {
@@ -100,11 +100,14 @@ public class ItemCompareFeature extends Feature {
     @SubscribeEvent
     public void onWorldStateChangeEvent(WorldStateEvent event) {
         selectedItems.clear();
+        selectedItems.clear();
+        queuedTooltips = new ArrayList<>();
     }
 
     @SubscribeEvent
     public void onContainerCloseEvent(ContainerCloseEvent.Post event) {
         selectedItems.clear();
+        queuedTooltips = new ArrayList<>();
     }
 
     @SubscribeEvent
@@ -121,8 +124,7 @@ public class ItemCompareFeature extends Feature {
 
     @SubscribeEvent
     public void onSlotRenderEvent(SlotRenderEvent.Pre event) {
-        Slot slot = event.getSlot();
-        drawSelectionArc(event.getGuiGraphics(), slot.getItem(), slot.x, slot.y);
+        drawSelectionArc(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
     }
 
     @SubscribeEvent
@@ -131,15 +133,16 @@ public class ItemCompareFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void onItemTooltipRenderEvent(ItemTooltipRenderEvent.Pre event) {
+    public void onItemTooltipRenderEvent(ItemTooltipRenderEvent event) {
         if (holdToCompareKeyBind.getKeyMapping().isUnbound()) return;
         if (!KeyboardUtils.isKeyDown(holdToCompareKeyBind.getKeyMapping().key.getValue())) return;
         if (McUtils.screen() == null
                 || !(McUtils.screen() instanceof AbstractContainerScreen<?> abstractContainerScreen)) return;
 
-        if (abstractContainerScreen.hoveredSlot == null) return;
+        if (abstractContainerScreen.getHoveredSlot() == null) return;
 
-        ItemStack hoveredItemStack = abstractContainerScreen.hoveredSlot.getItem();
+        ItemStack hoveredItemStack =
+                abstractContainerScreen.getHoveredSlot().slot().getItem();
 
         if (event.getItemStack() != hoveredItemStack) return;
 
@@ -166,7 +169,6 @@ public class ItemCompareFeature extends Feature {
                         Models.Item.getWynnItem(armor).ifPresent(wynnItem -> {
                             if (armor != hoveredItemStack) {
                                 itemsToCompare.add(Pair.of(wynnItem, armor));
-                                equippedCount++;
                             }
                         });
                     }
@@ -179,12 +181,8 @@ public class ItemCompareFeature extends Feature {
                             .filter(itemStack -> itemStack != hoveredItemStack)
                             .filter(itemStack -> !ItemUtils.isEmptyAccessorySlot(itemStack))
                             .toList();
-                    matchingAccessories.forEach(itemStack -> {
-                        Models.Item.getWynnItem(itemStack).ifPresent(wynnItem -> {
-                            itemsToCompare.add(Pair.of(wynnItem, itemStack));
-                            equippedCount++;
-                        });
-                    });
+                    matchingAccessories.forEach(itemStack -> Models.Item.getWynnItem(itemStack)
+                            .ifPresent(wynnItem -> itemsToCompare.add(Pair.of(wynnItem, itemStack))));
                 }
                 case SPEAR, WAND, DAGGER, BOW, RELIK -> {
                     ItemStack inHand = McUtils.player().getMainHandItem();
@@ -192,7 +190,6 @@ public class ItemCompareFeature extends Feature {
                         Models.Item.getWynnItem(inHand).ifPresent(wynnItem -> {
                             if (isMatchingType(wynnItem, hoveredGearItemProperty)) {
                                 itemsToCompare.add(Pair.of(wynnItem, inHand));
-                                equippedCount++;
                             }
                         });
                     }
@@ -211,12 +208,12 @@ public class ItemCompareFeature extends Feature {
             selectedMatchingHovered.removeLast();
         }
 
+        int equippedCount = itemsToCompare.size();
         itemsToCompare.addAll(selectedMatchingHovered);
 
         if (itemsToCompare.isEmpty()) return;
 
         Window window = McUtils.mc().getWindow();
-        GuiGraphics guiGraphics = event.getGuiGraphics();
         Font font = FontRenderer.getInstance().getFont();
         float universalScale = Managers.Feature.getFeatureInstance(TooltipFittingFeature.class)
                 .universalScale
@@ -323,24 +320,29 @@ public class ItemCompareFeature extends Feature {
         int d2 = window.getGuiScaledWidth() - (hoveredX + hoveredTooltipWidth);
         int offsetX = Math.floorDiv((d1 + d2), 2) - Math.max(d1, d2);
         tooltips.forEach(tooltip -> tooltip.offsetX(offsetX));
-        hoveredX += offsetX;
-
-        event.setCanceled(true);
-
-        changePositioner = true;
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().scale(hoveredScaleFactor, hoveredScaleFactor);
-        RenderUtils.renderTooltip(
-                guiGraphics,
-                font,
+        tooltips.addFirst(new Tooltip(
                 hoveredLines,
+                hoveredX + offsetX,
+                hoveredY,
+                hoveredTooltipWidth,
+                hoveredTooltipHeight,
+                hoveredScaleFactor,
                 hoveredItemStack.getTooltipImage(),
-                (int) (hoveredX / hoveredScaleFactor),
-                (int) (hoveredY / hoveredScaleFactor),
-                hoveredItemStack.get(DataComponents.TOOLTIP_STYLE));
-        guiGraphics.pose().popMatrix();
+                hoveredItemStack.get(DataComponents.TOOLTIP_STYLE)));
 
-        for (Tooltip tooltip : tooltips) {
+        queuedTooltips = tooltips;
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onContainerRender(ContainerRenderEvent event) {
+        if (queuedTooltips.isEmpty()) return;
+
+        GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
+        Font font = FontRenderer.getInstance().getFont();
+        guiGraphics.nextStratum();
+        changePositioner = true;
+        for (Tooltip tooltip : queuedTooltips) {
             guiGraphics.pose().pushMatrix();
             float scaleFactor = tooltip.getScaleFactor();
             guiGraphics.pose().scale(scaleFactor, scaleFactor);
@@ -355,6 +357,7 @@ public class ItemCompareFeature extends Feature {
             guiGraphics.pose().popMatrix();
         }
         changePositioner = false;
+        queuedTooltips.clear();
     }
 
     private boolean isMatchingType(WynnItem wynnItem, GearTypeItemProperty gearItemReference) {
@@ -369,10 +372,10 @@ public class ItemCompareFeature extends Feature {
         return gearOpt.isEmpty() ? false : gearOpt.get().getGearType() == gearItemReference.getGearType();
     }
 
-    private void onSelectKeyPress(Slot hoveredSlot) {
+    private void onSelectKeyPress(SlotWidget hoveredSlot) {
         if (hoveredSlot == null) return;
 
-        int slot = hoveredSlot.getContainerSlot();
+        int slot = hoveredSlot.slot().getContainerSlot();
 
         // Selecting armor and accessory slots is not allowed
         for (int i : InventoryAccessory.getSlots()) {
@@ -382,7 +385,7 @@ public class ItemCompareFeature extends Feature {
             if (slot == i + Inventory.INVENTORY_SIZE) return;
         }
 
-        ItemStack itemStack = hoveredSlot.getItem();
+        ItemStack itemStack = hoveredSlot.slot().getItem();
         if (itemStack.isEmpty()) return;
 
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
@@ -416,7 +419,7 @@ public class ItemCompareFeature extends Feature {
         return I18n.get(key);
     }
 
-    private void drawSelectionArc(GuiGraphics guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void drawSelectionArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
         if (isItemStackSelected(itemStack)) {

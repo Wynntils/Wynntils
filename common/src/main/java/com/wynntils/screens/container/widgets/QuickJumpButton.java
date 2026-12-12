@@ -19,7 +19,7 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -50,7 +50,7 @@ public class QuickJumpButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawHoverableTexturedRect(
                 guiGraphics, Texture.QUICK_JUMP_BUTTON, getX(), getY(), isHovered, RenderDirection.VERTICAL);
 
@@ -71,7 +71,7 @@ public class QuickJumpButton extends WynntilsButton {
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.literal(String.valueOf(destination))
-                                    .withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT)),
+                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                             getX() + 8,
                             getY() + 8,
                             color,
@@ -84,7 +84,7 @@ public class QuickJumpButton extends WynntilsButton {
         }
 
         if (isHovered) {
-            guiGraphics.setTooltipForNextFrame(tooltip, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(tooltip, guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 

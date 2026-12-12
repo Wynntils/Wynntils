@@ -44,7 +44,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -128,12 +128,12 @@ public class BulkBuyFeature extends Feature {
         // Using addRenderableWidget causes the widget's click box to cover the item slots
         // And we cannot change the Z level for widgets added like this
         // And since we don't need to handle clicks on the widget ever, this is fine
-        containerScreen.addRenderableOnly(bulkBuyWidget);
+        containerScreen.renderables.add(bulkBuyWidget);
     }
 
     @SubscribeEvent
     public void onSlotClicked(ContainerClickEvent e) {
-        if (!KeyboardUtils.isShiftDown() || e.getClickType() != ClickType.QUICK_MOVE) return;
+        if (!KeyboardUtils.isShiftDown() || e.getContainerInput() != ContainerInput.QUICK_MOVE) return;
 
         AbstractContainerMenu container = e.getContainerMenu();
         ItemStack itemStack = e.getItemStack();
@@ -209,7 +209,7 @@ public class BulkBuyFeature extends Feature {
 
     // This needs to be low so it runs after weapon tooltips are generated (for weapon merchants)
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void onTooltipPre(ItemTooltipRenderEvent.Pre event) {
+    public void onTooltipRender(ItemTooltipRenderEvent event) {
         if (!isBulkBuyable(McUtils.containerMenu(), event.getItemStack())) return;
 
         MutableComponent component = Component.empty()

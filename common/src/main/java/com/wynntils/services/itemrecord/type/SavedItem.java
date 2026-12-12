@@ -11,28 +11,58 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
+import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.encoding.type.EncodingSettings;
 import com.wynntils.utils.EncodedByteBuffer;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.ErrorOr;
 import java.lang.reflect.Type;
 import java.util.Set;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.Unit;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.TooltipDisplay;
 
-public record SavedItem(String base64, Set<String> categories, ItemStack itemStack) implements Comparable<SavedItem> {
+public final class SavedItem implements Comparable<SavedItem> {
     // This is the encoding settings used to encode the item when it was saved
     // We cannot let users not save extended identification and share item name as it would break the item if the API
     // changes
     private static final EncodingSettings SAVED_ITEM_ENCODING_SETTINGS = new EncodingSettings(true, true);
+    // We did not store the data version prior to 26.4, so assume all unversioned stacks are from the previous version
+    // we used, 1.21.11
+    private static final int UNVERSIONED_ITEM_STACK_DATA_VERSION = 4671;
+
+    private final String base64;
+    private final Set<String> categories;
+    private final JsonElement itemStackJson;
+    private final int itemStackDataVersion;
+    private final ItemStackInfo legacyItemStack;
+
+    private SavedItem(
+            String base64,
+            Set<String> categories,
+            JsonElement itemStackJson,
+            int itemStackDataVersion,
+            ItemStackInfo legacyItemStack) {
+        this.base64 = base64;
+        this.categories = categories;
+        this.itemStackJson = itemStackJson;
+        this.itemStackDataVersion = itemStackDataVersion;
+        this.legacyItemStack = legacyItemStack;
+    }
 
     public static SavedItem create(WynnItem wynnItem, Set<String> categories, ItemStack itemStack) {
         ErrorOr<EncodedByteBuffer> errorOrEncodedByteBuffer =
@@ -43,7 +73,54 @@ public record SavedItem(String base64, Set<String> categories, ItemStack itemSta
                     "Tried to construct a SavedItem with unencodable WynnItem: " + errorOrEncodedByteBuffer.getError());
         }
 
-        return new SavedItem(errorOrEncodedByteBuffer.getValue().toBase64String(), categories, itemStack);
+        // Capture the stack while the connection and its registries are still available.
+        ClientPacketListener connection = McUtils.mc().getConnection();
+        JsonElement itemStackJson = ItemStack.CODEC
+                .encodeStart(
+                        connection == null
+                                ? JsonOps.INSTANCE
+                                : RegistryOps.create(JsonOps.INSTANCE, connection.registryAccess()),
+                        itemStack)
+                .getOrThrow(error -> new JsonParseException("Failed to encode saved ItemStack: " + error));
+
+        return new SavedItem(
+                errorOrEncodedByteBuffer.getValue().toBase64String(),
+                categories,
+                itemStackJson,
+                currentDataVersion(),
+                null);
+    }
+
+    public String base64() {
+        return base64;
+    }
+
+    public Set<String> categories() {
+        return categories;
+    }
+
+    public ItemStack itemStack(HolderGetter.Provider registries) {
+        if (itemStackJson != null) {
+            return ItemStack.CODEC
+                    .parse(RegistryOps.create(JsonOps.INSTANCE, registries), itemStackJson)
+                    .resultOrPartial(error -> WynntilsMod.warn("Failed to decode saved ItemStack: " + error))
+                    .orElse(ItemStack.EMPTY);
+        }
+
+        if (legacyItemStack == null) return ItemStack.EMPTY;
+
+        ItemStack itemStack = new ItemStack(Item.byId(legacyItemStack.itemId()), 1);
+        DataComponentMap.Builder componentsBuilder = DataComponentMap.builder()
+                .set(DataComponents.DAMAGE, legacyItemStack.damage())
+                .set(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                .set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+
+        if (legacyItemStack.color() != -1) {
+            componentsBuilder.set(DataComponents.DYED_COLOR, new DyedItemColor(legacyItemStack.color()));
+        }
+
+        itemStack.applyComponents(componentsBuilder.build());
+        return itemStack;
     }
 
     /**
@@ -67,6 +144,10 @@ public record SavedItem(String base64, Set<String> categories, ItemStack itemSta
         return this.base64.compareTo(other.base64);
     }
 
+    private static int currentDataVersion() {
+        return SharedConstants.getCurrentVersion().dataVersion().version();
+    }
+
     public static class SavedItemSerializer implements JsonSerializer<SavedItem>, JsonDeserializer<SavedItem> {
         @Override
         public SavedItem deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context)
@@ -79,36 +160,34 @@ public record SavedItem(String base64, Set<String> categories, ItemStack itemSta
             // Get categories from jsonObject
             Set<String> categories = context.deserialize(jsonObject.get("categories"), Set.class);
 
-            ItemStack itemStack;
             if (jsonObject.has("itemStack")) {
-                // For newer items we can use the itemstack codec to deserialize the item
                 JsonElement itemStackJson = jsonObject.get("itemStack");
-                itemStack = ItemStack.CODEC
-                        .parse(JsonOps.INSTANCE, itemStackJson)
-                        .result()
-                        .orElse(ItemStack.EMPTY);
-            } else if (jsonObject.has("itemStackInfo")) {
-                // Old items did not use the codec so will rely on the previously stored itemstackinfo
-                ItemStackInfo info = context.deserialize(jsonObject.get("itemStackInfo"), ItemStackInfo.class);
+                int dataVersion = jsonObject.has("itemStackDataVersion")
+                        ? jsonObject.get("itemStackDataVersion").getAsInt()
+                        : UNVERSIONED_ITEM_STACK_DATA_VERSION;
+                int currentDataVersion = currentDataVersion();
 
-                itemStack = new ItemStack(Item.byId(info.itemId()), 1);
-
-                DataComponentMap.Builder componentsBuilder = DataComponentMap.builder()
-                        .set(DataComponents.DAMAGE, info.damage())
-                        .set(DataComponents.UNBREAKABLE, Unit.INSTANCE)
-                        .set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-
-                if (info.color() != -1) {
-                    componentsBuilder.set(DataComponents.DYED_COLOR, new DyedItemColor(info.color()));
+                if (dataVersion < currentDataVersion) {
+                    try {
+                        itemStackJson = DataFixers.getDataFixer()
+                                .update(
+                                        References.ITEM_STACK,
+                                        new Dynamic<>(JsonOps.INSTANCE, itemStackJson),
+                                        dataVersion,
+                                        currentDataVersion)
+                                .getValue();
+                        dataVersion = currentDataVersion;
+                    } catch (RuntimeException e) {
+                        // Keep the original stack and version so it can be recovered later.
+                        WynntilsMod.warn("Failed to migrate saved ItemStack from data version " + dataVersion, e);
+                    }
                 }
 
-                itemStack.applyComponents(componentsBuilder.build());
-            } else {
-                WynntilsMod.error("SavedItem has no itemStack or itemStackInfo");
-                itemStack = ItemStack.EMPTY;
+                return new SavedItem(base64, categories, itemStackJson, dataVersion, null);
             }
 
-            return new SavedItem(base64, categories, itemStack);
+            ItemStackInfo legacyItemStack = context.deserialize(jsonObject.get("itemStackInfo"), ItemStackInfo.class);
+            return new SavedItem(base64, categories, null, 0, legacyItemStack);
         }
 
         @Override
@@ -121,13 +200,12 @@ public record SavedItem(String base64, Set<String> categories, ItemStack itemSta
             // Add categories to jsonObject
             jsonObject.add("categories", context.serialize(src.categories()));
 
-            // Use the itemstack codec to serialize the item
-            JsonElement itemStackJson = ItemStack.CODEC
-                    .encodeStart(JsonOps.INSTANCE, src.itemStack())
-                    .result()
-                    .orElseThrow(() -> new JsonParseException("Failed to encode ItemStack"));
-
-            jsonObject.add("itemStack", itemStackJson);
+            if (src.itemStackJson != null) {
+                jsonObject.add("itemStack", src.itemStackJson);
+                jsonObject.addProperty("itemStackDataVersion", src.itemStackDataVersion);
+            } else if (src.legacyItemStack != null) {
+                jsonObject.add("itemStackInfo", context.serialize(src.legacyItemStack));
+            }
 
             return jsonObject;
         }

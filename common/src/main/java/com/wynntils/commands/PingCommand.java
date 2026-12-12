@@ -18,19 +18,19 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 public class PingCommand extends Command {
     private static final SuggestionProvider<CommandSourceStack> PARTY_MEMBER_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Models.Party.getPartyMembers().stream()
                             .filter(member -> !member.equals(McUtils.playerName()))
                             .toList(),
                     builder);
 
     private static final SuggestionProvider<CommandSourceStack> IGNORED_PLAYER_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(Services.Hades.getIgnoredPingUsers(), builder);
+            (context, builder) -> SuggestionContext.suggest(Services.Hades.getIgnoredPingUsers(), builder);
 
     @Override
     public String getCommandName() {
@@ -42,11 +42,11 @@ public class PingCommand extends Command {
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("ignore")
                         .then(Commands.literal("add")
-                                .then(Commands.argument("username", StringArgumentType.word())
+                                .then(argument("username", StringArgumentType.word())
                                         .suggests(PARTY_MEMBER_SUGGESTION_PROVIDER)
                                         .executes(this::addIgnoredPingUser)))
                         .then(Commands.literal("remove")
-                                .then(Commands.argument("username", StringArgumentType.word())
+                                .then(argument("username", StringArgumentType.word())
                                         .suggests(IGNORED_PLAYER_SUGGESTION_PROVIDER)
                                         .executes(this::removeIgnoredPingUser)))
                         .then(Commands.literal("clear").executes(this::clearIgnoredPingUsers))

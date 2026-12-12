@@ -9,11 +9,10 @@ import com.wynntils.screens.colorpicker.ColorPickerScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.RenderUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public class HueSlider extends AbstractSliderButton {
     private final ColorPickerScreen colorPickerScreen;
@@ -25,7 +24,7 @@ public class HueSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         for (int i = 0; i < width; i++) {
             float hue = (float) i / width;
             RenderUtils.drawRect(
@@ -69,7 +68,7 @@ public class HueSlider extends AbstractSliderButton {
     private void updateValue(double mouseX) {
         float newHue = (float) (mouseX - getX()) / getWidth();
 
-        colorPickerScreen.setHue(Mth.clamp(newHue, 0f, 1f));
+        colorPickerScreen.setHue(Math.clamp(newHue, 0f, 1f));
         setValue((mouseX - (this.getX() + 0.5)) / (double) (this.width - 1));
     }
 }

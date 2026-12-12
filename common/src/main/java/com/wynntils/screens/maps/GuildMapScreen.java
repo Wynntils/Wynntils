@@ -52,12 +52,12 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import org.joml.Matrix3x2f;
@@ -302,7 +302,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (holdingMapKey
                 && !Managers.Feature.getFeatureInstance(GuildMapFeature.class)
                         .openGuildMapKeybind
@@ -323,7 +323,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         renderTerritoryAreaPaths(guiGraphics);
 
-        renderMapFeatures(guiGraphics, mouseX, mouseY);
+        renderMapFeatures(guiGraphics);
 
         renderHeadquarterIcons(guiGraphics);
 
@@ -343,11 +343,11 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         renderMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics, mouseX, mouseY);
+        renderCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics, mouseX, mouseY, partialTick);
+        renderMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics, mouseX, mouseY, partialTick);
+        renderZoomWidgets(guiGraphics);
 
         renderHoveredTerritoryInfo(guiGraphics);
 
@@ -356,14 +356,14 @@ public final class GuildMapScreen extends AbstractMapScreen {
         } else if (holdingZoomHandle) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if ((this.hoveredFeature != null && !(this.hoveredFeature instanceof TerritoryArea))
-                || isMouseOverZoomHandle(mouseX, mouseY)) {
+                || isMouseOverZoomHandle(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltip(guiGraphics, mouseX, mouseY);
+        renderTooltip(guiGraphics);
     }
 
-    private void renderTerritoryAreaPaths(GuiGraphics guiGraphics) {
+    private void renderTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {
         List<TerritoryArea> territoryAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -409,15 +409,15 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         if (segments.isEmpty()) return;
 
-        guiGraphics.guiRenderState.submitGuiElement(new ColoredLineBatchRenderState(
-                RenderPipelines.GUI,
+        guiGraphics.guiRenderState.addGuiElement(new ColoredLineBatchRenderState(
+                GuiPipeline.DEFAULT,
                 TextureSetup.noTexture(),
                 new Matrix3x2f(guiGraphics.pose()),
                 segments,
                 guiGraphics.scissorStack.peek()));
     }
 
-    private void renderHeadquarterIcons(GuiGraphics guiGraphics) {
+    private void renderHeadquarterIcons(GuiGraphicsExtractor guiGraphics) {
         List<TerritoryArea> hqTerritoryAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -437,7 +437,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
         }
     }
 
-    private void renderAttackTimers(GuiGraphics guiGraphics) {
+    private void renderAttackTimers(GuiGraphicsExtractor guiGraphics) {
         List<Pair<TerritoryArea, Optional<TerritoryAttackTimer>>> attackedTerritories = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -557,7 +557,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
         McUtils.setScreen(MainMapScreen.create(mapCenterX, mapCenterZ, zoomLevel));
     }
 
-    private void renderHoveredTerritoryInfo(GuiGraphics guiGraphics) {
+    private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof TerritoryArea territoryArea)) return;
 
         int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
@@ -608,7 +608,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
     }
 
     private static void renderTerritoryTooltip(
-            GuiGraphics guiGraphics, int xOffset, int yOffset, TerritoryInfo territoryInfo) {
+            GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset, TerritoryInfo territoryInfo) {
         final int textureWidth = Texture.MAP_INFO_TOOLTIP_CENTER.width();
 
         final float centerHeight = (territoryInfo.getAcquired() != null ? 75 : 55)

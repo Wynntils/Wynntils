@@ -18,14 +18,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 public class FeatureCommand extends Command {
-    private static final SuggestionProvider<CommandSourceStack> FEATURE_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
-                    Managers.Feature.getFeatures().stream().map(Feature::getShortName), builder);
+    private static final SuggestionProvider<CommandSourceStack> FEATURE_SUGGESTION_PROVIDER = (context, builder) ->
+            SuggestionContext.suggest(Managers.Feature.getFeatures().stream().map(Feature::getShortName), builder);
 
     @Override
     public String getCommandName() {
@@ -37,19 +36,19 @@ public class FeatureCommand extends Command {
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("list").executes(this::listFeatures))
                 .then(Commands.literal("enable")
-                        .then(Commands.argument("feature", StringArgumentType.word())
+                        .then(argument("feature", StringArgumentType.word())
                                 .suggests(FEATURE_SUGGESTION_PROVIDER)
                                 .executes(this::enableFeature)))
                 .then(Commands.literal("disable")
-                        .then(Commands.argument("feature", StringArgumentType.word())
+                        .then(argument("feature", StringArgumentType.word())
                                 .suggests(FEATURE_SUGGESTION_PROVIDER)
                                 .executes(this::disableFeature)))
                 .then(Commands.literal("toggle")
-                        .then(Commands.argument("feature", StringArgumentType.word())
+                        .then(argument("feature", StringArgumentType.word())
                                 .suggests(FEATURE_SUGGESTION_PROVIDER)
                                 .executes(this::toggleFeature)))
                 .then(Commands.literal("reload")
-                        .then(Commands.argument("feature", StringArgumentType.word())
+                        .then(argument("feature", StringArgumentType.word())
                                 .suggests(FEATURE_SUGGESTION_PROVIDER)
                                 .executes(this::reloadFeature)))
                 .executes(this::syntaxError);

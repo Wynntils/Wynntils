@@ -169,8 +169,8 @@ public class ItemHighlightFeature extends Feature {
         CustomColor color = getHighlightColor(e.getSlot().getItem(), false);
         if (color == CustomColor.NONE) return;
 
-        int x = e.getSlot().x - 8;
-        int y = e.getSlot().y - 8;
+        int x = e.itemX() - 8;
+        int y = e.itemY() - 8;
 
         if (selectedItemHighlight.get()
                 && McUtils.inventory().getSelectedItem().equals(e.getSlot().getItem())) {

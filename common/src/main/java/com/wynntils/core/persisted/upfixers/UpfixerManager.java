@@ -12,6 +12,7 @@ import com.wynntils.core.components.Manager;
 import com.wynntils.core.persisted.PersistedValue;
 import com.wynntils.core.persisted.upfixers.config.AbilityCooldownRedirectToFeatureUpfixer;
 import com.wynntils.core.persisted.upfixers.config.ChatRedirectHorseToMountUpfixer;
+import com.wynntils.core.persisted.upfixers.config.ColorChatFormattingToCustomColorUpfixer;
 import com.wynntils.core.persisted.upfixers.config.CombatXpGainToXpGainUpfixer;
 import com.wynntils.core.persisted.upfixers.config.ContentTrackerTextOverlayUpfixer;
 import com.wynntils.core.persisted.upfixers.config.CoordinateOverlayToCoordinatesOverlayUpfixer;
@@ -118,6 +119,7 @@ public class UpfixerManager extends Manager {
         registerConfigUpfixer(new ItemStatInfoRollStyleUpfixer());
         registerConfigUpfixer(new MountEnergyToMountTraitsOverlayUpfixer());
         registerConfigUpfixer(new TerritoryLookupApiInfoToTerritorySourceUpfixer());
+        registerConfigUpfixer(new ColorChatFormattingToCustomColorUpfixer());
         registerConfigUpfixer(new WorldMarkersRenameUpfixer());
         registerConfigUpfixer(new WorldMarkersWaypointConfigsRenameUpfixer());
         registerConfigUpfixer(new WorldMarkersFeatureRenamesUpfixer());

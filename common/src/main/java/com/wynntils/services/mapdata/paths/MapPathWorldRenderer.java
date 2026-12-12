@@ -15,7 +15,6 @@ import java.util.Set;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -25,6 +24,7 @@ import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -49,18 +49,19 @@ public final class MapPathWorldRenderer {
 
         poseStack.pushPose();
 
-        Camera camera = McUtils.mc().gameRenderer.getMainCamera();
+        Camera camera = McUtils.mc().gameRenderer.mainCamera();
         poseStack.translate(-camera.position().x, -camera.position().y, -camera.position().z);
 
         Long2ObjectMap<List<ColoredPath>> points = path.points();
         int renderDistance = McUtils.options().renderDistance().get();
         BlockPos pos = camera.blockPosition();
-        ChunkPos origin = new ChunkPos(pos);
+        ChunkPos origin = ChunkPos.containing(pos);
 
         for (long chunk : path.chunks()) {
             int chunkX = ChunkPos.getX(chunk);
             int chunkZ = ChunkPos.getZ(chunk);
-            if (Math.abs(chunkX - origin.x) > renderDistance || Math.abs(chunkZ - origin.z) > renderDistance) continue;
+            if (Math.abs(chunkX - origin.x()) > renderDistance || Math.abs(chunkZ - origin.z()) > renderDistance)
+                continue;
 
             if (!level.hasChunk(chunkX, chunkZ)) continue;
 
@@ -94,7 +95,7 @@ public final class MapPathWorldRenderer {
             Position position = note.position();
             poseStack.pushPose();
             poseStack.translate(position.x(), position.y() + 2, position.z());
-            poseStack.mulPose(McUtils.mc().gameRenderer.getMainCamera().rotation());
+            poseStack.rotate(McUtils.mc().gameRenderer.mainCamera().rotation());
             poseStack.scale(0.025f, -0.025f, 0.025f);
             List<FormattedCharSequence> lines = font.split(note.component(), 200);
             int offsetY = -(font.lineHeight * lines.size()) / 2;
@@ -187,7 +188,7 @@ public final class MapPathWorldRenderer {
             List<ColoredPath> locations,
             Level level,
             RenderType renderType) {
-        Camera camera = McUtils.mc().gameRenderer.getMainCamera();
+        Camera camera = McUtils.mc().gameRenderer.mainCamera();
 
         poseStack.pushPose();
         poseStack.translate(camera.position().x, camera.position().y, camera.position().z);
@@ -221,7 +222,7 @@ public final class MapPathWorldRenderer {
     private static void renderTexturedPoint(
             ColoredPosition start, ColoredPosition end, Matrix4f matrix, VertexConsumer vertexConsumer) {
         int color = start.color();
-        Vector3f camPos = McUtils.mc().gameRenderer.getMainCamera().position().toVector3f();
+        Vector3f camPos = McUtils.mc().gameRenderer.mainCamera().position().toVector3f();
         Vector3f startVec = start.position().toVector3f();
         Vector3f endVec = end.position().toVector3f();
         if (startVec.equals(endVec)) return;
@@ -260,43 +261,43 @@ public final class MapPathWorldRenderer {
                 .addVertex(matrix, pos1.x, pos1.y, pos1.z)
                 .setUv(0, 1)
                 .setColor(color)
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
         vertexConsumer
                 .addVertex(matrix, pos2.x, pos2.y, pos2.z)
                 .setUv(0, 0)
                 .setColor(color)
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
         vertexConsumer
                 .addVertex(matrix, pos3.x, pos3.y, pos3.z)
                 .setUv(1, 0)
                 .setColor(color)
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
         vertexConsumer
                 .addVertex(matrix, pos4.x, pos4.y, pos4.z)
                 .setUv(1, 1)
                 .setColor(color)
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
 
         // The text pipeline culls back faces, so add the other side too
         vertexConsumer
                 .addVertex(matrix, pos4.x, pos4.y, pos4.z)
                 .setUv(1, 1)
                 .setColor(color)
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
         vertexConsumer
                 .addVertex(matrix, pos3.x, pos3.y, pos3.z)
                 .setUv(1, 0)
                 .setColor(color)
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
         vertexConsumer
                 .addVertex(matrix, pos2.x, pos2.y, pos2.z)
                 .setUv(0, 0)
                 .setColor(color)
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
         vertexConsumer
                 .addVertex(matrix, pos1.x, pos1.y, pos1.z)
                 .setUv(0, 1)
                 .setColor(color)
-                .setLight(LightTexture.FULL_BRIGHT);
+                .setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 }

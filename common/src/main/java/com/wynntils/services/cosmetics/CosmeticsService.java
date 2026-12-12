@@ -29,7 +29,8 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
@@ -78,7 +79,7 @@ public class CosmeticsService extends Service {
             return false;
         }
 
-        if (McUtils.player().is(player)
+        if (McUtils.player() == player
                 && !Managers.Feature.getFeatureInstance(WynntilsCosmeticsFeature.class)
                         .renderOwnCape
                         .get()) {
@@ -104,14 +105,12 @@ public class CosmeticsService extends Service {
     }
 
     public void loadCosmeticTextures(UUID uuid, WynntilsUser user) {
-        try {
-            if (user.cosmetics().texture() == null || user.cosmetics().texture().isEmpty()) return;
-            if (cosmeticTextures.containsKey(uuid)) return;
+        if (user.cosmetics().texture() == null || user.cosmetics().texture().isEmpty()) return;
+        if (cosmeticTextures.containsKey(uuid)) return;
 
-            byte[] textureBytes = Base64.getDecoder().decode(user.cosmetics().texture());
-            ByteArrayInputStream byteStream = new ByteArrayInputStream(textureBytes);
-            NativeImage image = NativeImage.read(byteStream);
-
+        byte[] textureBytes = Base64.getDecoder().decode(user.cosmetics().texture());
+        ByteArrayInputStream byteStream = new ByteArrayInputStream(textureBytes);
+        try (NativeImage image = NativeImage.read(byteStream)) {
             int frames = (image.getHeight() * 2) / image.getWidth();
             int frameHeight = image.getHeight() / frames;
 
@@ -120,17 +119,20 @@ public class CosmeticsService extends Service {
 
             if (frames == 1) { // not animated
                 locations[0] = Identifier.parse(baseLocation);
-                McUtils.mc()
-                        .getTextureManager()
-                        .register(locations[0], new DynamicTexture(() -> uuid + " Wynntils Cape", image));
+                TextureResources texture = TextureResources.from2dImage(() -> uuid + " Wynntils Cape", image);
+                McUtils.mc().getTextureManager().registerProvider(locations[0], new ExternalTextureProvider(texture));
             } else { // animated
                 for (int i = 0; i < frames; i++) {
-                    NativeImage frame = new NativeImage(frameHeight * 2, frameHeight, false);
-                    image.copyRect(frame, 0, frameHeight * i, 0, 0, frameHeight * 2, frameHeight, false, false);
+                    try (NativeImage frame = new NativeImage(frameHeight * 2, frameHeight, false)) {
+                        image.copyRect(frame, 0, frameHeight * i, 0, 0, frameHeight * 2, frameHeight, false, false);
 
-                    locations[i] = Identifier.parse(baseLocation + "/" + i);
-                    String label = uuid + " Wynntils Cape frame " + i;
-                    McUtils.mc().getTextureManager().register(locations[i], new DynamicTexture(() -> label, frame));
+                        locations[i] = Identifier.parse(baseLocation + "/" + i);
+                        String label = uuid + " Wynntils Cape frame " + i;
+                        TextureResources texture = TextureResources.from2dImage(() -> label, frame);
+                        McUtils.mc()
+                                .getTextureManager()
+                                .registerProvider(locations[i], new ExternalTextureProvider(texture));
+                    }
                 }
             }
 

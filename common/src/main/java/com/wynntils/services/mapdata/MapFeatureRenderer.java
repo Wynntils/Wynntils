@@ -21,7 +21,6 @@ import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.PathStrokeGeometry;
 import com.wynntils.utils.render.RenderUtils;
-import com.wynntils.utils.render.pipelines.CustomRenderPipelines;
 import com.wynntils.utils.render.state.ColoredTriangleBatchRenderState;
 import com.wynntils.utils.render.type.CircleMask;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -31,7 +30,7 @@ import com.wynntils.utils.type.BoundingPolygon;
 import com.wynntils.utils.type.PathGeometry;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
 import org.joml.Vector2f;
@@ -50,7 +49,7 @@ public final class MapFeatureRenderer {
     // the mask boundary should clip smoothly against it instead of rendering past it. Null on
     // rectangular map screens (main map, guild map), where features are never masked.
     public static void renderMapFeature(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             MapFeature feature,
             ResolvedMapAttributes attributes,
             Vector2f mapCenter,
@@ -112,7 +111,7 @@ public final class MapFeatureRenderer {
     }
 
     public static void renderMapLocation(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             MapLocation location,
             ResolvedMapAttributes attributes,
             Vector2f mapCenter,
@@ -237,7 +236,7 @@ public final class MapFeatureRenderer {
     }
 
     private static void renderMapArea(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             MapArea area,
             ResolvedMapAttributes attributes,
             Vector2f mapCenter,
@@ -318,7 +317,7 @@ public final class MapFeatureRenderer {
     }
 
     private static void renderMapPath(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             MapPath path,
             ResolvedMapAttributes attributes,
             Vector2f mapCenter,
@@ -340,10 +339,12 @@ public final class MapFeatureRenderer {
                 attributes.pathBorderColor(),
                 attributes.pathBorderWidth() * featureRenderScale);
         if (!triangles.isEmpty()) {
-            guiGraphics.guiRenderState.submitGuiElement(new ColoredTriangleBatchRenderState(
-                    circularMask != null
-                            ? CustomRenderPipelines.CIRCLE_MASK_PIPELINE
-                            : CustomRenderPipelines.POSITION_COLOR_QUAD_PIPELINE,
+            guiGraphics.guiRenderState.addGuiElement(new ColoredTriangleBatchRenderState(
+                    // FIXME: Port pipelines to CustomGuiPipelines
+                    //                    circularMask != null
+                    //                            ? CustomRenderPipelines.CIRCLE_MASK_PIPELINE
+                    //                            : CustomRenderPipelines.POSITION_COLOR_QUAD_PIPELINE,
+                    null,
                     TextureSetup.noTexture(),
                     new Matrix3x2f(guiGraphics.pose()),
                     triangles,

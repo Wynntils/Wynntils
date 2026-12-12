@@ -16,7 +16,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -41,7 +41,7 @@ public class DownloadWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         DownloadDependencyGraph.DownloadDependencyGraphState managerState = Managers.Download.graphState();
 
         RenderUtils.drawRect(
@@ -84,7 +84,7 @@ public class DownloadWidget extends AbstractWidget {
         }
 
         if (isHovered) {
-            guiGraphics.setTooltipForNextFrame(DOWNLOAD_TOOLTIP, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(DOWNLOAD_TOOLTIP, guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 

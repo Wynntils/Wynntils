@@ -9,6 +9,8 @@ pluginManagement {
 
 include("common")
 include("fabric")
-include("neoforge")
+// TODO: Re-enable NeoForge when they fix https://github.com/neoforged/NeoForge/issues/3673
+// See https://github.com/Wynntils/Wynntils/pull/4443 for all changes needed to revert
+//include("neoforge")
 
 rootProject.name = "Wynntils"

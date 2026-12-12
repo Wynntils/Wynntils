@@ -29,7 +29,7 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -112,9 +112,9 @@ public class ConfigurableButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         // Don't want to display tooltip when the tile is outside the mask from the screen
-        if (isHovered && (mouseY <= maskTopY || mouseY >= maskBottomY)) {
+        if (isHovered && (guiGraphics.mouseY() <= maskTopY || guiGraphics.mouseY() >= maskBottomY)) {
             isHovered = false;
         }
 
@@ -165,21 +165,26 @@ public class ConfigurableButton extends WynntilsButton {
                         TextShadow.NORMAL,
                         1f);
         if (showToggleCheckbox) {
-            enabledCheckbox.render(guiGraphics, mouseX, mouseY, partialTick);
+            enabledCheckbox.extractRenderState(guiGraphics);
         }
-        ecsButton.ifPresent(
-                basicHoverableButton -> basicHoverableButton.render(guiGraphics, mouseX, mouseY, partialTick));
+        ecsButton.ifPresent(basicHoverableButton -> basicHoverableButton.extractRenderState(guiGraphics));
 
         if (isHovered) {
             if (showToggleCheckbox && enabledCheckbox.isHovered()) {
                 guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(toggleTooltip, Component::getVisualOrderText), mouseX, mouseY);
+                        Lists.transform(toggleTooltip, Component::getVisualOrderText),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             } else if (ecsButton.isPresent() && ecsButton.get().isHovered()) {
                 guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(ecsTooltip, Component::getVisualOrderText), mouseX, mouseY);
+                        Lists.transform(ecsTooltip, Component::getVisualOrderText),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             } else if (configurable instanceof Feature) {
                 guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(descriptionTooltip, Component::getVisualOrderText), mouseX, mouseY);
+                        Lists.transform(descriptionTooltip, Component::getVisualOrderText),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             }
         }
     }

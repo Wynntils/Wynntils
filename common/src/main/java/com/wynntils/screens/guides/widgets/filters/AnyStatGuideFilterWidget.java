@@ -4,8 +4,8 @@
  */
 package com.wynntils.screens.guides.widgets.filters;
 
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.screens.guides.widgets.GuideContainerWidget;
 import com.wynntils.services.itemfilter.filters.AnyStatFilters;
 import com.wynntils.services.itemfilter.type.ItemSearchQuery;
@@ -17,10 +17,9 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class AnyStatGuideFilterWidget<T extends ItemStatProvider<String>> extends GuideFilterWidget {
     private final T provider;
@@ -33,12 +32,12 @@ public class AnyStatGuideFilterWidget<T extends ItemStatProvider<String>> extend
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(provider.getDisplayName())
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
                         getY(),
                         getWidth(),
@@ -47,7 +46,7 @@ public class AnyStatGuideFilterWidget<T extends ItemStatProvider<String>> extend
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        checkbox.render(guiGraphics, mouseX, mouseY, partialTick);
+        checkbox.extractRenderState(guiGraphics);
     }
 
     @Override

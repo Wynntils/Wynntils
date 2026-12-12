@@ -21,7 +21,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -64,7 +64,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
                 (ScreenExtension) screen);
         editInput.setTextBoxInput(
                 Models.Bank.getPageCustomization(Models.Bank.getCurrentPage()).getName());
-        editInput.visible = false;
+        editInput.setVisible(false);
         screen.addRenderableWidget(editInput);
 
         updatePageName();
@@ -72,7 +72,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.BANK_PANEL, getX(), getY());
 
         if (!Models.Bank.isEditingMode()) {
@@ -91,10 +91,10 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
                             1f);
         }
 
-        editButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        editInput.render(guiGraphics, mouseX, mouseY, partialTick);
+        editButton.extractRenderState(guiGraphics);
+        editInput.extractRenderState(guiGraphics);
 
-        quickJumpButtons.forEach(button -> button.render(guiGraphics, mouseX, mouseY, partialTick));
+        quickJumpButtons.forEach(button -> button.extractRenderState(guiGraphics));
     }
 
     @Override
@@ -118,7 +118,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
     }
 
     public void toggleEditMode(boolean on) {
-        editInput.visible = on;
+        editInput.setVisible(on);
         editInput.setTextBoxInput(
                 Models.Bank.getPageCustomization(Models.Bank.getCurrentPage()).getName());
 
@@ -148,6 +148,10 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
     public QuickJumpButtonIcon getPageIcon(int page) {
         var button = quickJumpButtons.get(page - 1);
         return button.getIcon();
+    }
+
+    public boolean hoveringEditWidgets() {
+        return editButton.isHovered() || editInput.isHovered();
     }
 
     private void addJumpButtons() {

@@ -28,9 +28,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,14 +38,14 @@ import net.minecraft.world.entity.player.Player;
 
 public class CompassCommand extends Command {
     private static final SuggestionProvider<CommandSourceStack> SHARE_TARGET_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(
+            (context, builder) -> SuggestionContext.suggest(
                     Stream.concat(
                             Stream.of("party", "guild"),
                             McUtils.mc().level.players().stream().map(Player::getScoreboardName)),
                     builder);
 
     public static final SuggestionProvider<CommandSourceStack> TERRITORY_SUGGESTION_PROVIDER =
-            (context, builder) -> SharedSuggestionProvider.suggest(Models.Territory.getTerritoryNames(), builder);
+            (context, builder) -> SuggestionContext.suggest(Models.Territory.getTerritoryNames(), builder);
 
     @Override
     public String getCommandName() {
@@ -61,38 +61,37 @@ public class CompassCommand extends Command {
     public LiteralArgumentBuilder<CommandSourceStack> getCommandBuilder(
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("at")
-                        .then(Commands.argument("location", Vec3Argument.vec3()).executes(this::compassAtVec3)))
+                        .then(argument("location", Vec3Argument.vec3()).executes(this::compassAtVec3)))
                 .then(Commands.literal("share")
                         .then(Commands.literal("location")
-                                .then(Commands.argument("target", StringArgumentType.word())
+                                .then(argument("target", StringArgumentType.word())
                                         .suggests(SHARE_TARGET_SUGGESTION_PROVIDER)
                                         .executes(this::shareLocation)))
-                        .then(Commands.argument("target", StringArgumentType.word())
+                        .then(argument("target", StringArgumentType.word())
                                 .suggests(SHARE_TARGET_SUGGESTION_PROVIDER)
-                                .then(Commands.argument("index", IntegerArgumentType.integer())
+                                .then(argument("index", IntegerArgumentType.integer())
                                         .executes(this::shareCompassIndex))
                                 .executes(this::shareCompass)))
                 .then(Commands.literal("service")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .suggests(LocateCommand.SERVICE_SUGGESTION_PROVIDER)
                                 .executes(this::compassService)))
                 .then(Commands.literal("place")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .suggests(LocateCommand.PLACES_SUGGESTION_PROVIDER)
                                 .executes(this::compassPlace)))
                 .then(Commands.literal("territory")
-                        .then(Commands.argument("territory", StringArgumentType.greedyString())
+                        .then(argument("territory", StringArgumentType.greedyString())
                                 .suggests(TERRITORY_SUGGESTION_PROVIDER)
                                 .executes(this::territory)))
                 .then(Commands.literal("npc")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .executes(this::notImplemented)))
                 .then(Commands.literal("other")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .executes(this::notImplemented)))
                 .then(Commands.literal("clear").executes(this::compassClear))
-                .then(Commands.argument("location", StringArgumentType.greedyString())
-                        .executes(this::compassAtString))
+                .then(argument("location", StringArgumentType.greedyString()).executes(this::compassAtString))
                 .executes(this::syntaxError);
     }
 

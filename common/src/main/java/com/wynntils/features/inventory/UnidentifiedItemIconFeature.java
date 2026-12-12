@@ -33,7 +33,7 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -81,23 +81,21 @@ public class UnidentifiedItemIconFeature extends Feature {
 
     @SubscribeEvent
     public void onSlotRender(SlotRenderEvent.Post e) {
-        drawIcon(e.getGuiGraphics(), e.getSlot().getItem(), e.getSlot().x, e.getSlot().y, 200);
+        drawIcon(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY());
     }
 
     @SubscribeEvent
     public void onHotbarSlotRender(HotbarSlotRenderEvent.Post e) {
-        drawIcon(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY(), 200);
+        drawIcon(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
     }
 
-    private void drawIcon(GuiGraphics guiGraphics, ItemStack itemStack, int slotX, int slotY, int z) {
+    private void drawIcon(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
 
         WynnItem wynnItem = wynnItemOpt.get();
         if (wynnItem instanceof GearBoxItem box) {
-            texture.get()
-                    .getIconRenderer()
-                    .renderIcon(guiGraphics, slotX, slotY, z, box.getGearType(), Optional.empty());
+            texture.get().getIconRenderer().renderIcon(guiGraphics, slotX, slotY, box.getGearType(), Optional.empty());
             return;
         }
 
@@ -112,7 +110,6 @@ public class UnidentifiedItemIconFeature extends Feature {
                             guiGraphics,
                             slotX,
                             slotY,
-                            z,
                             gearType.getGearType(),
                             Optional.of(markRevealedItemsIconColor.get()));
         }
@@ -121,11 +118,11 @@ public class UnidentifiedItemIconFeature extends Feature {
     @FunctionalInterface
     private interface IconRenderer {
         void renderIcon(
-                GuiGraphics guiGraphics, int x, int y, int z, GearType gearType, Optional<CustomColor> textColor);
+                GuiGraphicsExtractor guiGraphics, int x, int y, GearType gearType, Optional<CustomColor> textColor);
 
         static IconRenderer forSpriteSheet(Texture texture, int yOffset, int padding) {
             int paddedDims = 16 - padding - padding;
-            return (guiGraphics, x, y, z, gearType, textColor) -> {
+            return (guiGraphics, x, y, gearType, textColor) -> {
                 Pair<Integer, Integer> textureCoords = TEXTURE_COORDS.get(gearType);
                 RenderUtils.drawTexturedRect(
                         guiGraphics,
@@ -149,7 +146,7 @@ public class UnidentifiedItemIconFeature extends Feature {
                 VerticalAlignment verticalAlignment) {
             int padding = 0;
             int paddedDims = 16 - padding - padding;
-            return (guiGraphics, x, y, z, gearType, textColor) -> {
+            return (guiGraphics, x, y, gearType, textColor) -> {
                 StyledText text = textMap.apply(gearType);
                 FontRenderer.getInstance()
                         .renderAlignedTextInBox(

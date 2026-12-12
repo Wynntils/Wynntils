@@ -29,6 +29,7 @@ import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.KeyInputEvent;
 import com.wynntils.mc.event.SetSlotEvent;
 import com.wynntils.mc.event.TickEvent;
+import com.wynntils.mc.extension.ItemStackTemplateExtension;
 import com.wynntils.mc.mixin.accessors.ChatScreenAccessor;
 import com.wynntils.models.containers.containers.PlayerTradeContainer;
 import com.wynntils.models.items.FakeItemStack;
@@ -61,6 +62,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -73,6 +75,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -184,13 +188,15 @@ public class ChatItemFeature extends Feature {
         e.setMessage(modified);
     }
 
-    private void shareItem(Slot hoveredSlot, boolean share) {
+    private void shareItem(SlotWidget hoveredSlot, boolean share) {
         if (hoveredSlot == null || pageParser != null) return;
 
+        Slot slot = hoveredSlot.slot();
+
         // Special case for unidentified items
-        Optional<GearItem> gearItemOpt = Models.Item.asWynnItem(hoveredSlot.getItem(), GearItem.class);
-        Optional<TomeItem> tomeItemOpt = Models.Item.asWynnItem(hoveredSlot.getItem(), TomeItem.class);
-        Optional<CharmItem> charmItemOpt = Models.Item.asWynnItem(hoveredSlot.getItem(), CharmItem.class);
+        Optional<GearItem> gearItemOpt = Models.Item.asWynnItem(slot.getItem(), GearItem.class);
+        Optional<TomeItem> tomeItemOpt = Models.Item.asWynnItem(slot.getItem(), TomeItem.class);
+        Optional<CharmItem> charmItemOpt = Models.Item.asWynnItem(slot.getItem(), CharmItem.class);
         if ((gearItemOpt.isPresent() && gearItemOpt.get().isUnidentified())
                 || (tomeItemOpt.isPresent() && tomeItemOpt.get().isUnidentified())
                 || (charmItemOpt.isPresent() && charmItemOpt.get().isUnidentified())) {
@@ -200,7 +206,7 @@ public class ChatItemFeature extends Feature {
             return;
         }
 
-        Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(hoveredSlot.getItem());
+        Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(slot.getItem());
         if (wynnItemOpt.isEmpty()) return;
 
         WynnItem item = wynnItemOpt.get();
@@ -209,15 +215,15 @@ public class ChatItemFeature extends Feature {
         if (!Models.ItemEncoding.canEncodeItem(item)) return;
 
         if (item instanceof PagedItemProperty pagedItem
-                && !(hoveredSlot.getItem() instanceof FakeItemStack)
+                && !(slot.getItem() instanceof FakeItemStack)
                 && McUtils.screen() instanceof AbstractContainerScreen<?> screen
                 && screen.getMenu() == McUtils.containerMenu()
                 // Trade menu currently does not support swapping pages
                 && !(Models.Container.getCurrentContainer() instanceof PlayerTradeContainer)) {
             ItemSharingScreen sharingScreen = share && showSharingScreen.get()
-                    ? ItemSharingScreen.createParsing(item, hoveredSlot.getItem(), (pagedItem.currentPage() + 1) % 3)
+                    ? ItemSharingScreen.createParsing(item, slot.getItem(), (pagedItem.currentPage() + 1) % 3)
                     : null;
-            pageParser = new PageParser(screen, screen.getMenu(), hoveredSlot, pagedItem, share, sharingScreen);
+            pageParser = new PageParser(screen, screen.getMenu(), slot, pagedItem, share, sharingScreen);
 
             if (sharingScreen != null) {
                 McUtils.setScreen(sharingScreen);
@@ -227,7 +233,7 @@ public class ChatItemFeature extends Feature {
             return;
         }
 
-        finishSharing(hoveredSlot, item, share);
+        finishSharing(slot, item, share);
     }
 
     @SubscribeEvent
@@ -347,8 +353,8 @@ public class ChatItemFeature extends Feature {
         if (!(clicked.getClickEvent() instanceof ClickEvent.Custom click)
                 || !click.id().equals(CHANGE_ITEM_PAGE)) return;
 
-        if (clicked.getHoverEvent() instanceof HoverEvent.ShowItem(ItemStack item)
-                && item instanceof FakeItemStack itemStack) {
+        if (clicked.getHoverEvent() instanceof HoverEvent.ShowItem(ItemStackTemplate item)) {
+            FakeItemStack itemStack = ((ItemStackTemplateExtension) (Object) item).getFakeItemStack();
             itemStack.cyclePage();
             event.setCanceled(true);
         }
@@ -432,11 +438,14 @@ public class ChatItemFeature extends Feature {
         Style style = Style.EMPTY.applyFormat(ChatFormatting.UNDERLINE).withColor(ChatFormatting.GOLD);
 
         if (wynnItem instanceof GearTierItemProperty tierItemProperty) {
-            style = style.withColor(tierItemProperty.getGearTier().getChatFormatting());
+            style = style.withColor(tierItemProperty.getGearTier().getTextColor());
         }
 
+        ItemStackTemplate itemStackTemplate = new ItemStackTemplate(Items.STONE);
+        ItemStackTemplateExtension itemStackTemplateExtension = (ItemStackTemplateExtension) (Object) itemStackTemplate;
         FakeItemStack itemStack = new FakeItemStack(wynnItem, ItemSourceType.ENCODED, "From chat");
-        style = style.withHoverEvent(new HoverEvent.ShowItem(itemStack));
+        itemStackTemplateExtension.setFakeItemStack(itemStack);
+        style = style.withHoverEvent(new HoverEvent.ShowItem(itemStackTemplate));
         if (itemStack.hasTooltipPages()) {
             style = style.withClickEvent(new ClickEvent.Custom(CHANGE_ITEM_PAGE, Optional.empty()));
         }

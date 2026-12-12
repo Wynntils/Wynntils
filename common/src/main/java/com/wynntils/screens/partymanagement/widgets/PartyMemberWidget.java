@@ -14,7 +14,7 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -31,30 +31,30 @@ public class PartyMemberWidget extends AbstractPlayerListEntryWidget {
         super((int) x, (int) y, width, height, playerName, isOffline, gridDivisions);
         int baseButtonWidth = (int) (this.width / gridDivisions);
 
-        this.promoteButton = new Button.Builder(
+        this.promoteButton = Button.builder(
                         Component.translatable("screens.wynntils.partyManagementGui.promote"),
                         (button) -> Models.Party.partyPromote(playerName))
                 .pos((int) (this.getX() + (this.width / this.gridDivisions * 16)) + 1, this.getY())
                 .size(baseButtonWidth * 4, height)
                 .build();
-        this.kickButton = new Button.Builder(
+        this.kickButton = Button.builder(
                         Component.translatable("screens.wynntils.partyManagementGui.kick"),
                         (button) -> Models.Party.partyKick(playerName))
                 .pos((int) (this.getX() + (this.width / this.gridDivisions * 20)) + 1, this.getY())
                 .size(baseButtonWidth * 4, height)
                 .build();
-        this.disbandButton = new Button.Builder(
+        this.disbandButton = Button.builder(
                         Component.translatable("screens.wynntils.partyManagementGui.disband"),
                         (button) -> Models.Party.partyDisband())
                 .pos((int) (this.getX() + (this.width / this.gridDivisions * 20)) + 1, this.getY())
                 .size(baseButtonWidth * 4, height)
                 .build();
-        this.moveUpButton = new Button.Builder(
+        this.moveUpButton = Button.builder(
                         Component.literal("🠝"), (button) -> Models.Party.increasePlayerPriority(playerName))
                 .pos((int) (this.getX() + (this.width / this.gridDivisions * 24)) + 1, this.getY())
                 .size(baseButtonWidth * 2, height)
                 .build();
-        this.moveDownButton = new Button.Builder(
+        this.moveDownButton = Button.builder(
                         Component.literal("🠟"), (button) -> Models.Party.decreasePlayerPriority(playerName))
                 .pos((int) (this.getX() + (this.width / this.gridDivisions * 26)) + 1, this.getY())
                 .size(baseButtonWidth * 2, height)
@@ -68,8 +68,8 @@ public class PartyMemberWidget extends AbstractPlayerListEntryWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractWidgetRenderState(guiGraphics);
 
         // name rendering
         CustomColor color = CommonColors.WHITE;
@@ -98,17 +98,17 @@ public class PartyMemberWidget extends AbstractPlayerListEntryWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        moveUpButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        moveDownButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        moveUpButton.extractRenderState(guiGraphics);
+        moveDownButton.extractRenderState(guiGraphics);
 
         // only leader can promote/kick
         if (!Models.Party.isPartyLeader(McUtils.playerName())) return;
 
         if (Models.Party.isPartyLeader(playerName)) {
-            disbandButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            disbandButton.extractRenderState(guiGraphics);
         } else {
-            promoteButton.render(guiGraphics, mouseX, mouseY, partialTick);
-            kickButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            promoteButton.extractRenderState(guiGraphics);
+            kickButton.extractRenderState(guiGraphics);
         }
     }
 

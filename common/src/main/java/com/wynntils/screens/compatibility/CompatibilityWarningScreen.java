@@ -7,8 +7,8 @@ package com.wynntils.screens.compatibility;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.screens.base.widgets.WynntilsCheckbox;
 import com.wynntils.screens.update.UpdateScreen;
 import com.wynntils.services.athena.type.CompatibilityTier;
@@ -22,12 +22,11 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public final class CompatibilityWarningScreen extends WynntilsScreen {
     private final CompatibilityTier compatibilityTier;
@@ -65,7 +64,7 @@ public final class CompatibilityWarningScreen extends WynntilsScreen {
                     List.of(Component.translatable("screens.wynntils.compatibility.continueOutdated"))));
         }
 
-        Button continueButton = new Button.Builder(
+        Button continueButton = Button.builder(
                         Component.translatable("screens.wynntils.compatibility.continue"),
                         (b) -> continueWithoutWynntils())
                 .pos(offsetX + 60, offsetY + 150)
@@ -82,7 +81,7 @@ public final class CompatibilityWarningScreen extends WynntilsScreen {
             updateTooltip = Component.translatable("screens.wynntils.compatibility.updateUnavailable");
         }
 
-        Button updateButton = new Button.Builder(
+        Button updateButton = Button.builder(
                         Component.translatable("screens.wynntils.compatibility.update"),
                         (b) -> McUtils.setScreen(UpdateScreen.create(this)))
                 .pos(offsetX + 160, offsetY + 150)
@@ -97,14 +96,14 @@ public final class CompatibilityWarningScreen extends WynntilsScreen {
     public void onClose() {}
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
 
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.literal("Outdated Wynntils")
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                        StyledText.fromComponent(
+                                Component.literal("Outdated Wynntils").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         this.width / 2f,
                         offsetY + 20,
                         CommonColors.RED,
@@ -131,7 +130,7 @@ public final class CompatibilityWarningScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
 
         for (Renderable renderable : this.renderables) {
-            renderable.render(guiGraphics, mouseX, mouseY, partialTick);
+            renderable.extractRenderState(guiGraphics);
         }
     }
 

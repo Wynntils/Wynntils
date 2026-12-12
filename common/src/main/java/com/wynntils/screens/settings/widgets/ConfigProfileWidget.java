@@ -6,8 +6,8 @@ package com.wynntils.screens.settings.widgets;
 
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.persisted.config.ConfigProfile;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
@@ -18,10 +18,9 @@ import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 
 public class ConfigProfileWidget extends WynntilsButton {
     private static final float MAX_SCALE = 1.05f;
@@ -37,7 +36,7 @@ public class ConfigProfileWidget extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         if (this.isHovered) {
             currentScale += 0.01f;
         } else {
@@ -75,7 +74,7 @@ public class ConfigProfileWidget extends WynntilsButton {
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(profile))
-                                .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT))),
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX() + Texture.CONFIG_PROFILE_BACKGROUND.width() / 2f,
                         getY() + 16,
                         selectedProfile ? CommonColors.PURPLE : CommonColors.WHITE,
@@ -101,7 +100,8 @@ public class ConfigProfileWidget extends WynntilsButton {
         guiGraphics.pose().popMatrix();
 
         if (isHovered) {
-            guiGraphics.setTooltipForNextFrame(Component.translatable(profile.getDescription()), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(
+                    Component.translatable(profile.getDescription()), guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 
