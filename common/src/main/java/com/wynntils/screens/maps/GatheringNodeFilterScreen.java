@@ -29,7 +29,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -64,12 +64,11 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
 
     @Override
     protected void doInit() {
-        addRenderableWidget(
-                new Button.Builder(Component.literal("X").withStyle(ChatFormatting.RED), (button) -> onClose())
-                        .pos((int) (getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() + 10), (int)
-                                (getTranslationY() - 25))
-                        .size(20, 20)
-                        .build());
+        addRenderableWidget(Button.builder(Component.literal("X").withStyle(ChatFormatting.RED), (button) -> onClose())
+                .pos((int) (getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() + 10), (int)
+                        (getTranslationY() - 25))
+                .size(20, 20)
+                .build());
 
         addRenderableWidget(new InfoButton(
                 (int) (getTranslationX() - 30),
@@ -102,14 +101,14 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         addRenderableWidget(searchInput);
         setFocusedTextInput(searchInput);
 
-        addRenderableWidget(new Button.Builder(
+        addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.gatheringNodeFilterGui.showAll"),
                         (button) -> toggleAllGatheringNodeTypes(true))
                 .pos((width / 2) - 102, (int) (getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() + 10))
                 .size(60, 20)
                 .build());
 
-        addRenderableWidget(new Button.Builder(
+        addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.gatheringNodeFilterGui.hideAll"),
                         (button) -> toggleAllGatheringNodeTypes(false))
                 .pos((width / 2) + 42, (int) (getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() + 10))
@@ -126,8 +125,8 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
         renderScroll(guiGraphics);
 
         FontRenderer.getInstance()
@@ -205,17 +204,17 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         } else {
             RenderUtils.enableScissor(
                     guiGraphics, (int) (getTranslationX() + 10), (int) (getTranslationY() + 16), 322, 181);
-            gatheringNodeFilterWidgets.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+            gatheringNodeFilterWidgets.forEach(widget -> widget.extractRenderState(guiGraphics));
             RenderUtils.disableScissor(guiGraphics);
         }
 
-        professionFilterButtons.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        professionFilterButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (MathUtils.isInside(
-                mouseX,
-                mouseY,
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
                 (int) (getTranslationX() + SCROLL_RENDER_X),
                 (int) (getTranslationX() + SCROLL_RENDER_X + Texture.SCROLL_BUTTON.width()),
                 (int) scrollY,
@@ -225,8 +224,8 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
         RenderUtils.drawTexturedRect(
                 guiGraphics, Texture.WAYPOINT_MANAGER_BACKGROUND, getTranslationX(), getTranslationY());
     }
@@ -311,7 +310,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         Services.Poi.setAllGatheringNodeTypesVisible(visible);
     }
 
-    private void renderScroll(GuiGraphics guiGraphics) {
+    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
         if (gatheringNodeTypes.size() <= MAX_WIDGETS_PER_PAGE) return;
 
         scrollY = getTranslationY()
@@ -329,7 +328,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         for (GatheringNodeFilterWidget widget : gatheringNodeFilterWidgets) {
             int newY = currentY - gatheringNodesScrollOffset;
             widget.updateRenderY(newY);
-            widget.visible = (newY <= getTranslationY() + 16 + 179) && (newY + 20 >= getTranslationY() + 16);
+            widget.setVisible((newY <= getTranslationY() + 16 + 179) && (newY + 20 >= getTranslationY() + 16));
             currentY += 20;
         }
     }
@@ -353,7 +352,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
             GatheringNodeFilterWidget gatheringNodeFilterWidget =
                     new GatheringNodeFilterWidget(renderX, renderY, 320, 20, this, gatheringNodeType);
 
-            gatheringNodeFilterWidget.visible = renderY <= getTranslationY() + 16 + 179;
+            gatheringNodeFilterWidget.setVisible(renderY <= getTranslationY() + 16 + 179);
             gatheringNodeFilterWidgets.add(gatheringNodeFilterWidget);
             renderY += 20;
         }

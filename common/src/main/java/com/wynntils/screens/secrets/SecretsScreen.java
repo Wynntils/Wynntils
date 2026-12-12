@@ -19,7 +19,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -52,7 +52,7 @@ public class SecretsScreen extends WynntilsScreen {
         offsetY = (this.height - Texture.SECRETS_BACKGROUND.height()) / 2;
 
         this.addRenderableWidget(
-                new Button.Builder(Component.translatable("screens.wynntils.secrets.close"), (b) -> onClose())
+                Button.builder(Component.translatable("screens.wynntils.secrets.close"), (b) -> onClose())
                         .pos(offsetX + 50, offsetY - 21)
                         .size(250, 20)
                         .build());
@@ -61,8 +61,8 @@ public class SecretsScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
 
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SECRETS_BACKGROUND, offsetX, offsetY);
 
@@ -80,15 +80,19 @@ public class SecretsScreen extends WynntilsScreen {
                         VerticalAlignment.BOTTOM,
                         TextShadow.OUTLINE);
 
-        renderSecrets(guiGraphics, mouseX, mouseY, partialTick);
+        renderSecrets(guiGraphics);
 
         renderScroll(guiGraphics);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (MathUtils.isInside(
-                mouseX, mouseY, offsetX + 336, offsetX + 336 + Texture.SCROLL_BUTTON.width(), (int) scrollY, (int)
-                        (scrollY + Texture.SCROLL_BUTTON.height()))) {
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
+                offsetX + 336,
+                offsetX + 336 + Texture.SCROLL_BUTTON.width(),
+                (int) scrollY,
+                (int) (scrollY + Texture.SCROLL_BUTTON.height()))) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
@@ -187,7 +191,7 @@ public class SecretsScreen extends WynntilsScreen {
         for (AbstractWidget widget : secretInputs) {
             int newY = currentY - scrollOffset;
             widget.setY(newY);
-            widget.visible = (newY <= offsetY + 10 + 135) && (newY + widget.getHeight() >= offsetY + 10);
+            widget.setVisible((newY <= offsetY + 10 + 135) && (newY + widget.getHeight() >= offsetY + 10));
             currentY += 22;
         }
     }
@@ -196,13 +200,13 @@ public class SecretsScreen extends WynntilsScreen {
         return (secretInputs.size() - WIDGETS_PER_PAGE) * 22;
     }
 
-    private void renderSecrets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void renderSecrets(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.enableScissor(guiGraphics, offsetX + 9, offsetY + 8, 322, 134);
-        secretInputs.forEach(secretInput -> secretInput.render(guiGraphics, mouseX, mouseY, partialTick));
+        secretInputs.forEach(secretInput -> secretInput.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderScroll(GuiGraphics guiGraphics) {
+    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
         scrollY = offsetY
                 + 7
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, 135 - Texture.SCROLL_BUTTON.height());

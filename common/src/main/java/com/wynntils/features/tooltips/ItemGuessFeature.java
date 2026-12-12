@@ -44,7 +44,7 @@ public class ItemGuessFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onTooltipPre(ItemTooltipRenderEvent.Pre event) {
+    public void onTooltipRender(ItemTooltipRenderEvent event) {
         Optional<GearBoxItem> gearBoxItemOpt = Models.Item.asWynnItem(event.getItemStack(), GearBoxItem.class);
         if (gearBoxItemOpt.isEmpty()) return;
         int maxWidth = 0;
@@ -73,7 +73,7 @@ public class ItemGuessFeature extends Feature {
         for (GearInfo gearInfo : possibleGear) {
             int level = (gearInfo != null) ? gearInfo.requirements().level() : -1;
 
-            MutableComponent itemDesc = Component.literal(gearInfo.name()).withStyle(gearTier.getChatFormatting());
+            MutableComponent itemDesc = Component.literal(gearInfo.name()).withColor(gearTier.getTextColor());
 
             if (Services.Favorites.isFavorite(gearInfo.name())) {
                 itemDesc.withStyle(ChatFormatting.UNDERLINE);

@@ -125,12 +125,15 @@ public class PersonalStorageUtilitiesFeature extends Feature {
             }
         }
 
+        // Don't toggle edit mode if the user is hovering over the edit widgets
+        if (widget.hoveringEditWidgets()) return;
+
         widget.toggleEditMode(false);
     }
 
     @SubscribeEvent
     public void onInventoryKeyPress(InventoryKeyPressEvent event) {
-        if (event.getKeyCode() != InputConstants.KEY_RETURN) return;
+        if (event.getKey() != InputConstants.KEY_RETURN) return;
         if (!Models.Bank.isEditingMode()) return;
 
         this.saveEditModeChanges();

@@ -4,10 +4,12 @@
  */
 package com.wynntils.features.utilities;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.consumers.features.Feature;
 import com.wynntils.core.consumers.features.ProfileDefault;
+import com.wynntils.core.consumers.features.properties.RegisterKeyBind;
+import com.wynntils.core.keybinds.KeyBind;
+import com.wynntils.core.keybinds.KeyBindDefinition;
 import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
@@ -26,9 +28,9 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -49,6 +51,9 @@ public class EnhancedStreamerModeFeature extends Feature {
 
     @Persisted
     private final Config<Boolean> hideGearTooltips = new Config<>(false);
+
+    @RegisterKeyBind
+    private final KeyBind revealTooltip = KeyBindDefinition.REVEAL_STREAMER_TOOLTIPS.create(null, null);
 
     public EnhancedStreamerModeFeature() {
         super(ProfileDefault.DISABLED);
@@ -84,7 +89,7 @@ public class EnhancedStreamerModeFeature extends Feature {
         }
 
         if (event.getSlot().index >= INVENTORY_FIRST_HOTBAR_SLOT && hideHotbarWeapons.get()) {
-            handleWeapon(event, itemStack, event.getGuiGraphics(), event.getSlot().x, event.getSlot().y);
+            handleWeapon(event, itemStack, event.getGuiGraphics(), event.itemX(), event.itemY());
         } else if (event.getSlot().index <= LAST_GEAR_SLOT && hideEquippedGear.get()) {
             event.setCanceled(true);
 
@@ -92,27 +97,29 @@ public class EnhancedStreamerModeFeature extends Feature {
             Identifier noItemIcon = event.getSlot().getNoItemIcon();
             if (noItemIcon != null) {
                 event.getGuiGraphics()
-                        .blitSprite(
-                                RenderPipelines.GUI_TEXTURED, noItemIcon, event.getSlot().x, event.getSlot().y, 16, 16);
+                        .blitSprite(GuiPipeline.TEXTURED, noItemIcon, event.itemX(), event.itemY(), 16, 16);
             }
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void onRenderTooltip(ItemTooltipRenderEvent.Pre event) {
+    public void onRenderTooltip(ItemTooltipRenderEvent event) {
         if (!Models.StreamerMode.isInStream()) return;
         if (!hideGearTooltips.get()) return;
-        if (KeyboardUtils.isKeyDown(InputConstants.KEY_SPACE)) return;
+        if (KeyboardUtils.isKeybindDown(revealTooltip)) return;
         if (!McUtils.inventory().contains(event.getItemStack())) return;
 
         Optional<GearTypeItemProperty> gearItemOpt =
                 Models.Item.asWynnItemProperty(event.getItemStack(), GearTypeItemProperty.class);
         if (gearItemOpt.isEmpty()) return;
 
-        event.setTooltips(List.of(Component.translatable("feature.wynntils.enhancedStreamerMode.tooltipHidden")));
+        event.setTooltips(List.of(Component.translatable(
+                "feature.wynntils.enhancedStreamerMode.tooltipHidden",
+                revealTooltip.getKeyMapping().getTranslatedKeyMessage())));
     }
 
-    private void handleWeapon(ICancellableEvent event, ItemStack itemStack, GuiGraphics guiGraphics, int x, int y) {
+    private void handleWeapon(
+            ICancellableEvent event, ItemStack itemStack, GuiGraphicsExtractor guiGraphics, int x, int y) {
         Optional<GearTypeItemProperty> gearItemOpt =
                 Models.Item.asWynnItemProperty(itemStack, GearTypeItemProperty.class);
         if (gearItemOpt.isEmpty()) return;

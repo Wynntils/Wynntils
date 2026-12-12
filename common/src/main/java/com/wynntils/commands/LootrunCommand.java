@@ -4,6 +4,7 @@
  */
 package com.wynntils.commands;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -27,20 +28,19 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 
 public class LootrunCommand extends Command {
     private static final SuggestionProvider<CommandSourceStack> LOOTRUN_SUGGESTION_PROVIDER =
-            (context, suggestions) -> SharedSuggestionProvider.suggest(
+            (context, suggestions) -> SuggestionContext.suggest(
                     Stream.of(Services.LootrunPaths.LOOTRUNS.list())
                             .map((name) -> name.replaceAll("\\.json$", ""))
                             .map(StringArgumentType::escapeIfRequired),
@@ -70,7 +70,7 @@ public class LootrunCommand extends Command {
                 .then(Commands.literal("note")
                         .then(Commands.literal("add")
                                 .then(Commands.literal("json")
-                                        .then(Commands.argument("text", ComponentArgument.textComponent(context))
+                                        .then(Commands.argument("text", ComponentArgument.textComponent())
                                                 .executes(this::addJsonLootrunNote)))
                                 .then(Commands.literal("text")
                                         .then(Commands.argument("text", StringArgumentType.greedyString())
@@ -376,7 +376,7 @@ public class LootrunCommand extends Command {
     }
 
     private int folderLootrun(CommandContext<CommandSourceStack> context) {
-        Util.getPlatform().openFile(Services.LootrunPaths.LOOTRUNS);
+        Blaze3D.openPath(Services.LootrunPaths.LOOTRUNS.toPath());
         return 1;
     }
 

@@ -25,7 +25,7 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -41,7 +41,7 @@ public class GearTierFilterWidget extends GuideFilterWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -54,7 +54,7 @@ public class GearTierFilterWidget extends GuideFilterWidget {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        gearTierButtons.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        gearTierButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override
@@ -146,7 +146,7 @@ public class GearTierFilterWidget extends GuideFilterWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.drawTexturedRect(guiGraphics, texture, getX(), getY());
 
             FontRenderer.getInstance()
@@ -157,7 +157,7 @@ public class GearTierFilterWidget extends GuideFilterWidget {
                             getX() + 18,
                             getY() + 8,
                             getWidth() - 20,
-                            CustomColor.fromChatFormatting(gearTier.getChatFormatting()),
+                            CustomColor.fromTextColor(gearTier.getTextColor()),
                             HorizontalAlignment.LEFT,
                             VerticalAlignment.MIDDLE,
                             TextShadow.NORMAL);

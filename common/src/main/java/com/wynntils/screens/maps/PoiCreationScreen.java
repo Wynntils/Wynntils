@@ -32,7 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -58,7 +58,6 @@ public final class PoiCreationScreen extends AbstractMapScreen {
     private TextInputBoxWidget yInput;
     private TextInputBoxWidget zInput;
     private TextInputBoxWidget colorInput;
-    private TextInputBoxWidget focusedTextInput;
 
     // UI Size, positions etc
     private float dividedWidth;
@@ -196,7 +195,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Icon
-        this.addRenderableWidget(new Button.Builder(Component.literal("<"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.literal("<"), (button) -> {
                     if (iconScrollOffset - 1 < 0) {
                         iconScrollOffset = Services.Poi.POI_ICONS.size() - 1;
                     } else {
@@ -209,7 +208,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
                 .size(20, 20)
                 .build());
 
-        this.addRenderableWidget(new Button.Builder(Component.literal(">"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.literal(">"), (button) -> {
                     if (iconScrollOffset + 1 >= Services.Poi.POI_ICONS.size()) {
                         iconScrollOffset = 0;
                     } else {
@@ -315,7 +314,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
             }
         }
 
-        this.addRenderableWidget(new Button.Builder(Component.literal("🧍"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.literal("🧍"), (button) -> {
                     xInput.setTextBoxInput(String.valueOf(McUtils.player().getBlockX()));
                     yInput.setTextBoxInput(String.valueOf(McUtils.player().getBlockY()));
                     zInput.setTextBoxInput(String.valueOf(McUtils.player().getBlockZ()));
@@ -325,7 +324,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.poiCreation.centerPlayer")))
                 .build());
 
-        this.addRenderableWidget(new Button.Builder(Component.literal("🌍"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.literal("🌍"), (button) -> {
                     xInput.setTextBoxInput(String.valueOf(MAP_CENTER_X));
                     yInput.setTextBoxInput("0");
                     zInput.setTextBoxInput(String.valueOf(MAP_CENTER_Z));
@@ -337,7 +336,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Visibility
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.literal("<"),
                         (button) -> selectedVisibility = CustomPoi.Visibility.values()[
                                 (selectedVisibility.ordinal() - 1 + CustomPoi.Visibility.values().length)
@@ -345,7 +344,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
                 .pos((int) (dividedWidth * 8), (int) (dividedHeight * 47))
                 .size(20, 20)
                 .build());
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.literal(">"),
                         (button) -> selectedVisibility = CustomPoi.Visibility.values()[
                                 (selectedVisibility.ordinal() + 1 + CustomPoi.Visibility.values().length)
@@ -360,13 +359,13 @@ public final class PoiCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Screen Interactions
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.poiCreation.cancel"), (button) -> this.onClose())
                 .pos((int) (dividedWidth * 6), (int) (dividedHeight * 54))
                 .size((int) (dividedWidth * 8), 20)
                 .build());
 
-        saveButton = new Button.Builder(Component.translatable("screens.wynntils.poiCreation.save"), (button) -> {
+        saveButton = Button.builder(Component.translatable("screens.wynntils.poiCreation.save"), (button) -> {
                     savePoi();
                     this.onClose();
                 })
@@ -382,7 +381,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         renderMap(guiGraphics);
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -425,7 +424,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
         RenderUtils.disableScissor(guiGraphics);
 
         renderMapBorder(guiGraphics);
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+        super.doExtractRenderState(guiGraphics);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -469,7 +468,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        renderIcons(guiGraphics, mouseX, mouseY, partialTick);
+        renderIcons(guiGraphics);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -510,7 +509,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
         }
 
-        renderTooltip(guiGraphics, mouseX, mouseY);
+        renderTooltip(guiGraphics);
     }
 
     public void setSelectedIcon(Texture selectedIcon) {
@@ -520,9 +519,9 @@ public final class PoiCreationScreen extends AbstractMapScreen {
         updateSaveStatus();
     }
 
-    private void renderIcons(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void renderIcons(GuiGraphicsExtractor guiGraphics) {
         for (IconButton iconButton : iconButtons) {
-            iconButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            iconButton.extractRenderState(guiGraphics);
         }
     }
 
@@ -546,14 +545,14 @@ public final class PoiCreationScreen extends AbstractMapScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return (focusedTextInput != null && focusedTextInput.charTyped(event)) || super.charTyped(event);
+        return (getFocusedTextInput() != null && getFocusedTextInput().charTyped(event)) || super.charTyped(event);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
         // When tab is pressed, focus the next text box
         if (event.key() == InputConstants.KEY_TAB) {
-            int index = focusedTextInput == null ? 0 : children().indexOf(focusedTextInput);
+            int index = getFocusedTextInput() == null ? 0 : children().indexOf(getFocusedTextInput());
             int actualIndex = Math.max(index, 0) + 1;
 
             // Try to find next text input
@@ -574,17 +573,7 @@ public final class PoiCreationScreen extends AbstractMapScreen {
             }
         }
 
-        return (focusedTextInput != null && focusedTextInput.keyPressed(event)) || super.keyPressed(event);
-    }
-
-    @Override
-    public TextInputBoxWidget getFocusedTextInput() {
-        return focusedTextInput;
-    }
-
-    @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
-        this.focusedTextInput = focusedTextInput;
+        return (getFocusedTextInput() != null && getFocusedTextInput().keyPressed(event)) || super.keyPressed(event);
     }
 
     @Override

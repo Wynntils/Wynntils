@@ -11,7 +11,7 @@ import com.wynntils.screens.itemfilter.widgets.ProviderFilterListWidget;
 import com.wynntils.services.itemfilter.type.StatFilter;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -38,16 +38,16 @@ public abstract class SingleNumericFilterWidget<T> extends GeneralFilterWidget {
                 }),
                 filterScreen);
 
-        this.removeButton = new Button.Builder(Component.literal("🗑"), (button -> parent.removeWidget(this)))
+        this.removeButton = Button.builder(Component.literal("🗑"), (button -> parent.removeWidget(this)))
                 .pos(getX() + width - 20, getY())
                 .size(20, 20)
                 .build();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        entryInput.render(guiGraphics, mouseX, mouseY, partialTick);
-        removeButton.render(guiGraphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        entryInput.extractRenderState(guiGraphics);
+        removeButton.extractRenderState(guiGraphics);
     }
 
     @Override

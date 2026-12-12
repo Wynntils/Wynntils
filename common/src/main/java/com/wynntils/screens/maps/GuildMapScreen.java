@@ -37,7 +37,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -209,7 +209,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (holdingMapKey
                 && !Managers.Feature.getFeatureInstance(GuildMapFeature.class)
                         .openGuildMapKeybind
@@ -228,7 +228,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderPois(guiGraphics, mouseX, mouseY);
+        renderPois(guiGraphics);
 
         renderCursor(
                 guiGraphics,
@@ -244,11 +244,11 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         renderMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics, mouseX, mouseY);
+        renderCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics, mouseX, mouseY, partialTick);
+        renderMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics, mouseX, mouseY, partialTick);
+        renderZoomWidgets(guiGraphics);
 
         renderHoveredTerritoryInfo(guiGraphics);
 
@@ -257,11 +257,11 @@ public final class GuildMapScreen extends AbstractMapScreen {
         } else if (holdingZoomHandle) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if ((this.hovered != null && !(this.hovered instanceof TerritoryPoi))
-                || isMouseOverZoomHandle(mouseX, mouseY)) {
+                || isMouseOverZoomHandle(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltip(guiGraphics, mouseX, mouseY);
+        renderTooltip(guiGraphics);
     }
 
     public void changeToMainMap() {
@@ -270,15 +270,11 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
     @Override
     protected void renderPois(
-            List<Poi> pois,
-            GuiGraphics guiGraphics,
-            BoundingBox textureBoundingBox,
-            float poiScale,
-            int mouseX,
-            int mouseY) {
+            List<Poi> pois, GuiGraphicsExtractor guiGraphics, BoundingBox textureBoundingBox, float poiScale) {
         hovered = null;
 
-        List<Poi> filteredPois = getRenderedPois(pois, textureBoundingBox, poiScale, mouseX, mouseY);
+        List<Poi> filteredPois =
+                getRenderedPois(pois, textureBoundingBox, poiScale, guiGraphics.mouseX(), guiGraphics.mouseY());
 
         // Render trading routes
         // We render them in both directions because optimizing it is not cheap either
@@ -344,7 +340,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
         return super.doMouseClicked(event, isDoubleClick);
     }
 
-    private void renderHoveredTerritoryInfo(GuiGraphics guiGraphics) {
+    private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hovered instanceof TerritoryPoi territoryPoi)) return;
 
         int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
@@ -353,7 +349,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
         renderTerritoryTooltip(guiGraphics, xOffset, yOffset, territoryPoi);
     }
 
-    private void renderPois(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderPois(GuiGraphicsExtractor guiGraphics) {
         List<Poi> renderedPois = new ArrayList<>();
         Models.Territory.getTerritoryPois().stream()
                 .filter(this::filterDefense)
@@ -366,9 +362,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 renderedPois,
                 guiGraphics,
                 BoundingBox.centered(mapCenterX, mapCenterZ, width / zoomRenderScale, height / zoomRenderScale),
-                1,
-                mouseX,
-                mouseY);
+                1);
     }
 
     public boolean isResourceMode() {
@@ -413,7 +407,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
     }
 
     private static void renderTerritoryTooltip(
-            GuiGraphics guiGraphics, int xOffset, int yOffset, TerritoryPoi territoryPoi) {
+            GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset, TerritoryPoi territoryPoi) {
         final TerritoryInfo territoryInfo = territoryPoi.getTerritoryInfo();
 
         final int textureWidth = Texture.MAP_INFO_TOOLTIP_CENTER.width();

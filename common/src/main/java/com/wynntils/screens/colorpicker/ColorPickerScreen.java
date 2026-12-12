@@ -17,7 +17,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -95,13 +95,13 @@ public final class ColorPickerScreen extends WynntilsScreen {
         this.addRenderableWidget(alphaSlider);
 
         this.addRenderableWidget(
-                new Button.Builder(Component.translatable("screens.wynntils.colorPicker.cancel"), (button) -> onClose())
+                Button.builder(Component.translatable("screens.wynntils.colorPicker.cancel"), (button) -> onClose())
                         .pos(offsetX + 40, offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
                         .size(150, 20)
                         .build());
 
         this.addRenderableWidget(
-                new Button.Builder(Component.translatable("screens.wynntils.colorPicker.save"), (button) -> {
+                Button.builder(Component.translatable("screens.wynntils.colorPicker.save"), (button) -> {
                             inputWidget.setTextBoxInput(color.toHexString());
                             onClose();
                         })
@@ -116,7 +116,7 @@ public final class ColorPickerScreen extends WynntilsScreen {
         this.addRenderableWidget(colorInput);
 
         this.addRenderableWidget(
-                new Button.Builder(Component.literal("✔").withStyle(ChatFormatting.GREEN), (button) -> applyColor())
+                Button.builder(Component.literal("✔").withStyle(ChatFormatting.GREEN), (button) -> applyColor())
                         .pos(offsetX + 74, offsetY + 83)
                         .size(20, 20)
                         .build());
@@ -143,12 +143,12 @@ public final class ColorPickerScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.COLOR_PICKER_BACKGROUND, offsetX, offsetY);
 
         renderSelectedColor(guiGraphics, offsetX + 11, offsetY + 15);
 
-        this.renderables.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        this.renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     public void setSaturation(float saturation) {
@@ -214,7 +214,7 @@ public final class ColorPickerScreen extends WynntilsScreen {
         setColor(newColor);
     }
 
-    private void renderSelectedColor(GuiGraphics guiGraphics, int x, int y) {
+    private void renderSelectedColor(GuiGraphicsExtractor guiGraphics, int x, int y) {
         RenderUtils.drawRect(guiGraphics, color, x, y, 82, 66);
     }
 }

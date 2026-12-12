@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -162,7 +162,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         renderMap(guiGraphics);
 
         RenderUtils.enableScissor(
@@ -172,7 +172,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderPois(guiGraphics, mouseX, mouseY);
+        renderPois(guiGraphics);
 
         renderCursor(
                 guiGraphics,
@@ -188,15 +188,15 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
 
         renderMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics, mouseX, mouseY);
+        renderCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics, mouseX, mouseY, partialTick);
+        renderMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics, mouseX, mouseY, partialTick);
+        renderZoomWidgets(guiGraphics);
 
         renderHoveredSeaskipperDestination(guiGraphics);
 
-        renderTooltip(guiGraphics, mouseX, mouseY);
+        renderTooltip(guiGraphics);
 
         RenderUtils.drawScalingTexturedRect(
                 guiGraphics,
@@ -211,7 +211,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         renderScrollButton(guiGraphics);
 
         for (SeaskipperDestinationButton destinationButton : destinationButtons) {
-            destinationButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            destinationButton.extractRenderState(guiGraphics);
         }
 
         if (isPanning) {
@@ -219,8 +219,8 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         } else if (draggingScroll || holdingZoomHandle) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (this.hoveredPoi != null
-                || isMouseOverScrollButton(mouseX, mouseY)
-                || isMouseOverZoomHandle(mouseX, mouseY)) {
+                || isMouseOverScrollButton(guiGraphics.mouseX(), guiGraphics.mouseY())
+                || isMouseOverZoomHandle(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
@@ -356,27 +356,23 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         return selectedPoi;
     }
 
-    private void renderPois(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderPois(GuiGraphicsExtractor guiGraphics) {
         renderDestinations(
                 destinationPois,
                 guiGraphics,
                 BoundingBox.centered(mapCenterX, mapCenterZ, width / zoomRenderScale, height / zoomRenderScale),
-                1,
-                mouseX,
-                mouseY);
+                1);
     }
 
     private void renderDestinations(
             List<SeaskipperDestinationPoi> pois,
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             BoundingBox textureBoundingBox,
-            float poiScale,
-            int mouseX,
-            int mouseY) {
+            float poiScale) {
         hoveredPoi = null;
 
         List<SeaskipperDestinationPoi> filteredPois =
-                getRenderedDestinations(pois, textureBoundingBox, poiScale, mouseX, mouseY);
+                getRenderedDestinations(pois, textureBoundingBox, poiScale, guiGraphics.mouseX(), guiGraphics.mouseY());
 
         if (renderRoutes) {
             float poiRenderX = MapRenderer.getRenderX(currentLocationPoi, mapCenterX, centerX, zoomRenderScale);
@@ -454,7 +450,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         return filteredPois;
     }
 
-    private void renderHoveredSeaskipperDestination(GuiGraphics guiGraphics) {
+    private void renderHoveredSeaskipperDestination(GuiGraphicsExtractor guiGraphics) {
         if (hoveredPoi == null) return;
 
         int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
@@ -586,7 +582,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
                         TextShadow.OUTLINE);
     }
 
-    private void renderScrollButton(GuiGraphics guiGraphics) {
+    private void renderScrollButton(GuiGraphicsExtractor guiGraphics) {
         if (availablePois.size() <= MAX_DESTINATIONS) return;
 
         scrollButtonRenderY = (int) (departureBoardY + 4 * currentTextureScale * 0.933f)

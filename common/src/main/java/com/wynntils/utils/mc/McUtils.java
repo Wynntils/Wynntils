@@ -88,27 +88,27 @@ public final class McUtils {
     }
 
     public static Screen screen() {
-        return mc().screen;
+        return mc().gui.screen();
     }
 
     public static void setScreen(Screen screen) {
-        mc().setScreen(screen);
+        mc().gui.setScreen(screen);
     }
 
     public static ChatComponent getChat() {
-        return mc().gui.getChat();
+        return mc().gui.hud.getChat();
     }
 
     public static ToastManager toastManager() {
-        return mc().getToastManager();
+        return mc().gui.toastManager();
     }
 
     public static void playSoundUI(SoundEvent sound) {
-        mc().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0F));
+        playSoundUI(sound, 0.25F, 1.0F);
     }
 
-    public static void playSoundUI(SoundEvent sound, float volume) {
-        mc().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0F, volume));
+    public static void playSoundUI(SoundEvent sound, float volume, float pitch) {
+        playSound(sound, SoundSource.UI, volume, pitch);
     }
 
     public static void playSoundMaster(SoundEvent sound) {
@@ -151,7 +151,7 @@ public final class McUtils {
     }
 
     public static void sendMessageToClient(Component component) {
-        mc().getChatListener().handleSystemMessage(component, false);
+        mc().gui.chatListener().handleSystemMessage(component, false);
     }
 
     public static void sendWynntilsPrefixMessage(Component component) {

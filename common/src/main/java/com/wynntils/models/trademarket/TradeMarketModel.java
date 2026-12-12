@@ -8,8 +8,6 @@ import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
-import com.wynntils.core.persisted.Persisted;
-import com.wynntils.core.persisted.storage.Storage;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
 import com.wynntils.mc.event.ChatSentEvent;
@@ -39,7 +37,6 @@ import com.wynntils.models.trademarket.type.TradeMarketPriceInfo;
 import com.wynntils.models.trademarket.type.TradeMarketSortOrder;
 import com.wynntils.models.trademarket.type.TradeMarketState;
 import com.wynntils.models.worlds.event.WorldStateEvent;
-import com.wynntils.screens.trademarket.TradeMarketSearchResultHolder;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.StyledTextUtils;
@@ -47,10 +44,8 @@ import com.wynntils.utils.wynn.WynnUtils;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -115,11 +110,6 @@ public final class TradeMarketModel extends Model {
 
     private static final int SELLABLE_ITEM_SLOT = 22;
 
-    @Persisted
-    private final Storage<Map<Integer, String>> presetFilters = new Storage<>(new TreeMap<>());
-
-    private String lastSearchFilter = "";
-
     // Trade Market State
     private static final ContainerBounds FILTER_SLOTS = new ContainerBounds(0, 0, 4, 2);
     private static final String NAME_FILTER = "Name Contains";
@@ -135,16 +125,10 @@ public final class TradeMarketModel extends Model {
         super(List.of());
 
         Handlers.Item.addSimplifiablePatterns(ITEM_NAME_PATTERNS);
-        Handlers.WrappedScreen.registerWrappedScreen(new TradeMarketSearchResultHolder());
     }
 
     @SubscribeEvent
     public void onScreenOpen(ScreenOpenedEvent.Post event) {
-        // If we open a new filter screen, reset the last search filter
-        if (Models.Container.getCurrentContainer() instanceof TradeMarketFiltersContainer) {
-            lastSearchFilter = "";
-        }
-
         if (Models.Container.getCurrentContainer() != null) {
             updateStateFromContainer();
         }
@@ -246,29 +230,6 @@ public final class TradeMarketModel extends Model {
         updateTradeMarketState(TradeMarketState.NOT_ACTIVE);
         nameFiltersActive = false;
         filtersActive = false;
-    }
-
-    // FIXME: The screen title can no longer be used to determine the difference between filtered and non-filtered
-    // results, fix or remove when fixing the custom trade market feature
-    public boolean isFilterScreen(Component component) {
-        return false;
-    }
-
-    public String getLastSearchFilter() {
-        return lastSearchFilter;
-    }
-
-    public void setLastSearchFilter(String lastSearchFilter) {
-        this.lastSearchFilter = lastSearchFilter;
-    }
-
-    public Optional<String> getPresetFilter(int presetId) {
-        return Optional.ofNullable(presetFilters.get().get(presetId));
-    }
-
-    public void setPresetFilter(int presetId, String filter) {
-        presetFilters.get().put(presetId, filter);
-        presetFilters.touched();
     }
 
     public TradeMarketSortOrder getSortOrder(ItemStack itemStack) {

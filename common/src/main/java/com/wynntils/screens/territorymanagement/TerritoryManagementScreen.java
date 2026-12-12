@@ -65,7 +65,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.KeyEvent;
@@ -164,7 +164,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
             initMapScreen();
         }
 
-        this.addRenderableOnly(new GuildOverallProductionWidget(
+        this.renderables.add(new GuildOverallProductionWidget(
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : Math.max(getRenderX() - 216, -8),
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 35 : getRenderY() + 10,
                 200,
@@ -496,18 +496,18 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (!this.mapMode) {
-            renderListScreen(guiGraphics, mouseX, mouseY, partialTick);
+            renderListScreen(guiGraphics);
         } else {
-            renderMapScreen(guiGraphics, mouseX, mouseY, partialTick);
+            renderMapScreen(guiGraphics);
         }
 
         // Render widget tooltip
-        renderTooltip(guiGraphics, mouseX, mouseY);
+        renderTooltip(guiGraphics);
     }
 
-    private void renderListScreen(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void renderListScreen(GuiGraphicsExtractor guiGraphics) {
         // Screen background
         RenderUtils.drawTexturedRect(guiGraphics, Texture.TERRITORY_MANAGEMENT_BACKGROUND, getRenderX(), getRenderY());
         RenderUtils.drawTexturedRect(guiGraphics, Texture.TERRITORY_SIDEBAR, getRenderX() - 22, getRenderY());
@@ -525,16 +525,16 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         TextShadow.NONE);
 
         // Render the widgets
-        renderWidgets(guiGraphics, mouseX, mouseY, partialTick);
+        extractWidgetRenderStates(guiGraphics);
 
         // Render scroll button
         renderScrollButton(guiGraphics);
 
         // Render quick filters
-        renderQuickFiltersAndSorts(guiGraphics, mouseX, mouseY, partialTick);
+        renderQuickFiltersAndSorts(guiGraphics);
     }
 
-    private void renderMapScreen(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void renderMapScreen(GuiGraphicsExtractor guiGraphics) {
         renderMap(guiGraphics);
 
         RenderUtils.enableScissor(
@@ -544,7 +544,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderPois(guiGraphics, mouseX, mouseY);
+        renderPois(guiGraphics);
 
         renderCursor(
                 guiGraphics,
@@ -560,11 +560,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         renderMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics, mouseX, mouseY);
+        renderCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics, mouseX, mouseY, partialTick);
+        renderMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics, mouseX, mouseY, partialTick);
+        renderZoomWidgets(guiGraphics);
 
         renderHoveredTerritoryInfo(guiGraphics);
 
@@ -573,12 +573,12 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         } else if (holdingZoomHandle) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if ((this.hovered != null && !(this.hovered instanceof TerritoryPoi))
-                || isMouseOverZoomHandle(mouseX, mouseY)) {
+                || isMouseOverZoomHandle(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 
-    private void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void extractWidgetRenderStates(GuiGraphicsExtractor guiGraphics) {
         // Render territory widgets in the render area
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -589,16 +589,16 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         // Render the render main area widgets
         for (AbstractWidget widget : renderAreaWidgets) {
-            widget.render(guiGraphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(guiGraphics);
         }
 
         RenderUtils.disableScissor(guiGraphics);
 
         // Render normal widgets
-        renderables.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
-    private void renderScrollButton(GuiGraphics guiGraphics) {
+    private void renderScrollButton(GuiGraphicsExtractor guiGraphics) {
         float renderY = MathUtils.map(
                 scrollOffset,
                 0,
@@ -616,7 +616,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 renderY - Texture.SCROLLBAR_BUTTON.height() / 2f);
     }
 
-    private void renderQuickFiltersAndSorts(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void renderQuickFiltersAndSorts(GuiGraphicsExtractor guiGraphics) {
         int xOffset = getRenderX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() + 5;
 
         RenderUtils.drawRect(
@@ -654,11 +654,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         TextShadow.OUTLINE);
 
         for (TerritoryQuickFilterWidget quickFilter : quickFilters) {
-            quickFilter.render(guiGraphics, mouseX, mouseY, partialTick);
+            quickFilter.extractRenderState(guiGraphics);
         }
 
         for (TerritoryQuickSortWidget quickSort : quickSorts) {
-            quickSort.render(guiGraphics, mouseX, mouseY, partialTick);
+            quickSort.extractRenderState(guiGraphics);
         }
 
         if (draggingScroll) {
@@ -675,18 +675,18 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                     getMaxScrollOffset(),
                     getRenderY() + RENDER_AREA_POSITION.b(),
                     getRenderY() + RENDER_AREA_POSITION.b() + RENDER_AREA_SIZE.b());
-            if (mouseX >= scrollX
-                    && mouseX <= scrollX + Texture.SCROLL_BUTTON.width()
-                    && mouseY >= scrollY - Texture.SCROLL_BUTTON.height() / 2f
-                    && mouseY <= scrollY + Texture.SCROLL_BUTTON.height() / 2f) {
+            if (guiGraphics.mouseX() >= scrollX
+                    && guiGraphics.mouseX() <= scrollX + Texture.SCROLL_BUTTON.width()
+                    && guiGraphics.mouseY() >= scrollY - Texture.SCROLL_BUTTON.height() / 2f
+                    && guiGraphics.mouseY() <= scrollY + Texture.SCROLL_BUTTON.height() / 2f) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             }
         }
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        AbstractWidget hoveredWidget = getHoveredWidget(mouseX, mouseY);
+    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+        AbstractWidget hoveredWidget = getHoveredWidget(guiGraphics.mouseX(), guiGraphics.mouseY());
         if (hoveredWidget == null) return;
         if (!(hoveredWidget instanceof TooltipProvider tooltipProvider)) return;
 
@@ -694,20 +694,18 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         if (tooltipLines.isEmpty()) return;
 
         guiGraphics.setTooltipForNextFrame(
-                Lists.transform(tooltipLines, Component::getVisualOrderText), mouseX, mouseY);
+                Lists.transform(tooltipLines, Component::getVisualOrderText),
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY());
     }
 
     @Override
     protected void renderPois(
-            List<Poi> pois,
-            GuiGraphics guiGraphics,
-            BoundingBox textureBoundingBox,
-            float poiScale,
-            int mouseX,
-            int mouseY) {
+            List<Poi> pois, GuiGraphicsExtractor guiGraphics, BoundingBox textureBoundingBox, float poiScale) {
         hovered = null;
 
-        List<Poi> filteredPois = getRenderedPois(pois, textureBoundingBox, poiScale, mouseX, mouseY);
+        List<Poi> filteredPois =
+                getRenderedPois(pois, textureBoundingBox, poiScale, guiGraphics.mouseX(), guiGraphics.mouseY());
 
         // Render trading routes
         // We render them in both directions because optimizing it is not cheap either
@@ -947,7 +945,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         scrollAreaWidgets(scrollOffset);
     }
 
-    private void renderHoveredTerritoryInfo(GuiGraphics guiGraphics) {
+    private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hovered instanceof ManageTerritoryPoi territoryPoi)) return;
 
         int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
@@ -956,7 +954,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         renderTerritoryTooltip(guiGraphics, xOffset, yOffset, territoryPoi);
     }
 
-    private void renderPois(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderPois(GuiGraphicsExtractor guiGraphics) {
         List<Poi> renderedPois = new ArrayList<>();
 
         renderedPois.addAll(territoryPois);
@@ -967,13 +965,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 renderedPois,
                 guiGraphics,
                 BoundingBox.centered(mapCenterX, mapCenterZ, width / zoomRenderScale, height / zoomRenderScale),
-                1,
-                mouseX,
-                mouseY);
+                1);
     }
 
     private void renderTerritoryTooltip(
-            GuiGraphics guiGraphics, int xOffset, int yOffset, ManageTerritoryPoi territoryPoi) {
+            GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset, ManageTerritoryPoi territoryPoi) {
         final TerritoryItem item = territoryPoi.getTerritoryItem();
 
         final List<Component> tooltipLines = new ArrayList<>();

@@ -14,7 +14,7 @@ import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -43,22 +43,22 @@ public abstract class InequalityNumericFilterWidget<T> extends GeneralFilterWidg
                 }),
                 filterScreen);
 
-        this.inequalityButton = new Button.Builder(Component.literal(inequalityType.getMessage()), null)
+        this.inequalityButton = Button.builder(Component.literal(inequalityType.getMessage()), null)
                 .pos(getX() + width - 74, getY())
                 .size(20, 20)
                 .build();
 
-        this.removeButton = new Button.Builder(Component.literal("🗑"), (button -> parent.removeWidget(this)))
+        this.removeButton = Button.builder(Component.literal("🗑"), (button -> parent.removeWidget(this)))
                 .pos(getX() + width - 20, getY())
                 .size(20, 20)
                 .build();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        entryInput.render(guiGraphics, mouseX, mouseY, partialTick);
-        inequalityButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        removeButton.render(guiGraphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        entryInput.extractRenderState(guiGraphics);
+        inequalityButton.extractRenderState(guiGraphics);
+        removeButton.extractRenderState(guiGraphics);
     }
 
     @Override

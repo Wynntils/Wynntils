@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,7 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor backgroundColor = this.isHovered ? BUTTON_COLOR.b() : BUTTON_COLOR.a();
         RenderUtils.drawRect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
@@ -72,12 +72,11 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
                         TextShadow.NONE,
                         1f);
 
-        Texture stateTexture =
-                switch (Managers.CrowdSourcedData.getDataCollectionState(crowdSourcedDataType)) {
-                    case FALSE -> Texture.ACTIVITY_CANNOT_START;
-                    case TRUE -> Texture.ACTIVITY_FINISHED;
-                    case NULL -> Texture.QUESTION_MARK;
-                };
+        Texture stateTexture = switch (Managers.CrowdSourcedData.getDataCollectionState(crowdSourcedDataType)) {
+            case FALSE -> Texture.ACTIVITY_CANNOT_START;
+            case TRUE -> Texture.ACTIVITY_FINISHED;
+            case NULL -> Texture.QUESTION_MARK;
+        };
 
         RenderUtils.drawTexturedRect(guiGraphics, stateTexture, this.getX() + 1, this.getY() + 1);
     }

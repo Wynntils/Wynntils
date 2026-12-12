@@ -21,7 +21,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -65,14 +65,14 @@ public class WaypointManagerWidget extends AbstractWidget {
 
         color = waypoint.getVisibility() == CustomPoi.Visibility.HIDDEN ? CommonColors.GRAY : CommonColors.WHITE;
 
-        editButton = new Button.Builder(
+        editButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.edit"),
                         (button) -> McUtils.setScreen(PoiCreationScreen.create(managementScreen, waypoint)))
                 .pos(x + width - 20 - (40 * 2), y)
                 .size(40, 20)
                 .build();
 
-        deleteButton = new Button.Builder(
+        deleteButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointManagementGui.delete"), (button) -> {
                             managementScreen.deleteWaypoint(waypoint, true);
                         })
@@ -80,13 +80,13 @@ public class WaypointManagerWidget extends AbstractWidget {
                 .size(40, 20)
                 .build();
 
-        upButton = new Button.Builder(
+        upButton = Button.builder(
                         Component.literal("ʌ"), (button) -> managementScreen.updateWaypointPosition(waypoint, -1))
                 .pos(x + width - 20, y)
                 .size(10, 20)
                 .build();
 
-        downButton = new Button.Builder(
+        downButton = Button.builder(
                         Component.literal("v"), (button) -> managementScreen.updateWaypointPosition(waypoint, 1))
                 .pos(x + width - 10, y)
                 .size(10, 20)
@@ -96,7 +96,7 @@ public class WaypointManagerWidget extends AbstractWidget {
                 ? Component.translatable("screens.wynntils.waypointManagementGui.deselect")
                 : Component.translatable("screens.wynntils.waypointManagementGui.select");
 
-        selectButton = new Button.Builder(selectButtonText, (button) -> managementScreen.selectWaypoint(waypoint))
+        selectButton = Button.builder(selectButtonText, (button) -> managementScreen.selectWaypoint(waypoint))
                 .pos(x + width - (40 * 2 + 20), y)
                 .size(40 * 2 + 20, 20)
                 .build();
@@ -125,7 +125,7 @@ public class WaypointManagerWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         renderIcon(guiGraphics);
 
         FontRenderer.getInstance()
@@ -178,7 +178,7 @@ public class WaypointManagerWidget extends AbstractWidget {
 
         // In selection mode we don't want the edit/delete/move buttons
         if (selectionMode) {
-            selectButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            selectButton.extractRenderState(guiGraphics);
 
             // Border to show selected waypoints, orange when selected, white if not
             RenderUtils.drawRectBorders(
@@ -190,10 +190,10 @@ public class WaypointManagerWidget extends AbstractWidget {
                     getY() + height - 1,
                     1f);
         } else {
-            editButton.render(guiGraphics, mouseX, mouseY, partialTick);
-            deleteButton.render(guiGraphics, mouseX, mouseY, partialTick);
-            upButton.render(guiGraphics, mouseX, mouseY, partialTick);
-            downButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            editButton.extractRenderState(guiGraphics);
+            deleteButton.extractRenderState(guiGraphics);
+            upButton.extractRenderState(guiGraphics);
+            downButton.extractRenderState(guiGraphics);
         }
 
         if (this.isHovered) {
@@ -250,7 +250,7 @@ public class WaypointManagerWidget extends AbstractWidget {
         iconRenderY = (y + height / 2f) - iconHeight / 2f;
     }
 
-    private void renderIcon(GuiGraphics guiGraphics) {
+    private void renderIcon(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawScalingTexturedRect(
                 guiGraphics,
                 poi.getIcon().identifier(),

@@ -34,7 +34,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -144,7 +144,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
             filterPanel =
                     new GuideFilterPanel(getX() + getWidth() - 146, getY() + 28, 146, getHeight() - 28, filterWidgets);
-            filterPanel.visible = true;
+            filterPanel.setVisible(true);
         }
 
         int searchRight =
@@ -203,7 +203,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.GUIDE_BACKGROUND, getX(), getY() + 28, getBackgroundWidth(), getHeight() - 28);
 
@@ -241,28 +241,28 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                         TextShadow.OUTLINE);
 
         RenderUtils.enableScissor(guiGraphics, getX(), getY() + 42, getWidth(), getHeight());
-        guideButtons.forEach(guideButton -> guideButton.render(guiGraphics, mouseX, mouseY, partialTick));
+        guideButtons.forEach(guideButton -> guideButton.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
 
-        renderScroll(guiGraphics, mouseX, mouseY);
+        renderScroll(guiGraphics);
 
         if (searchWidget != null) {
-            searchWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+            searchWidget.extractRenderState(guiGraphics);
         }
 
         if (favoriteFilterButton != null) {
-            favoriteFilterButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            favoriteFilterButton.extractRenderState(guiGraphics);
         }
 
         if (toggleFiltersButton != null) {
-            toggleFiltersButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            toggleFiltersButton.extractRenderState(guiGraphics);
         }
 
         if (filterPanel != null) {
-            filterPanel.render(guiGraphics, mouseX, mouseY, partialTick);
+            filterPanel.extractRenderState(guiGraphics);
         }
 
-        favoriteActionButtons.forEach(button -> button.render(guiGraphics, mouseX, mouseY, partialTick));
+        favoriteActionButtons.forEach(button -> button.extractRenderState(guiGraphics));
     }
 
     public void updateSearchFromQuickFilters() {
@@ -300,7 +300,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         rebuildWidgets();
     }
 
-    private void renderScroll(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
         scrollY = getScrollAreaStartY()
@@ -315,7 +315,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
-        } else if (isOverScrollBar(mouseX, mouseY)) {
+        } else if (isOverScrollBar(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
@@ -334,7 +334,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
             return searchWidget.mouseClicked(event, isDoubleClick);
         }
 
-        if (filterPanel != null && filterPanel.visible && filterPanel.isMouseOver(event.x(), event.y())) {
+        if (filterPanel != null && filterPanel.isVisible() && filterPanel.isMouseOver(event.x(), event.y())) {
             return filterPanel.mouseClicked(event, isDoubleClick);
         }
 
@@ -456,6 +456,8 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
     @Override
     public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+        TextboxScreen.updateFocus(this.focusedTextInput, focusedTextInput);
+
         this.focusedTextInput = focusedTextInput;
     }
 
@@ -470,7 +472,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
             int newY = currentY - scrollOffset;
             widget.setY(newY);
-            widget.visible = newY + 20 >= getY() + 40 && newY < getY() + getHeight();
+            widget.setVisible(newY + 20 >= getY() + 40 && newY < getY() + getHeight());
 
             if ((i + 1) % buttonsPerRow == 0) {
                 currentY += 22;
@@ -531,7 +533,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
         for (T item : getGuideItems()) {
             GuideButton guideButton = createGuideButton(renderX, renderY, item);
-            guideButton.visible = renderY > getY() && renderY < getY() + getHeight();
+            guideButton.setVisible(renderY > getY() && renderY < getY() + getHeight());
 
             guideButtons.add(guideButton);
 
