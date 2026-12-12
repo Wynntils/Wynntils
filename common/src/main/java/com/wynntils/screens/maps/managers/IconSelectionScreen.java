@@ -55,6 +55,7 @@ public class IconSelectionScreen extends WynntilsScreen {
 
     private final Screen previousScreen;
     private final Consumer<MapIcon> onIconSelect;
+    private final Component noIconText;
 
     private int offsetX;
     private int offsetY;
@@ -86,16 +87,27 @@ public class IconSelectionScreen extends WynntilsScreen {
     // Why the icon cannot be created, or null if it can
     private Component errorText = Component.translatable("screens.wynntils.map.iconSelectionScreen.invalidName");
 
-    private IconSelectionScreen(Screen previousScreen, Consumer<MapIcon> onIconSelect, String currentIconId) {
+    private IconSelectionScreen(
+            Screen previousScreen, Consumer<MapIcon> onIconSelect, String currentIconId, Component noIconText) {
         super(Component.literal("Icon Selection Screen"));
         this.previousScreen = previousScreen;
         this.onIconSelect = onIconSelect;
+        this.noIconText = noIconText;
         this.selectedIconId = currentIconId == null || currentIconId.isEmpty() ? MapIcon.NO_ICON_ID : currentIconId;
     }
 
     public static IconSelectionScreen create(
             Screen previousScreen, Consumer<MapIcon> onIconSelect, String currentIconId) {
-        return new IconSelectionScreen(previousScreen, onIconSelect, currentIconId);
+        return create(
+                previousScreen,
+                onIconSelect,
+                currentIconId,
+                Component.translatable("screens.wynntils.map.managers.categoryManager.iconOptionWidget.noneText"));
+    }
+
+    public static IconSelectionScreen create(
+            Screen previousScreen, Consumer<MapIcon> onIconSelect, String currentIconId, Component noIconText) {
+        return new IconSelectionScreen(previousScreen, onIconSelect, currentIconId, noIconText);
     }
 
     @Override
@@ -448,6 +460,10 @@ public class IconSelectionScreen extends WynntilsScreen {
 
     public String getSelectedIconId() {
         return selectedIconId;
+    }
+
+    public Component getNoIconText() {
+        return noIconText;
     }
 
     public void setSelectedIconId(String iconId) {

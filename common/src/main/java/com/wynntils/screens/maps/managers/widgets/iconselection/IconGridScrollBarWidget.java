@@ -26,7 +26,7 @@ public class IconGridScrollBarWidget extends ScrollBarWidget {
 
     public void refreshIcons(boolean scrollToSelection) {
         List<MapIcon> all = new ArrayList<>();
-        all.add(null); // "None" cell
+        all.add(null); // No icon cell
         all.addAll(parent.getIconsForSelectedProvider());
 
         rows.clear();
