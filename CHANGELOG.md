@@ -1,47 +1,22 @@
-Block Inventory Casting
-- Removed feature, issue fixed in vanilla
+Updated to Minecraft 26.4
 
-Game Bars
-- New overlay Mirror Image Bar, replaces the vanilla boss bar
-- New overlay Distortion Bar, replaces the vanilla boss bar
-- New overlay Nightcloak knives, replaces the vanilla boss bar
+(Fabric only) Updated required Fabric version to 0.20.1
+
+NeoForge support dropped until issue handling the Wynncraft resource pack is fixed
+
+Custom Trade Market Results Screen
+- Removed feature, been broken for too long
+
+Enhanced Streamer Mode
+- Added a keybind for the reveal tooltip functionality, by default this is R rather than the original space
+  - Minecraft now supports keyboard navigation of UI and the space key acts as a left click which cannot be rebound, breaking this original keybind
 
 Hide Tripwires
-- New feature, enabled by default in all profiles besides Blank Slate
-- Forces tripwires to render as invisible
-- This fixes an incompatibility between Sodium and the Wynncraft resource pack
+- Removed feature, issue between Sodium and the Wynncraft resource pack has been fixed
 
-Powder Special Overlay
-- Only Show When Weapon Held config is now disabled by default
+Item Compare
+- Changed the default keybind for hold to compare from numpad enter to numpad period
+  - Minecraft now supports keyboard navigation of UI and the enter keys acts as a left click which cannot be rebound, breaking this original keybind
 
-Raid Progress Overlay
-- Added support for The Wartorn Palace raid
-
-Spell Inputs Overlay
-- New config Clear on Failed Cast, whether the inputs should be cleared on a failed spell cast
-
-Spell Cast Message Overlay
-- New config Should Display Original, whether or not to render the original message, default disabled
-- New config Message Style, how the spell cast message should look, Modern or Legacy, default Modern
-- New config Show Failed Casts, should a message be displayed on failed casts, default enabled
-- New config Text Shadow, what shadow type to render the text with, default Normal
-- New config Font Scale, how big/small to render the text, default 1
-- Moved default position to match vanilla position
-
-Updated XP requirements for level 106-121
-
-Added Crystallized and removed Winded as tracked debuffs
-
-Functions
-- Character Functions
-  - `mirror_image_clone` returns the status of the given clone as an Integer, -1 for invalid index, 0 for inactive or 1 if active
-    - `cloneNumber` required integer argument, the clone to get the data of
-  - `mirror_image_duration` returns the duration remaining on mirror image as an Integer
-  - `powder_special_charge` returns the charge of your powder special as a CappedValue
-  - `distortion` returns the current distortion amount as a CappedValue
-
-Fixes
-- Powder special is no longer reset on switching item
-- Powder can now be applied to items in locked slots
-- Fixed damage parsing
-- Fixed spell cast detection
+Wynncraft Pause Screen
+- Changed the character selection and hub buttons to be icon buttons rather than text
