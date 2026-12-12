@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2024.
+ * Copyright © Wynntils 2023-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.commands;
@@ -23,7 +23,7 @@ public class TerritoryCommand extends Command {
     public LiteralArgumentBuilder<CommandSourceStack> getCommandBuilder(
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return Commands.literal("territory")
-                .then(Commands.argument("territory", StringArgumentType.greedyString())
+                .then(argument("territory", StringArgumentType.greedyString())
                         .suggests(CompassCommand.TERRITORY_SUGGESTION_PROVIDER)
                         .executes(delagate::territory))
                 .executes(delagate::syntaxError);
