@@ -51,14 +51,14 @@ public class ServersCommand extends Command {
                 .build();
 
         LiteralCommandNode<CommandSourceStack> infoBuilder = Commands.literal("info")
-                .then(Commands.argument("server", StringArgumentType.word())
+                .then(argument("server", StringArgumentType.word())
                         .suggests(SERVERS_SUGGESTION_PROVIDER)
                         .executes(this::serverInfo))
                 .executes(this::serverInfo)
                 .build();
 
         LiteralArgumentBuilder<CommandSourceStack> infoAliasBuilder = Commands.literal("i")
-                .then(Commands.argument("server", StringArgumentType.word())
+                .then(argument("server", StringArgumentType.word())
                         .suggests(SERVERS_SUGGESTION_PROVIDER)
                         .executes(this::serverInfo))
                 .executes(this::serverInfo);

@@ -42,11 +42,11 @@ public class PingCommand extends Command {
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("ignore")
                         .then(Commands.literal("add")
-                                .then(Commands.argument("username", StringArgumentType.word())
+                                .then(argument("username", StringArgumentType.word())
                                         .suggests(PARTY_MEMBER_SUGGESTION_PROVIDER)
                                         .executes(this::addIgnoredPingUser)))
                         .then(Commands.literal("remove")
-                                .then(Commands.argument("username", StringArgumentType.word())
+                                .then(argument("username", StringArgumentType.word())
                                         .suggests(IGNORED_PLAYER_SUGGESTION_PROVIDER)
                                         .executes(this::removeIgnoredPingUser)))
                         .then(Commands.literal("clear").executes(this::clearIgnoredPingUsers))
