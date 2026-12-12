@@ -13,6 +13,8 @@ import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
+import com.wynntils.core.components.Services;
+import com.wynntils.core.mod.event.WynntilsInitEvent;
 import com.wynntils.core.net.Download;
 import com.wynntils.core.net.UrlId;
 import com.wynntils.core.persisted.Persisted;
@@ -20,9 +22,11 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.mc.event.AdvancementUpdateEvent;
 import com.wynntils.models.items.items.gui.TerritoryItem;
+import com.wynntils.models.territories.event.TerritoriesUpdatedEvent;
+import com.wynntils.models.territories.providers.TerritoryProvider;
 import com.wynntils.models.territories.type.TerritoryConnectionType;
 import com.wynntils.screens.territorymanagement.TerritoryManagementHolder;
-import com.wynntils.services.map.pois.TerritoryPoi;
+import com.wynntils.screens.territorymanagement.mapdata.ManageTerritoryProvider;
 import com.wynntils.utils.TaskUtils;
 import java.util.Collection;
 import java.util.Comparator;
@@ -53,18 +57,17 @@ public final class TerritoryModel extends Model {
             .registerTypeHierarchyAdapter(TerritoryInfo.class, new TerritoryInfo.TerritoryDeserializer())
             .create();
 
+    private static final TerritoryProvider TERRITORY_PROVIDER = new TerritoryProvider();
+    private static final ManageTerritoryProvider MANAGE_TERRITORY_PROVIDER = new ManageTerritoryProvider();
+
     @Persisted
     public final Config<TerritorySource> territorySource = new Config<>(TerritorySource.API);
 
-    // This is territory POIs as returned by the advancement from Wynncraft
+    // This is the info gathered from the advancement from Wynncraft
     private final Map<String, TerritoryInfo> advancementInfo = new ConcurrentHashMap<>();
-    private Map<String, TerritoryPoi> territoryPoiMap = new ConcurrentHashMap<>();
 
     // This is the territory infos as downloaded from Athena
     private Map<String, TerritoryInfo> territoryInfoMap = new HashMap<>();
-
-    // This is just a cache of TerritoryPois created for all territoryInfoMap values
-    private Set<TerritoryPoi> allTerritoryPois = new HashSet<>();
 
     private ScheduledFuture<?> scheduledFuture;
     private final ScheduledExecutorService timerExecutor =
@@ -94,6 +97,16 @@ public final class TerritoryModel extends Model {
                 this::updateTerritoryInfoMap, 0, IN_GUILD_TERRITORY_UPDATE_MS, TimeUnit.MILLISECONDS);
     }
 
+    @SubscribeEvent
+    public void onModInitFinished(WynntilsInitEvent.ModInitFinished event) {
+        Services.MapData.registerBuiltInProvider(TERRITORY_PROVIDER, this, true);
+        Services.MapData.registerBuiltInProvider(MANAGE_TERRITORY_PROVIDER, this, true);
+    }
+
+    public Collection<TerritoryInfo> getApiTerritoryInfos() {
+        return territoryInfoMap.values();
+    }
+
     public TerritoryInfo getApiTerritoryInfo(String name) {
         return territoryInfoMap.get(name);
     }
@@ -117,22 +130,22 @@ public final class TerritoryModel extends Model {
         return territoryInfoMap.keySet().stream();
     }
 
-    public Collection<TerritoryPoi> getTerritoryPois() {
-        if (territorySource.get() == TerritorySource.ADVANCEMENT
-                || (consecutiveFailures >= ADVANCEMENT_FALLBACK_THRESHOLD && !territoryPoiMap.isEmpty())) {
-            return territoryPoiMap.values();
-        }
-        return allTerritoryPois;
+    public TerritoryInfo getAdvancementTerritoryInfo(String name) {
+        return advancementInfo.get(name);
+    }
+
+    public boolean useAdvancementTerritories(boolean hasAdvancementTerritories) {
+        return territorySource.get() == TerritorySource.ADVANCEMENT
+                || (consecutiveFailures >= ADVANCEMENT_FALLBACK_THRESHOLD && hasAdvancementTerritories);
     }
 
     public TerritoryInfo getTerritoryInfoForManagement(String name) {
         TerritoryInfo apiInfo = getApiTerritoryInfo(name);
-        if (apiInfo != null && apiInfo.hasDetails() && consecutiveFailures < ADVANCEMENT_FALLBACK_THRESHOLD) {
+        if (apiInfo == null || (apiInfo.hasDetails() && consecutiveFailures < ADVANCEMENT_FALLBACK_THRESHOLD)) {
             return apiInfo;
         }
 
-        TerritoryPoi advancementPoi = territoryPoiMap.get(name);
-        return advancementPoi == null ? apiInfo : advancementPoi.getTerritoryInfo();
+        return advancementInfo.getOrDefault(name, apiInfo);
     }
 
     public TerritoryInfo getApiTerritoryInfoForPosition(Position position) {
@@ -177,19 +190,7 @@ public final class TerritoryModel extends Model {
         }
 
         advancementInfo.putAll(tempMap);
-        rebuildAdvancementPois();
-    }
-
-    private void rebuildAdvancementPois() {
-        Map<String, TerritoryPoi> pois = new HashMap<>();
-        for (Map.Entry<String, TerritoryInfo> entry : advancementInfo.entrySet()) {
-            TerritoryInfo apiInfo = getApiTerritoryInfo(entry.getKey());
-            if (apiInfo == null) continue;
-
-            TerritoryInfo info = entry.getValue();
-            pois.put(entry.getKey(), new TerritoryPoi(apiInfo.getLocation(), info));
-        }
-        territoryPoiMap = Map.copyOf(pois);
+        WynntilsMod.postEvent(new TerritoriesUpdatedEvent.Advancements());
     }
 
     public Map<TerritoryItem, TerritoryConnectionType> getTerritoryConnections(List<TerritoryItem> territoryItems) {
@@ -237,12 +238,8 @@ public final class TerritoryModel extends Model {
         }
 
         return territoryItems.stream().collect(Collectors.toMap(item -> item, item -> {
-            if (item.isHeadquarters()) {
-                return TerritoryConnectionType.HEADQUARTERS;
-            }
-            if (hqConnectedTerritories.contains(item)) {
-                return TerritoryConnectionType.HEADQUARTERS_CONNECTION;
-            }
+            if (item.isHeadquarters()) return TerritoryConnectionType.HEADQUARTERS;
+            if (hqConnectedTerritories.contains(item)) return TerritoryConnectionType.HEADQUARTERS_CONNECTION;
 
             return connectedTerritories.contains(item)
                     ? TerritoryConnectionType.CONNECTED
@@ -292,14 +289,11 @@ public final class TerritoryModel extends Model {
                     }
 
                     territoryInfoMap = Map.copyOf(tempMap);
-                    if (!locationsOnly) {
-                        allTerritoryPois = tempMap.values().stream()
-                                .map(TerritoryPoi::new)
-                                .collect(Collectors.toUnmodifiableSet());
-                    }
-                    rebuildAdvancementPois();
+
                     lastGuildUpdate = System.currentTimeMillis();
                     consecutiveFailures = 0;
+
+                    WynntilsMod.postEventOnMainThread(new TerritoriesUpdatedEvent.Api());
                 },
                 onError -> {
                     WynntilsMod.warn("Failed to update territory data.");
