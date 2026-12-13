@@ -45,18 +45,18 @@ public class LocateCommand extends Command {
     public LiteralArgumentBuilder<CommandSourceStack> getCommandBuilder(
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("service")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .suggests(LocateCommand.SERVICE_SUGGESTION_PROVIDER)
                                 .executes(this::locateService)))
                 .then(Commands.literal("place")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .suggests(LocateCommand.PLACES_SUGGESTION_PROVIDER)
                                 .executes(this::locatePlace)))
                 .then(Commands.literal("npc")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .executes(this::notImplemented)))
                 .then(Commands.literal("other")
-                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                        .then(argument("name", StringArgumentType.greedyString())
                                 .executes(this::notImplemented)))
                 .executes(this::syntaxError);
     }

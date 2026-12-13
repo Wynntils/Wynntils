@@ -46,7 +46,7 @@ public class BombBellCommand extends Command {
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("list").executes(this::listBombs))
                 .then(Commands.literal("get")
-                        .then(Commands.argument("bombType", StringArgumentType.word())
+                        .then(argument("bombType", StringArgumentType.word())
                                 .suggests(BOMB_TYPE_SUGGESTION_PROVIDER)
                                 .executes(this::getBombTypeList)))
                 .executes(this::listBombs);

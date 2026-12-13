@@ -46,19 +46,19 @@ public class PlayerCommand extends Command {
     public LiteralArgumentBuilder<CommandSourceStack> getCommandBuilder(
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
         return base.then(Commands.literal("guild")
-                        .then(Commands.argument("username", StringArgumentType.word())
+                        .then(argument("username", StringArgumentType.word())
                                 .suggests(PLAYER_NAME_SUGGESTION_PROVIDER)
                                 .executes(this::lookupPlayerGuild)))
                 .then(Commands.literal("g")
-                        .then(Commands.argument("username", StringArgumentType.word())
+                        .then(argument("username", StringArgumentType.word())
                                 .suggests(PLAYER_NAME_SUGGESTION_PROVIDER)
                                 .executes(this::lookupPlayerGuild)))
                 .then(Commands.literal("lastseen")
-                        .then(Commands.argument("username", StringArgumentType.word())
+                        .then(argument("username", StringArgumentType.word())
                                 .suggests(PLAYER_NAME_SUGGESTION_PROVIDER)
                                 .executes(this::lookupPlayerLastSeen)))
                 .then(Commands.literal("ls")
-                        .then(Commands.argument("username", StringArgumentType.word())
+                        .then(argument("username", StringArgumentType.word())
                                 .suggests(PLAYER_NAME_SUGGESTION_PROVIDER)
                                 .executes(this::lookupPlayerLastSeen)))
                 .executes(this::syntaxError);

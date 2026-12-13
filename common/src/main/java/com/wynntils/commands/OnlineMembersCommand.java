@@ -22,7 +22,6 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -46,7 +45,7 @@ public class OnlineMembersCommand extends Command {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> getCommandBuilder(
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
-        return base.then(Commands.argument("guildName", StringArgumentType.greedyString())
+        return base.then(argument("guildName", StringArgumentType.greedyString())
                         .suggests(GUILD_SUGGESTION_PROVIDER)
                         .executes(ctx -> lookupGuild(ctx, ctx.getArgument("guildName", String.class))))
                 .executes(ctx -> lookupGuild(ctx, Models.Guild.getGuildName()));

@@ -42,12 +42,12 @@ public class StatisticsCommand extends Command {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> getCommandBuilder(
             LiteralArgumentBuilder<CommandSourceStack> base, CommandBuildContext context) {
-        RequiredArgumentBuilder<CommandSourceStack, String> characterStatisticsBuilder = Commands.argument(
+        RequiredArgumentBuilder<CommandSourceStack, String> characterStatisticsBuilder = argument(
                         "statistic", StringArgumentType.greedyString())
                 .suggests(STATISTIC_SUGGESTION_PROVIDER)
                 .executes(this::getStatistic);
 
-        RequiredArgumentBuilder<CommandSourceStack, String> overallStatisticsBuilder = Commands.argument(
+        RequiredArgumentBuilder<CommandSourceStack, String> overallStatisticsBuilder = argument(
                         "statistic", StringArgumentType.greedyString())
                 .suggests(STATISTIC_SUGGESTION_PROVIDER)
                 .executes(this::getStatisticOverall);
