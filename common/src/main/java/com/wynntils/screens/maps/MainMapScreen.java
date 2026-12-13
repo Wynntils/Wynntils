@@ -327,9 +327,6 @@ public final class MainMapScreen extends AbstractMapScreen {
 
         mapFeatures = mapFeatures.filter(feature -> !(feature instanceof SeaskipperDestinationArea));
 
-        // FIXME: Add back the pois that are still not converted to MapData
-        //        - Provided custom pois
-
         return mapFeatures;
     }
 
