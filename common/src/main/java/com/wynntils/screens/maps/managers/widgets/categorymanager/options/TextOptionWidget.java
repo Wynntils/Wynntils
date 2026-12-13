@@ -18,7 +18,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -49,7 +49,7 @@ public class TextOptionWidget extends AbstractOptionWidget<String> {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -65,7 +65,7 @@ public class TextOptionWidget extends AbstractOptionWidget<String> {
         valueTextBox.setY(getY());
         valueTextBox.setWidth(getTextboxWidth());
         valueTextBox.setHeight(this.height);
-        valueTextBox.render(guiGraphics, mouseX, mouseY, partialTick);
+        valueTextBox.extractWidgetRenderState(guiGraphics);
     }
 
     @Override

@@ -37,7 +37,7 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -58,7 +58,7 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
         RenderUtils.drawNineSliceScalingTexturedRect(
@@ -163,12 +163,11 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
 
         buildOption(builder, markerOptionsInherited, markerOptionsValue, MapAttributesBuilder::setMarkerOptions);
 
-        MapAttributesImpl attributes =
-                switch (parent.getSelectedOverrideType()) {
-                    case MAP_LOCATION_OVERRIDE -> builder.asLocationAttributes().build();
-                    case MAP_PATH_OVERRIDE -> builder.asPathAttributes().build();
-                    case MAP_AREA_OVERRIDE -> builder.asAreaAttributes().build();
-                };
+        MapAttributesImpl attributes = switch (parent.getSelectedOverrideType()) {
+            case MAP_LOCATION_OVERRIDE -> builder.asLocationAttributes().build();
+            case MAP_PATH_OVERRIDE -> builder.asPathAttributes().build();
+            case MAP_AREA_OVERRIDE -> builder.asAreaAttributes().build();
+        };
 
         Services.MapData.addOverrideProvider(new JsonOverrideProvider(
                 parent.getOverrideName(false), attributes, Set.of(), Set.of(parent.getSelectedCategory())));

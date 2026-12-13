@@ -19,7 +19,7 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -34,7 +34,7 @@ public class ToggleOptionWidget extends AbstractOptionWidget<Boolean> {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -46,7 +46,7 @@ public class ToggleOptionWidget extends AbstractOptionWidget<Boolean> {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        if (isMouseInsideButton(mouseX, mouseY)) {
+        if (isMouseInsideButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             handleCursor(guiGraphics);
         }
 

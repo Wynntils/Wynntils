@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -78,7 +78,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
             entry.setX(getX() + SCROLL_BAR_WIDTH_PADDING);
             entry.setY(y);
             entry.setWidth(getViewportWidth());
-            entry.visible = y + entry.getHeight() >= top && y <= bottom;
+            entry.setVisible(y + entry.getHeight() >= top && y <= bottom);
             y += entry.getHeight() + getWidgetHeightPadding();
         }
     }
@@ -89,11 +89,11 @@ public final class PathNoteListWidget extends ScrollBarWidget {
     }
 
     @Override
-    protected void renderWidgets(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
         if (entries.isEmpty()) {
             FontRenderer.getInstance()
                     .renderScrollingText(
-                            graphics,
+                            guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.map.paths.noteEditor.emptyList")),
                             getX() + 8,
@@ -106,7 +106,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
         }
 
         for (NoteEntryWidget entry : entries) {
-            entry.render(graphics, mouseX, mouseY, partialTick);
+            entry.extractRenderState(guiGraphics);
         }
     }
 
@@ -119,7 +119,9 @@ public final class PathNoteListWidget extends ScrollBarWidget {
         if (!isInsideViewport(event.x(), event.y())) return false;
 
         for (NoteEntryWidget entry : entries) {
-            if (entry.visible && entry.isMouseOver(event.x(), event.y()) && entry.mouseClicked(event, isDoubleClick)) {
+            if (entry.isVisible()
+                    && entry.isMouseOver(event.x(), event.y())
+                    && entry.mouseClicked(event, isDoubleClick)) {
                 return true;
             }
         }
@@ -154,9 +156,9 @@ public final class PathNoteListWidget extends ScrollBarWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.drawNineSliceScalingTexturedRect(
-                    graphics,
+                    guiGraphics,
                     selected == note ? Texture.MANAGER_WIDGET_BACKGROUND_GREEN : Texture.MANAGER_WIDGET_BACKGROUND,
                     getX(),
                     getY(),
@@ -164,7 +166,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
                     getHeight());
             FontRenderer.getInstance()
                     .renderScrollingText(
-                            graphics,
+                            guiGraphics,
                             StyledText.fromComponent(getMessage()),
                             getX() + 6,
                             getY() + 11,
@@ -175,7 +177,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
                             TextShadow.NORMAL);
             FontRenderer.getInstance()
                     .renderScrollingText(
-                            graphics,
+                            guiGraphics,
                             StyledText.fromString(String.format(
                                     Locale.ROOT,
                                     "%.1f, %.1f, %.1f",
@@ -193,7 +195,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
             removeButton.setX(getX() + getWidth() - 26);
             removeButton.setY(getY() + 8);
             removeButton.active = editable.getAsBoolean();
-            removeButton.render(graphics, mouseX, mouseY, partialTick);
+            removeButton.extractRenderState(guiGraphics);
         }
 
         @Override

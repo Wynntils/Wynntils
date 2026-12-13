@@ -23,7 +23,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -89,10 +89,10 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (draggingSlider) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_EW);
-        } else if (isMouseOverHead(mouseX, mouseY)) {
+        } else if (isMouseOverHead(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             handleCursor(guiGraphics);
         }
 
@@ -111,7 +111,7 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
         valueTextBox.setY(getY());
         valueTextBox.setWidth(TEXTBOX_WIDTH);
         valueTextBox.setHeight(this.height);
-        valueTextBox.render(guiGraphics, mouseX, mouseY, partialTick);
+        valueTextBox.extractWidgetRenderState(guiGraphics);
 
         int trackLeft = getTrackLeft();
         int trackRight = getTrackRight();

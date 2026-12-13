@@ -35,7 +35,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
 import com.wynntils.utils.render.Texture;
-import com.wynntils.utils.render.type.CircleMask;
+import com.wynntils.utils.render.state.MaskedGuiRenderState;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.PointerType;
 import com.wynntils.utils.render.type.TextShadow;
@@ -163,68 +163,54 @@ public class MinimapOverlay extends Overlay {
         if (hideWhenUnmapped.get() != UnmappedOption.NEITHER && maps.isEmpty()) return;
 
         // enable mask
-        // Round the scissor bounds outward (floor min, ceil max) so it never clips inside the true
-        // float bounds - the border is drawn afterwards using the exact floats, so any inward
-        // truncation here would cut the background/map content short of the border, leaving a gap.
-        int scissorX1 = (int) Math.floor(renderX);
-        int scissorY1 = (int) Math.floor(renderY);
-        int scissorX2 = (int) Math.ceil(renderX + width);
-        int scissorY2 = (int) Math.ceil(renderY + height);
-        RenderUtils.enableScissor(guiGraphics, scissorX1, scissorY1, scissorX2 - scissorX1, scissorY2 - scissorY1);
+        boolean circular = maskType.get() == MapMaskType.CIRCLE;
+        GuiGraphicsExtractor mapGraphics = guiGraphics;
+        if (circular) {
+            mapGraphics =
+                    MaskedGuiRenderState.createMask(guiGraphics, Texture.CIRCLE_MASK, renderX, renderY, width, height);
+        } else {
+            // Round the scissor bounds outward (floor min, ceil max) so it never clips inside the true
+            // float bounds - the border is drawn afterwards using the exact floats, so any inward
+            // truncation here would cut the background/map content short of the border, leaving a gap.
+            int scissorX1 = (int) Math.floor(renderX);
+            int scissorY1 = (int) Math.floor(renderY);
+            int scissorX2 = (int) Math.ceil(renderX + width);
+            int scissorY2 = (int) Math.ceil(renderY + height);
+            RenderUtils.enableScissor(guiGraphics, scissorX1, scissorY1, scissorX2 - scissorX1, scissorY2 - scissorY1);
+        }
 
         // Always draw a black background to cover transparent map areas
-        if (maskType.get() == MapMaskType.RECTANGULAR) {
-            RenderUtils.drawRect(
-                    guiGraphics, CommonColors.BLACK, (int) renderX, (int) renderY, (int) width, (int) height);
-        } else {
-            MapRenderer.renderCircularBackground(guiGraphics, CommonColors.BLACK, renderX, renderY, width, height);
-        }
+        RenderUtils.drawRect(mapGraphics, CommonColors.BLACK, renderX, renderY, width, height);
 
         // enable rotation if necessary
         if (followPlayerRotation.get()) {
-            guiGraphics.pose().pushMatrix();
+            mapGraphics.pose().pushMatrix();
             RenderUtils.rotatePose(
-                    guiGraphics.pose(),
+                    mapGraphics.pose(),
                     centerX,
                     centerZ,
                     180 - McUtils.mc().gameRenderer.mainCamera().yRot());
         }
 
         for (MapTexture map : maps) {
-            if (maskType.get() == MapMaskType.RECTANGULAR) {
-                MapRenderer.renderMapTile(
-                        guiGraphics,
-                        map,
-                        (float) playerX,
-                        (float) playerZ,
-                        centerX,
-                        centerZ,
-                        zoomRenderScale,
-                        visibleWorldBox);
-            } else {
-                MapRenderer.renderCircularMapTile(
-                        guiGraphics,
-                        map,
-                        (float) playerX,
-                        (float) playerZ,
-                        centerX,
-                        centerZ,
-                        zoomRenderScale,
-                        visibleWorldBox,
-                        renderX,
-                        renderY,
-                        width,
-                        height);
-            }
+            MapRenderer.renderMapTile(
+                    mapGraphics,
+                    map,
+                    (float) playerX,
+                    (float) playerZ,
+                    centerX,
+                    centerZ,
+                    zoomRenderScale,
+                    visibleWorldBox);
         }
 
         // disable rotation if necessary
         if (followPlayerRotation.get()) {
-            guiGraphics.pose().popMatrix();
+            mapGraphics.pose().popMatrix();
         }
 
         renderMapFeatures(
-                guiGraphics,
+                mapGraphics,
                 centerX,
                 centerZ,
                 width,
@@ -237,7 +223,7 @@ public class MinimapOverlay extends Overlay {
 
         // cursor
         MapRenderer.renderCursor(
-                guiGraphics,
+                mapGraphics,
                 centerX,
                 centerZ,
                 this.pointerScale.get(),
@@ -246,9 +232,10 @@ public class MinimapOverlay extends Overlay {
                 followPlayerRotation.get());
 
         // disable mask & render border
-        RenderUtils.disableScissor(guiGraphics);
+        if (!circular) {
+            RenderUtils.disableScissor(guiGraphics);
+        }
 
-        // render border
         renderMapBorder(guiGraphics, renderX, renderY, width, height);
 
         // render always shown players above the map border so they aren't cut off
@@ -297,11 +284,6 @@ public class MinimapOverlay extends Overlay {
         Vector2f screenCenter = new Vector2f(centerX, centerZ);
         Vector2f rotationVector = new Vector2f(cosRotationRadians, sinRotationRadians);
 
-        // Non-null only for the circular mask type - MapFeatureRenderer then clips each feature's
-        // icon to this mask per-pixel, so it fades out smoothly at the boundary
-        CircleMask circularMask =
-                maskType.get() == MapMaskType.CIRCLE ? new CircleMask(centerX, centerZ, width / 2f, height / 2f) : null;
-
         List<Pair<MapFeature, ResolvedMapAttributes>> renderedMapFeatures = mapFeatures.toList();
         for (Pair<MapFeature, ResolvedMapAttributes> featurePair : renderedMapFeatures) {
             MapFeature feature = featurePair.a();
@@ -320,8 +302,7 @@ public class MinimapOverlay extends Overlay {
                             ? remotePlayersHeadScale.get()
                             : mapFeatureScale.get(),
                     false,
-                    false,
-                    circularMask);
+                    false);
         }
 
         // Render all marked features (user waypoints/compass markers)

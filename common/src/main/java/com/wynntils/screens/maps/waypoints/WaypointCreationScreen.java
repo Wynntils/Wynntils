@@ -41,7 +41,7 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -240,7 +240,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
             }
         }
 
-        chooseIconButton = new Button.Builder(
+        chooseIconButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointCreation.chooseIcon"),
                         (button) -> McUtils.setScreen(IconSelectionScreen.create(
                                 this, icon -> setIconId(icon == null ? MapIcon.NO_ICON_ID : icon.getIconId()), iconId)))
@@ -361,7 +361,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
             }
         }
 
-        centerOnPlayerButton = new Button.Builder(Component.literal("🧍"), (button) -> {
+        centerOnPlayerButton = Button.builder(Component.literal("🧍"), (button) -> {
                     xInput.setTextBoxInput(String.valueOf(McUtils.player().getBlockX()));
                     yInput.setTextBoxInput(String.valueOf(McUtils.player().getBlockY()));
                     zInput.setTextBoxInput(String.valueOf(McUtils.player().getBlockZ()));
@@ -372,7 +372,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                 .build();
         this.addRenderableWidget(centerOnPlayerButton);
 
-        centerOnWorldButton = new Button.Builder(Component.literal("🌍"), (button) -> {
+        centerOnWorldButton = Button.builder(Component.literal("🌍"), (button) -> {
                     xInput.setTextBoxInput(String.valueOf(MAP_CENTER_X));
                     yInput.setTextBoxInput("0");
                     zInput.setTextBoxInput(String.valueOf(MAP_CENTER_Z));
@@ -385,7 +385,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Visibility
-        editLabelVisibilityButton = new Button.Builder(
+        editLabelVisibilityButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointCreation.editLabelVisibility"),
                         (button) -> McUtils.setScreen(WaypointVisibilityScreen.create(this, waypoint, true)))
                 .pos((int) (dividedWidth * 3), (int) (dividedHeight * 39))
@@ -393,7 +393,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                 .build();
         this.addRenderableWidget(editLabelVisibilityButton);
 
-        editIconVisibilityButton = new Button.Builder(
+        editIconVisibilityButton = Button.builder(
                         Component.translatable("screens.wynntils.waypointCreation.editIconVisibility"),
                         (button) -> McUtils.setScreen(WaypointVisibilityScreen.create(this, waypoint, false)))
                 .pos((int) (dividedWidth * 17), (int) (dividedHeight * 39))
@@ -419,7 +419,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Category
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.waypointCreation.changeCategory"),
                         (button) -> McUtils.setScreen(new FeatureCategoryScreen(
                                 this,
@@ -452,13 +452,13 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Screen Interactions
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.waypointCreation.cancel"), (button) -> this.onClose())
                 .pos((int) (dividedWidth * 4), (int) (dividedHeight * 56))
                 .size((int) (dividedWidth * 9), 20)
                 .build());
 
-        saveButton = new Button.Builder(Component.translatable("screens.wynntils.waypointCreation.save"), (button) -> {
+        saveButton = Button.builder(Component.translatable("screens.wynntils.waypointCreation.save"), (button) -> {
                     saveWaypoint();
                     this.onClose();
                 })
@@ -473,7 +473,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         renderMap(guiGraphics);
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -483,7 +483,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                 (int) mapHeight);
 
         if (waypoint != null) {
-            renderMapFeatures(guiGraphics, mouseX, mouseY);
+            renderMapFeatures(guiGraphics);
         }
 
         renderCursor(
@@ -499,7 +499,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         RenderUtils.disableScissor(guiGraphics);
 
         renderMapBorder(guiGraphics);
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+        super.doExtractRenderState(guiGraphics);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -553,7 +553,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
 
         // region Icon
         if (iconPreview != null) {
-            iconPreview.render(guiGraphics, mouseX, mouseY, partialTick);
+            iconPreview.extractRenderState(guiGraphics);
         } else {
             FontRenderer.getInstance()
                     .renderText(
@@ -678,7 +678,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
         }
 
-        renderTooltip(guiGraphics, mouseX, mouseY);
+        renderTooltip(guiGraphics);
     }
 
     @Override

@@ -15,7 +15,7 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
@@ -30,20 +30,20 @@ public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
-                graphics, Texture.MANAGER_WIDGET_BACKGROUND, getX(), getY() - 8, getWidth(), getHeight() + 8);
+                guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, getX(), getY() - 8, getWidth(), getHeight() + 8);
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(graphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractWidgetRenderState(guiGraphics);
         int x = getX() + 10;
         int y = getY() - 15;
-        RenderUtils.drawNineSliceScalingTexturedRect(graphics, Texture.MANAGER_SCROLL_BAR_HEADER, x, y, 150, 16);
+        RenderUtils.drawNineSliceScalingTexturedRect(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x, y, 150, 16);
         FontRenderer.getInstance()
                 .renderText(
-                        graphics,
+                        guiGraphics,
                         StyledText.fromComponent(getMessage()),
                         x + 20,
                         y + 8,
@@ -57,7 +57,7 @@ public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
         if (!isInsideViewport(mouseX, mouseY)) return List.of();
 
         return getWidgets().stream()
-                .filter(widget -> widget.visible && widget.isMouseOver(mouseX, mouseY))
+                .filter(widget -> widget.isVisible() && widget.isMouseOver(mouseX, mouseY))
                 .findFirst()
                 .map(widget -> widget.getTooltipLines(mouseX, mouseY))
                 .orElse(List.of());

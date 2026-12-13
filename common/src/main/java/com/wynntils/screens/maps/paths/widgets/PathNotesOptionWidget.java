@@ -17,7 +17,7 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -42,10 +42,10 @@ public final class PathNotesOptionWidget extends AbstractOptionWidget<Void> {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
-                        graphics,
+                        guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.map.paths.notesCount", noteCount.getAsInt())),
                         getX(),
@@ -57,7 +57,7 @@ public final class PathNotesOptionWidget extends AbstractOptionWidget<Void> {
         addButton.setX(getX() + getWidth() - addButton.getWidth());
         addButton.setY(getY());
         addButton.active = editable.getAsBoolean();
-        addButton.render(graphics, mouseX, mouseY, partialTick);
+        addButton.extractRenderState(guiGraphics);
     }
 
     @Override

@@ -23,7 +23,8 @@ public record PathNoteStyle(
         boolean strikethrough) {
     public static PathNoteStyle from(Component component) {
         Style style = component
-                .visit((partStyle, text) -> text.isEmpty() ? Optional.empty() : Optional.of(partStyle), Style.EMPTY)
+                .visitUnbounded(
+                        (partStyle, text) -> text.isEmpty() ? Optional.empty() : Optional.of(partStyle), Style.EMPTY)
                 .orElse(component.getStyle());
         Identifier font = style.getFont() instanceof FontDescription.Resource(Identifier id)
                 ? id

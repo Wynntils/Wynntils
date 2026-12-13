@@ -39,7 +39,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -173,20 +173,20 @@ public final class ProviderManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         renderBackgroundTexture(guiGraphics);
 
-        renderNewProviderMenu(guiGraphics, mouseX, mouseY, partialTick);
+        renderNewProviderMenu(guiGraphics);
 
-        renderables.forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
-        renderTooltips(guiGraphics, mouseX, mouseY);
+        renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
+        renderTooltips(guiGraphics);
     }
 
-    private void renderBackgroundTexture(GuiGraphics guiGraphics) {
+    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderNewProviderMenu(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void renderNewProviderMenu(GuiGraphicsExtractor guiGraphics) {
         if (providerManagerMode == ProviderManagerMode.NEW_PROVIDER) {
             // Local provider
             RenderUtils.drawNineSliceScalingTexturedRect(
@@ -266,21 +266,20 @@ public final class ProviderManagementScreen extends WynntilsScreen {
 
             lines.add(Component.literal("- ").withStyle(ChatFormatting.GOLD).append(typeLabel));
 
-            Component typeDescription =
-                    switch (type) {
-                        case BUILT_IN ->
-                            Component.translatable(
-                                    "screens.wynntils.map.managers.providerManager.infoWidget.types.builtIn.description");
-                        case JSON_BUNDLED ->
-                            Component.translatable(
-                                    "screens.wynntils.map.managers.providerManager.infoWidget.types.jsonBundled.description");
-                        case JSON_LOCAL ->
-                            Component.translatable(
-                                    "screens.wynntils.map.managers.providerManager.infoWidget.types.jsonLocal.description");
-                        case JSON_REMOTE ->
-                            Component.translatable(
-                                    "screens.wynntils.map.managers.providerManager.infoWidget.types.jsonRemote.description");
-                    };
+            Component typeDescription = switch (type) {
+                case BUILT_IN ->
+                    Component.translatable(
+                            "screens.wynntils.map.managers.providerManager.infoWidget.types.builtIn.description");
+                case JSON_BUNDLED ->
+                    Component.translatable(
+                            "screens.wynntils.map.managers.providerManager.infoWidget.types.jsonBundled.description");
+                case JSON_LOCAL ->
+                    Component.translatable(
+                            "screens.wynntils.map.managers.providerManager.infoWidget.types.jsonLocal.description");
+                case JSON_REMOTE ->
+                    Component.translatable(
+                            "screens.wynntils.map.managers.providerManager.infoWidget.types.jsonRemote.description");
+            };
 
             lines.add(typeDescription.copy().withStyle(ChatFormatting.GRAY));
         }
@@ -288,9 +287,9 @@ public final class ProviderManagementScreen extends WynntilsScreen {
         return lines;
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : children()) {
-            if (!child.isMouseOver(mouseX, mouseY)) continue;
+            if (!child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) continue;
 
             TooltipProvider tooltipProvider = null;
 
@@ -300,7 +299,7 @@ public final class ProviderManagementScreen extends WynntilsScreen {
             } else if (child == remoteProviderCreationWidget) {
                 SaveRemoteProviderButton saveButton = remoteProviderCreationWidget.getSaveButton();
 
-                if (saveButton.isMouseOver(mouseX, mouseY)) {
+                if (saveButton.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                     tooltipProvider = saveButton;
                 }
             }
@@ -310,7 +309,8 @@ public final class ProviderManagementScreen extends WynntilsScreen {
             List<Component> lines = tooltipProvider.getTooltipLines();
             if (lines.isEmpty()) continue;
 
-            guiGraphics.setTooltipForNextFrame(Lists.transform(lines, Component::getVisualOrderText), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(
+                    Lists.transform(lines, Component::getVisualOrderText), guiGraphics.mouseX(), guiGraphics.mouseY());
             break;
         }
     }
@@ -334,15 +334,15 @@ public final class ProviderManagementScreen extends WynntilsScreen {
     }
 
     private void updateMenu() {
-        providerInfoScrollBarWidget.visible = false;
-        descriptionScrollBarWidget.visible = false;
-        openLocalProviderFolderButton.visible = false;
-        removeProviderButton.visible = false;
+        providerInfoScrollBarWidget.setVisible(false);
+        descriptionScrollBarWidget.setVisible(false);
+        openLocalProviderFolderButton.setVisible(false);
+        removeProviderButton.setVisible(false);
         remoteProviderCreationWidget.setVisible(providerManagerMode == ProviderManagerMode.NEW_PROVIDER);
 
         if (providerManagerMode == ProviderManagerMode.DEFAULT) {
-            providerInfoScrollBarWidget.visible = true;
-            descriptionScrollBarWidget.visible = true;
+            providerInfoScrollBarWidget.setVisible(true);
+            descriptionScrollBarWidget.setVisible(true);
             descriptionScrollBarWidget.updateContentHeight();
 
             String providerUrl = getSelectedJsonProviderInfo()
@@ -350,15 +350,15 @@ public final class ProviderManagementScreen extends WynntilsScreen {
                     .orElse(null);
 
             if (providerUrl != null) {
-                removeProviderButton.visible = true;
+                removeProviderButton.setVisible(true);
                 descriptionScrollBarWidget.setHeight(79);
             } else {
-                removeProviderButton.visible = false;
+                removeProviderButton.setVisible(false);
                 descriptionScrollBarWidget.setHeight(79 + 25);
             }
 
         } else if (providerManagerMode == ProviderManagerMode.NEW_PROVIDER) {
-            openLocalProviderFolderButton.visible = true;
+            openLocalProviderFolderButton.setVisible(true);
         }
     }
 

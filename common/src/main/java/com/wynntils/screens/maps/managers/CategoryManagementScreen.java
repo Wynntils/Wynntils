@@ -41,7 +41,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -505,14 +505,14 @@ public final class CategoryManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         renderBackgroundTexture(guiGraphics);
 
-        renderables.forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
-        renderTooltips(guiGraphics, mouseX, mouseY);
+        renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
+        renderTooltips(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
-    private void renderBackgroundTexture(GuiGraphics guiGraphics) {
+    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
     }
 
@@ -609,18 +609,17 @@ public final class CategoryManagementScreen extends WynntilsScreen {
 
             lines.add(Component.literal("- ").withStyle(ChatFormatting.GOLD).append(typeLabel));
 
-            Component typeDescription =
-                    switch (type) {
-                        case MAP_LOCATION_OVERRIDE ->
-                            Component.translatable(
-                                    "screens.wynntils.map.managers.categoryManager.infoWidget.override.mapLocationOverride.description");
-                        case MAP_PATH_OVERRIDE ->
-                            Component.translatable(
-                                    "screens.wynntils.map.managers.categoryManager.infoWidget.override.mapPathOverride.description");
-                        case MAP_AREA_OVERRIDE ->
-                            Component.translatable(
-                                    "screens.wynntils.map.managers.categoryManager.infoWidget.override.mapAreaOverride.description");
-                    };
+            Component typeDescription = switch (type) {
+                case MAP_LOCATION_OVERRIDE ->
+                    Component.translatable(
+                            "screens.wynntils.map.managers.categoryManager.infoWidget.override.mapLocationOverride.description");
+                case MAP_PATH_OVERRIDE ->
+                    Component.translatable(
+                            "screens.wynntils.map.managers.categoryManager.infoWidget.override.mapPathOverride.description");
+                case MAP_AREA_OVERRIDE ->
+                    Component.translatable(
+                            "screens.wynntils.map.managers.categoryManager.infoWidget.override.mapAreaOverride.description");
+            };
 
             lines.add(typeDescription.copy().withStyle(ChatFormatting.GRAY));
         }
@@ -628,7 +627,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
         return lines;
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         for (GuiEventListener child : children()) {
             if (child instanceof TooltipProvider tooltipProvider && child.isMouseOver(mouseX, mouseY)) {
                 guiGraphics.setTooltipForNextFrame(
@@ -642,7 +641,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
         for (AbstractOptionWidget<?> widget : optionsScrollBar.getWidgets()) {
             if (!overrideSelectionWidget.isMouseOver(mouseX, mouseY)
                     && widget.isMouseOver(mouseX, mouseY)
-                    && optionsScrollBar.visible
+                    && optionsScrollBar.isVisible()
                     && optionsScrollBar.isInsideViewport(mouseX, mouseY)) {
                 guiGraphics.setTooltipForNextFrame(
                         Lists.transform(widget.getTooltipLines(mouseX, mouseY), Component::getVisualOrderText),
@@ -658,20 +657,20 @@ public final class CategoryManagementScreen extends WynntilsScreen {
     }
 
     private void updateMenu() {
-        overrideSelectionWidget.visible = false;
-        infoWidget.visible = false;
-        saveButtonWidget.visible = false;
-        resetButtonWidget.visible = false;
-        deleteButtonWidget.visible = false;
-        optionsScrollBar.visible = false;
+        overrideSelectionWidget.setVisible(false);
+        infoWidget.setVisible(false);
+        saveButtonWidget.setVisible(false);
+        resetButtonWidget.setVisible(false);
+        deleteButtonWidget.setVisible(false);
+        optionsScrollBar.setVisible(false);
 
         if (this.selectedCategory != null) {
-            overrideSelectionWidget.visible = true;
-            infoWidget.visible = true;
-            saveButtonWidget.visible = true;
-            resetButtonWidget.visible = true;
-            deleteButtonWidget.visible = true;
-            optionsScrollBar.visible = true;
+            overrideSelectionWidget.setVisible(true);
+            infoWidget.setVisible(true);
+            saveButtonWidget.setVisible(true);
+            resetButtonWidget.setVisible(true);
+            deleteButtonWidget.setVisible(true);
+            optionsScrollBar.setVisible(true);
         }
     }
 

@@ -9,7 +9,7 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -102,7 +102,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
 
@@ -113,7 +113,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 getViewportWidth(),
                 getViewportHeight());
 
-        renderCategoryTree(guiGraphics, mouseX, mouseY, partialTick);
+        renderCategoryTree(guiGraphics);
 
         RenderUtils.disableScissor(guiGraphics);
 
@@ -124,20 +124,20 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (draggingScrollX) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_EW);
-        } else if (isOntopOfVerticalScrollDragButton(mouseX, mouseY)
-                || isOntopOfHorizontalScrollDragButton(mouseX, mouseY)) {
+        } else if (isOntopOfVerticalScrollDragButton(guiGraphics.mouseX(), guiGraphics.mouseY())
+                || isOntopOfHorizontalScrollDragButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
-        } else if (isOntopOfVerticalUpButton(mouseX, mouseY)
-                || isOntopOfVerticalDownButton(mouseX, mouseY)
-                || isOntopOfHorizontalLeftButton(mouseX, mouseY)
-                || isOntopOfHorizontalRightButton(mouseX, mouseY)) {
+        } else if (isOntopOfVerticalUpButton(guiGraphics.mouseX(), guiGraphics.mouseY())
+                || isOntopOfVerticalDownButton(guiGraphics.mouseX(), guiGraphics.mouseY())
+                || isOntopOfHorizontalLeftButton(guiGraphics.mouseX(), guiGraphics.mouseY())
+                || isOntopOfHorizontalRightButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 
-    protected abstract void renderCategoryTree(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick);
+    protected abstract void renderCategoryTree(GuiGraphicsExtractor guiGraphics);
 
-    private void renderVerticalScroll(GuiGraphics guiGraphics) {
+    private void renderVerticalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isVerticalScrollNeeded()) {
             verticalButtonLength = 0;
             scrollBarY = this.y;
@@ -175,7 +175,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 verticalButtonLength);
     }
 
-    private void renderHorizontalScroll(GuiGraphics guiGraphics) {
+    private void renderHorizontalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isHorizontalScrollNeeded()) {
             horizontalButtonLength = 0;
             scrollBarX = this.x;

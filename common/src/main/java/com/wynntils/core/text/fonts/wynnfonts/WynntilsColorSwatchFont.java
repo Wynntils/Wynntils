@@ -12,14 +12,15 @@ import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class WynntilsColorSwatchFont extends RegisteredFont {
     public WynntilsColorSwatchFont() {
         super("wynntils_color_swatch");
     }
 
-    public static void render(GuiGraphics graphics, float x, float y, float width, float height, CustomColor color) {
+    public static void render(
+            GuiGraphicsExtractor graphics, float x, float y, float width, float height, CustomColor color) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(width / 12f, height / 12f);

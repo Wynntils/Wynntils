@@ -10,7 +10,7 @@ import com.wynntils.services.mapdata.type.MapIcon;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 
 public class IconGridScrollBarWidget extends ScrollBarWidget {
@@ -65,8 +65,8 @@ public class IconGridScrollBarWidget extends ScrollBarWidget {
     }
 
     @Override
-    protected void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        getWidgets().forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+        getWidgets().forEach(widget -> widget.extractWidgetRenderState(guiGraphics));
     }
 
     @Override
@@ -77,7 +77,7 @@ public class IconGridScrollBarWidget extends ScrollBarWidget {
 
         if (isInsideViewport(event.x(), event.y())) {
             for (IconGridRowWidget row : getWidgets()) {
-                if (!row.visible || !row.isMouseOver(event.x(), event.y())) continue;
+                if (!row.isVisible() || !row.isMouseOver(event.x(), event.y())) continue;
 
                 if (row.mouseClicked(event, isDoubleClick)) {
                     return true;
@@ -103,12 +103,12 @@ public class IconGridScrollBarWidget extends ScrollBarWidget {
             int rowHeight = row.getHeight();
 
             if (currentY + rowHeight >= viewportTop && currentY <= viewportBottom) {
-                row.visible = true;
+                row.setVisible(true);
                 row.setX(viewportLeft);
                 row.setY(currentY);
                 row.setWidth(getViewportWidth());
             } else {
-                row.visible = false;
+                row.setVisible(false);
             }
 
             currentY += rowHeight;

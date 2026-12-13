@@ -39,10 +39,9 @@ import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RenderElementType;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.Camera;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Position;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -101,7 +100,7 @@ public class WorldMarkersFeature extends Feature {
     // Rendered map location calculation happens on the RenderLevelEvent which has projectionMatrix + Camera
     @SubscribeEvent
     public void onRenderLevel(RenderLevelEvent.Post event) {
-        updateRenderedMapLocations(event.getProjectionMatrix(), event.getCamera());
+        updateRenderedMapLocations(event.getProjectionMatrix(), event.getCameraRenderState());
     }
 
     // Beacon beam rendering happens here (world-space rendering)
@@ -172,7 +171,7 @@ public class WorldMarkersFeature extends Feature {
         }
     }
 
-    private void updateRenderedMapLocations(Matrix4f projectionMatrix, Camera camera) {
+    private void updateRenderedMapLocations(Matrix4f projectionMatrix, CameraRenderState cameraRenderState) {
         this.renderedMapLocations.clear();
 
         List<Pair<Double, MapLocation>> mapLocations = Services.MapData.getFeatures()
@@ -205,10 +204,10 @@ public class WorldMarkersFeature extends Feature {
             Location location = mapLocation.getLocation();
 
             Matrix4f projection = new Matrix4f(projectionMatrix);
-            Position cameraPos = camera.position();
+            Position cameraPos = cameraRenderState.pos;
 
             // apply camera rotation
-            Quaternionf cameraRotation = camera.rotation();
+            Quaternionf cameraRotation = cameraRenderState.orientation;
             Quaternionf invertedRotation = new Quaternionf(cameraRotation).conjugate();
             projection.mul(new Matrix4f().rotation(invertedRotation));
 
@@ -244,7 +243,7 @@ public class WorldMarkersFeature extends Feature {
         if (Models.Cutscene.isCutsceneActive()) return;
         if (event.getType() != RenderElementType.HOTBAR) return;
 
-        GuiGraphics guiGraphics = event.getGuiGraphics();
+        GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
 
         for (RenderedMapLocation renderedMapLocation : renderedMapLocations) {
             if (maxMarkerDistance.get() != 0 && maxMarkerDistance.get() < renderedMapLocation.distance) {
@@ -406,7 +405,7 @@ public class WorldMarkersFeature extends Feature {
         return new Vec3(
                 (float) ((ndc.x + 1.0f) / 2.0f) * window.getGuiScaledWidth(),
                 (float) ((1.0f - ndc.y) / 2.0f) * window.getGuiScaledHeight(),
-                (float) ndc.z);
+                clipCoords.w());
     }
 
     // draw a line from screen center to the target's screenspace coordinate
@@ -428,7 +427,7 @@ public class WorldMarkersFeature extends Feature {
         Vec3 centerRelativePosition = position.subtract(centerPoint);
 
         // invert xy axis if target is behind camera
-        if (centerRelativePosition.z > 1) {
+        if (centerRelativePosition.z < 0) {
             centerRelativePosition = centerRelativePosition.multiply(-1, -1, 1);
         }
 
@@ -466,7 +465,7 @@ public class WorldMarkersFeature extends Feature {
                 && position.x() < window.getGuiScaledWidth()
                 && position.y() > 0
                 && position.y() < window.getGuiScaledHeight()
-                && position.z() < 1;
+                && position.z() > 0;
     }
 
     // limit the bounding distance to prevent divided by zero in getBoundingIntersectPoint

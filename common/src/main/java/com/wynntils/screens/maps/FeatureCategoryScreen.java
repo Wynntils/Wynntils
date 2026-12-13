@@ -32,7 +32,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -191,13 +191,13 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
 
         renderInfoPanel(guiGraphics);
 
-        renderables.forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
-        renderTooltips(guiGraphics, mouseX, mouseY);
+        renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
+        renderTooltips(guiGraphics);
     }
 
     @Override
@@ -213,7 +213,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
         return handled;
     }
 
-    private void renderInfoPanel(GuiGraphics guiGraphics) {
+    private void renderInfoPanel(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
@@ -316,14 +316,16 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : children()) {
-            if (!(child instanceof TooltipProvider tooltipProvider) || !child.isMouseOver(mouseX, mouseY)) continue;
+            if (!(child instanceof TooltipProvider tooltipProvider)
+                    || !child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) continue;
 
             List<Component> lines = tooltipProvider.getTooltipLines();
             if (lines.isEmpty()) continue;
 
-            guiGraphics.setTooltipForNextFrame(Lists.transform(lines, Component::getVisualOrderText), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(
+                    Lists.transform(lines, Component::getVisualOrderText), guiGraphics.mouseX(), guiGraphics.mouseY());
             break;
         }
     }

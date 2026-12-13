@@ -34,7 +34,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -267,17 +267,17 @@ public class IconSelectionScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (mode == Mode.CREATE) {
             renderCreateForm(guiGraphics);
         } else {
             RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
         }
 
-        renderables.forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
+        renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
     }
 
-    private void renderCreateForm(GuiGraphics guiGraphics) {
+    private void renderCreateForm(GuiGraphicsExtractor guiGraphics) {
         FontRenderer fontRenderer = FontRenderer.getInstance();
 
         int cardX = offsetX + WIDTH_OFFSET + 93;
@@ -426,7 +426,7 @@ public class IconSelectionScreen extends WynntilsScreen {
         if (event.key() == InputConstants.KEY_TAB) {
             List<TextInputBoxWidget> inputs = new ArrayList<>();
             for (GuiEventListener child : children()) {
-                if (child instanceof TextInputBoxWidget input && input.visible) {
+                if (child instanceof TextInputBoxWidget input && input.isVisible()) {
                     inputs.add(input);
                 }
             }
@@ -581,25 +581,25 @@ public class IconSelectionScreen extends WynntilsScreen {
     private void updateModeVisibility() {
         boolean browse = mode == Mode.BROWSE;
 
-        providerSearchWidget.visible = browse;
-        providerListScrollWidget.visible = browse;
-        newIconButton.visible = browse;
+        providerSearchWidget.setVisible(browse);
+        providerListScrollWidget.setVisible(browse);
+        newIconButton.setVisible(browse);
 
-        iconGridScrollWidget.visible = browse;
-        cancelButton.visible = browse;
-        selectButton.visible = browse;
-        deleteButton.visible = browse && isSelectedIconCustom();
+        iconGridScrollWidget.setVisible(browse);
+        cancelButton.setVisible(browse);
+        selectButton.setVisible(browse);
+        deleteButton.setVisible(browse && isSelectedIconCustom());
 
-        iconNameInput.visible = !browse;
-        iconBase64Input.visible = !browse;
-        createCancelButton.visible = !browse;
-        createSaveButton.visible = !browse;
+        iconNameInput.setVisible(!browse);
+        iconBase64Input.setVisible(!browse);
+        createCancelButton.setVisible(!browse);
+        createSaveButton.setVisible(!browse);
     }
 
     private void updateBrowseButtons() {
         if (deleteButton == null) return;
 
-        deleteButton.visible = mode == Mode.BROWSE && isSelectedIconCustom();
+        deleteButton.setVisible(mode == Mode.BROWSE && isSelectedIconCustom());
         selectButton.active = selectedIconId != null && !selectedIconId.isEmpty();
     }
 

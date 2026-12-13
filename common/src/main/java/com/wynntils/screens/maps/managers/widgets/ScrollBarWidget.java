@@ -10,7 +10,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -87,14 +87,14 @@ public abstract class ScrollBarWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int oldOffset = scrollOffsetY;
         scrollOffsetY = Math.max(0, Math.min(scrollOffsetY, getMaxScrollOffsetY()));
         if (oldOffset != scrollOffsetY) {
             onScrollOffsetChanged();
         }
 
-        renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        renderBackground(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -103,7 +103,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
                 getViewportWidth(),
                 getViewportHeight());
 
-        renderWidgets(guiGraphics, mouseX, mouseY, partialTick);
+        renderWidgets(guiGraphics);
 
         RenderUtils.disableScissor(guiGraphics);
 
@@ -111,21 +111,22 @@ public abstract class ScrollBarWidget extends AbstractWidget {
 
         if (draggingScrollY) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
-        } else if (isOntopOfVerticalScrollDragButton(mouseX, mouseY)) {
+        } else if (isOntopOfVerticalScrollDragButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
-        } else if (isOntopOfVerticalUpButton(mouseX, mouseY) || isOntopOfVerticalDownButton(mouseX, mouseY)) {
+        } else if (isOntopOfVerticalUpButton(guiGraphics.mouseX(), guiGraphics.mouseY())
+                || isOntopOfVerticalDownButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 
-    protected void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
     }
 
-    protected abstract void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick);
+    protected abstract void renderWidgets(GuiGraphicsExtractor guiGraphics);
 
-    private void renderVerticalScroll(GuiGraphics guiGraphics) {
+    private void renderVerticalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isVerticalScrollNeeded()) {
             verticalButtonLength = 0;
             scrollBarY = this.y;

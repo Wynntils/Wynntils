@@ -21,8 +21,8 @@ import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.PathStrokeGeometry;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.pipelines.CustomGuiPipelines;
 import com.wynntils.utils.render.state.ColoredTriangleBatchRenderState;
-import com.wynntils.utils.render.type.CircleMask;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -44,10 +44,6 @@ public final class MapFeatureRenderer {
     // Generally <0.1f -> 0f, >0.9f -> 1f
     private static final float MINIMUM_RENDER_ALPHA = 0.1f;
 
-    // circularMask, when non-null, clips MapLocation icons to that mask (in absolute screen space)
-    // per-pixel instead of drawing them normally - used for the round minimap, where a feature near
-    // the mask boundary should clip smoothly against it instead of rendering past it. Null on
-    // rectangular map screens (main map, guild map), where features are never masked.
     public static void renderMapFeature(
             GuiGraphicsExtractor guiGraphics,
             MapFeature feature,
@@ -59,8 +55,7 @@ public final class MapFeatureRenderer {
             float zoomRenderScale,
             float featureRenderScale,
             boolean hovered,
-            boolean fullscreenMap,
-            CircleMask circularMask) {
+            boolean fullscreenMap) {
         if (feature instanceof MapLocation location) {
             renderMapLocation(
                     guiGraphics,
@@ -73,8 +68,7 @@ public final class MapFeatureRenderer {
                     zoomRenderScale,
                     featureRenderScale,
                     hovered,
-                    fullscreenMap,
-                    circularMask);
+                    fullscreenMap);
         } else if (feature instanceof MapArea area) {
             renderMapArea(
                     guiGraphics,
@@ -87,8 +81,7 @@ public final class MapFeatureRenderer {
                     zoomRenderScale,
                     featureRenderScale,
                     hovered,
-                    fullscreenMap,
-                    circularMask);
+                    fullscreenMap);
         } else if (feature instanceof MapPath path) {
             renderMapPath(
                     guiGraphics,
@@ -101,8 +94,7 @@ public final class MapFeatureRenderer {
                     zoomRenderScale,
                     featureRenderScale,
                     hovered,
-                    fullscreenMap,
-                    circularMask);
+                    fullscreenMap);
         } else {
             WynntilsMod.warn(
                     "Could not render feature of type " + feature.getClass().getSimpleName() + " with ID "
@@ -121,8 +113,7 @@ public final class MapFeatureRenderer {
             float zoomRenderScale,
             float featureRenderScale,
             boolean hovered,
-            boolean fullscreenMap,
-            CircleMask circularMask) {
+            boolean fullscreenMap) {
         float renderScale = hovered ? featureRenderScale * 1.05f : featureRenderScale;
         int labelHeight = (int) (FontRenderer.getInstance().getFont().lineHeight * renderScale * TEXT_SCALE);
 
@@ -155,30 +146,16 @@ public final class MapFeatureRenderer {
                 iconAlpha = 1f;
             }
 
-            if (circularMask != null) {
-                // Clip the icon to the mask per-pixel instead of drawing it in full, so an icon
-                // near the mask boundary fades out smoothly
-                RenderUtils.drawCircularMaskedTexturedRect(
-                        guiGraphics,
-                        icon.get().getIdentifier(),
-                        attributes.iconColor().withAlpha(iconAlpha),
-                        0 - iconWidth / 2f,
-                        yOffset - iconHeight / 2f,
-                        iconWidth,
-                        iconHeight,
-                        circularMask);
-            } else {
-                RenderUtils.drawScalingTexturedRect(
-                        guiGraphics,
-                        icon.get().getIdentifier(),
-                        attributes.iconColor().withAlpha(iconAlpha),
-                        0 - iconWidth / 2f,
-                        yOffset - iconHeight / 2f,
-                        iconWidth,
-                        iconHeight,
-                        iconWidth,
-                        iconHeight);
-            }
+            RenderUtils.drawScalingTexturedRect(
+                    guiGraphics,
+                    icon.get().getIdentifier(),
+                    attributes.iconColor().withAlpha(iconAlpha),
+                    0 - iconWidth / 2f,
+                    yOffset - iconHeight / 2f,
+                    iconWidth,
+                    iconHeight,
+                    iconWidth,
+                    iconHeight);
             yOffset += (iconHeight + labelHeight) / 2 + SPACING;
         }
 
@@ -246,8 +223,7 @@ public final class MapFeatureRenderer {
             float zoomRenderScale,
             float featureRenderScale,
             boolean hovered,
-            boolean fullscreenMap,
-            CircleMask circularMask) {
+            boolean fullscreenMap) {
         List<Vector2f> worldVertices = area.getBoundingPolygon().vertices();
 
         // Transform area vertices to screen coordinates
@@ -260,8 +236,7 @@ public final class MapFeatureRenderer {
                 attributes.fillColor(),
                 attributes.borderColor(),
                 attributes.borderWidth() + (hovered ? 1 : 0),
-                screenVertices,
-                circularMask);
+                screenVertices);
 
         BoundingPolygon boundingPolygon = BoundingPolygon.fromVertices(screenVertices);
         Vector2f centroid = boundingPolygon.centroid();
@@ -271,19 +246,6 @@ public final class MapFeatureRenderer {
         float maxLabelWidth = area.getBoundingPolygon().maxWidth() * zoomRenderScale * featureRenderScale;
         float labelScaleModifier = Math.max(1f, labelWidth / maxLabelWidth);
         float textScale = TEXT_SCALE * featureRenderScale / labelScaleModifier;
-
-        if (circularMask != null) {
-            float halfWidth = labelWidth / labelScaleModifier / 2f + textScale * 2f;
-            float halfHeight = FontRenderer.getInstance().getFont().lineHeight * textScale / 2f + textScale * 2f;
-
-            for (float x : new float[] {centroid.x() - halfWidth, centroid.x() + halfWidth}) {
-                for (float y : new float[] {centroid.y() - halfHeight, centroid.y() + halfHeight}) {
-                    Vector2f absolute = guiGraphics.pose().transformPosition(new Vector2f(x, y));
-
-                    if (!circularMask.contains(absolute.x(), absolute.y())) return;
-                }
-            }
-        }
 
         FontRenderer.getInstance()
                 .renderText(
@@ -327,8 +289,7 @@ public final class MapFeatureRenderer {
             float zoomRenderScale,
             float featureRenderScale,
             boolean hovered,
-            boolean fullscreenMap,
-            CircleMask circularMask) {
+            boolean fullscreenMap) {
         List<Vector2f> vertices = getPathScreenVertices(path, mapCenter, screenCenter, rotationVector, zoomRenderScale);
         if (vertices.size() < 2) return;
 
@@ -340,15 +301,10 @@ public final class MapFeatureRenderer {
                 attributes.pathBorderWidth() * featureRenderScale);
         if (!triangles.isEmpty()) {
             guiGraphics.guiRenderState.addGuiElement(new ColoredTriangleBatchRenderState(
-                    // FIXME: Port pipelines to CustomGuiPipelines
-                    //                    circularMask != null
-                    //                            ? CustomRenderPipelines.CIRCLE_MASK_PIPELINE
-                    //                            : CustomRenderPipelines.POSITION_COLOR_QUAD_PIPELINE,
-                    null,
+                    CustomGuiPipelines.POSITION_COLOR_QUAD_PIPELINE,
                     TextureSetup.noTexture(),
                     new Matrix3x2f(guiGraphics.pose()),
                     triangles,
-                    circularMask,
                     guiGraphics.scissorStack.peek()));
         }
 

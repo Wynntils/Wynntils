@@ -88,6 +88,8 @@ public final class McUtils {
     }
 
     public static Screen screen() {
+        if (mc().gui == null) return null;
+
         return mc().gui.screen();
     }
 

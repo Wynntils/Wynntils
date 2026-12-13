@@ -24,13 +24,12 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 public class WaypointVisibilityScreen extends AbstractMapScreen {
     // Constants
@@ -149,7 +148,7 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
         updateSliders(min, max, fade);
 
         // region presets
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.waypointVisibility.always"), (button) -> {
                             float alwaysMin = editinglabel
                                     ? DefaultMapAttributes.LABEL_ALWAYS.getMin().get()
@@ -169,7 +168,7 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
                 .size((int) (dividedWidth * 9), 20)
                 .build());
 
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.waypointVisibility.never"), (button) -> {
                             float neverMin = editinglabel
                                     ? DefaultMapAttributes.LABEL_NEVER.getMin().get()
@@ -189,7 +188,7 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
         // endregion
 
         this.addRenderableWidget(
-                new Button.Builder(Component.translatable("screens.wynntils.waypointVisibility.close"), (button) -> {
+                Button.builder(Component.translatable("screens.wynntils.waypointVisibility.close"), (button) -> {
                             this.onClose();
                         })
                         .pos((int) (dividedWidth * 11), (int) (dividedHeight * 48))
@@ -200,7 +199,7 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         renderMap(guiGraphics);
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -209,12 +208,12 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderMapFeatures(guiGraphics, mouseX, mouseY);
+        renderMapFeatures(guiGraphics);
 
         RenderUtils.disableScissor(guiGraphics);
 
         renderMapBorder(guiGraphics);
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+        super.doExtractRenderState(guiGraphics);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -358,7 +357,7 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
 
         @Override
         protected void applyValue() {
-            this.value = Mth.clamp((double) getVisibility() / 100, min, 1.0);
+            this.value = Math.clamp((double) getVisibility() / 100, min, 1.0);
             updateVisibility();
         }
 
@@ -367,7 +366,7 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
         }
 
         public void setVisibility(Float visibility) {
-            this.value = Mth.clamp((double) visibility / 100, min, 1.0);
+            this.value = Math.clamp((double) visibility / 100, min, 1.0);
 
             updateMessage();
             updateVisibility();

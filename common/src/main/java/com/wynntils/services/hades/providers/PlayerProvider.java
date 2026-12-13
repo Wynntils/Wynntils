@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -135,7 +135,8 @@ public class PlayerProvider extends BuiltInProvider {
             }
 
             @Override
-            public void render(GuiGraphics guiGraphics, boolean hovered, boolean fullscreenMap, float zoomLevel) {
+            public void render(
+                    GuiGraphicsExtractor guiGraphics, boolean hovered, boolean fullscreenMap, float zoomLevel) {
                 final float playerHeadRenderSize = INITIAL_PLAYER_HEAD_RENDER_SIZE;
 
                 guiGraphics.pose().pushMatrix();

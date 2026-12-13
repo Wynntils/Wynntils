@@ -19,7 +19,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -130,11 +130,11 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int leftPadding = node.isLeaf() ? HORIZONTAL_PADDING : 0;
         int contentX = getContentX() - leftPadding;
         int contentWidth = getContentWidth() + leftPadding + HORIZONTAL_PADDING;
-        boolean mouseOverRow = isMouseOver(mouseX, mouseY);
+        boolean mouseOverRow = isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY());
 
         if (selected) {
             RenderUtils.drawRect(guiGraphics, SELECTED_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
@@ -167,7 +167,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
     }
 
     // Render this as a polygon, otherwise it looks bad.
-    private void renderArrow(GuiGraphics guiGraphics, int arrowX) {
+    private void renderArrow(GuiGraphicsExtractor guiGraphics, int arrowX) {
         float cx = arrowX + ARROW_WIDTH / 2f;
         float cy = y + ROW_HEIGHT / 2f;
         float half = 3.2f;
@@ -185,7 +185,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
         RenderUtils.drawPolygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
     }
 
-    private void renderIcon(GuiGraphics guiGraphics, int iconX, boolean isLeaf) {
+    private void renderIcon(GuiGraphicsExtractor guiGraphics, int iconX, boolean isLeaf) {
         if (isLeaf) {
             RenderUtils.drawTexturedRect(
                     guiGraphics, Texture.CATEGORY_MANAGER_FILE_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);

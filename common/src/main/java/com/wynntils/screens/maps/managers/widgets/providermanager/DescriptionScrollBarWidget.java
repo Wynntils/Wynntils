@@ -4,6 +4,7 @@
  */
 package com.wynntils.screens.maps.managers.widgets.providermanager;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.wynntils.core.components.Services;
@@ -27,13 +28,12 @@ import java.net.URI;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 
 public class DescriptionScrollBarWidget extends ScrollBarWidget {
     private static final int WIDGET_HEIGHT_PADDING = 5;
@@ -64,8 +64,8 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
     }
 
     @Override
-    protected void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        getWidgets().forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+        getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     public void updateContentHeight() {
@@ -180,7 +180,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             FontRenderer fontRenderer = FontRenderer.getInstance();
             int bodyX = getX() + PADDING;
             int bodyY = getY() + PADDING + LINE_HEIGHT + LINE_GAP;
@@ -222,7 +222,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
             if (url != null) {
                 CustomColor urlColor = CommonColors.WHITE;
 
-                if (isMouseOverUrl(mouseX, mouseY)) {
+                if (isMouseOverUrl(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                     guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
                     urlColor = CommonColors.AQUA;
                 }
@@ -256,12 +256,12 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
                 McUtils.setScreen(new ConfirmLinkScreen(
                         confirmed -> {
                             if (confirmed) {
-                                Util.getPlatform().openUri(uri);
+                                Blaze3D.openUri(uri);
                             }
 
                             McUtils.setScreen(parent);
                         },
-                        urlString,
+                        uri,
                         false));
 
                 return true;
@@ -327,7 +327,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             FontRenderer fontRenderer = FontRenderer.getInstance();
             int bodyX = getX() + PADDING;
             int bodyY = getY() + PADDING + LINE_HEIGHT + LINE_GAP;

@@ -19,7 +19,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -37,7 +37,7 @@ public class TextShadowOptionWidget extends AbstractOptionWidget<TextShadow> {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -52,7 +52,7 @@ public class TextShadowOptionWidget extends AbstractOptionWidget<TextShadow> {
         int elementY = getY() + (this.height - BUTTON_HEIGHT) / 2;
         int buttonX = getX() + getWidth() - BUTTON_WIDTH;
 
-        if (isMouseOverButton(mouseX, mouseY)) {
+        if (isMouseOverButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             handleCursor(guiGraphics);
         }
 

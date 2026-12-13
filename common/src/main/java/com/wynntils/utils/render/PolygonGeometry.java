@@ -75,8 +75,8 @@ public final class PolygonGeometry {
             float p2 = getDiagonalPosition(v2, bounds, yFactor);
             float minPosition = Math.min(p0, Math.min(p1, p2));
             float maxPosition = Math.max(p0, Math.max(p1, p2));
-            int firstColor = Mth.clamp((int) Math.floor(minPosition / splitX), 0, colors.size() - 1);
-            int lastColor = Mth.clamp((int) Math.floor(maxPosition / splitX), 0, colors.size() - 1);
+            int firstColor = Math.clamp((int) Math.floor(minPosition / splitX), 0, colors.size() - 1);
+            int lastColor = Math.clamp((int) Math.floor(maxPosition / splitX), 0, colors.size() - 1);
 
             for (int colorIndex = firstColor; colorIndex <= lastColor; colorIndex++) {
                 CustomColor color = colors.get(colorIndex);
@@ -169,7 +169,7 @@ public final class PolygonGeometry {
                 float start = cuts.get(cutIndex);
                 float end = cuts.get(cutIndex + 1);
                 float middlePosition = Mth.lerp((start + end) / 2f, p1, p2);
-                int colorIndex = Mth.clamp((int) Math.floor(middlePosition / splitX), 0, colors.size() - 1);
+                int colorIndex = Math.clamp((int) Math.floor(middlePosition / splitX), 0, colors.size() - 1);
                 CustomColor color = colors.get(colorIndex);
                 if (color == CustomColor.NONE) continue;
 

@@ -18,7 +18,7 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -41,7 +41,7 @@ public class IconGridRowWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         String selectedId = parent.getSelectedIconId();
 
         for (int i = 0; i < icons.size(); i++) {
@@ -50,8 +50,13 @@ public class IconGridRowWidget extends AbstractWidget {
             int cellY = getY();
             String iconId = icon == null ? MapIcon.NO_ICON_ID : icon.getIconId();
             boolean selected = iconId.equals(selectedId);
-            boolean hovered =
-                    MathUtils.isInside(mouseX, mouseY, cellX, cellX + CELL_SIZE - 1, cellY, cellY + CELL_SIZE - 1);
+            boolean hovered = MathUtils.isInside(
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY(),
+                    cellX,
+                    cellX + CELL_SIZE - 1,
+                    cellY,
+                    cellY + CELL_SIZE - 1);
 
             if (selected) {
                 RenderUtils.drawRect(guiGraphics, SELECTED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);

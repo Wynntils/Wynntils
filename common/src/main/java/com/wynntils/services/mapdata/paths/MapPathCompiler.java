@@ -8,6 +8,7 @@ import com.wynntils.services.mapdata.attributes.resolving.ResolvedMapAttributes;
 import com.wynntils.services.mapdata.features.type.MapPath;
 import com.wynntils.services.mapdata.paths.CompiledMapPath.Note;
 import com.wynntils.utils.MathUtils;
+import com.wynntils.utils.mc.PosUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -62,11 +63,11 @@ public final class MapPathCompiler {
             if (current.points().size() < 2) continue;
 
             float distance = 0f;
-            CubicSpline.Builder<Float, BoundedFloatFunction<Float>> builderX =
+            CubicSpline.Builder<BoundedFloatFunction<Float>> builderX =
                     CubicSpline.builder(BoundedFloatFunction.IDENTITY);
-            CubicSpline.Builder<Float, BoundedFloatFunction<Float>> builderY =
+            CubicSpline.Builder<BoundedFloatFunction<Float>> builderY =
                     CubicSpline.builder(BoundedFloatFunction.IDENTITY);
-            CubicSpline.Builder<Float, BoundedFloatFunction<Float>> builderZ =
+            CubicSpline.Builder<BoundedFloatFunction<Float>> builderZ =
                     CubicSpline.builder(BoundedFloatFunction.IDENTITY);
             for (int i = 0; i < current.points().size(); i++) {
                 Vec3 position = current.points().get(i);
@@ -89,13 +90,18 @@ public final class MapPathCompiler {
                 builderZ.addPoint(distance, (float) position.z, slopeZ);
             }
 
-            CubicSpline<Float, BoundedFloatFunction<Float>> splineX = builderX.build();
-            CubicSpline<Float, BoundedFloatFunction<Float>> splineY = builderY.build();
-            CubicSpline<Float, BoundedFloatFunction<Float>> splineZ = builderZ.build();
+            CubicSpline<BoundedFloatFunction<Float>> splineX = builderX.build();
+            CubicSpline<BoundedFloatFunction<Float>> splineY = builderY.build();
+            CubicSpline<BoundedFloatFunction<Float>> splineZ = builderZ.build();
 
             PathPoints newResult = new PathPoints(new ArrayList<>());
             for (float i = 0f; i < distance; i += (1f / sampleRate)) {
-                newResult.points().add(new Vec3(splineX.apply(i), splineY.apply(i), splineZ.apply(i)));
+                newResult
+                        .points()
+                        .add(new Vec3(
+                                CubicSpline.sample(splineX, i),
+                                CubicSpline.sample(splineY, i),
+                                CubicSpline.sample(splineZ, i)));
             }
 
             newResult.points().add(current.points().getLast());
@@ -134,10 +140,10 @@ public final class MapPathCompiler {
                 }
 
                 lastChunkPos = currentChunkPos;
-                sampleByChunk.putIfAbsent(ChunkPos.asLong(currentChunkPos.x, currentChunkPos.z), new ArrayList<>());
+                sampleByChunk.putIfAbsent(ChunkPos.pack(currentChunkPos.x(), currentChunkPos.z()), new ArrayList<>());
                 lastLocationList = new ColoredPath(new ArrayList<>());
                 sampleByChunk
-                        .get(ChunkPos.asLong(currentChunkPos.x, currentChunkPos.z))
+                        .get(ChunkPos.pack(currentChunkPos.x(), currentChunkPos.z()))
                         .add(lastLocationList);
             }
 
@@ -150,7 +156,7 @@ public final class MapPathCompiler {
     private static Long2ObjectMap<Set<BlockPos>> getHighlights(Set<BlockPos> highlights) {
         Long2ObjectMap<Set<BlockPos>> result = new Long2ObjectOpenHashMap<>();
         for (BlockPos pos : highlights) {
-            Set<BlockPos> addTo = result.computeIfAbsent(new ChunkPos(pos).toLong(), (chunk) -> new HashSet<>());
+            Set<BlockPos> addTo = result.computeIfAbsent(ChunkPos.pack(pos), (chunk) -> new HashSet<>());
             addTo.add(pos);
         }
 
@@ -160,8 +166,8 @@ public final class MapPathCompiler {
     private static Long2ObjectMap<List<Note>> getNotes(List<PathNote> notes) {
         Long2ObjectMap<List<Note>> result = new Long2ObjectOpenHashMap<>();
         for (PathNote note : notes) {
-            ChunkPos chunk = new ChunkPos(BlockPos.containing(note.position()));
-            List<Note> notesChunk = result.computeIfAbsent(chunk.toLong(), (chunkPos) -> new ArrayList<>());
+            ChunkPos chunk = ChunkPos.containing(PosUtils.newBlockPos(note.position()));
+            List<Note> notesChunk = result.computeIfAbsent(chunk.pack(), (chunkPos) -> new ArrayList<>());
             notesChunk.add(new Note(note.position(), note.component()));
         }
 

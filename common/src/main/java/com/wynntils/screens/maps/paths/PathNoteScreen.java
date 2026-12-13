@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -144,13 +144,13 @@ public final class PathNoteScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawTexturedRect(graphics, Texture.MANAGER_BACKGROUND, x, y);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
         RenderUtils.drawNineSliceScalingTexturedRect(
-                graphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
+                guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
         FontRenderer.getInstance()
                 .renderText(
-                        graphics,
+                        guiGraphics,
                         StyledText.fromComponent(getTitle()),
                         x + 35,
                         y + 26,
@@ -159,20 +159,20 @@ public final class PathNoteScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
         if (editingNote) {
-            renderNoteOptions(graphics);
+            renderNoteOptions(guiGraphics);
         }
 
         updateButtons();
-        renderables.forEach(widget -> widget.render(graphics, mouseX, mouseY, partialTick));
+        renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
 
         if (editingNote) {
-            renderPreview(graphics);
+            renderPreview(guiGraphics);
         }
 
         if (!error.getString().isEmpty()) {
             FontRenderer.getInstance()
                     .renderScrollingText(
-                            graphics,
+                            guiGraphics,
                             StyledText.fromComponent(error),
                             x + 561,
                             y + 26,
@@ -187,10 +187,12 @@ public final class PathNoteScreen extends WynntilsScreen {
 
         for (AbstractOptionWidget<?> widget :
                 List.of(colorWidget, shadowWidget, boldWidget, italicWidget, underlineWidget, strikeWidget)) {
-            List<Component> lines = widget.getTooltipLines(mouseX, mouseY);
+            List<Component> lines = widget.getTooltipLines(guiGraphics.mouseX(), guiGraphics.mouseY());
             if (!lines.isEmpty()) {
-                graphics.setTooltipForNextFrame(
-                        lines.stream().map(Component::getVisualOrderText).toList(), mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(
+                        lines.stream().map(Component::getVisualOrderText).toList(),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             }
         }
     }
@@ -298,7 +300,7 @@ public final class PathNoteScreen extends WynntilsScreen {
         addRenderableWidget(inputZ);
     }
 
-    private void renderNoteOptions(GuiGraphics graphics) {
+    private void renderNoteOptions(GuiGraphicsExtractor graphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 graphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
@@ -360,7 +362,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
     }
 
-    private void renderPreview(GuiGraphics graphics) {
+    private void renderPreview(GuiGraphicsExtractor graphics) {
         int previewTop = OPTIONS_BOTTOM + 5;
         int previewTextX = x + OPTIONS_X + PREVIEW_PADDING;
         int previewTextWidth = OPTIONS_WIDTH - 2 * PREVIEW_PADDING;

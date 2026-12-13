@@ -20,7 +20,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -58,8 +58,9 @@ public class OverrideSelectionWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        if (isMouseOverArrow(mouseX, mouseY) || isMouseOverAnyOption(mouseX, mouseY)) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        if (isMouseOverArrow(guiGraphics.mouseX(), guiGraphics.mouseY())
+                || isMouseOverAnyOption(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             this.handleCursor(guiGraphics);
         }
 
@@ -92,7 +93,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
         }
     }
 
-    private void renderOptions(GuiGraphics guiGraphics) {
+    private void renderOptions(GuiGraphicsExtractor guiGraphics) {
         for (int i = 0; i < OVERRIDE_TYPES.length; i++) {
             OverrideType overrideType = OVERRIDE_TYPES[i];
 
@@ -129,7 +130,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
     }
 
     // Render this as a polygon, otherwise it looks bad.
-    private void renderArrow(GuiGraphics guiGraphics) {
+    private void renderArrow(GuiGraphicsExtractor guiGraphics) {
         float cx = x + ARROW_PADDING + ARROW_WIDTH / 2f;
         float cy = y + collapsedHeight / 2f;
         float half = 3.2f;

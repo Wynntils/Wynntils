@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -91,8 +91,8 @@ public class ProviderScrollBarWidget extends ScrollBarWidget {
     }
 
     @Override
-    protected void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        getWidgets().forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+        getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     public void updateWidgetPositions() {
@@ -108,12 +108,12 @@ public class ProviderScrollBarWidget extends ScrollBarWidget {
             int widgetHeight = abstractWidget.getHeight();
 
             if (currentY + widgetHeight >= viewportTop && currentY <= viewportBottom) {
-                abstractWidget.visible = true;
+                abstractWidget.setVisible(true);
                 abstractWidget.setX(viewportLeft);
                 abstractWidget.setY(currentY);
                 abstractWidget.setWidth(getViewportWidth());
             } else {
-                abstractWidget.visible = false;
+                abstractWidget.setVisible(false);
             }
 
             currentY += getHeightWithPadding(i, widgetHeight, widgets.size());

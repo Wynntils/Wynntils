@@ -4,6 +4,7 @@
  */
 package com.wynntils.screens.maps.managers.widgets.providermanager;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.maps.managers.ProviderManagementScreen;
@@ -16,12 +17,11 @@ import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 
 public class OpenLocalProviderFolderButton extends AbstractWidget {
     private final int x;
@@ -36,7 +36,7 @@ public class OpenLocalProviderFolderButton extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
         RenderUtils.drawNineSliceScalingTexturedRect(
@@ -59,7 +59,7 @@ public class OpenLocalProviderFolderButton extends AbstractWidget {
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
-        Util.getPlatform().openFile(MapDataService.LOCAL_PROVIDERS);
+        Blaze3D.openPath(MapDataService.LOCAL_PROVIDERS.toPath());
 
         this.playDownSound(McUtils.mc().getSoundManager());
 

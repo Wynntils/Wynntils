@@ -16,7 +16,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -43,7 +43,7 @@ public class ProviderEntryWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
         boolean selected = providerId.equals(selectedProviderId.get());
@@ -67,14 +67,14 @@ public class ProviderEntryWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        renderExtras(guiGraphics, mouseX, mouseY, partialTick);
+        renderExtras(guiGraphics);
     }
 
     protected int getTextMaxWidth() {
         return getWidth() - TEXT_PADDING * 2;
     }
 
-    protected void renderExtras(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {}
+    protected void renderExtras(GuiGraphicsExtractor guiGraphics) {}
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {

@@ -21,7 +21,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -140,8 +140,8 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
     }
 
     @Override
-    protected void doRenderWidget(
-            GuiGraphics guiGraphics,
+    protected void doExtractWidgetRenderState(
+            GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
             String firstPortion,
@@ -150,9 +150,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
             Font font,
             int firstWidth,
             int highlightedWidth,
-            int lastWidth,
-            int mouseX,
-            int mouseY) {
+            int lastWidth) {
         if (this.isHovered) {
             guiGraphics.requestCursor(CursorTypes.IBEAM);
         }
@@ -218,7 +216,10 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
                 false);
 
         if (isHovered && tooltip != null) {
-            guiGraphics.setTooltipForNextFrame(Lists.transform(tooltip, Component::getVisualOrderText), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(
+                    Lists.transform(tooltip, Component::getVisualOrderText),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
 
         guiGraphics.pose().popMatrix();

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 
 public class CategoryTreeWidget extends DoubleScrollBarWidget {
@@ -186,7 +186,7 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
     }
 
     @Override
-    protected void renderCategoryTree(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderCategoryTree(GuiGraphicsExtractor guiGraphics) {
         if (filteredRoot == null || rowWidgets.isEmpty()) return;
 
         for (CategoryTreeEntryWidget widget : rowWidgets) {
@@ -196,11 +196,11 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
             }
 
             drawConnectorLines(guiGraphics, widget);
-            widget.render(guiGraphics, mouseX, mouseY, partialTick);
+            widget.extractWidgetRenderState(guiGraphics);
         }
     }
 
-    private void drawConnectorLines(GuiGraphics guiGraphics, CategoryTreeEntryWidget widget) {
+    private void drawConnectorLines(GuiGraphicsExtractor guiGraphics, CategoryTreeEntryWidget widget) {
         int column = widget.getColumn();
         if (column == 0) return;
 

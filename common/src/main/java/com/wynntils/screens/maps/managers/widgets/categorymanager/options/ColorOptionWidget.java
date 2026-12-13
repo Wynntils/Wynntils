@@ -25,7 +25,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -77,7 +77,7 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -95,7 +95,7 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
         int textBoxX = editButtonX - ELEMENT_GAP - valueTextBox.getWidth();
         int swatchX = textBoxX - ELEMENT_GAP - BUTTON_SIZE;
 
-        if (isMouseOverEditButton(mouseX, mouseY)) {
+        if (isMouseOverEditButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             handleCursor(guiGraphics);
         }
 
@@ -119,7 +119,7 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
         // Value text box
         valueTextBox.setX(textBoxX);
         valueTextBox.setY(elementY);
-        valueTextBox.render(guiGraphics, mouseX, mouseY, partialTick);
+        valueTextBox.extractWidgetRenderState(guiGraphics);
 
         // Edit button
         RenderUtils.drawNineSliceScalingTexturedRect(

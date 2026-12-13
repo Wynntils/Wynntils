@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -72,7 +72,7 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (interactive) {
             handleCursor(guiGraphics);
         }
@@ -152,8 +152,8 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
         if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             this.playDownSound(McUtils.mc().getSoundManager());
 
-            McUtils.setScreen(CategoryManagementScreen.create(
-                    McUtils.mc().screen, categoryId, OverrideType.MAP_LOCATION_OVERRIDE));
+            McUtils.setScreen(
+                    CategoryManagementScreen.create(McUtils.screen(), categoryId, OverrideType.MAP_LOCATION_OVERRIDE));
 
             return true;
         }

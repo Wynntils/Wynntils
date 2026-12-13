@@ -276,8 +276,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                     zoomRenderScale,
                     featureScale,
                     feature == hoveredFeature,
-                    true,
-                    null);
+                    true);
         }
     }
 

@@ -4,14 +4,13 @@
  */
 package com.wynntils.utils.render.state;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.type.CircleMask;
 import java.util.List;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2f;
 import org.joml.Vector2f;
 
@@ -20,38 +19,20 @@ import org.joml.Vector2f;
 // Vertex order within the list is preserved into the draw stream,
 // so relative paint order between triangles submitted here is preserved (earlier triangles draw first).
 public record ColoredTriangleBatchRenderState(
-        RenderPipeline pipeline,
+        GuiPipeline pipeline,
         TextureSetup textureSetup,
         Matrix3x2f pose,
         List<Triangle> triangles,
-        CircleMask circularMask,
         ScreenRectangle scissorArea,
         ScreenRectangle bounds)
         implements GuiElementRenderState {
     public ColoredTriangleBatchRenderState(
-            RenderPipeline pipeline,
+            GuiPipeline pipeline,
             TextureSetup textureSetup,
             Matrix3x2f pose,
             List<Triangle> triangles,
             ScreenRectangle scissorArea) {
-        this(pipeline, textureSetup, pose, triangles, null, scissorArea);
-    }
-
-    public ColoredTriangleBatchRenderState(
-            RenderPipeline pipeline,
-            TextureSetup textureSetup,
-            Matrix3x2f pose,
-            List<Triangle> triangles,
-            CircleMask circularMask,
-            ScreenRectangle scissorArea) {
-        this(
-                pipeline,
-                textureSetup,
-                pose,
-                triangles,
-                circularMask,
-                scissorArea,
-                computeBounds(triangles, pose, scissorArea));
+        this(pipeline, textureSetup, pose, triangles, scissorArea, computeBounds(triangles, pose, scissorArea));
     }
 
     @Override
@@ -68,16 +49,7 @@ public record ColoredTriangleBatchRenderState(
     }
 
     private void addVertex(VertexConsumer consumer, float x, float y, CustomColor color) {
-        VertexConsumer vertex =
-                consumer.addVertexWith2DPose(pose, x, y).setColor(color.r(), color.g(), color.b(), color.a());
-        if (circularMask != null) {
-            // UV0 is a floating-point mask coordinate for the existing circle_mask shader.
-            // Transform first so the mask stays fixed in screen space as the geometry moves.
-            Vector2f absolute = pose.transformPosition(new Vector2f(x, y));
-            vertex.setUv(
-                    (absolute.x() - circularMask.centerX()) / circularMask.radiusX(),
-                    (absolute.y() - circularMask.centerY()) / circularMask.radiusY());
-        }
+        consumer.addVertexWith2DPose(pose, x, y).setColor(color.r(), color.g(), color.b(), color.a());
     }
 
     private static ScreenRectangle computeBounds(

@@ -32,7 +32,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -117,7 +117,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -132,7 +132,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
         int buttonX = getX() + getWidth() - BUTTON_WIDTH;
         int buttonY = getY() + (TOP_ROW_HEIGHT - BUTTON_HEIGHT) / 2;
 
-        if (isMouseOverButton(mouseX, mouseY)) {
+        if (isMouseOverButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             handleCursor(guiGraphics);
         }
 
@@ -152,7 +152,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
 
         if (isExtended()) {
             for (FloatSliderOptionWidget slider : sliders) {
-                slider.render(guiGraphics, mouseX, mouseY, partialTick);
+                slider.extractWidgetRenderState(guiGraphics);
             }
         }
     }

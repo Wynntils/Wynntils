@@ -21,7 +21,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipProvider {
@@ -69,8 +69,8 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractWidgetRenderState(guiGraphics);
 
         int headerX = getX() + 10;
         int headerY = getY() - Texture.MANAGER_SCROLL_BAR_HEADER.height() + 1;
@@ -110,7 +110,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
     }
 
     @Override
-    protected void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
@@ -121,14 +121,14 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
     }
 
     @Override
-    protected void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        getWidgets().forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+        getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override
     public List<Component> getTooltipLines() {
         for (FeatureEntryWidget widget : getWidgets()) {
-            if (widget.isHovered() && widget.visible) {
+            if (widget.isHovered() && widget.isVisible()) {
                 return widget.getTooltipLines();
             }
         }
@@ -148,12 +148,12 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
             FeatureEntryWidget widget = widgets.get(i);
             int widgetHeight = widget.getHeight();
             if (currentY + widgetHeight >= viewportTop && currentY <= viewportBottom) {
-                widget.visible = true;
+                widget.setVisible(true);
                 widget.setX(viewportLeft);
                 widget.setY(currentY);
                 widget.setWidth(getViewportWidth());
             } else {
-                widget.visible = false;
+                widget.setVisible(false);
             }
             currentY += getHeightWithPadding(i, widgetHeight, widgets.size());
         }

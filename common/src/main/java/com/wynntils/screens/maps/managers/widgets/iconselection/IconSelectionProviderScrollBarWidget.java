@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -118,8 +118,8 @@ public class IconSelectionProviderScrollBarWidget extends ScrollBarWidget {
     }
 
     @Override
-    protected void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        getWidgets().forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+        getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override
@@ -130,7 +130,7 @@ public class IconSelectionProviderScrollBarWidget extends ScrollBarWidget {
 
         if (isInsideViewport(event.x(), event.y())) {
             for (AbstractWidget widget : getWidgets()) {
-                if (!widget.visible || !widget.isMouseOver(event.x(), event.y())) continue;
+                if (!widget.isVisible() || !widget.isMouseOver(event.x(), event.y())) continue;
 
                 if (widget.mouseClicked(event, isDoubleClick)) {
                     return true;
@@ -156,12 +156,12 @@ public class IconSelectionProviderScrollBarWidget extends ScrollBarWidget {
             int widgetHeight = widget.getHeight();
 
             if (currentY + widgetHeight >= viewportTop && currentY <= viewportBottom) {
-                widget.visible = true;
+                widget.setVisible(true);
                 widget.setX(viewportLeft);
                 widget.setY(currentY);
                 widget.setWidth(getViewportWidth());
             } else {
-                widget.visible = false;
+                widget.setVisible(false);
             }
 
             currentY += widgetHeight + getWidgetHeightPadding();

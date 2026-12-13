@@ -16,7 +16,7 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -68,7 +68,7 @@ public class ProviderManagerEntryWidget extends ProviderEntryWidget {
     }
 
     @Override
-    protected void renderExtras(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void renderExtras(GuiGraphicsExtractor guiGraphics) {
         if (toggleable) {
             RenderUtils.drawTexturedRect(
                     guiGraphics,

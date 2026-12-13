@@ -8,7 +8,7 @@ import com.wynntils.core.text.fonts.wynnfonts.WynntilsColorSwatchFont;
 import com.wynntils.screens.colorpicker.ColorPickerScreen;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.colors.WynncraftShaderColor;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public final class ShaderColorPresetButton extends PresetColorButton {
@@ -22,11 +22,11 @@ public final class ShaderColorPresetButton extends PresetColorButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         WynntilsColorSwatchFont.render(guiGraphics, getX(), getY(), getWidth(), getHeight(), shader.color);
 
         if (isHovered) {
-            guiGraphics.setTooltipForNextFrame(getMessage(), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(getMessage(), guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 }

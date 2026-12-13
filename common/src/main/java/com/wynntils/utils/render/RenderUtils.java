@@ -14,7 +14,6 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.pipelines.CustomGuiPipelines;
 import com.wynntils.utils.render.state.ArcRenderState;
-import com.wynntils.utils.render.state.CircleClippedBlitRenderState;
 import com.wynntils.utils.render.state.ColoredLineBatchRenderState;
 import com.wynntils.utils.render.state.ColoredTriangleBatchRenderState;
 import com.wynntils.utils.render.state.CustomRectangleRenderState;
@@ -22,7 +21,6 @@ import com.wynntils.utils.render.state.DiagonalColoredRectangleRenderState;
 import com.wynntils.utils.render.state.FloatBlitRenderState;
 import com.wynntils.utils.render.state.FloatColoredRectangleRenderState;
 import com.wynntils.utils.render.state.MulticoloredRectangleRenderState;
-import com.wynntils.utils.render.type.CircleMask;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
 import com.wynntils.utils.render.type.TextShadow;
@@ -33,6 +31,7 @@ import java.util.Optional;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
@@ -600,41 +599,6 @@ public final class RenderUtils {
                 textureHeight,
                 textureWidth,
                 textureHeight);
-    }
-
-    // Same as drawScalingTexturedRect, but clipped per-pixel to an arbitrary circular/elliptical
-    // mask in absolute screen space (e.g. a round minimap's boundary) instead of drawing the full
-    // rect - see CircleClippedBlitRenderState.
-    public static void drawCircularMaskedTexturedRect(
-            GuiGraphicsExtractor guiGraphics,
-            Identifier identifier,
-            CustomColor color,
-            float x,
-            float y,
-            float width,
-            float height,
-            CircleMask mask) {
-        TextureHandle textureHandle = McUtils.mc().getTextureManager().getTexture(identifier);
-        guiGraphics.guiRenderState.addGuiElement(new CircleClippedBlitRenderState(
-                // FIXME: Port to CustomGuiPipelines
-                //                CustomRenderPipelines.CIRCLE_CLIPPED_TEXTURED_PIPELINE,
-                null,
-                TextureSetup.singleTexture(textureHandle.textureView(), textureHandle.sampler()),
-                new Matrix3x2f(guiGraphics.pose()),
-                x,
-                y,
-                x + width,
-                y + height,
-                0f,
-                1f,
-                0f,
-                1f,
-                color,
-                mask.centerX(),
-                mask.centerY(),
-                mask.radiusX(),
-                mask.radiusY(),
-                guiGraphics.scissorStack.peek()));
     }
 
     // nine slice scalling
@@ -1557,17 +1521,7 @@ public final class RenderUtils {
             CustomColor borderColor,
             float borderWidth,
             List<Vector2f> vertices) {
-        drawPolygon(guiGraphics, fillColor, borderColor, borderWidth, vertices, null);
-    }
-
-    public static void drawPolygon(
-            GuiGraphicsExtractor guiGraphics,
-            CustomColor fillColor,
-            CustomColor borderColor,
-            float borderWidth,
-            List<Vector2f> vertices,
-            CircleMask circularMask) {
-        drawPolygon(guiGraphics, List.of(fillColor), List.of(borderColor), borderWidth, vertices, circularMask);
+        drawPolygon(guiGraphics, List.of(fillColor), List.of(borderColor), borderWidth, vertices);
     }
 
     public static void drawPolygon(
@@ -1576,23 +1530,13 @@ public final class RenderUtils {
             List<CustomColor> borderColors,
             float borderWidth,
             List<Vector2f> vertices) {
-        drawPolygon(guiGraphics, fillColors, borderColors, borderWidth, vertices, null);
-    }
-
-    public static void drawPolygon(
-            GuiGraphicsExtractor guiGraphics,
-            List<CustomColor> fillColors,
-            List<CustomColor> borderColors,
-            float borderWidth,
-            List<Vector2f> vertices,
-            CircleMask circularMask) {
         if (vertices.size() < 3) {
             WynntilsMod.warn("Tried to draw a polygon with less than 3 vertices");
             return;
         }
 
         Matrix3x2f pose = new Matrix3x2f(guiGraphics.pose());
-        var scissorArea = guiGraphics.scissorStack.peek();
+        ScreenRectangle scissorArea = guiGraphics.scissorStack.peek();
 
         // The fill is submitted as a single batched draw instead of one submission per triangle
         // (or, as before, per pixel row of every triangle).
@@ -1600,11 +1544,11 @@ public final class RenderUtils {
                 PolygonGeometry.createFillTriangles(vertices, fillColors);
         if (!triangles.isEmpty()) {
             guiGraphics.guiRenderState.addGuiElement(new ColoredTriangleBatchRenderState(
-                    // FIXME: Port to CustomGuiPipelines
-                    //                    circularMask != null
-                    //                            ? CustomRenderPipelines.CIRCLE_MASK_PIPELINE
-                    //                            : CustomRenderPipelines.POSITION_COLOR_QUAD_PIPELINE,
-                    null, TextureSetup.noTexture(), pose, triangles, circularMask, scissorArea));
+                    CustomGuiPipelines.POSITION_COLOR_QUAD_PIPELINE,
+                    TextureSetup.noTexture(),
+                    pose,
+                    triangles,
+                    scissorArea));
         }
 
         // Draw border lines, also batched into a single submission
@@ -1612,10 +1556,7 @@ public final class RenderUtils {
                 PolygonGeometry.createBorderSegments(vertices, borderColors, borderWidth);
         if (!segments.isEmpty()) {
             guiGraphics.guiRenderState.addGuiElement(new ColoredLineBatchRenderState(
-                    // FIXME: Port to CustomGuiPipelines
-                    //                    circularMask != null ? CustomRenderPipelines.CIRCLE_MASK_PIPELINE :
-                    // GuiPipeline.DEFAULT,
-                    null, TextureSetup.noTexture(), pose, segments, circularMask, scissorArea));
+                    GuiPipeline.DEFAULT, TextureSetup.noTexture(), pose, segments, scissorArea));
         }
     }
 }

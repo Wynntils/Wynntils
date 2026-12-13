@@ -46,7 +46,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -324,13 +324,13 @@ public final class PathCreationScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawTexturedRect(graphics, Texture.MANAGER_BACKGROUND, x, y);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
         RenderUtils.drawNineSliceScalingTexturedRect(
-                graphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
+                guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
         FontRenderer.getInstance()
                 .renderText(
-                        graphics,
+                        guiGraphics,
                         StyledText.fromComponent(getTitle()),
                         x + 35,
                         y + 26,
@@ -340,7 +340,7 @@ public final class PathCreationScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
         FontRenderer.getInstance()
                 .renderText(
-                        graphics,
+                        guiGraphics,
                         StyledText.fromComponent(text("label")),
                         x + 15,
                         y + 39,
@@ -350,7 +350,7 @@ public final class PathCreationScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
         FontRenderer.getInstance()
                 .renderText(
-                        graphics,
+                        guiGraphics,
                         StyledText.fromComponent(text("category")),
                         x + 290,
                         y + 39,
@@ -359,11 +359,11 @@ public final class PathCreationScreen extends WynntilsScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
         updateButtons();
-        renderables.forEach(widget -> widget.render(graphics, mouseX, mouseY, partialTick));
+        renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
         if (!error.isBlank()) {
             FontRenderer.getInstance()
                     .renderScrollingText(
-                            graphics,
+                            guiGraphics,
                             StyledText.fromComponent(text("error", error)),
                             x + INFO_BUTTON_X - 8,
                             y + 26,
@@ -374,20 +374,22 @@ public final class PathCreationScreen extends WynntilsScreen {
                             TextShadow.NORMAL);
         }
 
-        if (infoButton.isMouseOver(mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(
+        if (infoButton.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
+            guiGraphics.setTooltipForNextFrame(
                     infoButton.getTooltipLines().stream()
                             .map(Component::getVisualOrderText)
                             .toList(),
-                    mouseX,
-                    mouseY);
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
 
         for (PathOptionsScrollBarWidget panel : List.of(worldOptions, mapOptions)) {
-            List<Component> lines = panel.getTooltipLines(mouseX, mouseY);
+            List<Component> lines = panel.getTooltipLines(guiGraphics.mouseX(), guiGraphics.mouseY());
             if (!lines.isEmpty()) {
-                graphics.setTooltipForNextFrame(
-                        lines.stream().map(Component::getVisualOrderText).toList(), mouseX, mouseY);
+                guiGraphics.setTooltipForNextFrame(
+                        lines.stream().map(Component::getVisualOrderText).toList(),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             }
         }
     }
@@ -400,7 +402,7 @@ public final class PathCreationScreen extends WynntilsScreen {
             }
 
             for (AbstractOptionWidget<?> widget : panel.getWidgets()) {
-                if (widget.visible && widget.isMouseOverTextBox(event.x(), event.y())) {
+                if (widget.isVisible() && widget.isMouseOverTextBox(event.x(), event.y())) {
                     setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
                 }
             }
