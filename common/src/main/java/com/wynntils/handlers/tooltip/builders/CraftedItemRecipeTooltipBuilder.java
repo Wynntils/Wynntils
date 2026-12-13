@@ -112,18 +112,23 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
 
             lines.add(TooltipLine.left(chargesLine));
 
+            String duration = item.getDurabilityOrDuration().isFixed()
+                    ? " "
+                            + StringUtils.formatDuration(
+                                    item.getDurabilityOrDuration().low(), false)
+                    : " "
+                            + StringUtils.formatDuration(
+                                    item.getDurabilityOrDuration().low(), false) + " - "
+                            + StringUtils.formatDuration(
+                                    item.getDurabilityOrDuration().high(), false);
+
             // TODO: Adjust duration based on ingredients
             MutableComponent durationLine = Component.empty()
                     .append(Component.literal("\uE00C")
                             .withStyle(Style.EMPTY
                                     .withFont(CommonFonts.TOOLTIP_ATTRIBUTE_SPRITE_FONT)
                                     .withoutShadow()))
-                    .append(Component.literal(" "
-                                    + StringUtils.formatDuration(
-                                            item.getDurabilityOrDuration().low(), false) + " - "
-                                    + StringUtils.formatDuration(
-                                            item.getDurabilityOrDuration().high(), false))
-                            .withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT))
+                    .append(Component.literal(duration).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT))
                     .append(Component.literal(" Duration").withStyle(CommonStyles.GRAY_LANGUAGE_WYNNCRAFT));
 
             lines.add(TooltipLine.left(durationLine));
