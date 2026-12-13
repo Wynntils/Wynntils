@@ -34,6 +34,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 
 public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
     private final CraftedItemRecipe item;
@@ -62,7 +63,7 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
         Component name = Component.literal("Crafted " + EnumUtils.toNiceString(item.getCraftedItemType()))
                 .withStyle(Style.EMPTY
                         .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                        .withColor(GearTier.CRAFTED.getChatFormatting()));
+                        .withColor(GearTier.CRAFTED.getTextColor()));
 
         lines.addAll(buildHeader(
                 ItemEmblem.fromCraftedItemRecipe(item.getCraftedItemType()),
@@ -70,7 +71,7 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
                 name,
                 BannerBoxFont.buildMessage(
                         GearTier.CRAFTED.getApiName(),
-                        CustomColor.fromChatFormatting(GearTier.CRAFTED.getChatFormatting()),
+                        CustomColor.fromTextColor(GearTier.CRAFTED.getTextColor()),
                         CommonColors.BLACK,
                         ""),
                 BannerBoxFont.buildMessage(
@@ -186,8 +187,8 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
     }
 
     @Override
-    protected ChatFormatting getSourceColor() {
-        return GearTier.CRAFTED.getChatFormatting();
+    protected TextColor getSourceColor() {
+        return GearTier.CRAFTED.getTextColor();
     }
 
     @Override
