@@ -128,7 +128,7 @@
   },
   {
     "id": "dataStaticAspects",
-    "md5": "04565450fb7db49fbb9afba84a0c8c0d",
+    "md5": "62103b6d5644ecb59afba255f58060ec",
     "path": "Reference/aspects.json",
     "url": "https://cdn.wynntils.com/static/Reference/aspects.json"
   },
@@ -176,7 +176,7 @@
   },
   {
     "id": "dataStaticGear",
-    "md5": "97e66ae87810ea2354f4ae00f46459fb",
+    "md5": "e33df1167961a49857a881d793622220",
     "path": "Reference/gear.json",
     "url": "https://cdn.wynntils.com/static/Reference/gear.json"
   },
@@ -206,7 +206,7 @@
   },
   {
     "id": "dataStaticIngredients",
-    "md5": "531f60948980ea945004716694d2ab59",
+    "md5": "fbc5181a13170294c46f1840d6fd9d6d",
     "path": "Reference/ingredients.json",
     "url": "https://cdn.wynntils.com/static/Reference/ingredients.json"
   },
