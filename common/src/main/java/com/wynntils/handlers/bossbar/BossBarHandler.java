@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2025.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.bossbar;
@@ -61,11 +61,13 @@ public final class BossBarHandler extends Handler {
             Optional<Pair<TrackedBar, Matcher>> trackedBarOpt = matchBar(name);
             if (trackedBarOpt.isEmpty()) return;
 
-            TrackedBar trackedBar = trackedBarOpt.get().a();
-            Matcher matcher = trackedBarOpt.get().b();
-
             LerpingBossEvent bossEvent =
                     new LerpingBossEvent(id, name, progress, color, overlay, darkenScreen, playMusic, createWorldFog);
+            trackBar(id, bossEvent, trackedBarOpt.get());
+        }
+
+        private void trackBar(UUID id, LerpingBossEvent bossEvent, Pair<TrackedBar, Matcher> match) {
+            TrackedBar trackedBar = match.a();
             trackedBar.setEvent(bossEvent);
 
             // Allow for others to try and cancel event
@@ -73,14 +75,15 @@ public final class BossBarHandler extends Handler {
             WynntilsMod.postEvent(barAddEvent);
 
             if (barAddEvent.isCanceled()) {
+                event.getBossEvents().remove(id);
                 trackedBar.setRendered(false);
                 event.setCanceled(true);
             } else {
                 trackedBar.setRendered(true);
             }
 
-            trackedBar.onUpdateName(matcher);
-            trackedBar.onUpdateProgress(progress);
+            trackedBar.onUpdateName(match.b());
+            trackedBar.onUpdateProgress(trackedBar.getTargetProgress());
 
             presentBars.put(id, trackedBar);
         }
@@ -98,10 +101,10 @@ public final class BossBarHandler extends Handler {
         }
 
         private Optional<Pair<TrackedBar, Matcher>> matchBar(Component name) {
+            StyledText nameText = StyledText.fromComponent(name);
             return knownBars.stream()
                     .flatMap(trackedBar -> trackedBar.patterns.stream().map(pattern -> new Pair<>(trackedBar, pattern)))
-                    .map(pair ->
-                            new Pair<>(pair.a(), StyledText.fromComponent(name).getMatcher(pair.b())))
+                    .map(pair -> new Pair<>(pair.a(), nameText.getMatcher(pair.b())))
                     .filter(pair -> pair.b().matches())
                     .findFirst();
         }
@@ -124,13 +127,21 @@ public final class BossBarHandler extends Handler {
 
         @Override
         public void updateName(UUID id, Component name) {
-            // Some bars like the skip cutscene bar start out as an empty component and set the name later
+            // Some bars can start with a placeholder shared by unrelated bars
             if (!presentBars.containsKey(id)) {
-                Optional<Pair<TrackedBar, Matcher>> trackedBarOpt = matchBar(name);
-                trackedBarOpt.ifPresent(trackedBarMatcherPair -> presentBars.put(id, trackedBarMatcherPair.a()));
+                LerpingBossEvent bossEvent = event.getBossEvents().get(id);
+                if (bossEvent == null) return;
+
+                matchBar(name).ifPresent(match -> {
+                    bossEvent.setName(name);
+                    trackBar(id, bossEvent, match);
+                });
+                return;
             }
 
             handleBarUpdate(id, trackedBar -> {
+                // Only parse the identified bar's values.
+                trackedBar.getEvent().setName(name);
                 StyledText nameText = StyledText.fromComponent(name);
 
                 for (Pattern pattern : trackedBar.patterns) {
