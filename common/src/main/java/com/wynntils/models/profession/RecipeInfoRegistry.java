@@ -101,6 +101,8 @@ public class RecipeInfoRegistry {
             }
 
             RangedValue durabilityOrDuration;
+            // Consumables have an extra basicDuration field
+            RangedValue basicDuration = RangedValue.NONE;
             if (craftedItemType.isGear()) {
                 // Durability modifier is multiplied by 1000 in the API, so we divide it here
                 // (there is no known reason for this)
@@ -109,10 +111,15 @@ public class RecipeInfoRegistry {
                 int durabilityMax = durabilityObject.get("maximum").getAsInt() / 1000;
                 durabilityOrDuration = RangedValue.of(durabilityMin, durabilityMax);
             } else {
-                JsonObject durationObject = json.get("basicDuration").getAsJsonObject();
+                JsonObject durationObject = json.get("duration").getAsJsonObject();
                 int durationMin = durationObject.get("minimum").getAsInt();
                 int durationMax = durationObject.get("maximum").getAsInt();
                 durabilityOrDuration = RangedValue.of(durationMin, durationMax);
+
+                JsonObject basicDurationObject = json.get("basicDuration").getAsJsonObject();
+                int basicDurationMin = basicDurationObject.get("minimum").getAsInt();
+                int basicDurationMax = basicDurationObject.get("maximum").getAsInt();
+                basicDuration = RangedValue.of(basicDurationMin, basicDurationMax);
             }
 
             Map<String, Integer> materialAmounts = new HashMap<>();
@@ -126,6 +133,7 @@ public class RecipeInfoRegistry {
             return new RecipeInfo(
                     name,
                     durabilityOrDuration,
+                    basicDuration,
                     healthOrDamage,
                     level,
                     materialAmounts,

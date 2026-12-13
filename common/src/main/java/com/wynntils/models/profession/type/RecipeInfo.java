@@ -10,6 +10,7 @@ import java.util.Map;
 public record RecipeInfo(
         String recipeName,
         RangedValue durabilityOrDuration,
+        RangedValue basicDuration,
         RangedValue healthOrDamage,
         RangedValue level,
         Map<String, Integer> recipe,
