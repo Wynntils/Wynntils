@@ -176,7 +176,7 @@
   },
   {
     "id": "dataStaticGear",
-    "md5": "e33df1167961a49857a881d793622220",
+    "md5": "e70b7c7bade80a04e03a5b691e587cfd",
     "path": "Reference/gear.json",
     "url": "https://cdn.wynntils.com/static/Reference/gear.json"
   },
@@ -308,7 +308,7 @@
   },
   {
     "id": "dataStaticQuests",
-    "md5": "d1648c28f45dd876a43ae8e5bb0ed83e",
+    "md5": "9779fb95679260acfe581c20c3d447ad",
     "path": "Reference/quests.json",
     "url": "https://cdn.wynntils.com/static/Reference/quests.json"
   },
