@@ -52,6 +52,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 public class CraftingModel extends Model {
     private static final Pattern CRAFTING_LEVEL_PATTERN =
             Pattern.compile("§7 - §f(?<type>.+?) §7\\[Lv\\. (?<minLevel>\\d+)(\\.0)? to (?<maxLevel>\\d+)(\\.0)?\\]");
+    private static final String CRAFTING_NAME = "§cCrafting...";
 
     // Modifier values sourced from
     // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/39b38ebc6886f64985a67266e6a307ecc9b7dcd3/js/load_ing.js#L112
@@ -121,13 +122,14 @@ public class CraftingModel extends Model {
                 ingredientItems.remove(ingredientSlot);
                 powderItems.remove(ingredientSlot);
             }
-        } else if (slot == container.CRAFT_SLOT) {
+        } else if (slot == container.CRAFT_SLOT && !itemStack.isEmpty()) {
             Matcher matcher = LoreUtils.matchLoreLine(itemStack, 1, CRAFTING_LEVEL_PATTERN);
             if (matcher.matches()) {
                 craftedItemType = CraftedItemType.fromString(matcher.group("type"));
                 minLevel = Integer.parseInt(matcher.group("minLevel"));
                 maxLevel = Integer.parseInt(matcher.group("maxLevel"));
-            } else {
+            } else if (!CRAFTING_NAME.equals(itemStack.getHoverName().getString())) {
+                // Only reset these if the item is not currently being crafted
                 craftedItemType = null;
                 minLevel = -1;
                 maxLevel = -1;
