@@ -16,6 +16,7 @@ import com.wynntils.models.elements.type.Element;
 import com.wynntils.models.elements.type.PowderTierInfo;
 import com.wynntils.models.elements.type.Skill;
 import com.wynntils.models.gear.type.GearAttackSpeed;
+import com.wynntils.models.ingredients.type.IngredientInfo;
 import com.wynntils.models.ingredients.type.IngredientPosition;
 import com.wynntils.models.items.items.game.IngredientItem;
 import com.wynntils.models.items.items.game.MaterialItem;
@@ -24,6 +25,7 @@ import com.wynntils.models.profession.type.CraftedItemRecipe;
 import com.wynntils.models.profession.type.CraftedItemType;
 import com.wynntils.models.profession.type.RecipeInfo;
 import com.wynntils.models.stats.type.DamageType;
+import com.wynntils.models.stats.type.StatType;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
@@ -228,16 +230,20 @@ public class CraftingModel extends Model {
                 : List.of();
         Pair<Double, Double> averageDps =
                 craftedItemType.isWeapon() ? calculateAverageDps(damages, attackSpeed) : Pair.of(0d, 0d);
-        RangedValue health = craftedItemType.isWeapon()
-                ? RangedValue.NONE
-                : getMultipliedStat(recipeInfo.healthOrDamage(), statMultiplier);
-        double powderDurabilityCost = 0;
+
+        // If it's a consumable (not gear) and it has no ingredients, it only heals
+        boolean onlyHeals = !craftedItemType.isGear() && ingredientItems.isEmpty();
+        RangedValue health = craftedItemType.isArmor() || onlyHeals
+                ? getMultipliedStat(recipeInfo.healthOrDamage(), statMultiplier)
+                : RangedValue.NONE;
+        double durabilityModifier = 0;
         int powderHealth = 0;
         Map<Element, Integer> defences = new EnumMap<>(Element.class);
         Map<Skill, Integer> skillRequirements = new EnumMap<>(Skill.class);
+
         for (PowderTierInfo powder : powders) {
             PowderCraftingModifiers stats = POWDER_CRAFTING_MODIFIERS.get(powder.tier() - 1);
-            powderDurabilityCost += stats.durabilityCost();
+            durabilityModifier -= stats.durabilityCost();
             Element element = powder.element().getElement();
 
             if (stats.skillRequirement() > 0) {
@@ -251,13 +257,50 @@ public class CraftingModel extends Model {
             }
         }
 
-        health = RangedValue.of(health.low() + powderHealth, health.high() + powderHealth);
-        RangedValue baseDurabilityOrDuration = recipeInfo.durabilityOrDuration();
-        RangedValue durabilityOrDuration = craftedItemType.isGear()
-                ? RangedValue.of(
-                        getPowderedDurability(baseDurabilityOrDuration.low(), statMultiplier, powderDurabilityCost),
-                        getPowderedDurability(baseDurabilityOrDuration.high(), statMultiplier, powderDurabilityCost))
-                : getMultipliedStat(baseDurabilityOrDuration, statMultiplier);
+        Map<StatType, RangedValue> identifications = new LinkedHashMap<>();
+        int[] effectiveness = getIngredientEffectiveness(ingredientItems);
+        int durationModifier = 0;
+        int chargeModifier = 0;
+
+        for (Map.Entry<Integer, IngredientItem> entry : ingredientItems.entrySet()) {
+            IngredientInfo ingredient = entry.getValue().getIngredientInfo();
+            int percent = effectiveness[entry.getKey()];
+
+            // Round each ingredient separately, position modifiers never scale durability, duration or charges
+            if (craftedItemType.isGear()) {
+                durabilityModifier += ingredient.durabilityModifier();
+
+                for (Pair<Skill, Integer> requirement : ingredient.skillRequirements()) {
+                    int amount = (int) Math.round(requirement.b() * percent / 100.0);
+                    skillRequirements.merge(requirement.a(), amount, Integer::sum);
+                }
+            } else {
+                durationModifier += ingredient.duration();
+                chargeModifier += ingredient.charges();
+            }
+
+            for (Pair<StatType, RangedValue> stat : ingredient.variableStats()) {
+                int low = Math.floorDiv(stat.b().low() * percent, 100);
+                int high = Math.floorDiv(stat.b().high() * percent, 100);
+
+                // Negative effectiveness reverses the endpoints
+                RangedValue range = RangedValue.of(Math.min(low, high), Math.max(low, high));
+                identifications.merge(
+                        stat.a(), range, (a, b) -> RangedValue.of(a.low() + b.low(), a.high() + b.high()));
+            }
+        }
+
+        int charges = 0;
+        RangedValue durabilityOrDuration;
+        if (craftedItemType.isGear()) {
+            health = RangedValue.of(health.low() + powderHealth, health.high() + powderHealth);
+            durabilityOrDuration =
+                    getAdjustedRange(recipeInfo.durabilityOrDuration(), statMultiplier, durabilityModifier, 0);
+        } else {
+            RangedValue duration = onlyHeals ? recipeInfo.basicDuration() : recipeInfo.durabilityOrDuration();
+            charges = Math.max(1, getBaseCharges(recipeInfo.level().low(), onlyHeals) + chargeModifier);
+            durabilityOrDuration = getAdjustedRange(duration, statMultiplier, durationModifier, 1);
+        }
 
         return new CraftedItemRecipe(
                 craftedItemType,
@@ -267,11 +310,17 @@ public class CraftingModel extends Model {
                 health,
                 recipeInfo.level(),
                 durabilityOrDuration,
+                charges,
                 defences.entrySet().stream()
                         .filter(entry -> entry.getValue() != 0)
                         .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
                         .toList(),
                 skillRequirements.entrySet().stream()
+                        .filter(entry -> entry.getValue() > 0)
+                        .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
+                        .toList(),
+                identifications.entrySet().stream()
+                        .filter(entry -> !entry.getValue().equals(RangedValue.NONE))
                         .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
                         .toList());
     }
@@ -280,8 +329,37 @@ public class CraftingModel extends Model {
         return RangedValue.of((int) (stat.low() * multiplier), (int) (stat.high() * multiplier));
     }
 
-    private static int getPowderedDurability(int baseDurability, double multiplier, double powderCost) {
-        return Math.max(0, (int) Math.floor(Math.round(baseDurability * multiplier) - powderCost));
+    private static int[] getIngredientEffectiveness(Map<Integer, IngredientItem> ingredients) {
+        int[] effectiveness = {100, 100, 100, 100, 100, 100};
+
+        for (Map.Entry<Integer, IngredientItem> entry : ingredients.entrySet()) {
+            Map<IngredientPosition, Integer> modifiers =
+                    entry.getValue().getIngredientInfo().positionModifiers();
+            if (modifiers.isEmpty()) continue;
+
+            int[][] grid = createPositionModifierGrid(modifiers);
+            int source = entry.getKey();
+
+            for (int target : ingredients.keySet()) {
+                int row = 2 + target / 2 - source / 2;
+                int column = 1 + target % 2 - source % 2;
+                effectiveness[target] += grid[row][column];
+            }
+        }
+
+        return effectiveness;
+    }
+
+    private static int getBaseCharges(int level, boolean basic) {
+        if (basic || level >= 70) return 3;
+
+        return level >= 30 ? 2 : 1;
+    }
+
+    private static RangedValue getAdjustedRange(RangedValue base, double multiplier, double modifier, int minimum) {
+        return RangedValue.of(
+                Math.max(minimum, (int) Math.floor(Math.round(base.low() * multiplier) + modifier)),
+                Math.max(minimum, (int) Math.floor(Math.round(base.high() * multiplier) + modifier)));
     }
 
     private Pair<Double, Double> calculateAverageDps(

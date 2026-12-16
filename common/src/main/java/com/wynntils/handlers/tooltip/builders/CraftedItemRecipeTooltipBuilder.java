@@ -12,6 +12,7 @@ import com.wynntils.core.text.fonts.wynnfonts.TooltipIdentificationMeterFont;
 import com.wynntils.handlers.tooltip.TooltipBuilder;
 import com.wynntils.handlers.tooltip.components.DurabilityLineBuilder;
 import com.wynntils.handlers.tooltip.components.HeaderStatsLineBuilder;
+import com.wynntils.handlers.tooltip.components.IdentificationLineBuilder;
 import com.wynntils.handlers.tooltip.components.PaginatorLineBuilder;
 import com.wynntils.handlers.tooltip.components.RequirementsLineBuilder;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
@@ -100,14 +101,14 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
 
             lines.addAll(HeaderStatsLineBuilder.buildDefenceLines(item.getDefences()));
         } else {
-            // TODO: Adjust charges based on ingredients
+            CappedValue charges = new CappedValue(item.getCharges(), item.getCharges());
             MutableComponent chargesLine = Component.empty()
                     .append(TooltipIdentificationMeterFont.buildCounterSingleLayerMeter(
-                            new CappedValue(1, 1),
+                            charges,
                             GearTier.CRAFTED.getSecondaryColor(),
                             CustomColor.fromChatFormatting(ChatFormatting.DARK_GRAY),
                             ""))
-                    .append(Component.literal(" 3/3").withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT))
+                    .append(Component.literal(" " + charges).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT))
                     .append(Component.literal(" Charges").withStyle(CommonStyles.GRAY_LANGUAGE_WYNNCRAFT));
 
             lines.add(TooltipLine.left(chargesLine));
@@ -122,7 +123,6 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
                             + StringUtils.formatDuration(
                                     item.getDurabilityOrDuration().high(), false);
 
-            // TODO: Adjust duration based on ingredients
             MutableComponent durationLine = Component.empty()
                     .append(Component.literal("\uE00C")
                             .withStyle(Style.EMPTY
@@ -154,7 +154,7 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
 
         lines.add(TooltipBuilder.divider(GearTier.CRAFTED));
 
-        if (item.getSkillRequirements().stream().anyMatch(requirement -> requirement.b() > 0)) {
+        if (!item.getSkillRequirements().isEmpty()) {
             lines.addAll(
                     RequirementsLineBuilder.buildSkillReqLines(item.getSkillRequirements(), null, GearTier.CRAFTED));
         }
@@ -172,7 +172,20 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
     private List<TooltipElement> buildIdentificationLines() {
         List<TooltipElement> lines = new ArrayList<>();
 
+        boolean healingConsumable =
+                !item.getCraftedItemType().isGear() && !item.getHealth().equals(RangedValue.NONE);
+        if (!healingConsumable && item.getIdentifications().isEmpty()) return lines;
+
         lines.add(TooltipBuilder.divider(GearTier.CRAFTED));
+        if (healingConsumable) {
+            // Consumables that have no ingredients will just become healing items
+            lines.add(HeaderStatsLineBuilder.buildHealingLine(
+                    item.getHealth(), item.getDurabilityOrDuration().low()));
+
+            // If the item has a healing effect it should not have any identifications but just in case we still
+            // add them below
+        }
+        lines.addAll(IdentificationLineBuilder.buildIdentificationLines(item.getIdentifications(), true));
 
         return lines;
     }

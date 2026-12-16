@@ -8,6 +8,7 @@ import com.wynntils.models.elements.type.Element;
 import com.wynntils.models.elements.type.Skill;
 import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.models.stats.type.DamageType;
+import com.wynntils.models.stats.type.StatType;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
 import java.util.List;
@@ -17,11 +18,13 @@ public class CraftedItemRecipe {
     private final RangedValue level;
     private final RangedValue health;
     private final RangedValue durabilityOrDuration;
+    private final int charges;
     private final Pair<Double, Double> averageDps;
     private final GearAttackSpeed attackSpeed;
     private final List<Pair<DamageType, List<RangedValue>>> damages;
     private final List<Pair<Element, Integer>> defences;
     private final List<Pair<Skill, Integer>> skillRequirements;
+    private final List<Pair<StatType, RangedValue>> identifications;
 
     public CraftedItemRecipe(
             CraftedItemType craftedItemType,
@@ -31,8 +34,10 @@ public class CraftedItemRecipe {
             RangedValue health,
             RangedValue level,
             RangedValue durabilityOrDuration,
+            int charges,
             List<Pair<Element, Integer>> defences,
-            List<Pair<Skill, Integer>> skillRequirements) {
+            List<Pair<Skill, Integer>> skillRequirements,
+            List<Pair<StatType, RangedValue>> identifications) {
         this.craftedItemType = craftedItemType;
         this.averageDps = averageDps;
         this.attackSpeed = attackSpeed;
@@ -40,8 +45,10 @@ public class CraftedItemRecipe {
         this.health = health;
         this.level = level;
         this.durabilityOrDuration = durabilityOrDuration;
+        this.charges = charges;
         this.defences = defences;
         this.skillRequirements = skillRequirements;
+        this.identifications = identifications;
     }
 
     public CraftedItemType getCraftedItemType() {
@@ -76,7 +83,15 @@ public class CraftedItemRecipe {
         return durabilityOrDuration;
     }
 
+    public int getCharges() {
+        return charges;
+    }
+
     public List<Pair<Skill, Integer>> getSkillRequirements() {
         return skillRequirements;
+    }
+
+    public List<Pair<StatType, RangedValue>> getIdentifications() {
+        return identifications;
     }
 }

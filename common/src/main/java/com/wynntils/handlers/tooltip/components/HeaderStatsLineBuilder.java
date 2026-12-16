@@ -16,6 +16,7 @@ import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.models.gear.type.GearTier;
 import com.wynntils.models.stats.type.DamageType;
 import com.wynntils.utils.StringUtils;
+import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.Pair;
@@ -51,6 +52,20 @@ public final class HeaderStatsLineBuilder {
                         + StringUtils.toSignedCommaString(healthRange.high()),
                 "Health",
                 tier);
+    }
+
+    public static TooltipLine buildHealingLine(RangedValue healing, int durationSeconds) {
+        String value = StringUtils.toSignedCommaString((double) healing.low() / durationSeconds, 2);
+        if (!healing.isFixed()) {
+            value += " - " + StringUtils.toSignedCommaString((double) healing.high() / durationSeconds, 2);
+        }
+
+        return TooltipLine.leftRight(
+                Component.literal("Health").withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT),
+                Component.literal(value + "/s")
+                        .withStyle(Style.EMPTY
+                                .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
+                                .withColor(CommonColors.WYNNCRAFT_GREEN.asInt())));
     }
 
     public static TooltipElement buildhighlightStatLine(String value, String label, GearTier tier) {

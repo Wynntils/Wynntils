@@ -32,6 +32,11 @@ public enum CraftedItemType {
     }
 
     public static CraftedItemType fromString(String typeStr) {
+        // Special case
+        if (typeStr.equals("Pants")) {
+            return LEGGINGS;
+        }
+
         try {
             return CraftedItemType.valueOf(typeStr.toUpperCase(Locale.ROOT).replace(" ", "_"));
         } catch (IllegalArgumentException e) {
