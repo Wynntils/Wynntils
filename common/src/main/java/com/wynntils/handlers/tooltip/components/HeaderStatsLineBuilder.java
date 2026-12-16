@@ -38,7 +38,7 @@ public final class HeaderStatsLineBuilder {
 
     public static TooltipElement buildDpsLine(double lowRollDps, double highRollDps, GearTier tier) {
         Component value = Component.literal(
-                String.format("%,d", Math.round(lowRollDps)) + " - " + String.format("%,d", Math.round(highRollDps)));
+                String.format("%,d", Math.round(lowRollDps)) + " to " + String.format("%,d", Math.round(highRollDps)));
         return buildhighlightStatLine(value, "DPS", TooltipBuilder.getDividerColor(tier));
     }
 
@@ -48,7 +48,7 @@ public final class HeaderStatsLineBuilder {
 
     public static TooltipElement buildHealthLine(RangedValue healthRange, GearTier tier) {
         return buildhighlightStatLine(
-                StringUtils.toSignedCommaString(healthRange.low()) + " - "
+                StringUtils.toSignedCommaString(healthRange.low()) + " to "
                         + StringUtils.toSignedCommaString(healthRange.high()),
                 "Health",
                 tier);
@@ -57,7 +57,7 @@ public final class HeaderStatsLineBuilder {
     public static TooltipLine buildHealingLine(RangedValue healing, int durationSeconds) {
         String value = StringUtils.toSignedCommaString((double) healing.low() / durationSeconds, 2);
         if (!healing.isFixed()) {
-            value += " - " + StringUtils.toSignedCommaString((double) healing.high() / durationSeconds, 2);
+            value += " to " + StringUtils.toSignedCommaString((double) healing.high() / durationSeconds, 2);
         }
 
         return TooltipLine.leftRight(
@@ -125,7 +125,7 @@ public final class HeaderStatsLineBuilder {
         MutableComponent value = Component.empty();
         for (int i = 0; i < ranges.size(); i++) {
             if (i > 0) {
-                value.append(Component.literal(" - "));
+                value.append(Component.literal(" to "));
             }
 
             value.append(ranges.get(i).asString());

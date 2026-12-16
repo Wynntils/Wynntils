@@ -154,7 +154,8 @@ public final class RequirementsLineBuilder {
                 Models.CombatXp.getCombatLevel().current() >= levelRequirement.high()
                         ? OptionalBoolean.TRUE
                         : OptionalBoolean.FALSE,
-                Component.literal(levelRequirement.asString()).withStyle(CommonStyles.GRAY_LANGUAGE_WYNNCRAFT));
+                Component.literal(levelRequirement.low() + " to " + levelRequirement.high())
+                        .withStyle(CommonStyles.GRAY_LANGUAGE_WYNNCRAFT));
     }
 
     public static TooltipElement buildProfessionLevelRequirementLine(

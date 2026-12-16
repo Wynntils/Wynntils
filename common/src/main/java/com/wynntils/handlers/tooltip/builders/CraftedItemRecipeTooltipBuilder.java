@@ -125,7 +125,7 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
                                     item.getDurabilityOrDuration().low(), false)
                     : " "
                             + StringUtils.formatDuration(
-                                    item.getDurabilityOrDuration().low(), false) + " - "
+                                    item.getDurabilityOrDuration().low(), false) + " to "
                             + StringUtils.formatDuration(
                                     item.getDurabilityOrDuration().high(), false);
 

@@ -24,7 +24,7 @@ public final class DurabilityLineBuilder {
     }
 
     public static TooltipElement buildDurabilityLine(GearTier tier, RangedValue durabilityRange) {
-        return buildDurabilityLine(tier, FULL_DURABILITY, durabilityRange.asString());
+        return buildDurabilityLine(tier, FULL_DURABILITY, durabilityRange.low() + " to " + durabilityRange.high());
     }
 
     public static TooltipElement buildDurabilityLine(GearTier tier, CappedValue durability, String durabilityStr) {
