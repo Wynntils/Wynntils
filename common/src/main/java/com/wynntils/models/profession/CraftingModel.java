@@ -200,6 +200,22 @@ public class CraftingModel extends Model {
                 yield GearAttackSpeed.NORMAL;
             }
         };
+
+        if (validCraft) {
+            currentCraftedItem = buildCraftedItem(
+                    craftedItemType,
+                    materialOne,
+                    materialTwo,
+                    ingredientItems,
+                    powderItems,
+                    minLevel,
+                    maxLevel,
+                    gearAttackSpeed);
+        }
+    }
+
+    public GearAttackSpeed getAttackSpeed() {
+        return gearAttackSpeed;
     }
 
     public CraftedItemRecipe buildCraftedItem(

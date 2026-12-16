@@ -12,18 +12,33 @@ import com.wynntils.core.consumers.features.ProfileDefault;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
+import com.wynntils.core.text.CommonStyles;
+import com.wynntils.core.text.StyledText;
+import com.wynntils.core.text.fonts.WynnFont;
+import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.handlers.tooltip.builders.CraftedItemRecipeTooltipBuilder;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.mc.event.ContainerRenderEvent;
+import com.wynntils.mc.event.MouseScrollEvent;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
+import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.models.gear.type.GearTier;
 import com.wynntils.models.profession.type.CraftedItemRecipe;
+import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.type.HorizontalAlignment;
+import com.wynntils.utils.render.type.TextShadow;
+import com.wynntils.utils.render.type.VerticalAlignment;
+import java.util.Arrays;
 import java.util.List;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Util;
 import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Vector2i;
@@ -60,7 +75,26 @@ public class CraftedPreviewFeature extends Feature {
             int yOffset = 0;
             if (Managers.Feature.getFeatureInstance(ProfessionHighlightFeature.class)
                     .isEnabled()) {
-                yOffset += 22;
+                yOffset += 28;
+            }
+
+            if (cachedItemRecipe.getCraftedItemType().isWeapon()) {
+                MutableComponent scrollComponent = Component.empty()
+                        .append(WynnFont.asFont("middle_click", WynncraftKeybindsFont.class))
+                        .append(" ")
+                        .append(Component.translatable("feature.wynntils.craftedPreview.changeAttackSpeed")
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
+
+                FontRenderer.getInstance()
+                        .renderText(
+                                event.getGuiGraphics(),
+                                StyledText.fromComponent(scrollComponent),
+                                screen.leftPos + screen.imageWidth + 18,
+                                screen.topPos - 8 + yOffset,
+                                CommonColors.WHITE,
+                                HorizontalAlignment.LEFT,
+                                VerticalAlignment.TOP,
+                                TextShadow.NORMAL);
             }
 
             event.getGuiGraphics()
@@ -72,6 +106,25 @@ public class CraftedPreviewFeature extends Feature {
                             PassiveTooltipPositioner.INSTANCE,
                             GearTier.CRAFTED.getTooltipStyle(false),
                             0);
+        }
+    }
+
+    @SubscribeEvent
+    public void onContainerScroll(MouseScrollEvent event) {
+        Screen screen = McUtils.screen();
+
+        if (!(screen instanceof AbstractContainerScreen<?>)) return;
+
+        GearAttackSpeed currentAttackSpeed = Models.Crafting.getAttackSpeed();
+        GearAttackSpeed[] craftingSpeeds = currentAttackSpeed.craftingSpeeds();
+        int direction = event.isScrollingUp() ? 1 : -1;
+        int currentIndex = Arrays.asList(craftingSpeeds).indexOf(currentAttackSpeed);
+
+        if (currentIndex == -1) {
+            Models.Crafting.setAttackSpeed(GearAttackSpeed.NORMAL);
+        } else {
+            currentIndex = (currentIndex + direction + craftingSpeeds.length) % craftingSpeeds.length;
+            Models.Crafting.setAttackSpeed(craftingSpeeds[currentIndex]);
         }
     }
 

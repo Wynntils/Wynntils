@@ -473,6 +473,7 @@
   "feature.wynntils.contentTrackerOverlay.overlay.contentTracker.textShadow.description": "What should the text shadow look like?",
   "feature.wynntils.contentTrackerOverlay.overlay.contentTracker.textShadow.name": "Text Shadow",
   "feature.wynntils.contentTrackerOverlay.overlay.contentTracker.title": "Tracked",
+  "feature.wynntils.craftedPreview.changeAttackSpeed": "to change attack speed",
   "feature.wynntils.craftedPreview.description": "Should a preview of the item you are crafting be shown?",
   "feature.wynntils.craftedPreview.name": "Crafted Preview",
   "feature.wynntils.craftingProfessionLevelProgressBar.description": "Display a level progress bar when in a crafting station",
