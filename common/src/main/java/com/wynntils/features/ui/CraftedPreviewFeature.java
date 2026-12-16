@@ -32,7 +32,7 @@ import org.joml.Vector2ic;
 @ConfigCategory(Category.UI)
 public class CraftedPreviewFeature extends Feature {
     private CraftedItemRecipe cachedItemRecipe;
-    private List<Component> cachedTooltip;
+    private List<ClientTooltipComponent> cachedTooltip;
 
     public CraftedPreviewFeature() {
         super(new ProfileDefault.Builder()
@@ -50,7 +50,10 @@ public class CraftedPreviewFeature extends Feature {
                 cachedItemRecipe = Models.Crafting.getCurrentCraftedItem();
                 CraftedItemRecipeTooltipBuilder tooltipBuilder = Handlers.Tooltip.buildNew(
                         cachedItemRecipe, ItemSourceType.CRAFTED_PREVIEW, "From crafted preview");
-                cachedTooltip = tooltipBuilder.getTooltipLines(Models.Character.getClassType());
+                cachedTooltip = tooltipBuilder.getTooltipLines(Models.Character.getClassType()).stream()
+                        .map(Component::getVisualOrderText)
+                        .map(ClientTooltipComponent::create)
+                        .collect(Util.toMutableList());
             }
 
             // Ensure it renders underneath profession highlight button
@@ -60,15 +63,10 @@ public class CraftedPreviewFeature extends Feature {
                 yOffset += 22;
             }
 
-            List<ClientTooltipComponent> list = cachedTooltip.stream()
-                    .map(Component::getVisualOrderText)
-                    .map(ClientTooltipComponent::create)
-                    .collect(Util.toMutableList());
-
             event.getGuiGraphics()
                     .tooltip(
                             FontRenderer.getInstance().getFont(),
-                            list,
+                            cachedTooltip,
                             screen.leftPos + screen.imageWidth + 12,
                             screen.topPos + 12 + yOffset,
                             PassiveTooltipPositioner.INSTANCE,
