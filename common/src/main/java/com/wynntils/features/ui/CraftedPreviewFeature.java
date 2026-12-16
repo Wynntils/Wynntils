@@ -5,7 +5,6 @@
 package com.wynntils.features.ui;
 
 import com.wynntils.core.components.Handlers;
-import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.consumers.features.Feature;
 import com.wynntils.core.consumers.features.ProfileDefault;
@@ -21,18 +20,21 @@ import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerRenderEvent;
 import com.wynntils.mc.event.MouseScrollEvent;
+import com.wynntils.mc.event.TooltipRenderEvent;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
 import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.models.gear.type.GearTier;
 import com.wynntils.models.profession.type.CraftedItemRecipe;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
+import com.wynntils.utils.mc.TooltipUtils;
 import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
@@ -46,10 +48,15 @@ import net.minecraft.util.Util;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Vector2i;
-import org.joml.Vector2ic;
 
 @ConfigCategory(Category.UI)
 public class CraftedPreviewFeature extends Feature {
+    private static final ClientTooltipPositioner PREVIEW_POSITIONER =
+            (screenWidth, screenHeight, x, y, width, height) -> new Vector2i(x, y);
+    private static final int HINT_OFFSET = 20;
+    private static final int TOOLTIP_PADDING = 5;
+
+    private boolean renderingPreview;
     private CraftedItemRecipe cachedItemRecipe;
     private List<ClientTooltipComponent> cachedTooltip;
     int cachedPage = -1;
@@ -78,14 +85,18 @@ public class CraftedPreviewFeature extends Feature {
                 cachedPage = currentPage;
             }
 
-            // Ensure it renders underneath profession highlight button
-            int yOffset = 0;
-            if (Managers.Feature.getFeatureInstance(ProfessionHighlightFeature.class)
-                    .isEnabled()) {
-                yOffset += 28;
-            }
+            boolean showHint = cachedItemRecipe.getCraftedItemType().isWeapon();
+            int x = screen.leftPos + screen.imageWidth + 12;
+            int minY = showHint ? HINT_OFFSET : TOOLTIP_PADDING;
+            int availableHeight = screen.height - minY - TOOLTIP_PADDING;
+            if (availableHeight <= 0) return;
 
-            if (cachedItemRecipe.getCraftedItemType().isWeapon()) {
+            int height = TooltipUtils.getTooltipHeight(cachedTooltip);
+            float scale = Math.min(1f, (float) availableHeight / height);
+            int maxY = screen.height - TOOLTIP_PADDING - (int) Math.ceil(height * scale);
+            int y = Math.max(minY, Math.min(screen.topPos + 12, maxY));
+
+            if (showHint) {
                 MutableComponent scrollComponent = Component.empty()
                         .append(WynnFont.asFont("middle_click", WynncraftKeybindsFont.class))
                         .append(" ")
@@ -96,26 +107,40 @@ public class CraftedPreviewFeature extends Feature {
                         .renderText(
                                 event.getGuiGraphics(),
                                 StyledText.fromComponent(scrollComponent),
-                                screen.leftPos + screen.imageWidth + 18,
-                                screen.topPos - 8 + yOffset,
+                                x + 6,
+                                y - HINT_OFFSET,
                                 CommonColors.WHITE,
                                 HorizontalAlignment.LEFT,
                                 VerticalAlignment.TOP,
                                 TextShadow.NORMAL);
             }
 
-            event.getGuiGraphics()
-                    .tooltip(
-                            FontRenderer.getInstance().getFont(),
-                            cachedTooltip,
-                            screen.leftPos + screen.imageWidth + 12,
-                            screen.topPos + 12 + yOffset,
-                            PassiveTooltipPositioner.INSTANCE,
-                            GearTier.CRAFTED.getTooltipStyle(false),
-                            0);
+            GuiGraphicsExtractor graphics = event.getGuiGraphics();
+            graphics.pose().pushMatrix();
+            renderingPreview = true;
+            graphics.pose().translate(x, y);
+            graphics.pose().scale(scale, scale);
+            graphics.tooltip(
+                    FontRenderer.getInstance().getFont(),
+                    cachedTooltip,
+                    0,
+                    0,
+                    PREVIEW_POSITIONER,
+                    GearTier.CRAFTED.getTooltipStyle(false),
+                    0);
+            renderingPreview = false;
+            graphics.pose().popMatrix();
         } else {
             currentPage = 0;
         }
+    }
+
+    // Even though we render with this positioner we need to set it here so tooltip fitting doesn't replace it
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onTooltipRenderPosition(TooltipRenderEvent.Position event) {
+        if (!renderingPreview) return;
+
+        event.setPositioner(PREVIEW_POSITIONER);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -154,16 +179,6 @@ public class CraftedPreviewFeature extends Feature {
         } else {
             currentIndex = (currentIndex + direction + craftingSpeeds.length) % craftingSpeeds.length;
             Models.Crafting.setAttackSpeed(craftingSpeeds[currentIndex]);
-        }
-    }
-
-    private static final class PassiveTooltipPositioner implements ClientTooltipPositioner {
-        private static final ClientTooltipPositioner INSTANCE = new PassiveTooltipPositioner();
-
-        @Override
-        public Vector2ic positionTooltip(
-                int screenWidth, int screenHeight, int mouseX, int mouseY, int tooltipWidth, int tooltipHeight) {
-            return new Vector2i(mouseX, mouseY);
         }
     }
 }
