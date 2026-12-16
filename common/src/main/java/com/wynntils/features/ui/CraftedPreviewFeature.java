@@ -18,6 +18,7 @@ import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.handlers.tooltip.builders.CraftedItemRecipeTooltipBuilder;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
+import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerRenderEvent;
 import com.wynntils.mc.event.MouseScrollEvent;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
@@ -32,6 +33,8 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Arrays;
 import java.util.List;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -40,6 +43,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositione
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Util;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import org.joml.Vector2i;
 import org.joml.Vector2ic;
@@ -48,6 +52,8 @@ import org.joml.Vector2ic;
 public class CraftedPreviewFeature extends Feature {
     private CraftedItemRecipe cachedItemRecipe;
     private List<ClientTooltipComponent> cachedTooltip;
+    int cachedPage = -1;
+    int currentPage = 0;
 
     public CraftedPreviewFeature() {
         super(new ProfileDefault.Builder()
@@ -61,14 +67,15 @@ public class CraftedPreviewFeature extends Feature {
         if (!(Models.Container.getCurrentContainer() instanceof CraftingStationContainer)) return;
 
         if (Models.Crafting.hasValidCraft()) {
-            if (cachedItemRecipe != Models.Crafting.getCurrentCraftedItem()) {
+            if (cachedItemRecipe != Models.Crafting.getCurrentCraftedItem() || currentPage != cachedPage) {
                 cachedItemRecipe = Models.Crafting.getCurrentCraftedItem();
                 CraftedItemRecipeTooltipBuilder tooltipBuilder = Handlers.Tooltip.buildNew(
-                        cachedItemRecipe, ItemSourceType.CRAFTED_PREVIEW, "From crafted preview");
+                        cachedItemRecipe, ItemSourceType.CRAFTED_PREVIEW, "From crafted preview", currentPage);
                 cachedTooltip = tooltipBuilder.getTooltipLines(Models.Character.getClassType()).stream()
                         .map(Component::getVisualOrderText)
                         .map(ClientTooltipComponent::create)
                         .collect(Util.toMutableList());
+                cachedPage = currentPage;
             }
 
             // Ensure it renders underneath profession highlight button
@@ -106,11 +113,33 @@ public class CraftedPreviewFeature extends Feature {
                             PassiveTooltipPositioner.INSTANCE,
                             GearTier.CRAFTED.getTooltipStyle(false),
                             0);
+        } else {
+            currentPage = 0;
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onContainerClick(ContainerClickEvent event) {
+        if (!Models.Crafting.hasValidCraft()) return;
+        if (event.getSlotNum() != -999) return;
+
+        Screen screen = McUtils.screen();
+
+        if (!(screen instanceof AbstractContainerScreen<?> gui)) return;
+
+        for (Renderable renderable : gui.renderables) {
+            if (renderable instanceof AbstractWidget abstractWidget && abstractWidget.isHovered()) {
+                return;
+            }
+        }
+
+        currentPage = (currentPage + 1) % 3;
     }
 
     @SubscribeEvent
     public void onContainerScroll(MouseScrollEvent event) {
+        if (!Models.Crafting.hasValidCraft()) return;
+
         Screen screen = McUtils.screen();
 
         if (!(screen instanceof AbstractContainerScreen<?>)) return;

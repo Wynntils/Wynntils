@@ -62,8 +62,8 @@ public final class TooltipHandler extends Handler {
     }
 
     public CraftedItemRecipeTooltipBuilder buildNew(
-            CraftedItemRecipe craftedItemRecipe, ItemSourceType sourceType, String source) {
-        return CraftedItemRecipeTooltipBuilder.buildNewItem(craftedItemRecipe, sourceType, source);
+            CraftedItemRecipe craftedItemRecipe, ItemSourceType sourceType, String source, int page) {
+        return CraftedItemRecipeTooltipBuilder.buildNewItem(craftedItemRecipe, sourceType, source, page);
     }
     // endregion
 

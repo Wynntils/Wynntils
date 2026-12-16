@@ -6,6 +6,7 @@ package com.wynntils.handlers.tooltip.builders;
 
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.text.CommonStyles;
+import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.wynnfonts.BannerBoxFont;
 import com.wynntils.core.text.fonts.wynnfonts.TooltipIdentificationMeterFont;
@@ -13,7 +14,9 @@ import com.wynntils.handlers.tooltip.TooltipBuilder;
 import com.wynntils.handlers.tooltip.components.DurabilityLineBuilder;
 import com.wynntils.handlers.tooltip.components.HeaderStatsLineBuilder;
 import com.wynntils.handlers.tooltip.components.IdentificationLineBuilder;
+import com.wynntils.handlers.tooltip.components.LoreLineBuilder;
 import com.wynntils.handlers.tooltip.components.PaginatorLineBuilder;
+import com.wynntils.handlers.tooltip.components.PowderLineBuilder;
 import com.wynntils.handlers.tooltip.components.RequirementsLineBuilder;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.handlers.tooltip.type.TooltipElement;
@@ -31,6 +34,7 @@ import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -39,17 +43,19 @@ import net.minecraft.network.chat.TextColor;
 
 public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
     private final CraftedItemRecipe item;
+    private final int page;
 
     protected CraftedItemRecipeTooltipBuilder(
-            CraftedItemRecipe craftedItemRecipe, ItemSourceType sourceType, String source) {
+            CraftedItemRecipe craftedItemRecipe, ItemSourceType sourceType, String source, int page) {
         super(sourceType, source);
 
         this.item = craftedItemRecipe;
+        this.page = page;
     }
 
     public static CraftedItemRecipeTooltipBuilder buildNewItem(
-            CraftedItemRecipe craftedItemRecipe, ItemSourceType sourceType, String source) {
-        return new CraftedItemRecipeTooltipBuilder(craftedItemRecipe, sourceType, source);
+            CraftedItemRecipe craftedItemRecipe, ItemSourceType sourceType, String source, int page) {
+        return new CraftedItemRecipeTooltipBuilder(craftedItemRecipe, sourceType, source, page);
     }
 
     private List<TooltipElement> buildHeader(String source) {
@@ -190,13 +196,78 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
         return lines;
     }
 
+    private List<TooltipElement> buildPowders() {
+        List<TooltipElement> lines = new ArrayList<>();
+
+        lines.add(divider(GearTier.CRAFTED));
+
+        lines.addAll(
+                PowderLineBuilder.buildPowders(item.getPowderSlots(), List.of(), GearTier.CRAFTED, Optional.empty()));
+
+        return lines;
+    }
+
+    private List<TooltipElement> buildLore() {
+        List<TooltipElement> lines = new ArrayList<>();
+
+        lines.add(divider(GearTier.CRAFTED));
+
+        lines.addAll(LoreLineBuilder.buildLore(StyledText.EMPTY, ""));
+
+        return lines;
+    }
+
+    private List<TooltipElement> buildStatsPage() {
+        List<TooltipElement> header = buildHeader(source);
+        List<TooltipElement> requirements = buildRequirements();
+        List<TooltipElement> identifications = buildIdentificationLines();
+        List<TooltipElement> footer = buildPaginator();
+
+        List<TooltipElement> lines = new ArrayList<>();
+
+        lines.addAll(header);
+        lines.addAll(requirements);
+        lines.addAll(identifications);
+        lines.addAll(footer);
+
+        return lines;
+    }
+
+    private List<TooltipElement> buildMiscStatsPage() {
+        List<TooltipElement> header = buildHeader(source);
+        List<TooltipElement> powders = buildPowders();
+        List<TooltipElement> footer = buildPaginator();
+
+        List<TooltipElement> lines = new ArrayList<>();
+
+        lines.addAll(header);
+        lines.addAll(powders);
+        lines.addAll(footer);
+
+        return lines;
+    }
+
+    private List<TooltipElement> buildLorePage() {
+        List<TooltipElement> header = buildHeader(source);
+        List<TooltipElement> lore = buildLore();
+        List<TooltipElement> footer = buildPaginator();
+
+        List<TooltipElement> lines = new ArrayList<>();
+
+        lines.addAll(header);
+        lines.addAll(lore);
+        lines.addAll(footer);
+
+        return lines;
+    }
+
     private List<TooltipElement> buildPaginator() {
         List<TooltipElement> lines = new ArrayList<>();
 
         if (item.getCraftedItemType().isGear()) {
             Component pageIcon =
                     Component.literal("\uE001").withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_TOOLTIP_ICONS));
-            lines.add(PaginatorLineBuilder.buildPaginator(pageIcon, 0, 3));
+            lines.add(PaginatorLineBuilder.buildPaginator(pageIcon, page, 3));
         }
 
         lines.add(TooltipLine.empty());
@@ -211,17 +282,17 @@ public class CraftedItemRecipeTooltipBuilder extends TooltipBuilder {
 
     @Override
     protected void buildTooltip() {
-        List<TooltipElement> header = buildHeader(source);
-        List<TooltipElement> requirements = buildRequirements();
-        List<TooltipElement> identifications = buildIdentificationLines();
-        List<TooltipElement> footer = buildPaginator();
-
-        List<TooltipElement> lines = new ArrayList<>();
-
-        lines.addAll(header);
-        lines.addAll(requirements);
-        lines.addAll(identifications);
-        lines.addAll(footer);
+        List<TooltipElement> lines;
+        if (item.getCraftedItemType().isGear()) {
+            lines = switch (page) {
+                case 0 -> buildStatsPage();
+                case 1 -> buildMiscStatsPage();
+                case 2 -> buildLorePage();
+                default -> List.of();
+            };
+        } else {
+            lines = buildStatsPage();
+        }
 
         this.tooltipLines = Handlers.Tooltip.alignTooltip(lines);
     }

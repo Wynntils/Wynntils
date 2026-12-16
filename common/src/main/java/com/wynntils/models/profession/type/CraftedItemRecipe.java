@@ -19,6 +19,7 @@ public class CraftedItemRecipe {
     private final RangedValue health;
     private final RangedValue durabilityOrDuration;
     private final int charges;
+    private final int powderSlots;
     private final Pair<Double, Double> averageDps;
     private final GearAttackSpeed attackSpeed;
     private final List<Pair<DamageType, List<RangedValue>>> damages;
@@ -35,6 +36,7 @@ public class CraftedItemRecipe {
             RangedValue level,
             RangedValue durabilityOrDuration,
             int charges,
+            int powderSlots,
             List<Pair<Element, Integer>> defences,
             List<Pair<Skill, Integer>> skillRequirements,
             List<Pair<StatType, RangedValue>> identifications) {
@@ -46,6 +48,7 @@ public class CraftedItemRecipe {
         this.level = level;
         this.durabilityOrDuration = durabilityOrDuration;
         this.charges = charges;
+        this.powderSlots = powderSlots;
         this.defences = defences;
         this.skillRequirements = skillRequirements;
         this.identifications = identifications;
@@ -85,6 +88,10 @@ public class CraftedItemRecipe {
 
     public int getCharges() {
         return charges;
+    }
+
+    public int getPowderSlots() {
+        return powderSlots;
     }
 
     public List<Pair<Skill, Integer>> getSkillRequirements() {

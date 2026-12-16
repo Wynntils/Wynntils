@@ -320,6 +320,19 @@ public class CraftingModel extends Model {
             durabilityOrDuration = getAdjustedRange(duration, statMultiplier, durationModifier, 1);
         }
 
+        // Powder slot levels sourced from
+        // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/dcc5ab34432e56495b6bda45d4b58df4b2f67196/js/craft.js#L249-L257
+        int powderSlots = 0;
+        if (craftedItemType.isGear()) {
+            if (minLevel < 30) {
+                powderSlots = 1;
+            } else if (minLevel < 70) {
+                powderSlots = 2;
+            } else {
+                powderSlots = 3;
+            }
+        }
+
         return new CraftedItemRecipe(
                 craftedItemType,
                 averageDps,
@@ -329,6 +342,7 @@ public class CraftingModel extends Model {
                 recipeInfo.level(),
                 durabilityOrDuration,
                 charges,
+                powderSlots,
                 defences.entrySet().stream()
                         .filter(entry -> entry.getValue() != 0)
                         .map(entry -> Pair.of(entry.getKey(), entry.getValue()))
