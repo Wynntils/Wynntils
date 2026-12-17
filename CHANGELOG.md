@@ -1,3 +1,5 @@
+Added support for Minecraft 26.4.1 alongside 26.4
+
 Fixes
-- Fix some boss bars being unintentionally hidden
-  - Wynnjank at its finest
+- Fixed compatibility with adaptive tooltips
+- Fixed shiny reroll counter not showing 1 reroll
