@@ -9,7 +9,7 @@ dependencies {
     if (file("${rootDir}/../Hades/build/libs/HadesProtocol-${hades_version}.jar").exists()) {
         implementation(files("${rootDir}/../Hades/build/libs/HadesProtocol-${hades_version}.jar"))
     } else {
-        implementation("com.github.wynntils:hades:v${hades_version}")
+        implementation("com.github.wynntils:hades:v${hades_version}") { transitive false }
     }
     implementation("com.github.wynntils:antiope:v${antiope_version}")
 
