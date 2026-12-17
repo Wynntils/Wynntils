@@ -61,12 +61,8 @@ public abstract class NeoForgeGuiGraphicsExtractorMixin {
         TooltipRenderEvent.Position event = new TooltipRenderEvent.Position((GuiGraphicsExtractor) (Object) this);
         MixinHelper.post(event);
 
-        if (event.getPositioner() != null) {
-            return event.getPositioner()
-                    .positionTooltip(screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight);
-        }
-
-        return operation.call(instance, screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight);
+        ClientTooltipPositioner positioner = event.getPositioner() != null ? event.getPositioner() : instance;
+        return operation.call(positioner, screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight);
     }
 
     @Inject(
