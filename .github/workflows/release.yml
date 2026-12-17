@@ -275,7 +275,8 @@ jobs:
           name: Wynntils (${{ matrix.modloader }}) ${{ needs.set-version.outputs.tag }}
           version: ${{ needs.set-version.outputs.tag }}
           version-type: release
-          game-versions: 26.4
+          game-versions: |
+            [26.4,26.4.1]
           environment: client
           changelog: ${{ steps.changelog.outputs.raw }}
 
