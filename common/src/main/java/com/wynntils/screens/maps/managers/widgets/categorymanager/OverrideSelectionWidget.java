@@ -29,12 +29,9 @@ import org.joml.Vector2f;
 
 public class OverrideSelectionWidget extends AbstractWidget {
     private static final int ARROW_WIDTH = 8;
-    private static final int ARROW_HEIGHT = 8;
     private static final int ARROW_PADDING = 4;
     private static final int OPTION_HORIZONTAL_PADDING = 4;
     private static final int OPTION_VERTICAL_SPACING = 2;
-    private static final int OPTION_ICON_SIZE = 9;
-    private static final int OPTION_ICON_GAP = 3;
 
     private static final OverrideType[] OVERRIDE_TYPES = OverrideType.values();
 
@@ -59,7 +56,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        if (isMouseOverArrow(guiGraphics.mouseX(), guiGraphics.mouseY())
+        if (isMouseOverHeader(guiGraphics.mouseX(), guiGraphics.mouseY())
                 || isMouseOverAnyOption(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             this.handleCursor(guiGraphics);
         }
@@ -152,7 +149,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
-        if (isMouseOverArrow(event.x(), event.y())) {
+        if (isMouseOverHeader(event.x(), event.y())) {
             this.playDownSound(Minecraft.getInstance().getSoundManager());
             toggleExpanded();
             return true;
@@ -215,13 +212,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
     @Override
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
 
-    private boolean isMouseOverArrow(double mouseX, double mouseY) {
-        return MathUtils.isInside(
-                (int) mouseX,
-                (int) mouseY,
-                x + ARROW_PADDING,
-                x + ARROW_PADDING + ARROW_WIDTH - 1,
-                y + ARROW_HEIGHT / 2,
-                y + collapsedHeight - ARROW_HEIGHT / 2 - 1);
+    private boolean isMouseOverHeader(double mouseX, double mouseY) {
+        return MathUtils.isInside((int) mouseX, (int) mouseY, x, x + this.width - 1, y, y + collapsedHeight - 1);
     }
 }
