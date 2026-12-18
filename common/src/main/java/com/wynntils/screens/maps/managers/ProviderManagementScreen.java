@@ -345,11 +345,12 @@ public final class ProviderManagementScreen extends WynntilsScreen {
             descriptionScrollBarWidget.setVisible(true);
             descriptionScrollBarWidget.updateContentHeight();
 
-            String providerUrl = getSelectedJsonProviderInfo()
-                    .map(JsonProviderInfo::providerUrl)
-                    .orElse(null);
+            // Bundled providers ship with Wynntils, so only local and remote ones can be removed
+            boolean removable = getSelectedJsonProviderInfo()
+                    .map(info -> info.providerType() != JsonProviderInfo.JsonProviderType.BUNDLED)
+                    .orElse(false);
 
-            if (providerUrl != null) {
+            if (removable) {
                 removeProviderButton.setVisible(true);
                 descriptionScrollBarWidget.setHeight(79);
             } else {
