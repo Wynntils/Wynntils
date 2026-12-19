@@ -42,6 +42,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
@@ -60,6 +61,12 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     protected List<MapButton> mapButtons = new ArrayList<>();
 
     protected static final float SCREEN_SIDE_OFFSET = 10;
+    private static final int INFO_TOOLTIP_RIGHT_OFFSET = 50;
+    private static final int INFO_TOOLTIP_TOP_OFFSET = 40;
+    private static final int INFO_TOOLTIP_MIN_WIDTH = 200;
+    private static final int INFO_TOOLTIP_TEXT_PADDING = 10;
+    private static final int INFO_TOOLTIP_NAME_PADDING = 7;
+    private static final int INFO_TOOLTIP_LINE_HEIGHT = 10;
     protected static final int MAP_CENTER_X = -360;
     protected static final int MAP_CENTER_Z = -3000;
     private static final float BORDER_OFFSET = 6;
@@ -601,6 +608,62 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 (int) (zoomHandleRenderX + Texture.ZOOM_HANDLE.width()),
                 (int) zoomHandleRenderY,
                 (int) (zoomHandleRenderY + Texture.ZOOM_HANDLE.height()));
+    }
+
+    protected void renderInfoTooltip(GuiGraphicsExtractor guiGraphics, StyledText name, List<StyledText> lines) {
+        Font font = FontRenderer.getInstance().getFont();
+
+        int tooltipWidth =
+                Math.max(INFO_TOOLTIP_MIN_WIDTH, font.width(name.getComponent()) + 2 * INFO_TOOLTIP_NAME_PADDING);
+        for (StyledText line : lines) {
+            tooltipWidth = Math.max(tooltipWidth, font.width(line.getComponent()) + 2 * INFO_TOOLTIP_TEXT_PADDING);
+        }
+
+        // The bottom slice of the texture is the name box
+        int nameBoxHeight = Texture.MAP_INFO_TOOLTIP.bottom();
+        int tooltipHeight =
+                Texture.MAP_INFO_TOOLTIP.top() + lines.size() * INFO_TOOLTIP_LINE_HEIGHT + 5 + nameBoxHeight;
+
+        int tooltipX = Math.max(0, (int) (width - SCREEN_SIDE_OFFSET - INFO_TOOLTIP_RIGHT_OFFSET - tooltipWidth));
+        int tooltipY =
+                Math.max(0, Math.min((int) (SCREEN_SIDE_OFFSET + INFO_TOOLTIP_TOP_OFFSET), height - tooltipHeight));
+
+        RenderUtils.drawNineSliceScalingTexturedRect(
+                guiGraphics, Texture.MAP_INFO_TOOLTIP, tooltipX, tooltipY, tooltipWidth, tooltipHeight);
+
+        float lineY = tooltipY + Texture.MAP_INFO_TOOLTIP.top();
+
+        for (StyledText line : lines) {
+            if (!line.isEmpty()) {
+                FontRenderer.getInstance()
+                        .renderText(
+                                guiGraphics,
+                                line,
+                                tooltipX + INFO_TOOLTIP_TEXT_PADDING,
+                                lineY,
+                                CommonColors.WHITE,
+                                HorizontalAlignment.LEFT,
+                                VerticalAlignment.TOP,
+                                TextShadow.OUTLINE,
+                                1.0f);
+            }
+
+            lineY += INFO_TOOLTIP_LINE_HEIGHT;
+        }
+
+        FontRenderer.getInstance()
+                .renderAlignedTextInBox(
+                        guiGraphics,
+                        name,
+                        tooltipX + INFO_TOOLTIP_NAME_PADDING,
+                        tooltipX + tooltipWidth,
+                        tooltipY + tooltipHeight - nameBoxHeight,
+                        tooltipY + tooltipHeight,
+                        0,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.OUTLINE);
     }
 
     protected void updateZoomLevel(double mouseY) {

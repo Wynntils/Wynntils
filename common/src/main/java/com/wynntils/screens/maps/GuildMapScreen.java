@@ -580,20 +580,10 @@ public final class GuildMapScreen extends AbstractMapScreen {
     private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof TerritoryArea territoryArea)) return;
 
-        List<StyledText> tooltipLines = getTerritoryTooltipLines(territoryArea);
-
-        float tooltipHeight = Texture.MAP_INFO_TOOLTIP_TOP.height()
-                + getTerritoryTooltipCenterHeight(tooltipLines)
-                + Texture.MAP_INFO_NAME_BOX.height();
-
-        int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
-        int yOffset = Math.max(0, Math.min((int) (SCREEN_SIDE_OFFSET + 40), (int) (height - tooltipHeight)));
-
-        renderTerritoryTooltip(guiGraphics, xOffset, yOffset, territoryArea.getTerritoryInfo(), tooltipLines);
-    }
-
-    private static float getTerritoryTooltipCenterHeight(List<StyledText> tooltipLines) {
-        return tooltipLines.size() * 10 + 5;
+        renderInfoTooltip(
+                guiGraphics,
+                StyledText.fromString(territoryArea.getTerritoryInfo().getName()),
+                getTerritoryTooltipLines(territoryArea));
     }
 
     private static List<StyledText> getTerritoryTooltipLines(TerritoryArea territoryArea) {
@@ -766,71 +756,6 @@ public final class GuildMapScreen extends AbstractMapScreen {
             case LOWER -> guildResourceValue.getLevel() <= filterLevel.getLevel();
             case DEFAULT -> guildResourceValue.getLevel() == filterLevel.getLevel();
         };
-    }
-
-    private static void renderTerritoryTooltip(
-            GuiGraphicsExtractor guiGraphics,
-            int xOffset,
-            int yOffset,
-            TerritoryInfo territoryInfo,
-            List<StyledText> tooltipLines) {
-        final int textureWidth = Texture.MAP_INFO_TOOLTIP_CENTER.width();
-
-        final float centerHeight = getTerritoryTooltipCenterHeight(tooltipLines);
-
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MAP_INFO_TOOLTIP_TOP, xOffset, yOffset);
-        RenderUtils.drawScalingTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_TOOLTIP_CENTER.identifier(),
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + yOffset,
-                textureWidth,
-                centerHeight,
-                textureWidth,
-                Texture.MAP_INFO_TOOLTIP_CENTER.height());
-        RenderUtils.drawTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_NAME_BOX,
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset);
-
-        float renderYOffset = 10 + yOffset;
-
-        for (StyledText line : tooltipLines) {
-            if (!line.isEmpty()) {
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                line,
-                                10f + xOffset,
-                                renderYOffset,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.OUTLINE,
-                                1.0f);
-            }
-
-            renderYOffset += 10;
-        }
-
-        // Territory name
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(territoryInfo.getName()),
-                        7 + xOffset,
-                        textureWidth + xOffset,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height()
-                                + centerHeight
-                                + Texture.MAP_INFO_NAME_BOX.height()
-                                + yOffset,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
     }
 
     private List<Component> getCompleteDefenseFilterTooltip() {

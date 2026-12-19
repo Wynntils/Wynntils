@@ -1090,16 +1090,12 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof ManageTerritoryArea territoryArea)) return;
 
-        int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
-        int yOffset = (int) (SCREEN_SIDE_OFFSET + 40);
+        TerritoryItem item = territoryArea.getTerritoryItem();
 
-        renderTerritoryTooltip(guiGraphics, xOffset, yOffset, territoryArea);
+        renderInfoTooltip(guiGraphics, StyledText.fromString(item.getName()), getTerritoryTooltipLines(item));
     }
 
-    private void renderTerritoryTooltip(
-            GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset, ManageTerritoryArea territoryArea) {
-        final TerritoryItem item = territoryArea.getTerritoryItem();
-
+    private static List<StyledText> getTerritoryTooltipLines(TerritoryItem item) {
         final List<Component> tooltipLines = new ArrayList<>();
 
         for (GuildResource value : GuildResource.values()) {
@@ -1185,60 +1181,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
             tooltipLines.addAll(bonusLines);
         }
 
-        final int textureWidth = Texture.MAP_INFO_TOOLTIP_CENTER.width();
-
-        final float centerHeight = (tooltipLines.size()) * 10 + 5;
-
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MAP_INFO_TOOLTIP_TOP, xOffset, yOffset);
-        RenderUtils.drawScalingTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_TOOLTIP_CENTER.identifier(),
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + yOffset,
-                textureWidth,
-                centerHeight,
-                textureWidth,
-                Texture.MAP_INFO_TOOLTIP_CENTER.height());
-        RenderUtils.drawTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_NAME_BOX,
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset);
-
-        float renderYOffset = 10 + yOffset;
-
-        for (Component line : tooltipLines) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(line),
-                            10f + xOffset,
-                            renderYOffset,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE,
-                            1.0f);
-            renderYOffset += 10;
-        }
-
-        // Territory name
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(item.getName()),
-                        7 + xOffset,
-                        textureWidth + xOffset,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height()
-                                + centerHeight
-                                + Texture.MAP_INFO_NAME_BOX.height()
-                                + yOffset,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        return tooltipLines.stream().map(StyledText::fromComponent).toList();
     }
 
     private void centerOnHeadquarters() {
