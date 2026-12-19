@@ -32,8 +32,8 @@ public class MapIconImpl implements MapIcon {
     private final byte[] texture;
     private final int width;
     private final int height;
-    private final Identifier resource;
 
+    private Identifier resource;
     private TextureResources gpuTexture;
     private boolean closed;
 
@@ -55,7 +55,6 @@ public class MapIconImpl implements MapIcon {
         this.texture = texture;
         this.width = nativeImage.getWidth();
         this.height = nativeImage.getHeight();
-        this.resource = Identifier.fromNamespaceAndPath("wynntils", "icons/" + iconId.replace(":", "."));
     }
 
     /**
@@ -101,6 +100,7 @@ public class MapIconImpl implements MapIcon {
             // We cannot do this in the constructor since GL is not initiated at that time
             try (nativeImage) {
                 gpuTexture = TextureResources.from2dImage(() -> iconId, nativeImage);
+                resource = ExternalTextureUtils.uniqueIdentifier("icons/" + iconId.replace(":", "."));
                 ExternalTextureUtils.register(resource, gpuTexture);
             }
         }

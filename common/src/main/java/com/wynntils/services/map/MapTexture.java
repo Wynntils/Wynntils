@@ -17,8 +17,8 @@ import net.minecraft.resources.Identifier;
 
 public class MapTexture {
     private final NativeImage texture;
-    private final Identifier mapIdentifier;
 
+    private Identifier mapIdentifier;
     private TextureResources gpuTexture;
     private boolean closed = false;
 
@@ -42,8 +42,6 @@ public class MapTexture {
         this.textureWidth = texture.getWidth();
         this.textureHeight = texture.getHeight();
 
-        this.mapIdentifier = Identifier.fromNamespaceAndPath("wynntils", "/maps/" + name);
-
         assert (x2 - x1 + 1 == textureWidth);
         assert (z2 - z1 + 1 == textureHeight);
     }
@@ -61,6 +59,7 @@ public class MapTexture {
                                 FilterMode.NEAREST,
                                 false);
                 gpuTexture = TextureResources.from2dImage(() -> name, texture, sampler);
+                mapIdentifier = ExternalTextureUtils.uniqueIdentifier("maps/" + name);
                 ExternalTextureUtils.register(mapIdentifier, gpuTexture);
             }
         }

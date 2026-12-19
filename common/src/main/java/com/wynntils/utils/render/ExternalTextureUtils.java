@@ -5,13 +5,25 @@
 package com.wynntils.utils.render;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.wynntils.core.WynntilsMod;
 import com.wynntils.utils.mc.McUtils;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 public final class ExternalTextureUtils {
+    private static final AtomicInteger UPLOAD_COUNTER = new AtomicInteger();
+
     private ExternalTextureUtils() {}
+
+    /**
+     * Provides a unique identifier to avoid race conditions and non-unique
+     * IDs from different providers overwriting each other.
+     */
+    public static Identifier uniqueIdentifier(String path) {
+        return Identifier.fromNamespaceAndPath(WynntilsMod.MOD_ID, path + "/" + UPLOAD_COUNTER.incrementAndGet());
+    }
 
     /**
      * Registers a texture under the given identifier.
