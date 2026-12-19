@@ -86,12 +86,15 @@ public final class GuildMapScreen extends AbstractMapScreen {
             new TerritoryAreaNameOverrideProvider();
 
     private static final List<TerritoryUpgrade> ESTIMATE_DEFENCE_UPGRADES = List.of(
-            TerritoryUpgrade.DAMAGE, TerritoryUpgrade.ATTACK, TerritoryUpgrade.HEALTH, TerritoryUpgrade.DEFENCE);
-    private static final List<TerritoryUpgrade> ESTIMATE_BONUS_UPGRADES = List.of(
+            TerritoryUpgrade.DAMAGE,
+            TerritoryUpgrade.ATTACK,
+            TerritoryUpgrade.HEALTH,
+            TerritoryUpgrade.DEFENCE,
             TerritoryUpgrade.TOWER_AURA,
             TerritoryUpgrade.TOWER_VOLLEY,
             TerritoryUpgrade.STRONGER_MINIONS,
-            TerritoryUpgrade.TOWER_MULTI_ATTACKS,
+            TerritoryUpgrade.TOWER_MULTI_ATTACKS);
+    private static final List<TerritoryUpgrade> ESTIMATE_BONUS_UPGRADES = List.of(
             TerritoryUpgrade.GATHERING_EXPERIENCE,
             TerritoryUpgrade.MOB_EXPERIENCE,
             TerritoryUpgrade.MOB_DAMAGE,

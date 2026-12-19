@@ -64,7 +64,8 @@ final class TerritoryUpgradeEstimator {
             TerritoryUpgrade.DEFENCE, 11,
             TerritoryUpgrade.TOWER_AURA, 3,
             TerritoryUpgrade.TOWER_VOLLEY, 3,
-            TerritoryUpgrade.TOWER_MULTI_ATTACKS, 1);
+            TerritoryUpgrade.TOWER_MULTI_ATTACKS, 1,
+            TerritoryUpgrade.STRONGER_MINIONS, 4);
 
     private static final List<ResourceUpgrades> RESOURCE_UPGRADES = List.of(
             new ResourceUpgrades(
