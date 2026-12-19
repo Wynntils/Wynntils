@@ -117,10 +117,12 @@ public final class LootrunPathMigration {
                             continue;
                         }
 
-                        if (Managers.Json.GSON.fromJson(existing, JsonProvider.class) == null) {
+                        JsonProvider existingProvider = Managers.Json.GSON.fromJson(existing, JsonProvider.class);
+                        if (existingProvider == null) {
                             WynntilsMod.warn("Invalid migration destination; leaving source untouched: " + destination);
                             continue;
                         }
+                        existingProvider.close();
                     } else {
                         JsonObject legacy = MapPathFiles.read(source);
                         if (legacy == null) continue;

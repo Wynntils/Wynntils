@@ -1,0 +1,38 @@
+/*
+ * Copyright © Wynntils 2026.
+ * This file is released under LGPLv3. See LICENSE for full license details.
+ */
+package com.wynntils.utils.render;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.wynntils.utils.mc.McUtils;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.resources.Identifier;
+
+public final class ExternalTextureUtils {
+    private ExternalTextureUtils() {}
+
+    /**
+     * Registers a texture under the given identifier.
+     */
+    public static void register(Identifier identifier, TextureResources texture) {
+        McUtils.mc().getTextureManager().registerProvider(identifier, new ExternalTextureProvider(texture));
+    }
+
+    /**
+     * Releases a texture from the texture manager and frees it from memory.
+     */
+    public static void release(Identifier identifier, TextureResources texture) {
+        Runnable release = () -> {
+            McUtils.mc().getTextureManager().release(identifier);
+            texture.close();
+        };
+
+        if (RenderSystem.isOnRenderThread()) {
+            release.run();
+        } else {
+            McUtils.mc().execute(release);
+        }
+    }
+}

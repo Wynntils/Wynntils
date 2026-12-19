@@ -71,6 +71,7 @@ public final class MapPathFiles {
 
                 return false;
             }
+            validated.close();
 
             if (!replace && Files.exists(file)) {
                 WynntilsMod.warn("Map path provider already exists: " + file);
