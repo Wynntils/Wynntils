@@ -25,6 +25,7 @@ import com.wynntils.models.items.items.gui.TerritoryItem;
 import com.wynntils.models.territories.event.TerritoriesUpdatedEvent;
 import com.wynntils.models.territories.providers.TerritoryProvider;
 import com.wynntils.models.territories.type.TerritoryConnectionType;
+import com.wynntils.models.territories.type.TerritoryUpgradeEstimate;
 import com.wynntils.screens.territorymanagement.TerritoryManagementHolder;
 import com.wynntils.screens.territorymanagement.mapdata.ManageTerritoryProvider;
 import com.wynntils.utils.TaskUtils;
@@ -36,6 +37,7 @@ import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
@@ -81,6 +83,9 @@ public final class TerritoryModel extends Model {
     private static final int ADVANCEMENT_FALLBACK_THRESHOLD = 20;
     private int consecutiveFailures;
 
+    private final TerritoryNetwork territoryNetwork = new TerritoryNetwork();
+    private final TerritoryUpgradeEstimator upgradeEstimator = new TerritoryUpgradeEstimator(territoryNetwork);
+
     public TerritoryModel() {
         super(List.of());
 
@@ -101,6 +106,14 @@ public final class TerritoryModel extends Model {
     public void onModInitFinished(WynntilsInitEvent.ModInitFinished event) {
         Services.MapData.registerBuiltInProvider(TERRITORY_PROVIDER, this, true);
         Services.MapData.registerBuiltInProvider(MANAGE_TERRITORY_PROVIDER, this, true);
+    }
+
+    public Optional<TerritoryUpgradeEstimate> getUpgradeEstimate(TerritoryInfo territoryInfo) {
+        return upgradeEstimator.getEstimate(territoryInfo);
+    }
+
+    public int getQueueTime(String territoryName) {
+        return territoryNetwork.getQueueTime(territoryName);
     }
 
     public Collection<TerritoryInfo> getApiTerritoryInfos() {
@@ -190,6 +203,7 @@ public final class TerritoryModel extends Model {
         }
 
         advancementInfo.putAll(tempMap);
+        territoryNetwork.invalidate();
         WynntilsMod.postEvent(new TerritoriesUpdatedEvent.Advancements());
     }
 
@@ -293,7 +307,13 @@ public final class TerritoryModel extends Model {
                     lastGuildUpdate = System.currentTimeMillis();
                     consecutiveFailures = 0;
 
-                    WynntilsMod.postEventOnMainThread(new TerritoriesUpdatedEvent.Api());
+                    // The network and the estimator are only used from the main thread
+                    Managers.TickScheduler.scheduleNextTick(() -> {
+                        territoryNetwork.invalidate();
+                        upgradeEstimator.onApiTerritoriesUpdated();
+
+                        WynntilsMod.postEvent(new TerritoriesUpdatedEvent.Api());
+                    });
                 },
                 onError -> {
                     WynntilsMod.warn("Failed to update territory data.");

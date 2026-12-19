@@ -1175,7 +1175,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         if (!defenseLines.isEmpty()) {
             tooltipLines.add(Component.literal(""));
-            tooltipLines.add(Component.literal("Defenses:").withStyle(ChatFormatting.LIGHT_PURPLE));
+            tooltipLines.add(Component.literal("Defences:").withStyle(ChatFormatting.LIGHT_PURPLE));
             tooltipLines.addAll(defenseLines);
         }
 
