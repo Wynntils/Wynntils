@@ -65,7 +65,10 @@ public final class MapService extends Service {
             loadMapPart(mapPart, fileName, newMaps);
         }
 
+        List<MapTexture> oldMaps = maps;
         maps = newMaps;
+
+        oldMaps.forEach(MapTexture::close);
     }
 
     private void loadMapPart(MapPartProfile mapPart, String fileName, List<MapTexture> newMaps) {

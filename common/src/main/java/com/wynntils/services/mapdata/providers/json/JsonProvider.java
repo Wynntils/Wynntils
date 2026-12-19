@@ -9,6 +9,7 @@ import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.net.Download;
 import com.wynntils.services.mapdata.features.type.MapFeature;
+import com.wynntils.services.mapdata.impl.MapIconImpl;
 import com.wynntils.services.mapdata.providers.type.MapDataProvider;
 import com.wynntils.services.mapdata.type.MapCategory;
 import com.wynntils.services.mapdata.type.MapDataProvidedType;
@@ -140,6 +141,14 @@ public final class JsonProvider implements MapDataProvider {
     @Override
     public Stream<MapIcon> getIcons() {
         return icons != null ? icons.stream() : Stream.empty();
+    }
+
+    @Override
+    public void close() {
+        getIcons()
+                .filter(icon -> icon instanceof MapIconImpl)
+                .map(icon -> (MapIconImpl) icon)
+                .forEach(MapIconImpl::close);
     }
 
     @Override

@@ -30,6 +30,7 @@ import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -48,6 +49,8 @@ public class WaypointsService extends Service {
 
     @Persisted
     private final Storage<List<MapIconImpl>> customIcons = new Storage<>(new ArrayList<>());
+
+    private List<MapIconImpl> loadedCustomIcons = List.of();
 
     public WaypointsService() {
         super(List.of());
@@ -68,6 +71,9 @@ public class WaypointsService extends Service {
             // Icons with a bad or too large texture are deserialized as null
             customIcons.get().removeIf(Objects::isNull);
             WAYPOINTS_PROVIDER.updateIcons(customIcons.get());
+
+            closeReplacedIcons(loadedCustomIcons, customIcons.get());
+            loadedCustomIcons = List.copyOf(customIcons.get());
         }
     }
 
@@ -87,12 +93,16 @@ public class WaypointsService extends Service {
         customIcons.get().add(iconToAdd);
         customIcons.touched();
         WAYPOINTS_PROVIDER.updateIcons(customIcons.get());
+        loadedCustomIcons = List.copyOf(customIcons.get());
     }
 
     public void removeCustomIcon(MapIconImpl iconToRemove) {
-        customIcons.get().remove(iconToRemove);
+        if (!customIcons.get().remove(iconToRemove)) return;
+
         customIcons.touched();
         WAYPOINTS_PROVIDER.updateIcons(customIcons.get());
+        loadedCustomIcons = List.copyOf(customIcons.get());
+        iconToRemove.close();
     }
 
     public void addWaypoint(WaypointLocation waypoint) {
@@ -210,6 +220,14 @@ public class WaypointsService extends Service {
         Services.Waypoints.addWaypoint(waypointLocation);
 
         return true;
+    }
+
+    private static void closeReplacedIcons(List<MapIconImpl> oldIcons, List<MapIconImpl> newIcons) {
+        Set<MapIconImpl> kept = Collections.newSetFromMap(new IdentityHashMap<>());
+        kept.addAll(newIcons);
+
+        // updateIcons() has already removed them from the provider and the icon cache
+        oldIcons.stream().filter(icon -> !kept.contains(icon)).forEach(MapIconImpl::close);
     }
 
     // endregion
