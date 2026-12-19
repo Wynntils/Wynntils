@@ -525,9 +525,7 @@ final class TerritoryUpgradeEstimator {
                 BASE_HEALTH * getUpgradeMultiplier(upgradeLevels, TerritoryUpgrade.HEALTH) * connectionMultiplier;
         double defence = BASE_DEFENCE * getUpgradeMultiplier(upgradeLevels, TerritoryUpgrade.DEFENCE);
 
-        // This is intentionally not the midpoint of the minimum and maximum damage
-        double averageDamage = minDamage * 2.0;
-        double averageDps = averageDamage * attackSpeed;
+        double averageDps = ((minDamage + maxDamage) / 2.0) * attackSpeed;
         double effectiveHealth = defence >= 1.0 ? Double.POSITIVE_INFINITY : health / (1.0 - defence);
 
         return new TerritoryCombatStats(
