@@ -6,10 +6,12 @@ package com.wynntils.services.mapdata.features.builtin;
 
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryInfo;
+import com.wynntils.models.territories.TerritoryInfo.TerritoryLocation;
 import com.wynntils.services.mapdata.attributes.impl.AbstractMapAreaAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapAreaAttributes;
 import com.wynntils.services.mapdata.features.type.MapArea;
 import com.wynntils.utils.MapDataUtils;
+import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.type.BoundingPolygon;
@@ -22,17 +24,17 @@ public class TerritoryArea implements MapArea {
     private final List<Location> polygonArea;
     private final BoundingPolygon boundingPolygon;
 
-    public TerritoryArea(TerritoryInfo territoryInfo) {
+    public TerritoryArea(TerritoryLocation bounds, TerritoryInfo territoryInfo) {
         this.territoryInfo = territoryInfo;
 
         // Polygon vertices, with the last vertex connecting to the first,
         // in a counterclockwise orientation
         // The provided coordinates are not trusted to be in a specific order,
         // so we must order them ourselves
-        int startX = Math.max(territoryInfo.getStartX(), territoryInfo.getEndX());
-        int startZ = Math.max(territoryInfo.getStartZ(), territoryInfo.getEndZ());
-        int endX = Math.min(territoryInfo.getStartX(), territoryInfo.getEndX());
-        int endZ = Math.min(territoryInfo.getStartZ(), territoryInfo.getEndZ());
+        int startX = Math.max(bounds.startX(), bounds.endX());
+        int startZ = Math.max(bounds.startZ(), bounds.endZ());
+        int endX = Math.min(bounds.startX(), bounds.endX());
+        int endZ = Math.min(bounds.startZ(), bounds.endZ());
 
         this.polygonArea = List.of(
                 new Location(startX, 0, startZ),
@@ -65,7 +67,12 @@ public class TerritoryArea implements MapArea {
     @Override
     public Optional<MapAreaAttributes> getAttributes() {
         return Optional.of(new AbstractMapAreaAttributes() {
-            private CustomColor guildColor = Models.Guild.getColor(territoryInfo.getGuild());
+            private final CustomColor guildColor = territoryInfo.getGuildInfo() == TerritoryInfo.GuildInfo.NONE
+                    ? CommonColors.WHITE
+                    : territoryInfo
+                            .getGuildInfo()
+                            .color()
+                            .orElseGet(() -> Models.Guild.getColor(territoryInfo.getGuild()));
 
             @Override
             public Optional<String> getLabel() {
@@ -83,13 +90,13 @@ public class TerritoryArea implements MapArea {
             }
 
             @Override
-            public Optional<CustomColor> getFillColor() {
-                return Optional.of(guildColor.withAlpha(80));
+            public Optional<List<CustomColor>> getFillColors() {
+                return Optional.of(List.of(guildColor.withAlpha(80)));
             }
 
             @Override
-            public Optional<CustomColor> getBorderColor() {
-                return Optional.of(guildColor);
+            public Optional<List<CustomColor>> getBorderColors() {
+                return Optional.of(List.of(guildColor));
             }
         });
     }
