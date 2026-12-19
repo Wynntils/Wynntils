@@ -15,8 +15,6 @@ import net.minecraft.resources.Identifier;
 public final class ExternalTextureUtils {
     private static final AtomicInteger UPLOAD_COUNTER = new AtomicInteger();
 
-    private ExternalTextureUtils() {}
-
     /**
      * Provides a unique identifier to avoid race conditions and non-unique
      * IDs from different providers overwriting each other.
