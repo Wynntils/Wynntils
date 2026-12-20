@@ -318,7 +318,12 @@ public final class UrlManager extends Manager {
                         mergeUrlMappers();
                     }
                 },
-                throwable -> WynntilsMod.warn("Failed to download URL list from online source", throwable));
+                throwable -> {
+                    WynntilsMod.warn("Failed to download URL list from online source", throwable);
+
+                    // Merge lists so local caches are processed instead of never starting
+                    mergeUrlMappers();
+                });
     }
 
     private void readInputStreamForUrl(InputStream tryStream, UrlMapperType listType)
