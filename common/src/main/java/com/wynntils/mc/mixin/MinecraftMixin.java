@@ -5,6 +5,8 @@
 package com.wynntils.mc.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ArmSwingEvent;
@@ -15,7 +17,9 @@ import com.wynntils.mc.event.TickAlwaysEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.utils.TaskUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -83,11 +87,32 @@ public abstract class MinecraftMixin {
                             target =
                                     "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
     private boolean onAttack(
-            LocalPlayer localPlayer, InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity) {
+            LocalPlayer localPlayer,
+            InteractionHand hand,
+            SwingAnimation animation,
+            boolean sendToSwingingEntity,
+            @Share("swingCanceled") LocalBooleanRef swingCanceled
+    ) {
         ArmSwingEvent event = new ArmSwingEvent(ArmSwingEvent.ArmSwingContext.ATTACK_OR_START_BREAKING_BLOCK, hand);
         MixinHelper.post(event);
+        swingCanceled.set(event.isCanceled());
 
         return !event.isCanceled();
+    }
+
+    @WrapWithCondition(
+            method = "startAttack()Z",
+            at =
+            @At(
+                    value = "INVOKE",
+                    target =
+                            "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
+    private boolean onAttackPunch(
+            ClientPacketListener connection,
+            Packet<?> packet,
+            @Share("swingCanceled") LocalBooleanRef swingCanceled
+    ) {
+        return !swingCanceled.get();
     }
 
     @Inject(method = "close()V", at = @At("HEAD"))
