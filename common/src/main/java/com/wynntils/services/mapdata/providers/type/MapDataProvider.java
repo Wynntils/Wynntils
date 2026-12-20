@@ -21,4 +21,6 @@ public interface MapDataProvider {
     void onChange(Consumer<MapDataProvidedType> callback);
 
     void reloadData();
+
+    default void close() {}
 }

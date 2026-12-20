@@ -443,6 +443,7 @@ public class IconSelectionScreen extends WynntilsScreen {
 
     @Override
     public void onClose() {
+        clearPreview();
         McUtils.setScreen(previousScreen);
     }
 
@@ -655,7 +656,7 @@ public class IconSelectionScreen extends WynntilsScreen {
     }
 
     private void parseTexture(String base64) {
-        previewIcon = null;
+        clearPreview();
         textureError = Component.translatable("screens.wynntils.map.iconSelectionScreen.invalidBase64");
 
         if (base64.isEmpty()) return;
@@ -689,11 +690,18 @@ public class IconSelectionScreen extends WynntilsScreen {
         if (iconBase64Input != null) {
             iconBase64Input.setTextBoxInput("");
         }
-        previewIcon = null;
+        clearPreview();
         parsedBase64 = null;
         errorText = Component.translatable("screens.wynntils.map.iconSelectionScreen.invalidName");
         if (createSaveButton != null) {
             createSaveButton.active = false;
+        }
+    }
+
+    private void clearPreview() {
+        if (previewIcon != null) {
+            previewIcon.close();
+            previewIcon = null;
         }
     }
 

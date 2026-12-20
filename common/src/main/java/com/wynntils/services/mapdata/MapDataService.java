@@ -503,6 +503,7 @@ public class MapDataService extends Service {
         // Invalidate caches.
         if (oldInfo != null && oldInfo.provider() != providerInfo.provider()) {
             invalidateCaches(oldInfo.provider());
+            oldInfo.provider().close();
         }
         invalidateCaches(providerInfo.provider());
     }
@@ -512,6 +513,7 @@ public class MapDataService extends Service {
         if (providerInfo == null) return;
 
         invalidateCaches(providerInfo.provider());
+        providerInfo.provider().close();
     }
 
     private void registerJsonProvider(JsonProviderInfo providerInfo) {
@@ -579,7 +581,12 @@ public class MapDataService extends Service {
         registerJsonProvider(completeId, ONLINE_PLACEHOLDER_PROVIDER);
         JsonProvider.loadOnlineResource(completeId, url, (loadedId, provider) -> {
             // Do not resurrect a provider that was removed while it was downloading
-            if (!registeredProviders.containsKey(loadedId)) return;
+            if (!registeredProviders.containsKey(loadedId)) {
+                if (provider != null) {
+                    provider.close();
+                }
+                return;
+            }
 
             registerJsonProvider(loadedId, provider);
 

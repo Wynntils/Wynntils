@@ -6,11 +6,11 @@ package com.wynntils.services.mapdata.impl;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.wynntils.services.mapdata.type.MapIcon;
-import com.wynntils.utils.mc.McUtils;
+import com.wynntils.utils.render.ExternalTextureUtils;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
-import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
@@ -32,9 +32,10 @@ public class MapIconImpl implements MapIcon {
     private final byte[] texture;
     private final int width;
     private final int height;
-    private final Identifier resource;
 
-    private boolean registered;
+    private Identifier resource;
+    private TextureResources gpuTexture;
+    private boolean closed;
 
     public MapIconImpl(String iconId, byte[] texture) throws IOException {
         // This has to be done before decoding, as it is the decoding that allocates the memory for the whole image
@@ -54,7 +55,6 @@ public class MapIconImpl implements MapIcon {
         this.texture = texture;
         this.width = nativeImage.getWidth();
         this.height = nativeImage.getHeight();
-        this.resource = Identifier.fromNamespaceAndPath("wynntils", "icons/" + iconId.replace(":", "."));
     }
 
     /**
@@ -94,16 +94,30 @@ public class MapIconImpl implements MapIcon {
 
     @Override
     public Identifier getIdentifier() {
-        if (!registered) {
+        if (closed) return MissingTextureAtlasSprite.getLocation();
+
+        if (gpuTexture == null) {
             // We cannot do this in the constructor since GL is not initiated at that time
-            registered = true;
             try (nativeImage) {
-                TextureResources texture = TextureResources.from2dImage(() -> iconId, nativeImage);
-                McUtils.mc().getTextureManager().registerProvider(resource, new ExternalTextureProvider(texture));
+                gpuTexture = TextureResources.from2dImage(() -> iconId, nativeImage);
+                resource = ExternalTextureUtils.uniqueIdentifier("icons/" + iconId.replace(":", "."));
+                ExternalTextureUtils.register(resource, gpuTexture);
             }
         }
 
         return resource;
+    }
+
+    public void close() {
+        if (closed) return;
+        closed = true;
+
+        if (gpuTexture != null) {
+            ExternalTextureUtils.release(resource, gpuTexture);
+            gpuTexture = null;
+        } else {
+            nativeImage.close();
+        }
     }
 
     @Override
