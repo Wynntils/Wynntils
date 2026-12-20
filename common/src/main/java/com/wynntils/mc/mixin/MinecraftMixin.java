@@ -5,12 +5,11 @@
 package com.wynntils.mc.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ArmSwingEvent;
 import com.wynntils.mc.event.DisplayResizeEvent;
+import com.wynntils.mc.event.PlayerPunchEvent;
 import com.wynntils.mc.event.ServerResourcePackEvent;
 import com.wynntils.mc.event.SetCameraEntityEvent;
 import com.wynntils.mc.event.TickAlwaysEvent;
@@ -90,12 +89,10 @@ public abstract class MinecraftMixin {
             LocalPlayer localPlayer,
             InteractionHand hand,
             SwingAnimation animation,
-            boolean sendToSwingingEntity,
-            @Share("swingCanceled") LocalBooleanRef swingCanceled
+            boolean sendToSwingingEntity
     ) {
-        ArmSwingEvent event = new ArmSwingEvent(ArmSwingEvent.ArmSwingContext.ATTACK_OR_START_BREAKING_BLOCK, hand);
+        ArmSwingEvent event = new ArmSwingEvent(hand);
         MixinHelper.post(event);
-        swingCanceled.set(event.isCanceled());
 
         return !event.isCanceled();
     }
@@ -107,12 +104,11 @@ public abstract class MinecraftMixin {
                     value = "INVOKE",
                     target =
                             "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
-    private boolean onAttackPunch(
-            ClientPacketListener connection,
-            Packet<?> packet,
-            @Share("swingCanceled") LocalBooleanRef swingCanceled
-    ) {
-        return !swingCanceled.get();
+    private boolean onAttackPunch(ClientPacketListener connection, Packet<?> packet) {
+        PlayerPunchEvent event = new PlayerPunchEvent();
+        MixinHelper.post(event);
+
+        return !event.isCanceled();
     }
 
     @Inject(method = "close()V", at = @At("HEAD"))
