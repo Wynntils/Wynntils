@@ -8,6 +8,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Handlers;
+import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.consumers.features.Feature;
 import com.wynntils.core.consumers.features.ProfileDefault;
@@ -131,7 +132,10 @@ public class CharacterInfoIndicatorFeature extends Feature {
 
             this.playDownSound(McUtils.mc().getSoundManager());
 
-            Handlers.Command.sendCommandImmediately("wynntils rescan");
+            McUtils.player().closeContainer();
+            Managers.TickScheduler.scheduleNextTick(() -> {
+                Handlers.Command.sendCommandImmediately("wynntils rescan");
+            });
 
             return true;
         }
