@@ -323,7 +323,7 @@ public class CraftingModel extends Model {
         // Powder slot levels sourced from
         // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/dcc5ab34432e56495b6bda45d4b58df4b2f67196/js/craft.js#L249-L257
         int powderSlots = 0;
-        if (craftedItemType.isGear()) {
+        if (craftedItemType.isArmor() || craftedItemType.isWeapon()) {
             if (minLevel < 30) {
                 powderSlots = 1;
             } else if (minLevel < 70) {
