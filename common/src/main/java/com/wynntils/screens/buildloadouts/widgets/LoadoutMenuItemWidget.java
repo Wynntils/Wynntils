@@ -150,7 +150,9 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
         handleCursor(guiGraphics);
 
-        RenderUtils.renderTooltip(guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY());
+        parent.renderInRealSpace(
+                guiGraphics,
+                () -> RenderUtils.renderTooltip(guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY()));
     }
 
     private int getHoveredBoxIndex(int mouseX, int mouseY) {
