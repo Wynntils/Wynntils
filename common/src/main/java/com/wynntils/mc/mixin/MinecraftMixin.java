@@ -86,11 +86,7 @@ public abstract class MinecraftMixin {
                             target =
                                     "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
     private boolean onAttack(
-            LocalPlayer localPlayer,
-            InteractionHand hand,
-            SwingAnimation animation,
-            boolean sendToSwingingEntity
-    ) {
+            LocalPlayer localPlayer, InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity) {
         ArmSwingEvent event = new ArmSwingEvent(hand);
         MixinHelper.post(event);
 
@@ -100,10 +96,10 @@ public abstract class MinecraftMixin {
     @WrapWithCondition(
             method = "startAttack()Z",
             at =
-            @At(
-                    value = "INVOKE",
-                    target =
-                            "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
     private boolean onAttackPunch(ClientPacketListener connection, Packet<?> packet) {
         PlayerPunchEvent event = new PlayerPunchEvent();
         MixinHelper.post(event);
