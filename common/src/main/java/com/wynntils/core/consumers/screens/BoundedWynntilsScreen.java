@@ -11,10 +11,18 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public abstract class BoundWynntilsScreen extends WynntilsScreen {
+/**
+ * A {@link WynntilsScreen} for screens that can be too large to fit in the window at certain GUI scales.
+ * If the design size does not fit at the current GUI scale, the content is scaled down to the largest whole
+ * GUI scale where it does. Rendering and mouse input are both converted to the scaled content space.
+ *
+ * <p>Tooltips drawn directly should go through {@link #renderInRealSpace}, so they keep their normal size and
+ * position instead of being scaled down with the content.
+ */
+public abstract class BoundedWynntilsScreen extends WynntilsScreen {
     private double contentScale = 1.0;
 
-    protected BoundWynntilsScreen(Component component) {
+    protected BoundedWynntilsScreen(Component component) {
         super(component);
     }
 

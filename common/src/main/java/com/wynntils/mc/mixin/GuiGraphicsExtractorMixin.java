@@ -102,7 +102,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
     }
 
     @ModifyReturnValue(
-            method = {"mouseX", "mouseY"},
+            method = {"mouseX()I", "mouseY()I"},
             at = @At("RETURN"))
     private int mouseToContentSpace(int original) {
         return (int) Math.floor(original / wynntilsContentScale);
@@ -110,7 +110,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
 
     // The scissor stack is in real GUI space, but the mouse position is in content space
     @WrapOperation(
-            method = "containsPointInScissor",
+            method = "containsPointInScissor(II)Z",
             at =
                     @At(
                             value = "INVOKE",

@@ -6,7 +6,7 @@ package com.wynntils.screens.buildloadouts;
 
 import com.google.common.collect.Lists;
 import com.wynntils.core.components.Models;
-import com.wynntils.core.consumers.screens.BoundWynntilsScreen;
+import com.wynntils.core.consumers.screens.BoundedWynntilsScreen;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
@@ -51,7 +51,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class BuildLoadoutsScreen extends BoundWynntilsScreen {
+public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
     public static final CustomColor COMPLETED_COLOR = CustomColor.fromInt(0x4e9850);
     public static final CustomColor BUSY_COLOR = CustomColor.fromInt(0xffdf00);
     public static final CustomColor ERROR_COLOR = CustomColor.fromInt(0xbf3b46);
