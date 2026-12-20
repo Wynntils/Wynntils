@@ -65,4 +65,8 @@ public enum GearAttackSpeed {
     public int getEncodingId() {
         return encodingId;
     }
+
+    public GearAttackSpeed[] craftingSpeeds() {
+        return new GearAttackSpeed[] {SLOW, NORMAL, FAST};
+    }
 }
