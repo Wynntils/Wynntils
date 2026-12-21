@@ -79,6 +79,7 @@ public final class FriendsModel extends Model {
     private static final int REQUEST_RATELIMIT = 250;
 
     private boolean useCommands = false;
+
     @Persisted
     public final Config<Boolean> queryFriendsList = new Config<>(true);
 
