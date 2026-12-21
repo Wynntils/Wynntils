@@ -356,18 +356,18 @@ public final class GuildModel extends Model {
             return;
         }
 
-        Set<String> newMembers = new TreeSet<>();
+        Map<String, Boolean> newMembers = new TreeMap<>();
         Matcher matcher = GUILD_PLAYER_LIST_REGEX.matcher("");
         for (Component row : event.getRows()) {
             matcher.reset(ChatFormatting.stripFormatting(row.getString()).strip());
             if (!matcher.matches()) return;
 
-            newMembers.add(matcher.group("username"));
+            newMembers.put(matcher.group("username"), true);
         }
 
         guildMembers = newMembers;
         WynntilsMod.postEvent(new HadesRelationsUpdateEvent.GuildMemberList(
-                guildMembers, HadesRelationsUpdateEvent.ChangeType.RELOAD));
+                Set.copyOf(guildMembers.keySet()), HadesRelationsUpdateEvent.ChangeType.RELOAD));
     }
 
     public void parseGuildInfoFromGuildMenu(ItemStack guildInfoItem) {
