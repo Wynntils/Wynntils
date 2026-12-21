@@ -172,7 +172,12 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                 new NewLoadoutButton(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY, this));
         selectionY += 20 + 3;
 
-        statusWidget = new StatusWidget(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY, this);
+        StatusWidget previousStatusWidget = statusWidget;
+        statusWidget = new StatusWidget(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY);
+        if (previousStatusWidget != null) {
+            // Keep the status when the window is resized
+            statusWidget.copyStatus(previousStatusWidget);
+        }
         this.addRenderableWidget(statusWidget);
         // end region
 

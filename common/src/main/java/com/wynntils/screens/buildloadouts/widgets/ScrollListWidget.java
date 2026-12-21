@@ -52,6 +52,14 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
     protected abstract List<AbstractWidget> getWidgets();
 
+    protected int getHeaderHeight() {
+        return 0;
+    }
+
+    protected boolean isScrollBarVisible() {
+        return true;
+    }
+
     protected boolean isWidgetHovered(AbstractWidget widget) {
         return widget.isVisible() && widget.isHovered();
     }
@@ -61,22 +69,29 @@ public abstract class ScrollListWidget extends AbstractWidget {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics,
-                Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR,
-                this.x + this.width - Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR.width() - SCROLL_BAR_WIDTH_PADDING / 2f,
-                y + SCROLL_BAR_HEIGHT_PADDING,
-                Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR.width(),
-                this.height - SCROLL_BAR_HEIGHT_PADDING * 2);
+        if (isScrollBarVisible()) {
+            RenderUtils.drawNineSliceScalingTexturedRect(
+                    guiGraphics,
+                    Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR,
+                    this.x
+                            + this.width
+                            - Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR.width()
+                            - SCROLL_BAR_WIDTH_PADDING / 2f,
+                    y + SCROLL_BAR_HEIGHT_PADDING,
+                    Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR.width(),
+                    this.height - SCROLL_BAR_HEIGHT_PADDING * 2);
+        }
 
         RenderUtils.enableScissor(
                 guiGraphics,
                 this.x,
-                this.y + widgetHeightEdgePadding,
+                this.y + getHeaderHeight() + widgetHeightEdgePadding,
                 this.width,
-                this.height - widgetHeightEdgePadding * 2);
+                this.height - getHeaderHeight() - widgetHeightEdgePadding * 2);
         getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
+
+        if (!isScrollBarVisible()) return;
 
         renderScroll(guiGraphics);
 
@@ -153,7 +168,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
     private void scroll(int newOffset) {
         scrollOffset = newOffset;
-        int currentY = this.y + widgetHeightEdgePadding;
+        int currentY = this.y + getHeaderHeight() + widgetHeightEdgePadding;
 
         for (AbstractWidget widget : getWidgets()) {
             int newY = currentY - scrollOffset;
