@@ -9,6 +9,7 @@ import com.google.gson.JsonParser;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.character.type.ClassType;
+import com.wynntils.models.elements.type.Element;
 import com.wynntils.models.elements.type.Powder;
 import com.wynntils.models.elements.type.Skill;
 import com.wynntils.models.gear.type.GearAttackSpeed;
@@ -29,6 +30,7 @@ import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -89,6 +91,49 @@ public class TestWynnBuilder {
                 Optional.of(new WynnBuilderData.Recipe(CraftedItemType.WAND, 1, 3)), oldest.getRecipe(2));
         Assertions.assertEquals(
                 1, oldest.getAbilityTree(ClassType.MAGE).getAbilities().size());
+    }
+
+    @Test
+    public void customItem_roundTrips() {
+        for (CraftedGearItem item : List.of(customWand("Mage's Wänd \u2764"), customHelmet())) {
+            List<Boolean> bits = WynnBuilderCustomItemCodec.encode(new WynnBuilderCustomItem(item, false));
+            WynnBuilderCustomItem decoded = decodeCustomItem(bits).orElseThrow();
+
+            Assertions.assertFalse(decoded.craftedTier());
+            Assertions.assertEquals(item.getName(), decoded.item().getName());
+            Assertions.assertEquals(item.getGearType(), decoded.item().getGearType());
+            Assertions.assertEquals(item.getAttackSpeed(), decoded.item().getAttackSpeed());
+            Assertions.assertEquals(item.getDamages(), decoded.item().getDamages());
+            Assertions.assertEquals(item.getHealth(), decoded.item().getHealth());
+            Assertions.assertEquals(item.getDefences(), decoded.item().getDefences());
+            Assertions.assertEquals(item.getRequirements(), decoded.item().getRequirements());
+            Assertions.assertEquals(item.getIdentifications(), decoded.item().getIdentifications());
+            Assertions.assertEquals(item.getDurability(), decoded.item().getDurability());
+            // One of the three slots is already used by a powder, which is included in the damage or defences
+            Assertions.assertEquals(2, decoded.item().getPowderSlots());
+            Assertions.assertEquals(List.of(), decoded.item().getPowders());
+        }
+    }
+
+    @Test
+    public void customItem_withoutType_isNotDecoded() {
+        // Two characters, which is enough for the 9 bits before the first field, but not for any field
+        Assertions.assertEquals(Optional.empty(), decodeCustomItem(Collections.nCopies(12, false)));
+    }
+
+    @Test
+    public void bootstring_matchesWynnBuilder() {
+        // Created by WynnBuilder
+        Map<String, String> encodedTexts = Map.of(
+                "Crafted Wand", "CraftedWand-P6",
+                "100-150", "100-150-",
+                "❤ Ünï", "n-31spX1pyzc",
+                "Mage's Wand", "MagesWand-K5t2");
+
+        encodedTexts.forEach((text, encoded) -> {
+            Assertions.assertEquals(encoded, WynnBuilderBootstring.encode(text));
+            Assertions.assertEquals(text, WynnBuilderBootstring.decode(encoded));
+        });
     }
 
     @Test
@@ -230,8 +275,38 @@ public class TestWynnBuilder {
                 0); // Current page
     }
 
+    // Crafted with a Rayscorched Plating
+    private static CraftedGearItem customHelmet() {
+        return new CraftedGearItem(
+                "Helmet",
+                GearType.HELMET,
+                0, // Dps
+                4265, // Health
+                new CappedValue(620, 620), // Durability
+                null,
+                List.of(),
+                List.of(Pair.of(Element.AIR, -7), Pair.of(Element.EARTH, 29)),
+                new GearRequirements(
+                        119, // Level
+                        Optional.empty(),
+                        List.of(Pair.of(Skill.DEFENCE, 35)),
+                        Optional.empty()),
+                null,
+                // The spell costs 10% more, which is negative in Wynntils
+                List.of(stat("rawDefence", 7), stat("rawHealth", 1275), stat("2ndSpellCost", -10)),
+                3, // Powder slots
+                List.of(Pair.of(Powder.EARTH, 6)),
+                0); // Current page
+    }
+
     private static StatActualValue stat(String apiName, int value) {
         return new StatActualValue(Models.Stat.fromApiName(apiName), value, RangedValue.NONE, false);
+    }
+
+    private static Optional<WynnBuilderCustomItem> decodeCustomItem(List<Boolean> bits) {
+        WynnBuilderBitWriter writer = new WynnBuilderBitWriter();
+        writer.writeAll(bits);
+        return WynnBuilderCustomItemCodec.decode(new WynnBuilderBitReader(writer.toHash()), bits.size());
     }
 
     private static WynnBuilderItemSkillPoints item(List<Integer> requirements, List<Integer> bonuses, SetInfo setInfo) {
