@@ -24,12 +24,17 @@ import com.wynntils.models.stats.type.SkillStatType;
 import com.wynntils.models.stats.type.StatActualValue;
 import com.wynntils.models.stats.type.StatUnit;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderAbility;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderAspect;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderBuild;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderConstants;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderCraft;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItem;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderEquipment;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -41,9 +46,209 @@ import org.junit.jupiter.api.Test;
 
 // Skill points are always in the order strength, dexterity, intelligence, defence, agility
 public class TestWynnBuilder {
+    // The constants of WynnBuilder version 2.2.7.0
+    private static final WynnBuilderConstants CONSTANTS =
+            new WynnBuilderConstants(13, 14, 8, 12, 7, 121, 5, 5, 2, 7, 6, 2);
+
+    private static final WynnBuilderCraft CRAFTED_WAND = new WynnBuilderCraft(
+            713, // Wand-117-119
+            List.of(
+                    4000, // No ingredient
+                    5, // Arcane Anomaly
+                    6, // Bamboo
+                    35, // Crawler Sludge
+                    4001, // Earth Powder I, the first powder
+                    4035), // Air Powder VII, the last powder
+            List.of(1, 3), // Material tiers
+            GearAttackSpeed.FAST);
+
     @BeforeAll
     public static void setup() {
         WynntilsMod.setupTestEnv();
+    }
+
+    @Test
+    public void realLink_roundTrips() {
+        String hash = "Cb000000000000006e00000WS1m010";
+
+        WynnBuilderBuild build = WynnBuilderCodec.decode(hash, CONSTANTS);
+
+        Assertions.assertEquals(37, WynnBuilderCodec.decodeVersion(hash)); // 2.2.7.0
+        // The second ring
+        Assertions.assertEquals(
+                WynnBuilderEquipment.Kind.NORMAL, build.equipment().get(5).kind());
+        Assertions.assertEquals(WynnBuilderEquipment.Kind.NORMAL, build.weapon().kind());
+        Assertions.assertEquals(
+                7, // All slots except the second ring and the weapon
+                build.equipment().stream()
+                        .filter(WynnBuilderEquipment.EMPTY::equals)
+                        .count());
+        Assertions.assertEquals(121, build.level()); // The max level
+        Assertions.assertEquals(hash, WynnBuilderCodec.encode(build, CONSTANTS));
+    }
+
+    @Test
+    public void fullBuild_roundTrips() {
+        List<Pair<Powder, Integer>> powders = List.of(
+                Pair.of(Powder.AIR, 6),
+                Pair.of(Powder.AIR, 6),
+                Pair.of(Powder.EARTH, 6),
+                Pair.of(Powder.EARTH, 7),
+                Pair.of(Powder.FIRE, 1));
+        WynnBuilderBuild build = new WynnBuilderBuild(
+                37, // Version 2.2.7.0
+                List.of(
+                        WynnBuilderEquipment.normal(8190), // Helmet, not a real item, but the highest possible id
+                        WynnBuilderEquipment.normal(0), // Chestplate, Dondasch, which has the lowest id
+                        WynnBuilderEquipment.EMPTY, // Leggings
+                        WynnBuilderEquipment.normal(1709), // Boots, Moontower
+                        WynnBuilderEquipment.normal(1282), // First ring, Moon Pool Circlet
+                        WynnBuilderEquipment.EMPTY, // Second ring
+                        WynnBuilderEquipment.normal(1284), // Bracelet, Prowess
+                        WynnBuilderEquipment.normal(3709), // Necklace, Xebec
+                        WynnBuilderEquipment.normal(5134)), // Weapon, Abyssopelagic
+                // Helmet, chestplate, leggings, boots, weapon
+                List.of(List.of(), List.of(), List.of(), List.of(Pair.of(Powder.WATER, 4)), powders),
+                List.of(
+                        Optional.of(255), // First weapon tome, not a real tome, but the highest possible id
+                        Optional.empty(),
+                        Optional.of(0), // First armour tome, with the lowest id
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.of(40), // Guild tome, Sadist's Tome of Allegiance
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.of(102)), // Second mob xp tome, Tome of Remedial Expertise III
+                List.of(
+                        Optional.empty(), // Strength
+                        Optional.of(-12), // Dexterity, not possible in game, but links can contain it
+                        Optional.of(100), // Intelligence
+                        Optional.of(0), // Defence
+                        Optional.empty()), // Agility
+                110, // Level
+                List.of(
+                        Optional.of(new WynnBuilderAspect(31, 4)), // Not a real aspect, but the highest id and tier
+                        Optional.empty(),
+                        Optional.of(new WynnBuilderAspect(0, 1)), // Lowest id and tier
+                        Optional.empty(),
+                        Optional.empty()),
+                List.of());
+
+        WynnBuilderBuild decoded = WynnBuilderCodec.decode(WynnBuilderCodec.encode(build, CONSTANTS), CONSTANTS);
+
+        Assertions.assertEquals(build.equipment(), decoded.equipment());
+        Assertions.assertEquals(build.powders(), decoded.powders());
+        Assertions.assertEquals(build.tomes(), decoded.tomes());
+        Assertions.assertEquals(build.skillPoints(), decoded.skillPoints());
+        Assertions.assertEquals(build.level(), decoded.level());
+        Assertions.assertEquals(build.aspects(), decoded.aspects());
+    }
+
+    @Test
+    public void craftedItems_areDecoded() {
+        // Created by WynnBuilder, with a crafted helmet, chestplate, both rings, and necklace
+        String hash =
+                "CUG4OaSOWnGpuR8Qid81Y0Za33C6Q6V3HZ0590S2mQ5H0+2+YWYWYWYWoaY441uBuB2A2A2A2AJAI0OOY0y5y51515151bF59WDDRu1Y20X10lTwNpkm-vEJPynNQYY0";
+
+        WynnBuilderBuild build = WynnBuilderCodec.decode(hash, CONSTANTS);
+
+        Assertions.assertEquals(
+                List.of(
+                        WynnBuilderEquipment.Kind.CRAFTED, // Helmet
+                        WynnBuilderEquipment.Kind.CRAFTED, // Chestplate
+                        WynnBuilderEquipment.Kind.NORMAL, // Leggings
+                        WynnBuilderEquipment.Kind.NORMAL, // Boots
+                        WynnBuilderEquipment.Kind.CRAFTED, // First ring
+                        WynnBuilderEquipment.Kind.CRAFTED, // Second ring
+                        WynnBuilderEquipment.Kind.NORMAL, // Bracelet
+                        WynnBuilderEquipment.Kind.CRAFTED, // Necklace
+                        WynnBuilderEquipment.Kind.NORMAL), // Weapon
+                build.equipment().stream().map(WynnBuilderEquipment::kind).toList());
+        Assertions.assertEquals(
+                new WynnBuilderCraft(
+                        635, // Helmet-117-119
+                        List.of(
+                                582, // Decaying Heart
+                                391, // Bob's Tear
+                                792, // Negative Rafflesia
+                                820, // Antler Fragment
+                                446, // Hellish Cinders
+                                418), // Enhanced Behaviour Microchip
+                        List.of(3, 3), // Material tiers
+                        GearAttackSpeed.NORMAL),
+                build.equipment().getFirst().craft());
+        Assertions.assertEquals(hash, WynnBuilderCodec.encode(build, CONSTANTS));
+
+        // The same link, but with crafted item version 3 instead of 2 for the helmet
+        String newerHash = hash.replaceFirst("CUG4", "CUG6");
+        Assertions.assertThrows(IllegalArgumentException.class, () -> WynnBuilderCodec.decode(newerHash, CONSTANTS));
+    }
+
+    @Test
+    public void craftedWeapon_roundTrips() {
+        WynnBuilderEquipment weapon = WynnBuilderEquipment.crafted(CRAFTED_WAND);
+        List<WynnBuilderEquipment> equipment =
+                new ArrayList<>(Collections.nCopies(WynnBuilderBuild.EQUIPMENT_SLOTS, WynnBuilderEquipment.EMPTY));
+        equipment.set(WynnBuilderBuild.WEAPON_SLOT, weapon);
+        // Helmet, chestplate, leggings, boots, weapon
+        List<List<Pair<Powder, Integer>>> powders =
+                List.of(List.of(), List.of(), List.of(), List.of(), List.of(Pair.of(Powder.AIR, 7)));
+        WynnBuilderBuild build = new WynnBuilderBuild(
+                37, // Version 2.2.7.0
+                equipment,
+                powders,
+                Collections.nCopies(14, Optional.empty()), // Tomes
+                Collections.nCopies(5, Optional.empty()), // Skill points
+                121, // Level
+                Collections.nCopies(5, Optional.empty()), // Aspects
+                List.of());
+
+        WynnBuilderBuild decoded = WynnBuilderCodec.decode(WynnBuilderCodec.encode(build, CONSTANTS), CONSTANTS);
+
+        Assertions.assertEquals(equipment, decoded.equipment());
+        Assertions.assertEquals(powders, decoded.powders());
+    }
+
+    @Test
+    public void malformedLinks_areRejected() {
+        // The older, text based format
+        Assertions.assertFalse(WynnBuilderCodec.isBinaryFormat("10_0P-0000"));
+        // Ends before the version
+        Assertions.assertThrows(IllegalArgumentException.class, () -> WynnBuilderCodec.decodeVersion("C"));
+        // Ends in the middle of the leggings
+        Assertions.assertThrows(IllegalArgumentException.class, () -> WynnBuilderCodec.decode("Cb0000000", CONSTANTS));
+        // Contains a character that isn't used by the format
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> WynnBuilderCodec.decode("Cb00000_0000", CONSTANTS));
+    }
+
+    @Test
+    public void links_areRecognized() {
+        for (String link : List.of(
+                "https://wynnbuilder.github.io/builder/#Cb00+-",
+                " wynnbuilder.github.io/builder/#Cb00+-\n",
+                "http://wynnbuilder.github.io/#Cb00+-",
+                "https://wynnbuilder.github.io/builder/index.html?v=18#Cb00+-",
+                "https://wynnbuilder-beta.github.io/builder/#Cb00+-",
+                "https://hppeng-wynn.github.io/builder?v=13#Cb00+-",
+                "https://wynnbuilder.github.io/builder/#Cb00+-\n> Wynnbuilder build:\n> Warp []\n> (Has Tomes)")) {
+            Assertions.assertEquals(Optional.of("Cb00+-"), WynnBuilderService.getHash(link), link);
+        }
+
+        for (String link : List.of(
+                "",
+                "Cb00+-",
+                "https://wynnbuilder.github.io/builder/",
+                "https://wynnbuilder.github.io/crafter/#1",
+                "https://wynnbuilder.github.io/builder/#Cb00$",
+                "https://example.com/?https://wynnbuilder.github.io/builder/#Cb00+-")) {
+            Assertions.assertEquals(Optional.empty(), WynnBuilderService.getHash(link), link);
+        }
     }
 
     @Test
