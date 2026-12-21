@@ -4,6 +4,7 @@
  */
 package com.wynntils.models.territories.type;
 
+import java.util.Collection;
 import java.util.Map;
 
 // When more than one set of upgrades fits, the levels are ranges and the stats are the lowest and highest of them
@@ -21,7 +22,7 @@ public record TerritoryUpgradeEstimate(
         return upgradeLevels.getOrDefault(upgrade, UpgradeLevelRange.NONE);
     }
 
-    public boolean isExact() {
-        return upgradeLevels.values().stream().allMatch(UpgradeLevelRange::isExact);
+    public boolean isExact(Collection<TerritoryUpgrade> upgrades) {
+        return upgrades.stream().map(this::getUpgradeLevel).allMatch(UpgradeLevelRange::isExact);
     }
 }

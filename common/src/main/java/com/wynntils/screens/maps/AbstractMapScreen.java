@@ -13,6 +13,7 @@ import com.wynntils.core.consumers.screens.WynntilsScreen;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.features.debug.MappingProgressFeature;
 import com.wynntils.features.map.MainMapFeature;
+import com.wynntils.features.tooltips.TooltipFittingFeature;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.maps.widgets.MapButton;
 import com.wynntils.services.map.MapTexture;
@@ -63,6 +64,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     protected static final float SCREEN_SIDE_OFFSET = 10;
     private static final int INFO_TOOLTIP_RIGHT_OFFSET = 50;
     private static final int INFO_TOOLTIP_TOP_OFFSET = 40;
+    private static final int INFO_TOOLTIP_SCREEN_PADDING = 5;
     private static final int INFO_TOOLTIP_MIN_WIDTH = 200;
     private static final int INFO_TOOLTIP_TEXT_PADDING = 10;
     private static final int INFO_TOOLTIP_NAME_PADDING = 7;
@@ -624,14 +626,26 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         int tooltipHeight =
                 Texture.MAP_INFO_TOOLTIP.top() + lines.size() * INFO_TOOLTIP_LINE_HEIGHT + 5 + nameBoxHeight;
 
-        int tooltipX = Math.max(0, (int) (width - SCREEN_SIDE_OFFSET - INFO_TOOLTIP_RIGHT_OFFSET - tooltipWidth));
-        int tooltipY =
-                Math.max(0, Math.min((int) (SCREEN_SIDE_OFFSET + INFO_TOOLTIP_TOP_OFFSET), height - tooltipHeight));
+        float tooltipRight = width - SCREEN_SIDE_OFFSET - INFO_TOOLTIP_RIGHT_OFFSET;
+        float scale = getInfoTooltipScale(
+                tooltipWidth,
+                tooltipHeight,
+                tooltipRight - INFO_TOOLTIP_SCREEN_PADDING,
+                height - 2 * INFO_TOOLTIP_SCREEN_PADDING);
+
+        float tooltipX = tooltipRight - tooltipWidth * scale;
+        float tooltipY = Math.min(
+                SCREEN_SIDE_OFFSET + INFO_TOOLTIP_TOP_OFFSET,
+                height - INFO_TOOLTIP_SCREEN_PADDING - tooltipHeight * scale);
+
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate((int) tooltipX, (int) tooltipY);
+        guiGraphics.pose().scale(scale, scale);
 
         RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MAP_INFO_TOOLTIP, tooltipX, tooltipY, tooltipWidth, tooltipHeight);
+                guiGraphics, Texture.MAP_INFO_TOOLTIP, 0, 0, tooltipWidth, tooltipHeight);
 
-        float lineY = tooltipY + Texture.MAP_INFO_TOOLTIP.top();
+        float lineY = Texture.MAP_INFO_TOOLTIP.top();
 
         for (StyledText line : lines) {
             if (!line.isEmpty()) {
@@ -639,7 +653,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                         .renderText(
                                 guiGraphics,
                                 line,
-                                tooltipX + INFO_TOOLTIP_TEXT_PADDING,
+                                INFO_TOOLTIP_TEXT_PADDING,
                                 lineY,
                                 CommonColors.WHITE,
                                 HorizontalAlignment.LEFT,
@@ -655,15 +669,25 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 .renderAlignedTextInBox(
                         guiGraphics,
                         name,
-                        tooltipX + INFO_TOOLTIP_NAME_PADDING,
-                        tooltipX + tooltipWidth,
-                        tooltipY + tooltipHeight - nameBoxHeight,
-                        tooltipY + tooltipHeight,
+                        INFO_TOOLTIP_NAME_PADDING,
+                        tooltipWidth,
+                        tooltipHeight - nameBoxHeight,
+                        tooltipHeight,
                         0,
                         CommonColors.WHITE,
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
+
+        guiGraphics.pose().popMatrix();
+    }
+
+    private static float getInfoTooltipScale(
+            int tooltipWidth, int tooltipHeight, float availableWidth, float availableHeight) {
+        TooltipFittingFeature tooltipFitting = Managers.Feature.getFeatureInstance(TooltipFittingFeature.class);
+        float preferredScale = tooltipFitting.isEnabled() ? tooltipFitting.universalScale.get() : 1f;
+
+        return Math.min(preferredScale, Math.min(availableWidth / tooltipWidth, availableHeight / tooltipHeight));
     }
 
     protected void updateZoomLevel(double mouseY) {

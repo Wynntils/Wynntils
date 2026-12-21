@@ -590,6 +590,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
     }
 
     private static List<StyledText> getTerritoryTooltipLines(TerritoryArea territoryArea) {
+        GuildMapFeature feature = Managers.Feature.getFeatureInstance(GuildMapFeature.class);
         TerritoryInfo territoryInfo = territoryArea.getTerritoryInfo();
         List<StyledText> lines = new ArrayList<>();
 
@@ -627,8 +628,10 @@ public final class GuildMapScreen extends AbstractMapScreen {
                     + territoryInfo.getReadableRelativeTimeAcquired()));
         }
 
-        lines.add(StyledText.fromString(ChatFormatting.GRAY + "Fastest Queue Time: " + ChatFormatting.WHITE
-                + territoryArea.getQueueTime() + " min"));
+        if (feature.showQueueTime.get()) {
+            lines.add(StyledText.fromString(ChatFormatting.GRAY + "Fastest Queue Time: " + ChatFormatting.WHITE
+                    + territoryArea.getQueueTime() + " min"));
+        }
 
         if (territoryInfo.isHeadquarters()) {
             lines.add(StyledText.fromString(ChatFormatting.RED + "Guild Headquarters"));
@@ -640,15 +643,41 @@ public final class GuildMapScreen extends AbstractMapScreen {
                     + "✦ Treasury: %s".formatted(treasuryLevel.getTreasuryColor() + treasuryLevel.getAsString())));
         }
 
-        territoryArea.getDefenseEstimate().ifPresent(estimate -> addDefenseEstimateLines(lines, estimate));
+        territoryArea.getDefenseEstimate().ifPresent(estimate -> addEstimateLines(lines, estimate, feature));
 
         return lines;
     }
 
-    private static void addDefenseEstimateLines(List<StyledText> lines, TerritoryUpgradeEstimate estimate) {
-        addUpgradeLines(lines, estimate, "Predicted Defences:", ESTIMATE_DEFENCE_UPGRADES);
-        addUpgradeLines(lines, estimate, "Predicted Bonuses:", ESTIMATE_BONUS_UPGRADES);
+    private static void addEstimateLines(
+            List<StyledText> lines, TerritoryUpgradeEstimate estimate, GuildMapFeature feature) {
+        boolean showDefences = feature.showPredictedDefences.get();
+        boolean showBonuses = feature.showPredictedBonuses.get();
+        boolean showStats = feature.showPredictedStats.get();
+        int previousLineCount = lines.size();
 
+        if (showDefences) {
+            addUpgradeLines(lines, estimate, "Predicted Defences:", ESTIMATE_DEFENCE_UPGRADES);
+        }
+        if (showBonuses) {
+            addUpgradeLines(lines, estimate, "Predicted Bonuses:", ESTIMATE_BONUS_UPGRADES);
+        }
+        if (showStats) {
+            addStatLines(lines, estimate);
+        }
+
+        if (lines.size() == previousLineCount) return;
+
+        boolean showsRanges = ((showDefences || showStats) && !estimate.isExact(ESTIMATE_DEFENCE_UPGRADES))
+                || (showBonuses && !estimate.isExact(ESTIMATE_BONUS_UPGRADES));
+
+        if (!estimate.matchesDefences()) {
+            lines.add(StyledText.fromString(ChatFormatting.RED + "Does not match territory defences"));
+        } else if (showsRanges) {
+            lines.add(StyledText.fromString(ChatFormatting.DARK_GRAY + "Ranges: exact level is uncertain"));
+        }
+    }
+
+    private static void addStatLines(List<StyledText> lines, TerritoryUpgradeEstimate estimate) {
         TerritoryCombatStats low = estimate.lowStats();
         TerritoryCombatStats high = estimate.highStats();
 
@@ -670,12 +699,6 @@ public final class GuildMapScreen extends AbstractMapScreen {
         lines.add(createStatLine("Avg DPS", ChatFormatting.RED, formatStatRange(low.averageDps(), high.averageDps())));
         lines.add(createStatLine(
                 "EHP", ChatFormatting.GREEN, formatStatRange(low.effectiveHealth(), high.effectiveHealth())));
-
-        if (!estimate.matchesDefences()) {
-            lines.add(StyledText.fromString(ChatFormatting.RED + "Does not match territory defences"));
-        } else if (!estimate.isExact()) {
-            lines.add(StyledText.fromString(ChatFormatting.DARK_GRAY + "Ranges: exact level is uncertain"));
-        }
     }
 
     private static void addUpgradeLines(
