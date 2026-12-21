@@ -55,6 +55,10 @@ public record SavableAbilityTree(List<String> abilities, ClassType classType) {
     }
 
     public int getLevel() {
+        return getLevel(true);
+    }
+
+    public int getLevel(boolean includeLoanedPoints) {
         if (abilities == null || abilities.isEmpty()) return 1;
         int abilityPoints = 0;
         for (String abilityName : abilities) {
@@ -63,7 +67,7 @@ public record SavableAbilityTree(List<String> abilities, ClassType classType) {
                 abilityPoints += node.cost();
             }
         }
-        return AbilityPointProgression.getLevelForPoints(abilityPoints);
+        return AbilityPointProgression.getLevelForPoints(abilityPoints, includeLoanedPoints);
     }
 
     public int getNodeCount() {

@@ -218,6 +218,12 @@ public class CraftingModel extends Model {
         return gearAttackSpeed;
     }
 
+    public Optional<RecipeInfo> getRecipeInfo(CraftedItemType craftedItemType, int minLevel, int maxLevel) {
+        String recipeName = StringUtils.capitalizeFirst(craftedItemType.name().toLowerCase(Locale.ROOT)) + minLevel
+                + "-" + maxLevel;
+        return Optional.ofNullable(recipeInfoRegistry.getFromRecipeName(recipeName));
+    }
+
     public CraftedItemRecipe buildCraftedItem(
             CraftedItemType craftedItemType,
             MaterialItem materialOne,
@@ -227,14 +233,12 @@ public class CraftingModel extends Model {
             int minLevel,
             int maxLevel,
             GearAttackSpeed attackSpeed) {
-        String recipeName = StringUtils.capitalizeFirst(craftedItemType.name().toLowerCase(Locale.ROOT)) + minLevel
-                + "-" + maxLevel;
-        RecipeInfo recipeInfo = recipeInfoRegistry.getFromRecipeName(recipeName);
-
-        if (recipeInfo == null) {
-            WynntilsMod.warn("Recipe not found: " + recipeName);
+        Optional<RecipeInfo> recipeInfoOpt = getRecipeInfo(craftedItemType, minLevel, maxLevel);
+        if (recipeInfoOpt.isEmpty()) {
+            WynntilsMod.warn("Recipe not found: " + craftedItemType + " " + minLevel + "-" + maxLevel);
             return null;
         }
+        RecipeInfo recipeInfo = recipeInfoOpt.get();
 
         double statMultiplier = getStatMultiplier(recipeInfo, materialOne, materialTwo);
         List<PowderTierInfo> powders = craftedItemType.isGear()

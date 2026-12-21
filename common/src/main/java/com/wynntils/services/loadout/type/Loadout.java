@@ -74,8 +74,12 @@ public record Loadout(
     }
 
     public int getMaxLevel() {
+        return getMaxLevel(true);
+    }
+
+    public int getMaxLevel(boolean includeLoanedPoints) {
         int spLevel = hasSkillPoints() ? skillPoints.getMinimumCombatLevel() : 0;
-        int atLevel = hasAbilityTree() ? abilityTree.getLevel() : 0;
+        int atLevel = hasAbilityTree() ? abilityTree.getLevel(includeLoanedPoints) : 0;
         int asLevel = hasAspects() ? aspects.getLevel() : 0;
 
         return Math.max(1, Math.max(spLevel, Math.max(atLevel, asLevel)));
