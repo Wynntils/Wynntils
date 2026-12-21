@@ -8,7 +8,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Models;
+import com.wynntils.core.json.JsonManager;
 import com.wynntils.models.character.type.ClassType;
+import com.wynntils.models.character.type.SavableGear;
 import com.wynntils.models.elements.type.Element;
 import com.wynntils.models.elements.type.Powder;
 import com.wynntils.models.elements.type.Skill;
@@ -17,6 +19,7 @@ import com.wynntils.models.gear.type.GearRequirements;
 import com.wynntils.models.gear.type.GearType;
 import com.wynntils.models.gear.type.SetBonus;
 import com.wynntils.models.gear.type.SetInfo;
+import com.wynntils.models.items.encoding.type.ItemType;
 import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.profession.type.CraftedItemType;
 import com.wynntils.models.stats.type.DamageType;
@@ -215,6 +218,19 @@ public class TestWynnBuilder {
     }
 
     @Test
+    public void savedGear_keepsRecipe() {
+        SavableGear gear = new SavableGear("encoded", "Crafted Wand", ItemType.CRAFTED_GEAR, CRAFTED_WAND);
+
+        Assertions.assertEquals(gear, JsonManager.GSON.fromJson(JsonManager.GSON.toJson(gear), SavableGear.class));
+        // Saved before recipes were stored
+        Assertions.assertEquals(
+                new SavableGear("encoded", "Warp"),
+                JsonManager.GSON.fromJson(
+                        "{\"encoded\": \"encoded\", \"itemName\": \"Warp\", \"itemType\": \"GEAR\"}",
+                        SavableGear.class));
+    }
+
+    @Test
     public void malformedLinks_areRejected() {
         // The older, text based format
         Assertions.assertFalse(WynnBuilderCodec.isBinaryFormat("10_0P-0000"));
@@ -365,6 +381,21 @@ public class TestWynnBuilder {
                 tree.decode(bits).stream().map(WynnBuilderAbility::name).toList());
         Assertions.assertEquals(List.of(), tree.decode(List.of()));
         Assertions.assertThrows(IllegalArgumentException.class, () -> tree.decode(List.of(true)));
+    }
+
+    @Test
+    public void abilityNames_matchDespiteDifferentSpelling() {
+        List<String> names = List.of("Cheaper Bash", "Cheaper Bash II", "Spear Proficiency I", "Sniffer Dogs");
+
+        Assertions.assertEquals(
+                Optional.of("Cheaper Bash"), WynnBuilderConverter.findAbilityName("Cheaper Bash I", names));
+        Assertions.assertEquals(
+                Optional.of("Cheaper Bash II"), WynnBuilderConverter.findAbilityName("Cheaper Bash II", names));
+        Assertions.assertEquals(
+                Optional.of("Spear Proficiency I"), WynnBuilderConverter.findAbilityName("Spear Proficiency 1", names));
+        Assertions.assertEquals(
+                Optional.of("Sniffer Dogs"), WynnBuilderConverter.findAbilityName("Sniffer Dog", names));
+        Assertions.assertEquals(Optional.empty(), WynnBuilderConverter.findAbilityName("Bash", names));
     }
 
     @Test
