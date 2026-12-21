@@ -50,8 +50,6 @@ public final class WynnBuilderCodec {
 
     private static final Powder[] POWDERS = Powder.values();
 
-    private WynnBuilderCodec() {}
-
     public static boolean isBinaryFormat(String hash) {
         return !hash.isEmpty() && WynnBuilderBitReader.DIGITS.indexOf(hash.charAt(0)) == BINARY_FORMAT;
     }

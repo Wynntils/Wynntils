@@ -29,8 +29,6 @@ public final class WynnBuilderBootstring {
     private static final int SKEW = 38;
     private static final char DELIMITER = '-';
 
-    private WynnBuilderBootstring() {}
-
     public static String encode(String text) {
         List<Integer> codePoints = text.codePoints().boxed().toList();
         String allowed = codePoints.stream()

@@ -45,8 +45,6 @@ public final class WynnBuilderCrafter {
     // without neutral
     private static final Powder[] POWDERS = Powder.values();
 
-    private WynnBuilderCrafter() {}
-
     public static ErrorOr<CraftedItemRecipe> craft(WynnBuilderCraft craft, WynnBuilderData data) {
         Optional<WynnBuilderData.Recipe> recipe =
                 data.getRecipe(craft.recipeId()).filter(value -> value.type().isGear());

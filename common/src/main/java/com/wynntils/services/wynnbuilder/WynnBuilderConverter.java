@@ -84,8 +84,6 @@ public final class WynnBuilderConverter {
     private static final Map<String, String> ABILITY_ALIASES =
             Map.of("Sniffer Dog", "Sniffer Dogs", "Nightcloak Knife", "Nightcloak Knives");
 
-    private WynnBuilderConverter() {}
-
     public static WynnBuilderResult<Loadout> toLoadout(String name, WynnBuilderBuild build, WynnBuilderData data) {
         List<String> warnings = new ArrayList<>();
 

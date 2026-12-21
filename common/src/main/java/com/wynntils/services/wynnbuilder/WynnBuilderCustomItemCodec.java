@@ -206,8 +206,6 @@ public final class WynnBuilderCustomItemCodec {
 
     private static final Pattern NUMBER_PATTERN = Pattern.compile("\\d{1,9}");
 
-    private WynnBuilderCustomItemCodec() {}
-
     public static boolean isSupported(GearType gearType) {
         return TYPES.contains(gearType);
     }
