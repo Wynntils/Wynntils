@@ -147,6 +147,11 @@ public class ProfessionHighlightFeature extends Feature {
             // Personal storage container textures extend past the normal renderX
             // so the widgets need to be shifted more to the right
             renderX += 10;
+        } else if (Models.Container.getCurrentContainer() instanceof CraftingStationContainer
+                && Managers.Feature.getFeatureInstance(CraftedPreviewFeature.class)
+                        .isEnabled()) {
+            // We render the tooltip for crafted previews on the right, so put the button on the left instead
+            renderX -= containerScreen.imageWidth + 24;
         }
 
         // Add the button to the top right side of the container

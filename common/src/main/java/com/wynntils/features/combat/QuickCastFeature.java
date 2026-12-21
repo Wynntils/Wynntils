@@ -20,6 +20,7 @@ import com.wynntils.mc.event.ChangeCarriedItemEvent;
 import com.wynntils.mc.event.DestroyBlockEvent;
 import com.wynntils.mc.event.PlayerAttackEvent;
 import com.wynntils.mc.event.PlayerInteractEvent;
+import com.wynntils.mc.event.PlayerPunchEvent;
 import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.event.UseItemEvent;
@@ -136,6 +137,13 @@ public class QuickCastFeature extends Feature {
 
     @SubscribeEvent
     public void onSwing(ArmSwingEvent event) {
+        if (shouldSuppressAttackInput(Models.SpellCaster.isSendingInputs(), shouldSuppressNormalAttackTriggerInput())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public void onPunch(PlayerPunchEvent event) {
         if (shouldSuppressAttackInput(Models.SpellCaster.isSendingInputs(), shouldSuppressNormalAttackTriggerInput())) {
             event.setCanceled(true);
         }

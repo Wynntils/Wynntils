@@ -44,7 +44,6 @@
     "KeyboardHandlerMixin",
     "LevelRendererMixin",
     "LightmapRenderStateExtractorMixin",
-    "LivingEntityMixin",
     "LivingEntityRendererMixin",
     "LocalPlayerMixin",
     "MainMixin",
