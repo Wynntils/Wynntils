@@ -14,23 +14,30 @@ import com.wynntils.models.elements.type.Skill;
 import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.models.gear.type.GearRequirements;
 import com.wynntils.models.gear.type.GearType;
+import com.wynntils.models.gear.type.SetBonus;
+import com.wynntils.models.gear.type.SetInfo;
 import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.profession.type.CraftedItemType;
 import com.wynntils.models.stats.type.DamageType;
+import com.wynntils.models.stats.type.SkillStatType;
 import com.wynntils.models.stats.type.StatActualValue;
+import com.wynntils.models.stats.type.StatUnit;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderAbility;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItem;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderEquipment;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+// Skill points are always in the order strength, dexterity, intelligence, defence, agility
 public class TestWynnBuilder {
     @BeforeAll
     public static void setup() {
@@ -110,6 +117,89 @@ public class TestWynnBuilder {
         Assertions.assertThrows(IllegalArgumentException.class, () -> tree.decode(List.of(true)));
     }
 
+    @Test
+    public void skillPoints_useBestEquipOrder() {
+        SkillStatType agility = new SkillStatType("", "", "", "", StatUnit.RAW, Skill.AGILITY);
+        SetInfo set = new SetInfo("Set", "Set", Map.of(2, new SetBonus(List.of(), Map.of(agility, 7))), List.of());
+        // The helmet has to be equipped first, since its dexterity is worth more than the strength from the ring
+        WynnBuilderItemSkillPoints helmet = item(List.of(50, 0, 0, 0, 0), List.of(0, 10, 0, 0, 0), null);
+        WynnBuilderItemSkillPoints ring = item(List.of(0, 10, 0, 0, 0), List.of(8, 0, 0, 0, 0), set);
+        WynnBuilderItemSkillPoints bracelet = item(List.of(0, 0, 0, 0, 0), List.of(0, 0, -5, 0, 0), set);
+        WynnBuilderItemSkillPoints weapon = item(List.of(0, 0, 20, 0, 0), List.of(0, 0, 3, 0, 0), null);
+
+        WynnBuilderSkillPoints skillPoints = WynnBuilderSkillPoints.calculate(List.of(helmet, ring, bracelet), weapon);
+
+        Assertions.assertArrayEquals(
+                new int[] {
+                    50, // Strength, required by the helmet
+                    0, // Dexterity, the ring gets it from the helmet
+                    25, // Intelligence, 20 required by the weapon and 5 lost to the bracelet
+                    0, // Defence
+                    0 // Agility
+                },
+                skillPoints.assigned());
+        Assertions.assertArrayEquals(
+                new int[] {
+                    58, // Strength, 50 assigned and 8 from the ring
+                    10, // Dexterity, from the helmet
+                    23, // Intelligence, 25 assigned, -5 from the bracelet, and 3 from the weapon
+                    0, // Defence
+                    7 // Agility, from the set bonus
+                },
+                skillPoints.total());
+    }
+
+    @Test
+    public void skillPoints_useSameOrderAsWynnBuilderForTies() {
+        // Equipping the first item or the last item first both needs 15 points, and WynnBuilder picks the latter
+        WynnBuilderItemSkillPoints helmet = item(List.of(10, 0, 0, 0, 0), List.of(0, 5, 5, 0, 0), null);
+        WynnBuilderItemSkillPoints ring = item(List.of(0, 10, 0, 0, 0), List.of(4, 0, 4, 0, 0), null);
+        WynnBuilderItemSkillPoints bracelet = item(List.of(0, 0, 10, 0, 0), List.of(5, 5, 0, 0, 0), null);
+
+        WynnBuilderSkillPoints skillPoints =
+                WynnBuilderSkillPoints.calculate(List.of(helmet, ring, bracelet), WynnBuilderItemSkillPoints.EMPTY);
+
+        Assertions.assertArrayEquals(
+                new int[] {
+                    5, // Strength, the helmet needs 10 and gets 5 from the bracelet
+                    0, // Dexterity, the ring needs 10 and gets 5 each from the bracelet and helmet
+                    10, // Intelligence, required by the bracelet
+                    0, // Defence
+                    0 // Agility
+                },
+                skillPoints.assigned());
+    }
+
+    @Test
+    public void skillPoints_ignoreCraftedBonusesForRequirements() {
+        // The ring gives enough dexterity for the helmet, but can't be used for it since it is crafted
+        WynnBuilderItemSkillPoints helmet = item(List.of(0, 10, 0, 0, 0), List.of(5, 0, 0, 0, 0), null);
+        WynnBuilderItemSkillPoints ring = new WynnBuilderItemSkillPoints(
+                List.of(8, 0, 0, 0, 0), List.of(0, 12, -3, 0, 0), Optional.empty(), true);
+
+        WynnBuilderSkillPoints skillPoints =
+                WynnBuilderSkillPoints.calculate(List.of(ring, helmet), WynnBuilderItemSkillPoints.EMPTY);
+
+        Assertions.assertArrayEquals(
+                new int[] {
+                    3, // Strength, the ring needs 8 and gets 5 from the helmet
+                    10, // Dexterity, required by the helmet
+                    0, // Intelligence
+                    0, // Defence
+                    0 // Agility
+                },
+                skillPoints.assigned());
+        Assertions.assertArrayEquals(
+                new int[] {
+                    8, // Strength, 3 assigned and 5 from the helmet
+                    22, // Dexterity, 10 assigned and 12 from the ring
+                    -3, // Intelligence, from the ring
+                    0, // Defence
+                    0 // Agility
+                },
+                skillPoints.total());
+    }
+
     // Crafted with a Sliver of Sunrise
     private static CraftedGearItem customWand(String name) {
         return new CraftedGearItem(
@@ -142,5 +232,9 @@ public class TestWynnBuilder {
 
     private static StatActualValue stat(String apiName, int value) {
         return new StatActualValue(Models.Stat.fromApiName(apiName), value, RangedValue.NONE, false);
+    }
+
+    private static WynnBuilderItemSkillPoints item(List<Integer> requirements, List<Integer> bonuses, SetInfo setInfo) {
+        return new WynnBuilderItemSkillPoints(requirements, bonuses, Optional.ofNullable(setInfo), false);
     }
 }
