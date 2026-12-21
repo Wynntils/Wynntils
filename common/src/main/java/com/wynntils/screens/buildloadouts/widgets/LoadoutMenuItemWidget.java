@@ -4,6 +4,7 @@
  */
 package com.wynntils.screens.buildloadouts.widgets;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.text.StyledText;
@@ -11,6 +12,8 @@ import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.models.character.type.SavableItem;
 import com.wynntils.models.character.type.SavableSkillPointSet;
 import com.wynntils.models.character.type.SavableTome;
+import com.wynntils.models.elements.type.Powder;
+import com.wynntils.models.elements.type.PowderSpecialTierInfo;
 import com.wynntils.models.gear.type.GearType;
 import com.wynntils.models.items.FakeItemStack;
 import com.wynntils.models.items.WynnItem;
@@ -19,6 +22,9 @@ import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.items.items.game.GearItem;
 import com.wynntils.models.items.items.game.TomeItem;
 import com.wynntils.models.rewards.type.TomeType;
+import com.wynntils.models.stats.type.StatActualValue;
+import com.wynntils.models.stats.type.StatPossibleValues;
+import com.wynntils.models.stats.type.StatType;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.EncodedByteBuffer;
@@ -31,9 +37,12 @@ import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import com.wynntils.utils.type.ErrorOr;
+import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -108,7 +117,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        if (event.button() != 0 || !visible || !active) return false;
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || !visible || !active) return false;
 
         List<ItemStack> stacks = getBoxItemStacks();
         int index = getHoveredBoxIndex((int) event.x(), (int) event.y());
@@ -173,6 +182,17 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
         return mouseX >= boxX && mouseX < boxX + BOX_SIZE && mouseY >= boxY && mouseY < boxY + BOX_SIZE;
     }
 
+    private static boolean isMissingRolls(
+            List<StatPossibleValues> possibleValues, List<StatActualValue> identifications) {
+        // Pre-identified stats are always present, even without any rolls
+        Set<StatType> rollableStats = possibleValues.stream()
+                .filter(stat -> !stat.isPreIdentified())
+                .map(StatPossibleValues::statType)
+                .collect(Collectors.toSet());
+        return !rollableStats.isEmpty()
+                && identifications.stream().map(StatActualValue::statType).noneMatch(rollableStats::contains);
+    }
+
     private Optional<ItemStack> decodeItemStack(SavableItem stored) {
         if (stored == null || stored.encoded() == null || stored.encoded().isEmpty()) return Optional.empty();
 
@@ -188,6 +208,10 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
         WynnItem item = errorOrItem.getValue();
         if (item instanceof GearItem gearItem) {
+            // Imported builds don't contain any rolls, so show the possible values instead
+            if (isMissingRolls(gearItem.getPossibleValues(), gearItem.getIdentifications())) {
+                gearItem = new UnrolledGearItem(gearItem);
+            }
             return Optional.of(new FakeItemStack(gearItem, ItemSourceType.ENCODED, "From loadout"));
         }
         // todo: fix this once crafted item encoding works.
@@ -225,6 +249,9 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
             return Optional.of(new FakeItemStack(craftedGearItem, itemStack, ItemSourceType.ENCODED, "From loadout"));
         }
         if (item instanceof TomeItem tomeItem) {
+            if (isMissingRolls(tomeItem.getPossibleValues(), tomeItem.getIdentifications())) {
+                tomeItem = new TomeItem(tomeItem.getItemInfo(), null);
+            }
             return Optional.of(new FakeItemStack(tomeItem, ItemSourceType.ENCODED, "From loadout"));
         }
 
@@ -267,4 +294,26 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
+
+    // Unidentified items show the possible values, but normally don't have any powders
+    private static final class UnrolledGearItem extends GearItem {
+        private final List<Pair<Powder, Integer>> powders;
+        private final Optional<PowderSpecialTierInfo> powderSpecial;
+
+        private UnrolledGearItem(GearItem gearItem) {
+            super(gearItem.getItemInfo(), true);
+            this.powders = gearItem.getPowders();
+            this.powderSpecial = gearItem.getPowderSpecial();
+        }
+
+        @Override
+        public List<Pair<Powder, Integer>> getPowders() {
+            return powders;
+        }
+
+        @Override
+        public Optional<PowderSpecialTierInfo> getPowderSpecial() {
+            return powderSpecial;
+        }
+    }
 }

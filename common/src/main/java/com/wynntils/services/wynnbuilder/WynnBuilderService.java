@@ -38,6 +38,10 @@ public final class WynnBuilderService extends Service {
         registry.registerDownload(UrlId.DATA_STATIC_WYNNBUILDER).handleJsonArray(this::handleVersions);
     }
 
+    public boolean hasData() {
+        return !versions.isEmpty();
+    }
+
     public ErrorOr<WynnBuilderResult<Loadout>> decodeLoadout(String link, String name) {
         Optional<String> hash = getHash(link);
         if (hash.isEmpty()) return ErrorOr.error("Not a WynnBuilder link");

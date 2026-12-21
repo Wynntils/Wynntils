@@ -84,6 +84,8 @@ public enum Texture {
     BUILD_LOADOUTS_WIDGET_BACKGROUND_DARKGREEN(
             "build_loadouts/scallable_widget_background_darkgreen.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE("build_loadouts/scallable_widget_background_blue.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_DARKBLUE(
+            "build_loadouts/scallable_widget_background_darkblue.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_WIDGET_BACKGROUND_GOLD("build_loadouts/scallable_widget_background_gold.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_TEXT_INPUT_BOX("build_loadouts/text_input_box.png", 50, 20, 6, 6, 6, 6),
     BUILD_LOADOUTS_INFO_WIDGET_BOX("build_loadouts/info_widget_box.png", 50, 20, 2, 2, 2, 2),
@@ -105,6 +107,7 @@ public enum Texture {
     BUILD_LOADOUTS_RENAME_ICON_WITH_INKWELL("build_loadouts/rename_icon_with_inkwell.png", 23, 20),
     BUILD_LOADOUTS_STAR_ICON("build_loadouts/star_icon.png", 12, 12),
     BUILD_LOADOUTS_STAR_ICON_OUTLINE("build_loadouts/star_icon_outline.png", 12, 12),
+    BUILD_LOADOUTS_WYNN_BUILDER_ICON("build_loadouts/wynnbuilder_icon_filled.png", 12, 13),
     // endregion
 
     // region Emote Wheel
