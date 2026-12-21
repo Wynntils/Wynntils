@@ -80,10 +80,6 @@ public final class WynnBuilderConverter {
             TomeType.EXPERTISE_TOME);
     private static final int GUILD_TOME_SLOT = TOME_SLOTS.indexOf(TomeType.GUILD_TOME);
 
-    // WynnBuilder spells some abilities differently than the game does
-    private static final Map<String, String> ABILITY_ALIASES =
-            Map.of("Sniffer Dog", "Sniffer Dogs", "Nightcloak Knife", "Nightcloak Knives");
-
     public static WynnBuilderResult<Loadout> toLoadout(String name, WynnBuilderBuild build, WynnBuilderData data) {
         List<String> warnings = new ArrayList<>();
 
@@ -210,7 +206,7 @@ public final class WynnBuilderConverter {
     }
 
     private static String normalizeAbilityName(String name) {
-        return ABILITY_ALIASES.getOrDefault(name, name).replaceFirst(" [I1]$", "");
+        return name.replaceFirst(" [I1]$", "");
     }
 
     private static SavableGear toSavableGear(

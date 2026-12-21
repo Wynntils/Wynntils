@@ -385,7 +385,7 @@ public class TestWynnBuilder {
 
     @Test
     public void abilityNames_matchDespiteDifferentSpelling() {
-        List<String> names = List.of("Cheaper Bash", "Cheaper Bash II", "Spear Proficiency I", "Sniffer Dogs");
+        List<String> names = List.of("Cheaper Bash", "Cheaper Bash II", "Spear Proficiency I");
 
         Assertions.assertEquals(
                 Optional.of("Cheaper Bash"), WynnBuilderConverter.findAbilityName("Cheaper Bash I", names));
@@ -393,8 +393,6 @@ public class TestWynnBuilder {
                 Optional.of("Cheaper Bash II"), WynnBuilderConverter.findAbilityName("Cheaper Bash II", names));
         Assertions.assertEquals(
                 Optional.of("Spear Proficiency I"), WynnBuilderConverter.findAbilityName("Spear Proficiency 1", names));
-        Assertions.assertEquals(
-                Optional.of("Sniffer Dogs"), WynnBuilderConverter.findAbilityName("Sniffer Dog", names));
         Assertions.assertEquals(Optional.empty(), WynnBuilderConverter.findAbilityName("Bash", names));
     }
 
