@@ -42,4 +42,16 @@ public final class PlayerListColumnUpdatedEvent extends Event {
     public boolean isEmpty() {
         return empty;
     }
+
+    public static final class Missing extends Event {
+        private final String column;
+
+        public Missing(String column) {
+            this.column = column;
+        }
+
+        public String getColumn() {
+            return column;
+        }
+    }
 }

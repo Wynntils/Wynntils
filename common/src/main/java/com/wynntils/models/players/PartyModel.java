@@ -40,6 +40,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
 /**
@@ -108,6 +109,7 @@ public final class PartyModel extends Model {
     private static final ScoreboardPart PARTY_SCOREBOARD_PART = new PartyScoreboardPart();
 
     public static final int MAX_PARTY_MEMBER_COUNT = 10;
+    private static final int REQUEST_RATELIMIT = 250;
 
     private static final int PARTY_LIST_TIMEOUT_MS = 2000;
     private static final int MAX_PARTY_LIST_RETRIES = 3;
@@ -116,6 +118,8 @@ public final class PartyModel extends Model {
     public final Config<Boolean> queryPartyMembers = new Config<>(true);
 
     private boolean useCommands = false;
+    private boolean partyColumnMissing;
+    private boolean missingColumnRequestPending;
 
     private boolean expectingPartyMessage = false; // Whether the client is expecting a response from "/party list"
     private long lastPartyRequest = 0; // The last time the client requested party data
@@ -148,6 +152,8 @@ public final class PartyModel extends Model {
     @SubscribeEvent
     public void onWorldStateChange(WorldStateEvent event) {
         useCommands = false;
+        partyColumnMissing = false;
+        missingColumnRequestPending = false;
         if (event.getNewState() == WorldState.WORLD) {
             requestData();
         } else {
@@ -200,6 +206,8 @@ public final class PartyModel extends Model {
     public void onPlayerListColumnUpdated(PlayerListColumnUpdatedEvent event) {
         if (!PLAYER_LIST_COLUMN.equals(event.getColumn())) return;
 
+        partyColumnMissing = false;
+        missingColumnRequestPending = false;
         boolean wasUsingCommands = useCommands;
         useCommands = !event.isExhaustive();
         if (useCommands) {
@@ -243,6 +251,22 @@ public final class PartyModel extends Model {
         WynntilsMod.postEvent(new HadesRelationsUpdateEvent.PartyList(
                 Set.copyOf(partyMembers), HadesRelationsUpdateEvent.ChangeType.RELOAD));
         WynntilsMod.postEvent(new PartyEvent.Listed());
+    }
+
+    @SubscribeEvent
+    public void onPlayerListColumnMissing(PlayerListColumnUpdatedEvent.Missing event) {
+        if (!PLAYER_LIST_COLUMN.equals(event.getColumn())) return;
+
+        useCommands = false;
+        partyColumnMissing = true;
+        missingColumnRequestPending = true;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onTick(TickEvent event) {
+        if (!missingColumnRequestPending || System.currentTimeMillis() - lastPartyRequest < REQUEST_RATELIMIT) return;
+
+        requestData();
     }
 
     private boolean tryParsePartyMessages(StyledText styledText) {
@@ -443,17 +467,22 @@ public final class PartyModel extends Model {
 
     /**
      * Sends "/party list" to Wynncraft and waits for the response.
-     * (!) Skips if the last request was less than 250ms ago.
+     * Requests during the 250ms cooldown are deferred while the party column is missing.
      * When the response is received, partyMembers and partyLeader will be updated.
      * After that, the offlineMembers list will be updated from scoreboard data.
      * Hades relations will be updated and PartyEvent.Listed will be posted.
      */
     public void requestData() {
         if (!queryPartyMembers.get()) return;
-        if (!useCommands || McUtils.player() == null) return;
+        if (!useCommands && !partyColumnMissing) return;
+        if (McUtils.player() == null) return;
 
-        if (System.currentTimeMillis() - lastPartyRequest < 250) {
-            WynntilsMod.info("Skipping party list request because it was requested less than 250ms ago.");
+        missingColumnRequestPending = partyColumnMissing;
+
+        if (System.currentTimeMillis() - lastPartyRequest < REQUEST_RATELIMIT) {
+            if (!partyColumnMissing) {
+                WynntilsMod.info("Skipping party list request because it was requested less than 250ms ago.");
+            }
             return;
         }
 
@@ -462,6 +491,7 @@ public final class PartyModel extends Model {
     }
 
     private void sendPartyListRequest() {
+        missingColumnRequestPending = false;
         expectingPartyMessage = true;
         lastPartyRequest = System.currentTimeMillis();
         Handlers.Command.queueCommand("party list");

@@ -59,6 +59,7 @@ public final class PlayerListHandler extends Handler {
         inWorld = event.getNewState() == WorldState.WORLD;
         for (Column column : columns.values()) {
             column.previousUpdate = null;
+            column.reportedMissing = false;
         }
         dirty = dirty || inWorld;
     }
@@ -114,6 +115,7 @@ public final class PlayerListHandler extends Handler {
             if (column == null) continue;
 
             column.seen = true;
+            column.reportedMissing = false;
             column.onlineRows.clear();
             boolean hasMemberRows = false;
             int end = Math.min(start + rowsPerColumn, playerCount);
@@ -143,8 +145,13 @@ public final class PlayerListHandler extends Handler {
         }
         listedPlayers.clear();
 
-        for (Column column : columns.values()) {
-            if (!column.seen) column.previousUpdate = null;
+        for (Map.Entry<String, Column> entry : columns.entrySet()) {
+            Column column = entry.getValue();
+            if (column.seen || column.reportedMissing) continue;
+
+            column.previousUpdate = null;
+            column.reportedMissing = true;
+            WynntilsMod.postEvent(new PlayerListColumnUpdatedEvent.Missing(entry.getKey()));
         }
     }
 
@@ -161,5 +168,6 @@ public final class PlayerListHandler extends Handler {
         private final List<Component> onlineRows = new ArrayList<>(MAX_ROWS - 1);
         private PlayerListColumnUpdatedEvent previousUpdate;
         private boolean seen;
+        private boolean reportedMissing;
     }
 }
