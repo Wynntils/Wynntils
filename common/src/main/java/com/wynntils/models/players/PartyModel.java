@@ -34,7 +34,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 
 /**
@@ -45,7 +45,8 @@ public final class PartyModel extends Model {
     // \uE001  is for the other lines
     private static final String PARTY_PREFIX_REGEX = "§e(?:\uE005\uE002|\uE001) ";
 
-    private static final Pattern PARTY_PLAYER_LIST_REGEX = Pattern.compile("§(?<role>c|e)(?<username>\\w{1,16})");
+    private static final String PLAYER_LIST_COLUMN = "Party";
+    private static final Pattern PARTY_PLAYER_LIST_REGEX = Pattern.compile("§(?<role>[ce]) *(?<username>\\w{1,16})");
 
     // region Party Regexes
     /*
@@ -119,6 +120,7 @@ public final class PartyModel extends Model {
 
         resetData();
         Handlers.Scoreboard.addPart(PARTY_SCOREBOARD_PART);
+        Handlers.PlayerList.registerColumn(PLAYER_LIST_COLUMN);
     }
 
     @SubscribeEvent
@@ -130,6 +132,7 @@ public final class PartyModel extends Model {
 
     @SubscribeEvent
     public void onWorldStateChange(WorldStateEvent event) {
+        useCommands = false;
         if (event.getNewState() == WorldState.WORLD) {
             requestData();
         } else {
@@ -153,30 +156,52 @@ public final class PartyModel extends Model {
     }
 
     @SubscribeEvent
-    public void onPlayerListColumnUpdated(PlayerListColumnUpdatedEvent.Party event) {
-        if (!event.isExhaustive()) {
-            useCommands = true;
-            if (partyLeader.isEmpty()) {
-                requestData();
-            }
+    public void onPlayerListColumnUpdated(PlayerListColumnUpdatedEvent event) {
+        if (!PLAYER_LIST_COLUMN.equals(event.getColumn())) return;
+
+        boolean wasUsingCommands = useCommands;
+        useCommands = !event.isExhaustive();
+        if (useCommands) {
+            if (!wasUsingCommands) requestData();
             return;
         }
 
-        List<String> newParty = new ArrayList<>();
-        for (ClientboundPlayerInfoUpdatePacket.Entry entry : event.getEntries()) {
-            String displayName = entry.displayName().getString();
-            Matcher matcher = PARTY_PLAYER_LIST_REGEX.matcher(displayName);
+        if (event.isEmpty()) {
+            resetData();
+            return;
+        }
+
+        List<String> newParty = new ArrayList<>(event.getRows().size());
+        String newLeader = null;
+        Matcher matcher = PARTY_PLAYER_LIST_REGEX.matcher("");
+        for (Component row : event.getRows()) {
+            matcher.reset(StyledText.fromComponent(row).getString().strip());
+            if (!matcher.matches()) return;
 
             String username = matcher.group("username");
             newParty.add(username);
-            if (matcher.group("role").charAt(0) == ChatFormatting.RED.getChar()) {
-                partyLeader = username;
+            char role = matcher.group("role").charAt(0);
+            if (role == ChatFormatting.RED.getChar()) {
+                newLeader = username;
             }
         }
 
+        // Retain assigned priorities and append new members in tab order.
+        // @see PartyMembersWidget
+        newParty.sort(Comparator.comparingInt(member -> {
+            int index = partyMembers.indexOf(member);
+            return index < 0 ? Integer.MAX_VALUE : index;
+        }));
+        String oldLeader = partyLeader;
+        if (newLeader != null) partyLeader = newLeader;
         partyMembers = newParty;
+        inParty = true;
+        if (newLeader != null && !newLeader.equals(oldLeader)) {
+            WynntilsMod.postEvent(new PartyEvent.Promoted(oldLeader, partyLeader));
+        }
         WynntilsMod.postEvent(new HadesRelationsUpdateEvent.PartyList(
                 Set.copyOf(partyMembers), HadesRelationsUpdateEvent.ChangeType.RELOAD));
+        WynntilsMod.postEvent(new PartyEvent.Listed());
     }
 
     private boolean tryParsePartyMessages(StyledText styledText) {

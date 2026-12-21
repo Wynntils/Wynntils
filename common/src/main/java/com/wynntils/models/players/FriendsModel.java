@@ -28,7 +28,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class FriendsModel extends Model {
@@ -36,8 +37,9 @@ public final class FriendsModel extends Model {
     // \uE001  is for the other lines
     private static final String FRIEND_PREFIX_REGEX = "(?:§(?:a|4))?(?:\uE008\uE002|\uE001) ";
 
+    private static final String PLAYER_LIST_COLUMN = "Friends";
     private static final Pattern FRIEND_PLAYER_LIST_REGEX =
-            Pattern.compile("§.\\[(?<server>[A-Z]+\\d{1,3})\\] §.(?<username>\\w{1,16})");
+            Pattern.compile("\\[(?<server>[A-Z]+\\d{1,3})\\] +(?<username>\\w{1,16})");
 
     // region Friend Regexes
     /*
@@ -89,6 +91,7 @@ public final class FriendsModel extends Model {
         super(List.of());
 
         resetData();
+        Handlers.PlayerList.registerColumn(PLAYER_LIST_COLUMN);
     }
 
     @SubscribeEvent
@@ -100,6 +103,7 @@ public final class FriendsModel extends Model {
 
     @SubscribeEvent
     public void onWorldStateChange(WorldStateEvent event) {
+        useCommands = false;
         if (event.getNewState() == WorldState.WORLD) {
             requestData();
         } else {
@@ -176,28 +180,30 @@ public final class FriendsModel extends Model {
     }
 
     @SubscribeEvent
-    public void onPlayerListColumnUpdate(PlayerListColumnUpdatedEvent.Friends event) {
-        if (!event.isExhaustive()) {
-            useCommands = true;
-            if (friends.isEmpty()) {
-                requestData();
-            }
+    public void onPlayerListColumnUpdate(PlayerListColumnUpdatedEvent event) {
+        if (!PLAYER_LIST_COLUMN.equals(event.getColumn())) return;
+
+        boolean wasUsingCommands = useCommands;
+        useCommands = !event.isExhaustive();
+        if (useCommands) {
+            if (!wasUsingCommands) requestData();
             return;
         }
 
-        Set<String> newFriends = new HashSet<>();
-        for (ClientboundPlayerInfoUpdatePacket.Entry entry : event.getEntries()) {
-            String displayName = entry.displayName().getString();
-            Matcher matcher = FRIEND_PLAYER_LIST_REGEX.matcher(displayName);
+        Map<String, String> newOnlineFriends = new HashMap<>();
+        Matcher matcher = FRIEND_PLAYER_LIST_REGEX.matcher("");
+        for (Component row : event.getRows()) {
+            matcher.reset(ChatFormatting.stripFormatting(row.getString()).strip());
+            if (!matcher.matches()) return;
 
-            String username = matcher.group("username");
-            newFriends.add(username);
-            onlineFriends.put(username, matcher.group("server"));
+            newOnlineFriends.put(matcher.group("username"), matcher.group("server"));
         }
 
-        friends = newFriends;
+        friends = new HashSet<>(newOnlineFriends.keySet());
+        onlineFriends = newOnlineFriends;
         WynntilsMod.postEvent(
                 new HadesRelationsUpdateEvent.FriendList(friends, HadesRelationsUpdateEvent.ChangeType.RELOAD));
+        WynntilsMod.postEvent(new FriendsEvent.OnlineListed());
     }
 
     private boolean tryParseNoFriendList(StyledText styledText) {

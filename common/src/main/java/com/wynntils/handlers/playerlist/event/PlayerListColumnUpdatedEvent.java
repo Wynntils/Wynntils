@@ -5,44 +5,41 @@
 package com.wynntils.handlers.playerlist.event;
 
 import java.util.List;
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
+import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
 
-public class PlayerListColumnUpdatedEvent extends Event implements ICancellableEvent {
-    private final List<ClientboundPlayerInfoUpdatePacket.Entry> entries;
+public final class PlayerListColumnUpdatedEvent extends Event {
+    private final String column;
+    private final List<Component> rows;
+    private final boolean exhaustive;
+    private final boolean empty;
 
-    protected PlayerListColumnUpdatedEvent(List<ClientboundPlayerInfoUpdatePacket.Entry> entries) {
-        this.entries = entries;
+    public PlayerListColumnUpdatedEvent(String column, List<Component> rows, boolean exhaustive, boolean empty) {
+        this.column = column;
+        this.rows = List.copyOf(rows);
+        this.exhaustive = exhaustive;
+        this.empty = empty;
     }
 
-    public List<ClientboundPlayerInfoUpdatePacket.Entry> getEntries() {
-        return entries;
+    public String getColumn() {
+        return column;
+    }
+
+    public List<Component> getRows() {
+        return rows;
     }
 
     /**
-     * Indicates whether the list is exhaustive, and thus contains all friends or members of the party/guild.
-     * @return true if we know that all names are included (i.e. strictly less than 19 players).
+     * Whether the online roster fits in the column's available rows.
      */
     public boolean isExhaustive() {
-        return this.entries.size() < 19;
+        return exhaustive;
     }
 
-    public static class Friends extends PlayerListColumnUpdatedEvent {
-        public Friends(List<ClientboundPlayerInfoUpdatePacket.Entry> entries) {
-            super(entries);
-        }
-    }
-
-    public static class Party extends PlayerListColumnUpdatedEvent {
-        public Party(List<ClientboundPlayerInfoUpdatePacket.Entry> entries) {
-            super(entries);
-        }
-    }
-
-    public static class Guild extends PlayerListColumnUpdatedEvent {
-        public Guild(List<ClientboundPlayerInfoUpdatePacket.Entry> entries) {
-            super(entries);
-        }
+    /**
+     * Whether the column has no member rows. Offline rows can make the column nonempty without adding online members.
+     */
+    public boolean isEmpty() {
+        return empty;
     }
 }

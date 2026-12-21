@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.neoforged.bus.api.Event;
 
 public class PlayerInfoUpdateEvent extends Event {
-    private EnumSet<ClientboundPlayerInfoUpdatePacket.Action> actions;
+    private final EnumSet<ClientboundPlayerInfoUpdatePacket.Action> actions;
     private List<ClientboundPlayerInfoUpdatePacket.Entry> entries;
     private final List<ClientboundPlayerInfoUpdatePacket.Entry> newEntries;
 
