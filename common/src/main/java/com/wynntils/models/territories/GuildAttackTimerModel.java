@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2025.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.territories;
@@ -16,7 +16,6 @@ import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.marker.MarkerModel;
 import com.wynntils.models.territories.event.GuildWarQueuedEvent;
 import com.wynntils.models.territories.markers.GuildAttackMarkerProvider;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.models.territories.type.GuildResourceValues;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.StyledTextUtils;
@@ -193,8 +192,8 @@ public final class GuildAttackTimerModel extends Model {
 
                 // Only use the scoreboard timer if we didn't find a chat timer
                 // (eg. we joined the server after the war was announced)
-                TerritoryProfile territoryProfile =
-                        Models.Territory.getTerritoryProfileFromShortName(shortTerritoryName, usedTerritories);
+                TerritoryInfo territoryProfile =
+                        Models.Territory.getApiTerritoryInfoFromShortName(shortTerritoryName, usedTerritories);
 
                 if (territoryProfile == null) {
                     if (usedTerritories.stream().noneMatch(ex -> ex.equals(shortTerritoryName))) {

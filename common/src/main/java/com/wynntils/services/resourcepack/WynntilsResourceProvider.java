@@ -1,10 +1,11 @@
 /*
- * Copyright © Wynntils 2024.
+ * Copyright © Wynntils 2024-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.resourcepack;
 
 import com.wynntils.core.WynntilsMod;
+import com.wynntils.core.components.Services;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.mc.McUtils;
 import java.io.IOException;
@@ -35,7 +36,7 @@ import net.minecraft.server.packs.repository.RepositorySource;
  */
 public final class WynntilsResourceProvider implements RepositorySource {
     private static final String PRELOADED_PACK_PREFIX = "wynntils_preloaded/";
-    // §7WynnResourcePack - 2.0.4\n§a(1.21, Jun. 11, 2024)
+    // §#bbd65affWynncraft Resource Pack §72.2§#bbd65aff\n§726.3§#bbd65aff §8Nov. 23, 2026
     private static final Pattern WYNNCRAFT_PACK_PATTERN =
             Pattern.compile("§(#.{8}|.)Wynncraft Resource Pack §7.+", Pattern.DOTALL);
 
@@ -46,13 +47,22 @@ public final class WynntilsResourceProvider implements RepositorySource {
     private static final PackSource WYNNTILS_PRELOADED_PACK_SOURCE =
             PackSource.create(component -> component.copy().append(Component.literal(" (Wynntils)")), true);
 
+    public static boolean isWynncraftPack(Pack pack) {
+        StyledText packDescription = StyledText.fromComponent(pack.getDescription());
+        return packDescription.matches(WYNNCRAFT_PACK_PATTERN);
+    }
+
     @Override
     public void loadPacks(Consumer<Pack> onLoad) {
+        String hash = Services.ResourcePack.getRequestedPreloadHash();
+        if (hash == null || hash.isEmpty()) return;
+
         try {
             // Check all subdirectories of the folder, but don't go deeper
             try (Stream<Path> paths = Files.walk(MINECRAFT_RESOURCE_PACKS_PATH, 2)) {
                 paths.filter(Files::isRegularFile).forEach(path -> {
                     String fileName = path.getFileName().toString();
+                    if (!fileName.equals(hash)) return;
 
                     // Check if the file is a valid resource pack,
                     // we do this by checking if the file name is an SHA-1 hash
@@ -78,8 +88,7 @@ public final class WynntilsResourceProvider implements RepositorySource {
                     }
 
                     // Load the pack description and check if it matches the Wynncraft pack pattern
-                    StyledText packDescription = StyledText.fromComponent(pack.getDescription());
-                    if (packDescription.matches(WYNNCRAFT_PACK_PATTERN)) {
+                    if (isWynncraftPack(pack)) {
                         onLoad.accept(pack);
                     }
                 });

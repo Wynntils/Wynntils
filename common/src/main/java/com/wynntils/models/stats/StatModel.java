@@ -29,6 +29,7 @@ import com.wynntils.models.stats.type.StatListOrdering;
 import com.wynntils.models.stats.type.StatPossibleValues;
 import com.wynntils.models.stats.type.StatType;
 import com.wynntils.models.stats.type.StatUnit;
+import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.RangedValue;
 import java.io.Reader;
 import java.lang.reflect.Type;
@@ -72,20 +73,35 @@ public final class StatModel extends Model {
     }
 
     public StatActualValue buildActualValue(
-            StatType statType, int value, int stars, StatPossibleValues possibleValues) {
-        return buildActualValue(statType, value, stars, possibleValues, false);
+            StatType statType, int value, boolean perfectInternalRoll, StatPossibleValues possibleValues) {
+        return buildActualValue(statType, value, perfectInternalRoll, possibleValues, CappedValue.EMPTY);
     }
 
     public StatActualValue buildActualValue(
-            StatType statType, int value, int stars, StatPossibleValues possibleValues, boolean hasIconPrefix) {
+            StatType statType,
+            int value,
+            boolean perfectInternalRoll,
+            StatPossibleValues possibleValues,
+            CappedValue vanillaMeter) {
         RangedValue internalRoll = possibleValues != null
-                ? StatCalculator.calculateInternalRollRange(possibleValues, value, stars)
+                ? StatCalculator.calculateInternalRollRange(possibleValues, value, perfectInternalRoll)
                 : RangedValue.NONE;
-        return new StatActualValue(statType, value, stars, internalRoll, hasIconPrefix);
+        return new StatActualValue(statType, value, internalRoll, perfectInternalRoll, vanillaMeter);
     }
 
     public StatType fromDisplayName(String displayName, String unit) {
         return statTypeLookup.get(displayName, unit);
+    }
+
+    public StatType fromDisplayName(String displayName, String unit, Set<StatType> possibleStatTypes) {
+        StatType statType = fromDisplayName(displayName, unit);
+        if (statType == null || possibleStatTypes.contains(statType)) return statType;
+
+        return possibleStatTypes.stream()
+                .filter(possibleStatType -> possibleStatType.getDisplayName().equals(statType.getDisplayName()))
+                .filter(possibleStatType -> possibleStatType.getUnit() == statType.getUnit())
+                .findFirst()
+                .orElse(statType);
     }
 
     public StatType fromInternalRollId(String id) {

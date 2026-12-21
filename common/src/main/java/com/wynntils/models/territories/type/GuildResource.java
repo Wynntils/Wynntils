@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2025.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.territories.type;
@@ -7,11 +7,11 @@ package com.wynntils.models.territories.type;
 import net.minecraft.ChatFormatting;
 
 public enum GuildResource {
-    EMERALDS(ChatFormatting.GREEN, "Emeralds", ""),
+    EMERALD(ChatFormatting.GREEN, "Emeralds", ""),
     ORE(ChatFormatting.WHITE, "Ore", "Ⓑ"),
     WOOD(ChatFormatting.GOLD, "Wood", "Ⓒ"),
     FISH(ChatFormatting.AQUA, "Fish", "Ⓚ"),
-    CROPS(ChatFormatting.YELLOW, "Crops", "Ⓙ");
+    CROP(ChatFormatting.YELLOW, "Crops", "Ⓙ");
 
     private final ChatFormatting color;
     private final String name;
@@ -58,6 +58,6 @@ public enum GuildResource {
     }
 
     public boolean isMaterialResource() {
-        return this != EMERALDS;
+        return this != EMERALD;
     }
 }

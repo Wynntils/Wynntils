@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2025.
+ * Copyright © Wynntils 2023-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.statistics;
@@ -21,6 +21,7 @@ import com.wynntils.models.raid.raids.RaidKind;
 import com.wynntils.models.raid.raids.TheCanyonColossusRaid;
 import com.wynntils.models.raid.raids.TheNamelessAnomalyRaid;
 import com.wynntils.models.spells.event.SpellEvent;
+import com.wynntils.models.timetrials.event.TimeTrialEvent;
 import com.wynntils.models.war.event.GuildWarEvent;
 import com.wynntils.services.statistics.type.StatisticKind;
 import java.util.Optional;
@@ -34,7 +35,7 @@ public final class StatisticsCollectors {
     }
 
     @SubscribeEvent
-    public void onSpellEvent(SpellEvent.Completed event) {
+    public void onSpellEvent(SpellEvent.Cast event) {
         Services.Statistics.increaseStatistics(StatisticKind.SPELLS_CAST);
     }
 
@@ -73,7 +74,7 @@ public final class StatisticsCollectors {
 
             if (event.getItemSource() == ValuableFoundEvent.ItemSource.LOOTRUN_REWARD_CHEST) {
                 Services.Statistics.addToStatistics(
-                        StatisticKind.LOOTRUNS_PULLS_WITHOUT_MYTHIC, Models.Lootrun.dryPulls.get());
+                        StatisticKind.LOOTRUNS_PULLS_WITHOUT_MYTHIC, Models.LootrunReward.dryPulls.get());
             }
         }
     }
@@ -130,6 +131,16 @@ public final class StatisticsCollectors {
                     StatisticKind.THE_NAMELESS_ANOMALY_TIME_ELAPSED,
                     event.getRaid().getTimeInRaid() / 1000);
         }
+    }
+
+    @SubscribeEvent
+    public void onTimeTrialCompleted(TimeTrialEvent.Cleared event) {
+        Services.Statistics.increaseStatistics(StatisticKind.TIME_TRIALS_COMPLETED);
+    }
+
+    @SubscribeEvent
+    public void onTimeTrialFailed(TimeTrialEvent.Failed event) {
+        Services.Statistics.increaseStatistics(StatisticKind.TIME_TRIALS_FAILED);
     }
 
     @SubscribeEvent

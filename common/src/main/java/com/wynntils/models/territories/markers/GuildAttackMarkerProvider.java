@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024.
+ * Copyright © Wynntils 2024-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.territories.markers;
@@ -10,7 +10,7 @@ import com.wynntils.features.overlays.TerritoryAttackTimerOverlayFeature;
 import com.wynntils.models.marker.type.MarkerInfo;
 import com.wynntils.models.marker.type.MarkerProvider;
 import com.wynntils.models.territories.TerritoryAttackTimer;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.services.map.pois.MarkerPoi;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
@@ -36,8 +36,7 @@ public class GuildAttackMarkerProvider implements MarkerProvider<MarkerPoi> {
                             : CustomColor.fromChatFormatting(
                                     attackTimer.defense().get().getDefenceColor());
 
-                    TerritoryProfile territoryProfile =
-                            Models.Territory.getTerritoryProfile(attackTimer.territoryName());
+                    TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfo(attackTimer.territoryName());
 
                     if (territoryProfile == null) {
                         return null;
@@ -66,8 +65,7 @@ public class GuildAttackMarkerProvider implements MarkerProvider<MarkerPoi> {
 
         return attackTimers.stream()
                 .map(attackTimer -> {
-                    TerritoryProfile territoryProfile =
-                            Models.Territory.getTerritoryProfile(attackTimer.territoryName());
+                    TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfo(attackTimer.territoryName());
 
                     if (territoryProfile == null) {
                         return null;

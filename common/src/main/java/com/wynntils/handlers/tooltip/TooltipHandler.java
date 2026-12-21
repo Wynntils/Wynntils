@@ -1,128 +1,88 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip;
 
 import com.wynntils.core.components.Handler;
-import com.wynntils.handlers.tooltip.impl.crafted.CraftedTooltipBuilder;
-import com.wynntils.handlers.tooltip.impl.crafted.CraftedTooltipComponent;
-import com.wynntils.handlers.tooltip.impl.crafted.components.CraftedConsumableTooltipComponent;
-import com.wynntils.handlers.tooltip.impl.crafted.components.CraftedGearTooltipComponent;
-import com.wynntils.handlers.tooltip.impl.identifiable.IdentifiableTooltipBuilder;
-import com.wynntils.handlers.tooltip.impl.identifiable.IdentifiableTooltipComponent;
-import com.wynntils.handlers.tooltip.impl.identifiable.components.CharmTooltipComponent;
-import com.wynntils.handlers.tooltip.impl.identifiable.components.GearTooltipComponent;
-import com.wynntils.handlers.tooltip.impl.identifiable.components.TomeTooltipComponent;
-import com.wynntils.models.items.items.game.CharmItem;
+import com.wynntils.core.components.Managers;
+import com.wynntils.features.tooltips.ItemStatInfoFeature;
+import com.wynntils.handlers.tooltip.builders.CraftedConsumableTooltipBuilder;
+import com.wynntils.handlers.tooltip.builders.CraftedGearTooltipBuilder;
+import com.wynntils.handlers.tooltip.builders.IdentifiableTooltipBuilder;
+import com.wynntils.handlers.tooltip.builders.MountTooltipBuilder;
+import com.wynntils.handlers.tooltip.type.ItemSourceType;
+import com.wynntils.handlers.tooltip.type.TooltipElement;
+import com.wynntils.handlers.tooltip.type.TooltipOptions;
 import com.wynntils.models.items.items.game.CraftedConsumableItem;
 import com.wynntils.models.items.items.game.CraftedGearItem;
-import com.wynntils.models.items.items.game.GearItem;
-import com.wynntils.models.items.items.game.TomeItem;
-import com.wynntils.models.items.properties.CraftedItemProperty;
+import com.wynntils.models.items.items.game.MountItem;
 import com.wynntils.models.items.properties.IdentifiableItemProperty;
-import java.util.HashMap;
-import java.util.Map;
+import com.wynntils.models.items.properties.PagedItemProperty;
+import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 public final class TooltipHandler extends Handler {
-    private final Map<Class<? extends IdentifiableItemProperty>, IdentifiableTooltipComponent>
-            identifiableTooltipComponents = new HashMap<>();
-    private final Map<Class<? extends CraftedItemProperty>, CraftedTooltipComponent> craftedTooltipComponents =
-            new HashMap<>();
-
-    public TooltipHandler() {
-        registerTooltipComponents();
-    }
-
-    /**
-     * Creates a tooltip builder that provides a synthetic header and footer with no source
-     */
+    // region Identifiable items
     public IdentifiableTooltipBuilder buildNew(
-            IdentifiableItemProperty identifiableItem, boolean hideUnidentified, boolean showItemType) {
-        return buildNew(identifiableItem, hideUnidentified, showItemType, "");
-    }
-
-    /**
-     * Creates a tooltip builder that provides a synthetic header and footer with the given source
-     */
-    public IdentifiableTooltipBuilder buildNew(
-            IdentifiableItemProperty identifiableItem, boolean hideUnidentified, boolean showItemType, String source) {
-        IdentifiableTooltipComponent tooltipComponent = identifiableTooltipComponents.get(identifiableItem.getClass());
-        if (tooltipComponent == null) {
-            throw new IllegalArgumentException("No tooltip component registered for "
-                    + identifiableItem.getClass().getName());
-        }
-
-        return IdentifiableTooltipBuilder.buildNewItem(
-                identifiableItem, tooltipComponent, hideUnidentified, showItemType, source);
+            IdentifiableItemProperty identifiableItem, ItemSourceType sourceType, String source, int page) {
+        return IdentifiableTooltipBuilder.buildNewItem(identifiableItem, sourceType, source, page);
     }
 
     public IdentifiableTooltipBuilder buildFromItemStack(
-            ItemStack itemStack,
-            IdentifiableItemProperty identifiableItem,
-            boolean hideUnidentified,
-            boolean showItemType,
-            String source) {
-        IdentifiableTooltipComponent tooltipComponent = identifiableTooltipComponents.get(identifiableItem.getClass());
-        if (tooltipComponent == null) {
-            throw new IllegalArgumentException("No tooltip component registered for "
-                    + identifiableItem.getClass().getName());
-        }
+            ItemStack itemStack, IdentifiableItemProperty identifiableItem) {
+        // Tomes do not have pages
+        int page = identifiableItem instanceof PagedItemProperty pagedItem ? pagedItem.currentPage() : 0;
 
-        return IdentifiableTooltipBuilder.buildFromItemStack(
-                itemStack, identifiableItem, tooltipComponent, hideUnidentified, showItemType, source);
+        return IdentifiableTooltipBuilder.buildFromItemStack(itemStack, identifiableItem, page);
+    }
+    // endregion
+
+    // region Crafted items
+    public CraftedGearTooltipBuilder buildNew(
+            CraftedGearItem craftedGearItem, ItemSourceType sourceType, String source, int page) {
+        return CraftedGearTooltipBuilder.buildNewItem(craftedGearItem, sourceType, source, page);
     }
 
-    /**
-     * Creates a tooltip builder that provides a synthetic header and footer with the given source
-     */
-    public CraftedTooltipBuilder buildNew(CraftedItemProperty craftedItemProperty, String source) {
-        CraftedTooltipComponent tooltipComponent = craftedTooltipComponents.get(craftedItemProperty.getClass());
-        if (tooltipComponent == null) {
-            throw new IllegalArgumentException("No tooltip component registered for "
-                    + craftedItemProperty.getClass().getName());
-        }
-
-        return CraftedTooltipBuilder.buildNewItem(craftedItemProperty, tooltipComponent, source);
+    public CraftedGearTooltipBuilder buildFromItemStack(ItemStack itemStack, CraftedGearItem craftedGearItem) {
+        return CraftedGearTooltipBuilder.buildFromItemStack(itemStack, craftedGearItem, craftedGearItem.currentPage());
     }
 
-    /**
-     * Creates a tooltip builder that parses the header and footer from an existing tooltip
-     */
-    public TooltipBuilder fromParsedItemStack(ItemStack itemStack, IdentifiableItemProperty itemInfo) {
-        return IdentifiableTooltipBuilder.fromParsedItemStack(itemStack, itemInfo);
+    public CraftedConsumableTooltipBuilder buildNew(
+            CraftedConsumableItem craftedConsumableItem, ItemSourceType sourceType, String source) {
+        return CraftedConsumableTooltipBuilder.buildNewItem(craftedConsumableItem, sourceType, source);
     }
 
-    /**
-     * Creates a tooltip builder that parses the header and footer from an existing tooltip
-     */
-    public TooltipBuilder fromParsedItemStack(ItemStack itemStack, CraftedItemProperty craftedItemProperty) {
-        CraftedTooltipComponent tooltipComponent = craftedTooltipComponents.get(craftedItemProperty.getClass());
-        if (tooltipComponent == null) {
-            throw new IllegalArgumentException("No tooltip component registered for "
-                    + craftedItemProperty.getClass().getName());
-        }
+    public CraftedConsumableTooltipBuilder buildFromItemStack(
+            ItemStack itemStack, CraftedConsumableItem craftedConsumableItem) {
+        return CraftedConsumableTooltipBuilder.buildFromItemStack(itemStack, craftedConsumableItem);
+    }
+    // endregion
 
-        return CraftedTooltipBuilder.buildFromItemStack(itemStack, craftedItemProperty, tooltipComponent);
+    // region Mounts
+    public MountTooltipBuilder buildNew(MountItem mountItem, ItemSourceType sourceType, String source) {
+        return MountTooltipBuilder.buildNewItem(mountItem, sourceType, source);
+    }
+    // endregion
+
+    public TooltipOptions getTooltipOptions() {
+        ItemStatInfoFeature isif = Managers.Feature.getFeatureInstance(ItemStatInfoFeature.class);
+
+        if (isif == null || !isif.isEnabled()) return TooltipOptions.DEFAULT;
+
+        return isif.getTooltipOptions();
     }
 
-    private void registerTooltipComponents() {
-        registerTooltipComponent(CharmItem.class, new CharmTooltipComponent());
-        registerTooltipComponent(GearItem.class, new GearTooltipComponent());
-        registerTooltipComponent(TomeItem.class, new TomeTooltipComponent());
-
-        registerTooltipComponent(CraftedGearItem.class, new CraftedGearTooltipComponent());
-        registerTooltipComponent(CraftedConsumableItem.class, new CraftedConsumableTooltipComponent());
+    public List<Component> alignTooltip(List<? extends TooltipElement> elements) {
+        return TooltipLayout.alignTooltip(elements);
     }
 
-    private <T, U, I extends IdentifiableItemProperty<T, U>> void registerTooltipComponent(
-            Class<I> itemClass, IdentifiableTooltipComponent<T, U> tooltipComponent) {
-        identifiableTooltipComponents.put(itemClass, tooltipComponent);
+    public List<Component> alignTooltip(List<? extends TooltipElement> elements, int minimumWidth) {
+        return TooltipLayout.alignTooltip(elements, minimumWidth);
     }
 
-    private <T extends CraftedItemProperty> void registerTooltipComponent(
-            Class<T> itemClass, CraftedTooltipComponent<T> tooltipComponent) {
-        craftedTooltipComponents.put(itemClass, tooltipComponent);
+    public List<Component> alignTooltip(List<? extends TooltipElement> elements, int minimumWidth, int partSpacing) {
+        return TooltipLayout.alignTooltip(elements, minimumWidth, partSpacing);
     }
 }

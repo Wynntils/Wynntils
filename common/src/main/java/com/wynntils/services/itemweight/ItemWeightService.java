@@ -7,6 +7,7 @@ package com.wynntils.services.itemweight;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Service;
 import com.wynntils.core.net.DownloadRegistry;
 import com.wynntils.core.net.UrlId;
@@ -17,7 +18,6 @@ import com.wynntils.models.stats.type.StatActualValue;
 import com.wynntils.models.stats.type.StatPossibleValues;
 import com.wynntils.models.stats.type.StatType;
 import com.wynntils.services.itemweight.type.ItemWeighting;
-import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.type.Pair;
 import java.io.Reader;
 import java.util.ArrayList;
@@ -28,27 +28,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 
 public class ItemWeightService extends Service {
-    private static final FontDescription PILL_FONT =
-            new FontDescription.Resource(Identifier.withDefaultNamespace("banner/pill"));
-    private static final CustomColor NORI_COLOR = CustomColor.fromInt(0x1cb5fc);
-    private static final CustomColor WYNNPOOL_COLOR = CustomColor.fromInt(0xfc9700);
-    private static final Style NORI_STYLE = Style.EMPTY.withFont(PILL_FONT).withColor(NORI_COLOR.asInt());
-    private static final Style WYNNPOOL_STYLE = Style.EMPTY.withFont(PILL_FONT).withColor(WYNNPOOL_COLOR.asInt());
-
-    public static final Component NORI_HEADER = Component.literal(
-                    "\uE060\uDAFF\uDFFF\uE03D\uDAFF\uDFFF\uE03E\uDAFF\uDFFF\uE041\uDAFF\uDFFF\uE038\uDAFF\uDFFF\uE062")
-            .withStyle(NORI_STYLE);
-    public static final Component WYNNPOOL_HEADER = Component.literal(
-                    "\uE060\uDAFF\uDFFF\uE046\uDAFF\uDFFF\uE048\uDAFF\uDFFF\uE03D\uDAFF\uDFFF\uE03D\uDAFF\uDFFF\uE03F\uDAFF\uDFFF\uE03E\uDAFF\uDFFF\uE03E\uDAFF\uDFFF\uE03B\uDAFF\uDFFF\uE062")
-            .withStyle(WYNNPOOL_STYLE);
-
-    private final Map<ItemWeightSource, Map<String, List<ItemWeighting>>> weightings = new HashMap<>();
+    private Map<ItemWeightSource, Map<String, List<ItemWeighting>>> weightings = new HashMap<>();
 
     public ItemWeightService() {
         super(List.of());
@@ -141,30 +123,54 @@ public class ItemWeightService extends Service {
     }
 
     private void handleItemWeights(Reader reader) {
-        JsonObject jsonObject = JsonParser.parseReader(reader).getAsJsonObject();
+        JsonElement root = JsonParser.parseReader(reader);
+        if (!root.isJsonObject()) return;
+
+        JsonObject jsonObject = root.getAsJsonObject();
+
+        Map<ItemWeightSource, Map<String, List<ItemWeighting>>> newWeightings = new HashMap<>();
 
         for (ItemWeightSource source : ItemWeightSource.values()) {
             if (!source.isSingleSource()) continue;
 
             String sourceName = source.name().toLowerCase(Locale.ROOT);
 
-            if (jsonObject.has(sourceName)) {
-                parseWeightingGroup(jsonObject.getAsJsonObject(sourceName), source);
+            if (jsonObject.has(sourceName) && jsonObject.get(sourceName).isJsonObject()) {
+                parseWeightingGroup(jsonObject.getAsJsonObject(sourceName), source, newWeightings);
+            } else {
+                WynntilsMod.warn("Item weight source " + sourceName + " is not a valid JSON object");
             }
         }
+
+        weightings = newWeightings;
     }
 
-    private void parseWeightingGroup(JsonObject group, ItemWeightSource source) {
-        Map<String, List<ItemWeighting>> sourceMap = weightings.computeIfAbsent(source, s -> new HashMap<>());
+    private void parseWeightingGroup(
+            JsonObject group,
+            ItemWeightSource source,
+            Map<ItemWeightSource, Map<String, List<ItemWeighting>>> newWeightings) {
+        Map<String, List<ItemWeighting>> sourceMap = newWeightings.computeIfAbsent(source, s -> new HashMap<>());
 
         for (Map.Entry<String, JsonElement> itemEntry : group.entrySet()) {
             String itemName = itemEntry.getKey();
+
+            if (!itemEntry.getValue().isJsonObject()) {
+                WynntilsMod.warn("Item weight entry " + itemName + " is not a valid JSON object");
+                continue;
+            }
+
             JsonObject weights = itemEntry.getValue().getAsJsonObject();
 
             List<ItemWeighting> itemWeights = sourceMap.computeIfAbsent(itemName, k -> new ArrayList<>());
 
             for (Map.Entry<String, JsonElement> weightEntry : weights.entrySet()) {
                 String weightName = weightEntry.getKey();
+
+                if (!weightEntry.getValue().isJsonObject()) {
+                    WynntilsMod.warn("Item weight entry " + weightName + " is not a valid JSON object");
+                    continue;
+                }
+
                 JsonObject identificationsObj = weightEntry.getValue().getAsJsonObject();
 
                 Map<String, Double> identifications = identificationsObj.entrySet().stream()

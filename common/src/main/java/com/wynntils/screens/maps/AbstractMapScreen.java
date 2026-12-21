@@ -36,14 +36,15 @@ import com.wynntils.utils.type.BoundingBox;
 import com.wynntils.utils.type.BoundingShape;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -92,22 +93,33 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     protected float zoomLevel = MapRenderer.DEFAULT_ZOOM_LEVEL;
     protected float zoomRenderScale = MapRenderer.getZoomRenderScaleFromLevel(zoomLevel);
 
+    protected final Optional<Screen> previousScreen;
+
     protected Poi hovered = null;
 
     protected AbstractMapScreen() {
         super(Component.literal("Map"));
         centerMapAroundPlayer();
+        this.previousScreen = Optional.empty();
+    }
+
+    protected AbstractMapScreen(Screen previousScreen) {
+        super(Component.literal("Map"));
+        centerMapAroundPlayer();
+        this.previousScreen = Optional.ofNullable(previousScreen);
     }
 
     protected AbstractMapScreen(float mapCenterX, float mapCenterZ) {
         super(Component.literal("Map"));
         updateMapCenter(mapCenterX, mapCenterZ);
+        this.previousScreen = Optional.empty();
     }
 
     protected AbstractMapScreen(float mapCenterX, float mapCenterZ, float zoomLevel) {
         super(Component.literal("Map"));
         updateMapCenter(mapCenterX, mapCenterZ);
         setZoomLevel(zoomLevel);
+        this.previousScreen = Optional.empty();
 
         // Overwrite so map is not centered
         shouldCenterMap = false;
@@ -115,15 +127,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
 
     @Override
     protected void doInit() {
-        // FIXME: Figure out a way to not need this.
-        //        At the moment, this is needed for Minecraft not to forget we hold keys when we open the GUI...
-        Options options = McUtils.options();
-        KeyMapping.set(options.keyUp.key, KeyboardUtils.isKeyDown(options.keyUp.key.getValue()));
-        KeyMapping.set(options.keyDown.key, KeyboardUtils.isKeyDown(options.keyDown.key.getValue()));
-        KeyMapping.set(options.keyLeft.key, KeyboardUtils.isKeyDown(options.keyLeft.key.getValue()));
-        KeyMapping.set(options.keyRight.key, KeyboardUtils.isKeyDown(options.keyRight.key.getValue()));
-        KeyMapping.set(options.keyJump.key, KeyboardUtils.isKeyDown(options.keyJump.key.getValue()));
-        KeyMapping.set(options.keyShift.key, KeyboardUtils.isKeyDown(options.keyShift.key.getValue()));
+        rememberKeyHolds();
 
         renderWidth = this.width - SCREEN_SIDE_OFFSET * 2f;
         renderHeight = this.height - SCREEN_SIDE_OFFSET * 2f;
@@ -144,6 +148,8 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         zoomHandleRenderX = this.renderWidth - renderedBorderXOffset - 15;
 
         mapButtons = new ArrayList<>();
+
+        if (!shouldRenderMapControls()) return;
 
         // region Zoom slider & buttons
         this.addRenderableWidget(Button.builder(Component.literal("-"), (button -> {
@@ -166,6 +172,15 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.map.zoomIncrement")))
                 .build());
         // endregion
+    }
+
+    /**
+     * Whether this screen currently shows the map, and with it the map controls.
+     * Subclasses that can hide the map return false in that state, so that the zoom buttons are not
+     * added as widgets: they would otherwise be rendered and clickable on top of the other content.
+     */
+    protected boolean shouldRenderMapControls() {
+        return true;
     }
 
     protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
@@ -324,16 +339,17 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             this.onClose();
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_EQUAL || event.key() == GLFW.GLFW_KEY_KP_ADD) {
+        if (event.key() == InputConstants.KEY_EQUALS || event.key() == InputConstants.KEY_ADD) {
             // Take steps of 2 to make it easier to zoom in and out
             adjustZoomLevel(2);
             return true;
         }
-        if (event.key() == GLFW.GLFW_KEY_MINUS || event.key() == GLFW.GLFW_KEY_KP_SUBTRACT) {
+        // InputConstants does not have a mapping for KEY_KP_SUBTRACT
+        if (event.key() == InputConstants.KEY_MINUS || event.key() == GLFW.GLFW_KEY_KP_SUBTRACT) {
             // Take steps of 2 to make it easier to zoom in and out
             adjustZoomLevel(-2);
             return true;
@@ -353,6 +369,15 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         KeyMapping.set(key, false);
 
         return false;
+    }
+
+    @Override
+    public void onClose() {
+        if (previousScreen.isEmpty()) {
+            super.onClose();
+        } else {
+            McUtils.setScreen(previousScreen.get());
+        }
     }
 
     protected boolean keyPressedParent(KeyEvent event) {
@@ -471,6 +496,8 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
 
     protected void renderCursor(
             GuiGraphics guiGraphics, float pointerScale, CustomColor pointerColor, PointerType pointerType) {
+        if (McUtils.player() == null) return;
+
         double pX = McUtils.player().getX();
         double pZ = McUtils.player().getZ();
 
@@ -535,6 +562,11 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     }
 
     protected void centerMapAroundPlayer() {
+        if (McUtils.player() == null) {
+            centerMapOnWorld();
+            return;
+        }
+
         updateMapCenter(
                 (float) McUtils.player().getX(), (float) McUtils.player().getZ());
     }
@@ -547,6 +579,8 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     }
 
     protected boolean isPlayerInsideMainArea() {
+        if (McUtils.player() == null) return false;
+
         return MathUtils.isInside(
                 (int) McUtils.player().getX(), (int) McUtils.player().getZ(), MIN_X, MAX_X, MIN_Z, MAX_Z);
     }

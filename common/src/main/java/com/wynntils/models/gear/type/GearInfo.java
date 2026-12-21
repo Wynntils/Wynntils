@@ -1,12 +1,14 @@
 /*
- * Copyright © Wynntils 2023-2024.
+ * Copyright © Wynntils 2023-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.gear.type;
 
+import com.wynntils.models.elements.type.Element;
 import com.wynntils.models.stats.type.FixedStats;
 import com.wynntils.models.stats.type.StatPossibleValues;
 import com.wynntils.models.stats.type.StatType;
+import com.wynntils.models.wynnitem.type.ItemEmblem;
 import com.wynntils.utils.type.Pair;
 import java.util.List;
 import java.util.Map;
@@ -17,12 +19,29 @@ public record GearInfo(
         String name,
         GearType type,
         GearTier tier,
+        ItemEmblem emblem,
         int powderSlots,
         GearMetaInfo metaInfo,
         GearRequirements requirements,
         FixedStats fixedStats,
+        List<Element> elements,
         List<Pair<StatType, StatPossibleValues>> variableStats,
         Optional<SetInfo> setInfo) {
+    public GearInfo withRequirements(GearRequirements requirements) {
+        return new GearInfo(
+                name,
+                type,
+                tier,
+                emblem,
+                powderSlots,
+                metaInfo,
+                requirements,
+                fixedStats,
+                elements,
+                variableStats,
+                setInfo);
+    }
+
     public StatPossibleValues getPossibleValues(StatType statType) {
         return this.variableStats().stream()
                 .filter(p -> p.key().equals(statType))

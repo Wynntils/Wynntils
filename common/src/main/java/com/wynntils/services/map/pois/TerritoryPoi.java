@@ -7,7 +7,7 @@ package com.wynntils.services.map.pois;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.models.territories.TerritoryInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo.TerritoryLocation;
 import com.wynntils.screens.maps.GuildMapScreen;
 import com.wynntils.services.map.type.DisplayPriority;
 import com.wynntils.utils.colors.CommonColors;
@@ -22,51 +22,26 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.client.gui.GuiGraphics;
 
 public class TerritoryPoi implements Poi {
-    private final Supplier<TerritoryProfile> territoryProfileSupplier;
     private final PoiLocation territoryCenter;
     private final int width;
     private final int height;
 
     private final TerritoryInfo territoryInfo;
-    private final boolean fakeTerritoryInfo;
 
-    private TerritoryProfile territoryProfileCache;
-
-    public TerritoryPoi(TerritoryProfile territoryProfile) {
-        this(() -> territoryProfile, null);
+    public TerritoryPoi(TerritoryInfo territoryInfo) {
+        this(territoryInfo.getLocation(), territoryInfo);
     }
 
-    public TerritoryPoi(Supplier<TerritoryProfile> territoryProfileSupplier, TerritoryInfo territoryInfo) {
-        this(territoryProfileSupplier, territoryInfo, false);
-    }
-
-    // Note: This constructor is used to create a TerritoryPoi based on both the API and advancement data
-    public TerritoryPoi(TerritoryProfile territoryProfile, TerritoryInfo territoryInfo) {
-        this(() -> territoryProfile, territoryInfo, true);
-    }
-
-    private TerritoryPoi(
-            Supplier<TerritoryProfile> territoryProfileSupplier,
-            TerritoryInfo territoryInfo,
-            boolean fakeTerritoryInfo) {
-        this.territoryProfileSupplier = territoryProfileSupplier;
-
-        TerritoryProfile territoryProfile = getTerritoryProfile();
-        this.width = territoryProfile.getEndX() - territoryProfile.getStartX();
-        this.height = territoryProfile.getEndZ() - territoryProfile.getStartZ();
-        this.territoryCenter = new PoiLocation(
-                territoryProfile.getStartX() + width / 2, null, territoryProfile.getStartZ() + height / 2);
-
+    public TerritoryPoi(TerritoryLocation bounds, TerritoryInfo territoryInfo) {
         this.territoryInfo = territoryInfo;
-        this.fakeTerritoryInfo = fakeTerritoryInfo;
-
-        // Fill the cache with a value so it is not null
-        this.territoryProfileCache = territoryProfileSupplier.get();
+        this.width = bounds.endX() - bounds.startX();
+        this.height = bounds.endZ() - bounds.startZ();
+        this.territoryCenter =
+                new PoiLocation((bounds.startX() + bounds.endX()) / 2, 0, (bounds.startZ() + bounds.endZ()) / 2);
     }
 
     @Override
@@ -84,23 +59,19 @@ public class TerritoryPoi implements Poi {
         final float actualRenderX = renderX - renderWidth / 2f;
         final float actualRenderZ = renderY - renderHeight / 2f;
 
-        TerritoryProfile territoryProfile = getTerritoryProfile();
-
         List<CustomColor> colors;
         if (territoryInfo != null
                 && McUtils.screen() instanceof GuildMapScreen guildMapScreen
                 && guildMapScreen.isResourceMode()) {
             colors = territoryInfo.getResourceColors();
-        } else if ((isTerritoryInfoUsable()
-                        && territoryInfo.getGuildName().equals(TerritoryProfile.GuildInfo.NONE.name()))
-                || territoryProfile.getGuildInfo() == TerritoryProfile.GuildInfo.NONE) {
+        } else if (territoryInfo.getGuildInfo() == TerritoryInfo.GuildInfo.NONE) {
             // Uncaptured territory at season reset
             colors = List.of(CommonColors.WHITE);
-        } else if (territoryProfile.getGuildInfo().color().isPresent()) {
-            colors = List.of(territoryProfile.getGuildInfo().color().get());
         } else {
-            colors = List.of(Models.Guild.getColor(
-                    isTerritoryInfoUsable() ? territoryInfo.getGuildName() : territoryProfile.getGuild()));
+            colors = List.of(territoryInfo
+                    .getGuildInfo()
+                    .color()
+                    .orElseGet(() -> Models.Guild.getColor(territoryInfo.getGuild())));
         }
 
         RenderUtils.drawMulticoloredRect(
@@ -113,7 +84,7 @@ public class TerritoryPoi implements Poi {
         RenderUtils.drawMulticoloredRectBorders(
                 guiGraphics, colors, actualRenderX, actualRenderZ, renderWidth, renderHeight, 1.5f, 0.5f);
 
-        if (isTerritoryInfoUsable() && territoryInfo.isHeadquarters()) {
+        if (territoryInfo.isHeadquarters()) {
             RenderUtils.drawTexturedRect(
                     guiGraphics,
                     Texture.GUILD_HEADQUARTERS,
@@ -122,11 +93,11 @@ public class TerritoryPoi implements Poi {
         } else {
             String mapText;
             if (McUtils.screen() instanceof GuildMapScreen guildMapScreen && guildMapScreen.isTerritoryNameMode()) {
-                mapText = Arrays.stream(territoryProfile.getName().split(" "))
+                mapText = Arrays.stream(territoryInfo.getName().split(" "))
                         .map(s -> s.substring(0, 1))
                         .collect(Collectors.joining());
             } else {
-                mapText = isTerritoryInfoUsable() ? territoryInfo.getGuildPrefix() : territoryProfile.getGuildPrefix();
+                mapText = territoryInfo.getGuildPrefix();
             }
             FontRenderer.getInstance()
                     .renderAlignedTextInBox(
@@ -143,7 +114,7 @@ public class TerritoryPoi implements Poi {
                             TextShadow.OUTLINE);
         }
 
-        Models.GuildAttackTimer.getAttackTimerForTerritory(territoryProfile.getFriendlyName())
+        Models.GuildAttackTimer.getAttackTimerForTerritory(territoryInfo.getFriendlyName())
                 .ifPresent(attackTimer -> {
                     final String timeLeft = attackTimer.timerString();
 
@@ -166,7 +137,7 @@ public class TerritoryPoi implements Poi {
             FontRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
-                            StyledText.fromString(territoryProfile.getFriendlyName()),
+                            StyledText.fromString(territoryInfo.getFriendlyName()),
                             actualRenderX,
                             actualRenderX + renderWidth,
                             actualRenderZ,
@@ -177,10 +148,6 @@ public class TerritoryPoi implements Poi {
                             VerticalAlignment.TOP,
                             TextShadow.OUTLINE);
         }
-    }
-
-    private boolean isTerritoryInfoUsable() {
-        return !fakeTerritoryInfo && territoryInfo != null;
     }
 
     @Override
@@ -205,7 +172,7 @@ public class TerritoryPoi implements Poi {
 
     @Override
     public String getName() {
-        return getTerritoryProfile().getName();
+        return getTerritoryInfo().getName();
     }
 
     @Override
@@ -215,21 +182,5 @@ public class TerritoryPoi implements Poi {
 
     public TerritoryInfo getTerritoryInfo() {
         return territoryInfo;
-    }
-
-    public boolean isFakeTerritoryInfo() {
-        return fakeTerritoryInfo;
-    }
-
-    public TerritoryProfile getTerritoryProfile() {
-        return tryGetUpdatedTerritoryProfile();
-    }
-
-    private TerritoryProfile tryGetUpdatedTerritoryProfile() {
-        TerritoryProfile territoryProfile = territoryProfileSupplier.get();
-        if (territoryProfile != null) {
-            territoryProfileCache = territoryProfile;
-        }
-        return territoryProfileCache;
     }
 }

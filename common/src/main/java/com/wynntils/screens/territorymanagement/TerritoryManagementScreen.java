@@ -5,6 +5,7 @@
 package com.wynntils.screens.territorymanagement;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
@@ -17,7 +18,6 @@ import com.wynntils.handlers.wrappedscreen.WrappedScreen;
 import com.wynntils.handlers.wrappedscreen.type.WrappedScreenInfo;
 import com.wynntils.models.items.items.gui.TerritoryItem;
 import com.wynntils.models.territories.TerritoryInfo;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.TerritoryUpgrade;
 import com.wynntils.screens.base.TooltipProvider;
@@ -72,7 +72,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 public class TerritoryManagementScreen extends AbstractMapScreen implements WrappedScreen {
     // Constants
@@ -129,6 +128,22 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         this.mapMode = mapMode;
     }
 
+    @Override
+    protected boolean shouldRenderMapControls() {
+        return mapMode;
+    }
+
+    private void switchMapMode(boolean mapMode) {
+        setMapMode(mapMode);
+        Managers.Feature.getFeatureInstance(CustomTerritoryManagementScreenFeature.class)
+                .rememberMapMode(mapMode);
+
+        renderAreaWidgets.clear();
+        setFocusedTextInput(null);
+
+        rebuildWidgets();
+    }
+
     public void setMapPosition(float centerX, float centerZ, float zoomLevel) {
         this.setZoomLevel(zoomLevel);
         this.updateMapCenter(centerX, centerZ);
@@ -150,7 +165,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         this.addRenderableOnly(new GuildOverallProductionWidget(
-                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : getRenderX() - 190,
+                mapMode ? (int) SCREEN_SIDE_OFFSET + 10 : Math.max(getRenderX() - 216, -8),
                 mapMode ? (int) SCREEN_SIDE_OFFSET + 35 : getRenderY() + 10,
                 200,
                 150,
@@ -238,6 +253,18 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         Component.translatable(
                                         "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper2")
                                 .withStyle(ChatFormatting.GRAY)),
+                false));
+
+        // Switch to map mode button
+        this.addRenderableWidget(new BasicTexturedButton(
+                getRenderX() - 20,
+                getRenderY() + 55,
+                Texture.TERRITORY_MAP_MODE.width(),
+                Texture.TERRITORY_MAP_MODE.height(),
+                Texture.TERRITORY_MAP_MODE,
+                (button) -> switchMapMode(true),
+                List.of(Component.translatable("feature.wynntils.customTerritoryManagementScreen.switchToMapDisplay")
+                        .withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD)),
                 false));
 
         // Highlight legend disable button
@@ -369,6 +396,13 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         .withStyle(ChatFormatting.GRAY)
                         .append(Component.translatable("gui.back")))));
         addMapButton(new MapButton(
+                Texture.TERRITORY_LIST_MODE,
+                (button) -> switchMapMode(false),
+                List.of(Component.literal("[>] ")
+                        .withStyle(ChatFormatting.GREEN)
+                        .append(Component.translatable(
+                                "feature.wynntils.customTerritoryManagementScreen.switchToListDisplay")))));
+        addMapButton(new MapButton(
                 Texture.DEFENSE_FILTER_ICON,
                 (button) -> {
                     Storage<Boolean> screenTerritoryProductionTooltip = Managers.Feature.getFeatureInstance(
@@ -391,9 +425,9 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         infoTypeButton = new MapButton(
                 Texture.OVERLAY_EXTRA_ICON,
                 (b) -> {
-                    if (b == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                    if (b == InputConstants.MOUSE_BUTTON_LEFT) {
                         setInfoType(infoType.getNext());
-                    } else if (b == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                    } else if (b == InputConstants.MOUSE_BUTTON_RIGHT) {
                         setInfoType(infoType.getPrevious());
                     }
                 },
@@ -767,7 +801,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 }
             }
 
-            if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT
+            if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT
                     && hovered instanceof ManageTerritoryPoi manageTerritoryPoi) {
                 holder.saveMapPos();
                 manageTerritoryPoi.onClick();
@@ -775,6 +809,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         return super.doMouseClicked(event, isDoubleClick);
+    }
+
+    @Override
+    protected boolean isMouseOverZoomHandle(double mouseX, double mouseY) {
+        return this.mapMode && super.isMouseOverZoomHandle(mouseX, mouseY);
     }
 
     @Override
@@ -817,11 +856,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     public boolean keyPressed(KeyEvent event) {
         if (mapMode) {
             switch (event.key()) {
-                case GLFW.GLFW_KEY_1 -> setInfoType(TerritoryInfoType.DEFENSE);
-                case GLFW.GLFW_KEY_2 -> setInfoType(TerritoryInfoType.PRODUCTION);
-                case GLFW.GLFW_KEY_3 -> setInfoType(TerritoryInfoType.TREASURY);
-                case GLFW.GLFW_KEY_4 -> setInfoType(TerritoryInfoType.SEEKING);
-                case GLFW.GLFW_KEY_H -> centerOnHeadquarters();
+                case InputConstants.KEY_1 -> setInfoType(TerritoryInfoType.DEFENSE);
+                case InputConstants.KEY_2 -> setInfoType(TerritoryInfoType.PRODUCTION);
+                case InputConstants.KEY_3 -> setInfoType(TerritoryInfoType.TREASURY);
+                case InputConstants.KEY_4 -> setInfoType(TerritoryInfoType.SEEKING);
+                case InputConstants.KEY_H -> centerOnHeadquarters();
             }
         }
 
@@ -844,13 +883,12 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
             territoryPois.clear();
             for (Pair<ItemStack, TerritoryItem> entry : territoryItems) {
                 TerritoryItem item = entry.value();
-                TerritoryPoi advancementPoi = Models.Territory.getTerritoryPoiFromAdvancement(item.getName());
-                territoryPois.add(new ManageTerritoryPoi(
-                        holder,
-                        advancementPoi.getTerritoryInfo(),
-                        advancementPoi.getTerritoryProfile(),
-                        entry.key(),
-                        () -> item));
+                TerritoryInfo apiInfo = Models.Territory.getApiTerritoryInfo(item.getName());
+                TerritoryInfo territoryInfo = Models.Territory.getTerritoryInfoForManagement(item.getName());
+                if (apiInfo == null || territoryInfo == null) continue;
+
+                territoryPois.add(
+                        new ManageTerritoryPoi(holder, apiInfo.getLocation(), territoryInfo, entry.key(), () -> item));
             }
         }
     }
@@ -967,10 +1005,12 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                                 + item.getDefenseDifficulty().getAsString()));
         tooltipLines.add(defences.getComponent());
 
-        TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfile(item.getName());
+        TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfo(item.getName());
         TerritoryInfo territoryInfo = territoryPoi.getTerritoryInfo();
 
-        String timeHeldString = territoryProfile.getGuild().equals(territoryInfo.getGuildName())
+        String timeHeldString = territoryProfile != null
+                        && territoryProfile.getAcquired() != null
+                        && territoryProfile.getGuild().equals(territoryInfo.getGuild())
                 ? territoryProfile.getTimeAcquiredColor() + territoryProfile.getReadableRelativeTimeAcquired()
                 : "-";
         tooltipLines.add(StyledText.fromString(ChatFormatting.GRAY + "Time Held: " + timeHeldString)
@@ -1081,7 +1121,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 .filter((item) -> item.b().isHeadquarters())
                 .findFirst();
         if (hqItem.isPresent()) {
-            PoiLocation location = Models.Territory.getTerritoryProfile(
+            PoiLocation location = Models.Territory.getApiTerritoryInfo(
                             hqItem.get().b().getName())
                     .getCenterLocation();
             updateMapCenter(location.getX(), location.getZ());

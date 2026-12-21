@@ -11,7 +11,7 @@ import com.wynntils.core.consumers.functions.arguments.Argument;
 import com.wynntils.core.consumers.functions.arguments.FunctionArguments;
 import com.wynntils.models.bonustotems.BonusTotem;
 import com.wynntils.models.bonustotems.type.BonusTotemType;
-import com.wynntils.models.territories.profile.TerritoryProfile;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.token.type.TokenGatekeeper;
 import com.wynntils.models.worlds.profile.ServerProfile;
 import com.wynntils.utils.mc.McUtils;
@@ -114,6 +114,29 @@ public class WorldFunctions {
         }
     }
 
+    public static class ClosestGatheringTotemNumberFunction extends Function<Integer> {
+        @Override
+        public Integer getValue(FunctionArguments arguments) {
+            return Models.BonusTotem.getClosestBonusTotemNumber(BonusTotemType.GATHERING);
+        }
+    }
+
+    public static class GatheringTotemSecondsLeftFunction extends Function<Integer> {
+        @Override
+        public Integer getValue(FunctionArguments arguments) {
+            BonusTotem bonusTotem = Models.BonusTotem.getBonusTotem(
+                    BonusTotemType.GATHERING,
+                    arguments.getArgument("totemNumber").getIntegerValue() - 1);
+            return bonusTotem == null ? 0 : bonusTotem.getSecondsLeft();
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(
+                    List.of(new Argument<>("totemNumber", Integer.class, null)));
+        }
+    }
+
     public static class GatheringTotemCountFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
@@ -172,7 +195,7 @@ public class WorldFunctions {
                     arguments.getArgument("totemNumber").getIntegerValue() - 1);
 
             if (bonusTotem == null) {
-                return new Location(0, 0, 0);
+                return Location.ZERO;
             }
 
             return Location.containing(bonusTotem.getPosition());
@@ -284,6 +307,28 @@ public class WorldFunctions {
         }
     }
 
+    public static class ClosestMobTotemNumberFunction extends Function<Integer> {
+        @Override
+        public Integer getValue(FunctionArguments arguments) {
+            return Models.BonusTotem.getClosestBonusTotemNumber(BonusTotemType.MOB);
+        }
+    }
+
+    public static class MobTotemSecondsLeftFunction extends Function<Integer> {
+        @Override
+        public Integer getValue(FunctionArguments arguments) {
+            BonusTotem bonusTotem = Models.BonusTotem.getBonusTotem(
+                    BonusTotemType.MOB, arguments.getArgument("totemNumber").getIntegerValue() - 1);
+            return bonusTotem == null ? 0 : bonusTotem.getSecondsLeft();
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(
+                    List.of(new Argument<>("totemNumber", Integer.class, null)));
+        }
+    }
+
     public static class MobTotemCountFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
@@ -338,7 +383,7 @@ public class WorldFunctions {
                     BonusTotemType.MOB, arguments.getArgument("totemNumber").getIntegerValue() - 1);
 
             if (bonusTotem == null) {
-                return new Location(0, 0, 0);
+                return Location.ZERO;
             }
 
             return Location.containing(bonusTotem.getPosition());
@@ -381,7 +426,7 @@ public class WorldFunctions {
     public static class CurrentTerritoryFunction extends Function<String> {
         @Override
         public String getValue(FunctionArguments arguments) {
-            TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfileForPosition(
+            TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfoForPosition(
                     McUtils.player().position());
 
             if (territoryProfile == null) {
@@ -400,7 +445,7 @@ public class WorldFunctions {
     public static class CurrentTerritoryOwnerFunction extends Function<String> {
         @Override
         public String getValue(FunctionArguments arguments) {
-            TerritoryProfile territoryProfile = Models.Territory.getTerritoryProfileForPosition(
+            TerritoryInfo territoryProfile = Models.Territory.getApiTerritoryInfoForPosition(
                     McUtils.player().position());
 
             if (territoryProfile == null) {

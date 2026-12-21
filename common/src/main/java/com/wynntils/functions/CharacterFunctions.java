@@ -9,9 +9,13 @@ import com.wynntils.core.consumers.functions.Function;
 import com.wynntils.core.consumers.functions.arguments.Argument;
 import com.wynntils.core.consumers.functions.arguments.FunctionArguments;
 import com.wynntils.models.abilities.label.ShamanPuppetInfo;
+import com.wynntils.models.abilities.type.AbilityCooldown;
+import com.wynntils.models.abilities.type.PuppetType;
+import com.wynntils.models.abilities.type.ShamanMaskType;
 import com.wynntils.models.character.type.VehicleType;
 import com.wynntils.models.characterstats.type.PowderSpecialInfo;
 import com.wynntils.models.objectives.WynnObjective;
+import com.wynntils.models.players.type.wynnplayer.WynnPlayerInfo;
 import com.wynntils.services.leaderboard.type.LeaderboardType;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.CappedValue;
@@ -22,6 +26,28 @@ import java.util.Optional;
 import net.minecraft.client.player.LocalPlayer;
 
 public class CharacterFunctions {
+    public static class AbilityCooldownFunction extends Function<Float> {
+        @Override
+        public Float getValue(FunctionArguments arguments) {
+            String name = arguments.getArgument("name").getStringValue();
+            boolean interpolated = arguments.getArgument("interpolated").getBooleanValue();
+
+            AbilityCooldown cooldown = AbilityCooldown.fromName(name);
+
+            if (cooldown == null || !Models.Ability.getActiveCooldowns().contains(cooldown)) return -1.0f;
+
+            return interpolated
+                    ? Models.Ability.getInterpolatedCooldown(cooldown)
+                    : cooldown.getServerRemainingSeconds();
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(List.of(
+                    new Argument<>("name", String.class, null), new Argument<>("interpolated", Boolean.class, null)));
+        }
+    }
+
     public static class CappedManaFunction extends Function<CappedValue> {
         @Override
         public CappedValue getValue(FunctionArguments arguments) {
@@ -135,15 +161,6 @@ public class CharacterFunctions {
         @Override
         public String getValue(FunctionArguments arguments) {
             return Models.Character.getId();
-        }
-    }
-
-    public static class CappedAwakenedProgressFunction extends Function<CappedValue> {
-        @Override
-        public CappedValue getValue(FunctionArguments arguments) {
-            return Models.Ability.awakenedBar.isActive()
-                    ? Models.Ability.awakenedBar.getBarProgress().value()
-                    : CappedValue.EMPTY;
         }
     }
 
@@ -265,6 +282,27 @@ public class CharacterFunctions {
         }
     }
 
+    public static class OnTheBrinkPercentFunction extends Function<CappedValue> {
+        @Override
+        public CappedValue getValue(FunctionArguments arguments) {
+            return Models.Ability.onTheBrinkBar.isActive()
+                    ? Models.Ability.onTheBrinkBar.getBarProgress().value()
+                    : CappedValue.EMPTY;
+        }
+
+        @Override
+        protected List<String> getAliases() {
+            return List.of("on_the_brink_pct");
+        }
+    }
+
+    public static class OnTheBrinkFunction extends Function<Integer> {
+        @Override
+        public Integer getValue(FunctionArguments arguments) {
+            return Models.Ability.onTheBrinkBar.isActive() ? Models.Ability.onTheBrinkBar.getOnTheBrink() : 0;
+        }
+    }
+
     // TODO: Change this to IsRidingMountFunction after parsing energy action bar segment.
     public static class IsRidingHorseFunction extends Function<Boolean> {
         @Override
@@ -276,7 +314,7 @@ public class CharacterFunctions {
     public static class HasNoGuiFunction extends Function<Boolean> {
         @Override
         public Boolean getValue(FunctionArguments arguments) {
-            return Models.Character.getVehicle() == VehicleType.DISPLAY;
+            return Models.Cutscene.isCutsceneActive();
         }
     }
 
@@ -417,6 +455,25 @@ public class CharacterFunctions {
         }
     }
 
+    public static class IsAbilityUnlockedFunction extends Function<Boolean> {
+        @Override
+        public Boolean getValue(FunctionArguments arguments) {
+            String abilityName = arguments.getArgument("abilityName").getStringValue();
+            return Models.AbilityTree.getUnlockedAbilityByName(abilityName).isPresent();
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(
+                    List.of(new Argument<>("abilityName", String.class, null)));
+        }
+
+        @Override
+        protected List<String> getAliases() {
+            return List.of("has_ability");
+        }
+    }
+
     public static class LeaderboardPositionFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
@@ -425,7 +482,11 @@ public class CharacterFunctions {
 
             if (leaderboardType == null) return 0;
 
-            return Models.Account.getPlayerInfo().leaderboardPlacements().getOrDefault(leaderboardType, 0);
+            WynnPlayerInfo playerInfo = Models.Account.getPlayerInfo();
+
+            if (playerInfo == null) return 0;
+
+            return playerInfo.leaderboardPlacements().getOrDefault(leaderboardType, 0);
         }
 
         @Override
@@ -441,6 +502,19 @@ public class CharacterFunctions {
             Optional<PowderSpecialInfo> powderSpecialInfoOpt = Models.CharacterStats.getPowderSpecialInfo();
             if (powderSpecialInfoOpt.isEmpty()) return CappedValue.EMPTY;
             return CappedValue.fromProgress(powderSpecialInfoOpt.get().charge(), 100);
+        }
+    }
+
+    public static class PowderSpecialElementFunction extends Function<String> {
+        @Override
+        public String getValue(FunctionArguments arguments) {
+            Optional<PowderSpecialInfo> powderSpecialInfoOpt = Models.CharacterStats.getPowderSpecialInfo();
+            if (powderSpecialInfoOpt.isEmpty()) return "";
+
+            PowderSpecialInfo powderSpecialInfo = powderSpecialInfoOpt.get();
+            return powderSpecialInfo.powder() == null
+                    ? ""
+                    : powderSpecialInfo.powder().getName();
         }
     }
 
@@ -477,7 +551,26 @@ public class CharacterFunctions {
     public static class PuppetCountFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
-            return Math.toIntExact(Models.ShamanSummon.getActivePuppetsLabels().count());
+            return Math.toIntExact(Models.ShamanSummon.getActivePuppetsByType(PuppetType.PUPPET)
+                    .count());
+        }
+    }
+
+    public static class RemnantCountFunction extends Function<Integer> {
+        @Override
+        public Integer getValue(FunctionArguments arguments) {
+            return Math.toIntExact(Models.ShamanSummon.getActivePuppetsByType(PuppetType.REMNANT)
+                    .count());
+        }
+    }
+
+    public static class PatchworkAbominationDurationFunction extends Function<Integer> {
+        @Override
+        public Integer getValue(FunctionArguments arguments) {
+            return Models.ShamanSummon.getActivePuppetsByType(PuppetType.PATCHWORK_ABOMINATION)
+                    .findFirst()
+                    .map(ShamanPuppetInfo::getSecondsLeft)
+                    .orElse(-1);
         }
     }
 
@@ -524,6 +617,51 @@ public class CharacterFunctions {
         @Override
         public Integer getValue(FunctionArguments arguments) {
             return Models.ArcherBeast.getActiveSnakeCount();
+        }
+    }
+
+    public static class MaskOverloadFunction extends Function<Integer> {
+        @Override
+        public Integer getValue(FunctionArguments arguments) {
+            String maskname = arguments.getArgument("maskType").getStringValue();
+            ShamanMaskType maskType = ShamanMaskType.find(maskname);
+
+            if (maskType == null) return 0;
+
+            return Models.Ability.mantraBar.getMaskOverload(maskType);
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(
+                    List.of(new Argument<>("maskType", String.class, null)));
+        }
+    }
+
+    public static class IsMaskOverloadCappedFunction extends Function<Boolean> {
+        @Override
+        public Boolean getValue(FunctionArguments arguments) {
+            String maskname = arguments.getArgument("maskType").getStringValue();
+            ShamanMaskType maskType = ShamanMaskType.find(maskname);
+
+            if (maskType == null) return false;
+
+            return Models.Ability.mantraBar.isOverloadCapped(maskType);
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(
+                    List.of(new Argument<>("maskType", String.class, null)));
+        }
+    }
+
+    public static class MaskOverloadDecayFunction extends Function<CappedValue> {
+        @Override
+        public CappedValue getValue(FunctionArguments arguments) {
+            return Models.Ability.mantraBar.isActive()
+                    ? Models.Ability.mantraBar.getBarProgress().value()
+                    : CappedValue.EMPTY;
         }
     }
 }

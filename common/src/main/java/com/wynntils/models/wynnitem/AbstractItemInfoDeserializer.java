@@ -12,6 +12,7 @@ import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.text.StyledText;
+import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.models.character.type.ClassType;
 import com.wynntils.models.elements.type.Element;
 import com.wynntils.models.elements.type.Skill;
@@ -33,6 +34,7 @@ import com.wynntils.models.wynnitem.type.ItemObtainInfo;
 import com.wynntils.models.wynnitem.type.ItemObtainType;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.JsonUtils;
+import com.wynntils.utils.type.IterationDecision;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
 import com.wynntils.utils.wynn.WynnUtils;
@@ -41,6 +43,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
 
 public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserializer<T> {
     protected Pair<String, String> parseNames(JsonObject json) {
@@ -115,7 +119,7 @@ public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserialize
         if (itemObtainTypes.isEmpty()) {
             JsonObject requirements = JsonUtils.getNullableJsonObject(json, "requirements");
             int level = requirements.get("level").getAsInt();
-            String levelRange = "Between level " + Math.max(level - 4, 1) + " and " + (level + 4);
+            String levelRange = "between level " + Math.max(level - 4, 1) + " and " + (level + 4);
 
             if (dropRestriction == DropRestriction.NORMAL) {
                 obtainInfo.add(new ItemObtainInfo(ItemObtainType.NORMAL_MOB_DROP, Optional.of(levelRange)));
@@ -156,10 +160,21 @@ public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserialize
     }
 
     private Optional<StyledText> parseLore(JsonObject json) {
-        String lore = JsonUtils.getNullableJsonString(json, "lore");
-        if (lore == null) return Optional.empty();
+        JsonArray loreJson = JsonUtils.getNullableJsonArray(json, "jsonLore");
+        if (loreJson == null || loreJson.isEmpty()) return Optional.empty();
 
-        return Optional.of(StyledText.fromString(lore));
+        StyledText lore = StyledText.fromJson(loreJson).iterate((part, changes) -> {
+            if (part.getPartStyle().getFont() == null
+                    || part.getPartStyle().getFont() instanceof FontDescription.Resource(Identifier id)
+                            && id.getPath().equals("default")) {
+                changes.remove(part);
+                changes.add(part.withStyle(part.getPartStyle().withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+            }
+
+            return IterationDecision.CONTINUE;
+        });
+
+        return Optional.of(lore);
     }
 
     protected GearRestrictions parseRestrictions(JsonObject json) {
@@ -253,6 +268,32 @@ public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserialize
                         return ItemMaterial.fromItemId(
                                 value.get("id").getAsString(),
                                 modelDataOpt.get().intValue());
+                    } else {
+                        // Some items use the custom model data format but are just vanilla blocks/items
+                        switch (value.get("name").getAsString()) {
+                            case "helmet.creeper" -> {
+                                return ItemMaterial.fromItemId("minecraft:creeper_head", 0);
+                            }
+                            case "helmet.zombie" -> {
+                                return ItemMaterial.fromItemId("minecraft:zombie_head", 0);
+                            }
+                            case "helmet.pumpkin" -> {
+                                return ItemMaterial.fromItemId("minecraft:carved_pumpkin", 0);
+                            }
+                            case "helmet.jackOLantern" -> {
+                                return ItemMaterial.fromItemId("minecraft:jack_o_lantern", 0);
+                            }
+                            // These are not currently used so they are just guesses at the moment
+                            case "helmet.skeleton" -> {
+                                return ItemMaterial.fromItemId("minecraft:skeleton_skull", 0);
+                            }
+                            case "helmet.witherSkeleton" -> {
+                                return ItemMaterial.fromItemId("minecraft:wither_skeleton_skull", 0);
+                            }
+                            case "helmet.piglin" -> {
+                                return ItemMaterial.fromItemId("minecraft:piglin_head", 0);
+                            }
+                        }
                     }
                 }
 
@@ -350,7 +391,7 @@ public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserialize
         JsonObject baseStats = JsonUtils.getNullableJsonObject(json, "base");
         JsonObject identifications = JsonUtils.getNullableJsonObject(json, "identifications");
 
-        int averageDps = JsonUtils.getNullableJsonInt(baseStats, "averageDps");
+        int averageDps = JsonUtils.getNullableJsonInt(json, "averageDps");
         int healthBuff = JsonUtils.getNullableJsonInt(baseStats, "baseHealth");
         String attackSpeedStr = JsonUtils.getNullableJsonString(json, "attackSpeed");
         Optional<GearAttackSpeed> attackSpeed = Optional.ofNullable(GearAttackSpeed.fromString(attackSpeedStr));
@@ -378,7 +419,18 @@ public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserialize
         Map.Entry<String, JsonElement> majorIdElement =
                 majorIdMap.entrySet().iterator().next();
 
-        StyledText description = StyledText.fromJson(majorIdElement.getValue().getAsJsonArray());
+        StyledText description = StyledText.fromJson(majorIdElement.getValue().getAsJsonArray())
+                .iterate((part, changes) -> {
+                    if (part.getPartStyle().getFont() == null
+                            || part.getPartStyle().getFont() instanceof FontDescription.Resource(Identifier id)
+                                    && id.getPath().equals("default")) {
+                        changes.remove(part);
+                        changes.add(part.withStyle(
+                                part.getPartStyle().withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)));
+                    }
+
+                    return IterationDecision.CONTINUE;
+                });
 
         return Optional.of(new GearMajorId(majorIdElement.getKey(), description));
     }

@@ -4,6 +4,7 @@
  */
 package com.wynntils.screens.overlays.selection;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.consumers.features.Feature;
 import com.wynntils.core.consumers.screens.WynntilsScreen;
@@ -28,7 +29,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import org.lwjgl.glfw.GLFW;
 
 public final class CustomBarSelectionScreen extends WynntilsScreen {
     // The order of these matters, they must match that in CustomBarsOverlayFeature
@@ -39,7 +39,7 @@ public final class CustomBarSelectionScreen extends WynntilsScreen {
             Pair.of(Texture.EXPERIENCE_BAR, List.of(ObjectivesTextures.values())),
             Pair.of(Texture.BUBBLE_BAR, List.of(ObjectivesTextures.values())));
 
-    private final OverlaySelectionScreen previousScreen;
+    private final OverlaySettingsScreen previousScreen;
 
     private Button textureButton;
     private float barX;
@@ -47,13 +47,13 @@ public final class CustomBarSelectionScreen extends WynntilsScreen {
     private int barTextureIndex = 0;
     private int barTypeIndex = 0;
 
-    private CustomBarSelectionScreen(OverlaySelectionScreen previousScreen) {
+    private CustomBarSelectionScreen(OverlaySettingsScreen previousScreen) {
         super(Component.translatable("screens.wynntils.customBarSelection.name"));
 
         this.previousScreen = previousScreen;
     }
 
-    public static Screen create(OverlaySelectionScreen previousScreen) {
+    public static Screen create(OverlaySettingsScreen previousScreen) {
         return new CustomBarSelectionScreen(previousScreen);
     }
 
@@ -128,11 +128,11 @@ public final class CustomBarSelectionScreen extends WynntilsScreen {
                 // Special case for the texture button to handle both
                 // left and right clicks
                 if (listener == textureButton) {
-                    if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                    if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                         scrollTextures(1);
                         McUtils.playSoundUI(SoundEvents.UI_BUTTON_CLICK.value());
                         return true;
-                    } else if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+                    } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
                         scrollTextures(-1);
                         McUtils.playSoundUI(SoundEvents.UI_BUTTON_CLICK.value());
                         return true;
@@ -227,7 +227,7 @@ public final class CustomBarSelectionScreen extends WynntilsScreen {
         previousScreen.selectOverlay(barGroup.getOverlays().getLast());
 
         McUtils.sendWynntilsPrefixMessage(Component.translatable(
-                        "screens.wynntils.overlaySelection.createdOverlay",
+                        "screens.wynntils.overlaySettings.createdOverlay",
                         barGroup.getOverlayClass().getSimpleName(),
                         barGroup.getFieldName(),
                         id)

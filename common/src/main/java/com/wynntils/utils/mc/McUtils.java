@@ -8,6 +8,8 @@ import com.mojang.blaze3d.platform.Window;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.text.StyledText;
+import com.wynntils.core.text.fonts.wynnfonts.BannerPillFont;
+import com.wynntils.utils.colors.CustomColor;
 import java.io.File;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
@@ -15,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.prediction.PredictiveAction;
@@ -92,6 +95,14 @@ public final class McUtils {
         mc().setScreen(screen);
     }
 
+    public static ChatComponent getChat() {
+        return mc().gui.getChat();
+    }
+
+    public static ToastManager toastManager() {
+        return mc().getToastManager();
+    }
+
     public static void playSoundUI(SoundEvent sound) {
         mc().getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0F));
     }
@@ -151,7 +162,13 @@ public final class McUtils {
     }
 
     public static void sendWynntilsPillMessage(Component component) {
-        sendMessageToClient(ComponentUtils.addWynntilsPillHeader(component));
+        sendMessageToClient(Component.empty()
+                .append(BannerPillFont.buildMessage(
+                        "wynntils",
+                        CustomColor.fromChatFormatting(ChatFormatting.AQUA),
+                        CustomColor.fromChatFormatting(ChatFormatting.BLACK),
+                        " "))
+                .append(component));
     }
 
     public static void removeMessageFromChat(Component component) {
@@ -193,13 +210,11 @@ public final class McUtils {
                 keybindCommand.startsWith("/") ? ChatComponent.ChatMethod.COMMAND : ChatComponent.ChatMethod.MESSAGE;
 
         // Route through ChatComponent so the existing createScreen mixin can post ChatScreenCreateEvent.
-        mc().gui.getChat().saveAsDraft(keybindCommand);
-        mc().gui.getChat().openScreen(chatMethod, ChatScreen::new);
+        getChat().saveAsDraft(keybindCommand);
+        getChat().openScreen(chatMethod, ChatScreen::new);
     }
 
     public static void displayToast(Component title, Component message, long displayTimeMs) {
-        McUtils.mc()
-                .getToastManager()
-                .addToast(new SystemToast(new SystemToast.SystemToastId(displayTimeMs), title, message));
+        toastManager().addToast(new SystemToast(new SystemToast.SystemToastId(displayTimeMs), title, message));
     }
 }

@@ -8,6 +8,8 @@ import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
+import com.wynntils.core.persisted.Persisted;
+import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
 import com.wynntils.handlers.playerlist.event.PlayerListColumnUpdatedEvent;
@@ -17,6 +19,7 @@ import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.players.event.HadesRelationsUpdateEvent;
 import com.wynntils.models.players.event.PartyEvent;
 import com.wynntils.models.players.scoreboard.PartyScoreboardPart;
+import com.wynntils.models.players.type.PartyMember;
 import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.models.worlds.type.WorldState;
 import com.wynntils.services.hades.event.HadesEvent;
@@ -111,6 +114,9 @@ public final class PartyModel extends Model {
     private boolean partyColumnMissing;
     private boolean missingColumnRequestPending;
 
+    @Persisted
+    public final Config<Boolean> queryPartyMembers = new Config<>(true);
+
     private boolean expectingPartyMessage = false; // Whether the client is expecting a response from "/party list"
     private long lastPartyRequest = 0; // The last time the client requested party data
 
@@ -119,6 +125,8 @@ public final class PartyModel extends Model {
     private List<String> partyMembers = new ArrayList<>(); // A set of Strings representing all party members
     private Set<String> offlineMembers =
             new HashSet<>(); // A set of Strings representing all offline (disconnected) party members
+    // A set of PartyMembers representing all party members parsed from scoreboard
+    private List<PartyMember> sbPartyMembers = new ArrayList<>();
 
     public PartyModel() {
         super(List.of());
@@ -418,6 +426,7 @@ public final class PartyModel extends Model {
         partyLeader = null;
         inParty = false;
         offlineMembers = new HashSet<>();
+        resetScoreboardData();
 
         WynntilsMod.postEvent(new HadesRelationsUpdateEvent.PartyList(
                 Set.copyOf(partyMembers), HadesRelationsUpdateEvent.ChangeType.RELOAD));
@@ -433,6 +442,7 @@ public final class PartyModel extends Model {
      */
     public void requestData() {
         if (!useCommands && !partyColumnMissing) return;
+        if (!queryPartyMembers.get()) return;
         if (McUtils.player() == null) return;
 
         missingColumnRequestPending = partyColumnMissing;
@@ -489,6 +499,35 @@ public final class PartyModel extends Model {
         return offlineMembers;
     }
 
+    public void addSbPartyMember(PartyMember member) {
+        sbPartyMembers.add(member);
+    }
+
+    public void removeSbPartyMember(int index) {
+        sbPartyMembers.remove(index);
+    }
+
+    public PartyMember getSbPartyMember(int index) {
+        if (index < 0 || index >= sbPartyMembers.size()) return PartyMember.EMPTY;
+        return sbPartyMembers.get(index);
+    }
+
+    public int getSbPartyMemberCount() {
+        return sbPartyMembers.size();
+    }
+
+    public Integer getPartyTotalLevel() {
+        Integer sum = 0;
+        for (PartyMember member : sbPartyMembers) {
+            sum += member.level();
+        }
+        return sum;
+    }
+
+    public void resetScoreboardData() {
+        sbPartyMembers = new ArrayList<>();
+    }
+
     @SubscribeEvent
     public void onSetTeam(SetPlayerTeamEvent e) {
         if (!inParty) return;
@@ -505,6 +544,7 @@ public final class PartyModel extends Model {
     }
 
     // region Party Commands
+
     /**
      * Kicks a player from the party.
      */

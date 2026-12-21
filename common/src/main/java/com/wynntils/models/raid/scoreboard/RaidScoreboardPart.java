@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2025.
+ * Copyright © Wynntils 2024-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.raid.scoreboard;
@@ -36,12 +36,16 @@ public class RaidScoreboardPart extends ScoreboardPart {
 
     @Override
     public void onSegmentChange(ScoreboardSegment newValue) {
+        if (!Models.Raid.trackRaids.get()) return;
+
         List<StyledText> content = newValue.getContent();
 
         if (content.isEmpty()) {
             WynntilsMod.warn("Raid scoreboard segment content is empty");
             return;
         }
+
+        Models.Raid.notifyRaidScoreboardShown();
 
         StyledText currentStateLine = content.getFirst();
 

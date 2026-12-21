@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2025.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.functions;
@@ -45,7 +45,7 @@ public class LootrunFunctions {
     public static class DryPullsFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
-            return Models.Lootrun.dryPulls.get();
+            return Models.LootrunReward.dryPulls.get();
         }
 
         @Override
@@ -113,7 +113,7 @@ public class LootrunFunctions {
             LootrunBeaconKind lootrunBeaconKind = LootrunBeaconKind.fromName(color);
             if (lootrunBeaconKind == null) return -1;
 
-            return Models.Lootrun.getBeaconCount(lootrunBeaconKind);
+            return Models.LootrunBeacon.getBeaconCount(lootrunBeaconKind);
         }
 
         @Override
@@ -128,7 +128,7 @@ public class LootrunFunctions {
             int missionIndex = arguments.getArgument("index").getIntegerValue();
             boolean colored = arguments.getArgument("colored").getBooleanValue();
 
-            return Models.Lootrun.getMissionStatus(missionIndex, colored);
+            return Models.Mission.getMissionStatus(missionIndex, colored);
         }
 
         @Override
@@ -138,12 +138,85 @@ public class LootrunFunctions {
         }
     }
 
+    public static class LootrunCurrentMissionFunction extends Function<String> {
+        @Override
+        public String getValue(FunctionArguments arguments) {
+            boolean colored = arguments.getArgument("colored").getBooleanValue();
+            return Models.Mission.getCurrentMission(colored);
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(
+                    List.of(new Argument<>("colored", Boolean.class, null)));
+        }
+    }
+
+    public static class LootrunCurrentMissionObjectiveFunction extends Function<String> {
+        @Override
+        public String getValue(FunctionArguments arguments) {
+            int missionIndex = arguments.getArgument("index").getIntegerValue();
+            return Models.Mission.getCurrentMissionObjective(missionIndex);
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(List.of(new Argument<>("index", Integer.class, null)));
+        }
+    }
+
+    public static class LootrunCurrentMissionProgressFunction extends Function<CappedValue> {
+        @Override
+        public CappedValue getValue(FunctionArguments arguments) {
+            int missionIndex = arguments.getArgument("index").getIntegerValue();
+            return Models.Mission.getCurrentMissionProgress(missionIndex);
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(List.of(new Argument<>("index", Integer.class, null)));
+        }
+    }
+
     public static class LootrunTrialFunction extends Function<String> {
         @Override
         public String getValue(FunctionArguments arguments) {
             int trialIndex = arguments.getArgument("index").getIntegerValue();
 
-            return Models.Lootrun.getTrial(trialIndex);
+            return Models.Trial.getTrial(trialIndex);
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(List.of(new Argument<>("index", Integer.class, null)));
+        }
+    }
+
+    public static class LootrunCurrentTrialFunction extends Function<String> {
+        @Override
+        public String getValue(FunctionArguments arguments) {
+            return Models.Trial.getCurrentTrial();
+        }
+    }
+
+    public static class LootrunCurrentTrialObjectiveFunction extends Function<String> {
+        @Override
+        public String getValue(FunctionArguments arguments) {
+            int trialIndex = arguments.getArgument("index").getIntegerValue();
+            return Models.Trial.getCurrentTrialObjective(trialIndex);
+        }
+
+        @Override
+        public FunctionArguments.Builder getArgumentsBuilder() {
+            return new FunctionArguments.RequiredArgumentBuilder(List.of(new Argument<>("index", Integer.class, null)));
+        }
+    }
+
+    public static class LootrunCurrentTrialProgressFunction extends Function<CappedValue> {
+        @Override
+        public CappedValue getValue(FunctionArguments arguments) {
+            int trialIndex = arguments.getArgument("index").getIntegerValue();
+            return Models.Trial.getCurrentTrialProgress(trialIndex);
         }
 
         @Override
@@ -160,7 +233,7 @@ public class LootrunFunctions {
             LootrunBeaconKind lootrunBeaconKind = LootrunBeaconKind.fromName(color);
             if (lootrunBeaconKind == null) return "";
 
-            TaskLocation taskLocation = Models.Lootrun.getTaskForColor(lootrunBeaconKind);
+            TaskLocation taskLocation = Models.LootrunBeacon.getTaskForColor(lootrunBeaconKind);
             if (taskLocation == null) return "";
 
             return taskLocation.name();
@@ -178,10 +251,10 @@ public class LootrunFunctions {
             String color = arguments.getArgument("color").getStringValue();
 
             LootrunBeaconKind lootrunBeaconKind = LootrunBeaconKind.fromName(color);
-            if (lootrunBeaconKind == null) return new Location(0, 0, 0);
+            if (lootrunBeaconKind == null) return Location.ZERO;
 
-            TaskLocation taskLocation = Models.Lootrun.getTaskForColor(lootrunBeaconKind);
-            if (taskLocation == null) return new Location(0, 0, 0);
+            TaskLocation taskLocation = Models.LootrunBeacon.getTaskForColor(lootrunBeaconKind);
+            if (taskLocation == null) return Location.ZERO;
 
             return taskLocation.location();
         }
@@ -200,7 +273,7 @@ public class LootrunFunctions {
             LootrunBeaconKind lootrunBeaconKind = LootrunBeaconKind.fromName(color);
             if (lootrunBeaconKind == null) return "";
 
-            TaskLocation taskLocation = Models.Lootrun.getTaskForColor(lootrunBeaconKind);
+            TaskLocation taskLocation = Models.LootrunBeacon.getTaskForColor(lootrunBeaconKind);
             if (taskLocation == null) return "";
 
             return EnumUtils.toNiceString(taskLocation.taskType());
@@ -220,7 +293,7 @@ public class LootrunFunctions {
             LootrunBeaconKind lootrunBeaconKind = LootrunBeaconKind.fromName(color);
             if (lootrunBeaconKind == null) return false;
 
-            return Models.Lootrun.isBeaconVibrant(lootrunBeaconKind);
+            return Models.LootrunBeacon.isBeaconVibrant(lootrunBeaconKind);
         }
 
         @Override
@@ -246,7 +319,7 @@ public class LootrunFunctions {
     public static class LootrunLastSelectedBeaconColorFunction extends Function<String> {
         @Override
         public String getValue(FunctionArguments arguments) {
-            LootrunBeaconKind lootrunBeaconKind = Models.Lootrun.getLastTaskBeaconColor();
+            LootrunBeaconKind lootrunBeaconKind = Models.LootrunBeacon.getLastTaskBeaconColor();
             if (lootrunBeaconKind == null) return "";
 
             return EnumUtils.toNiceString(lootrunBeaconKind);
@@ -256,35 +329,35 @@ public class LootrunFunctions {
     public static class LootrunLastSelectedBeaconVibrantFunction extends Function<Boolean> {
         @Override
         public Boolean getValue(FunctionArguments arguments) {
-            return Models.Lootrun.wasLastBeaconVibrant();
+            return Models.LootrunBeacon.wasLastBeaconVibrant();
         }
     }
 
     public static class LootrunRedBeaconChallengeCountFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
-            return Models.Lootrun.getRedBeaconTaskCount();
+            return Models.LootrunBeacon.getRedBeaconTaskCount();
         }
     }
 
     public static class LootrunOrangeBeaconCountFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
-            return Models.Lootrun.getActiveOrangeBeacons();
+            return Models.LootrunBeacon.getActiveOrangeBeacons();
         }
     }
 
     public static class LootrunNextOrangeExpireFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
-            return Models.Lootrun.getChallengesTillNextOrangeExpires();
+            return Models.LootrunBeacon.getChallengesTillNextOrangeExpires();
         }
     }
 
     public static class LootrunRainbowBeaconCountFunction extends Function<Integer> {
         @Override
         public Integer getValue(FunctionArguments arguments) {
-            return Models.Lootrun.getActiveRainbowBeacons();
+            return Models.LootrunBeacon.getActiveRainbowBeacons();
         }
     }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024.
+ * Copyright © Wynntils 2024-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.items.annotators.gui;
@@ -74,7 +74,7 @@ public class TerritoryAnnotator implements GuiItemAnnotator {
                 int amount = Integer.parseInt(storageMatcher.group("current"));
                 int max = Integer.parseInt(storageMatcher.group("max"));
                 String type = storageMatcher.group("type");
-                GuildResource resource = type == null ? GuildResource.EMERALDS : GuildResource.fromSymbol(type);
+                GuildResource resource = type == null ? GuildResource.EMERALD : GuildResource.fromSymbol(type);
                 storage.put(resource, new CappedValue(amount, max));
                 continue;
             }

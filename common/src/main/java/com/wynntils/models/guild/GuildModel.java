@@ -16,6 +16,8 @@ import com.wynntils.core.components.Models;
 import com.wynntils.core.net.ApiResponse;
 import com.wynntils.core.net.DownloadRegistry;
 import com.wynntils.core.net.UrlId;
+import com.wynntils.core.persisted.Persisted;
+import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
 import com.wynntils.handlers.container.scriptedquery.QueryBuilder;
@@ -51,7 +53,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -152,13 +154,23 @@ public final class GuildModel extends Model {
 
     private static final List<Integer> OBJECTIVE_GOALS = List.of(5, 15, 30);
 
+    @Persisted
+    public final Config<Boolean> requestGuildMembers = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> queryGuildInfoMenu = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> queryGuildDiplomacyMenu = new Config<>(true);
+
     private Map<String, GuildProfile> guildProfileMap = new HashMap<>();
     private final Map<String, DiplomacyInfo> guildDiplomacyMap = new HashMap<>();
 
     private String guildName = "";
     private GuildRank guildRank;
     private int guildLevel = -1;
-    private Set<String> guildMembers = new TreeSet<>();
+    // [username, online]
+    private Map<String, Boolean> guildMembers = new TreeMap<>();
     private CappedValue guildLevelProgress = CappedValue.EMPTY;
     private CappedValue objectivesCompletedProgress = CappedValue.EMPTY;
     private int objectiveStreak = 0;
@@ -216,7 +228,7 @@ public final class GuildModel extends Model {
         if (memberJoinedMatcher.matches()) {
             String playerName = memberJoinedMatcher.group(2);
             WynntilsMod.info("Player " + playerName + " joined guild");
-            guildMembers.add(playerName);
+            guildMembers.put(playerName, true);
             WynntilsMod.postEvent(new HadesRelationsUpdateEvent.GuildMemberList(
                     Set.of(playerName), HadesRelationsUpdateEvent.ChangeType.ADD));
             return;
@@ -388,7 +400,7 @@ public final class GuildModel extends Model {
                                 .expectContainer(GuildManagementContainer.class)
                                 .processIncomingContainer(this::parseGuildContainer))
                 .conditionalThen(
-                        container -> !guildName.isEmpty(),
+                        container -> !guildName.isEmpty() && queryGuildDiplomacyMenu.get(),
                         // We always check diplomacy in case its changed while we weren't looking (ex. in /class or
                         // switching accounts)
                         QueryStep.clickOnSlot(DIPLOMACY_MENU_SLOT)
@@ -484,34 +496,63 @@ public final class GuildModel extends Model {
     }
 
     public Set<String> getGuildMembers() {
-        return Collections.unmodifiableSet(guildMembers);
+        return Collections.unmodifiableSet(guildMembers.keySet());
+    }
+
+    /**
+     * Returns all online members in the local player's guild except themselves.
+     *
+     * @return all online members in the local player's guild except themselves
+     */
+    public Set<String> getOnlineGuildMembers() {
+        return guildMembers.entrySet().stream()
+                .filter(entry -> entry.getValue() && !Models.Player.isLocalPlayer(entry.getKey()))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toSet());
     }
 
     public boolean isGuildMember(String username) {
-        return guildMembers.contains(username);
+        return guildMembers.containsKey(username);
     }
 
     public void requestGuildMembers() {
-        if (guildName != null && !guildName.isEmpty()) {
+        if (requestGuildMembers.get() && guildName != null && !guildName.isEmpty()) {
             if (System.currentTimeMillis() - lastGuildRequest > REQUEST_RATELIMIT || guildMembers.isEmpty()) {
-                CompletableFuture<GuildInfo> completableFuture = getGuild(guildName);
+                String requestedGuildName = guildName;
+                CompletableFuture<GuildInfo> completableFuture = getGuild(requestedGuildName);
 
                 completableFuture.whenComplete((guild, throwable) -> {
                     if (throwable != null) {
-                        WynntilsMod.error("Failed to retrieve players guild (" + guildName + ") info", throwable);
-                    } else {
-                        guildMembers = guild.guildMembers().stream()
-                                .map(GuildMemberInfo::username)
-                                .collect(Collectors.toSet());
+                        WynntilsMod.error(
+                                "Failed to retrieve players guild (" + requestedGuildName + ") info", throwable);
+                        return;
+                    }
+
+                    if (guild == null) {
+                        WynntilsMod.error("Failed to retrieve players guild (" + requestedGuildName + ") info");
+                        return;
+                    }
+
+                    Map<String, Boolean> updatedGuildMembers = guild.guildMembers().stream()
+                            .collect(Collectors.toMap(
+                                    GuildMemberInfo::username,
+                                    GuildMemberInfo::online,
+                                    (existing, replacement) -> existing,
+                                    TreeMap::new));
+
+                    McUtils.mc().execute(() -> {
+                        if (!requestedGuildName.equals(guildName)) return;
+
+                        guildMembers = updatedGuildMembers;
                         lastGuildRequest = System.currentTimeMillis();
                         WynntilsMod.postEvent(new HadesRelationsUpdateEvent.GuildMemberList(
-                                guildMembers, HadesRelationsUpdateEvent.ChangeType.RELOAD));
-                    }
+                                Set.copyOf(guildMembers.keySet()), HadesRelationsUpdateEvent.ChangeType.RELOAD));
+                    });
                 });
             } else {
                 WynntilsMod.info("Skipping guild member list update request because it was requested recently.");
                 WynntilsMod.postEvent(new HadesRelationsUpdateEvent.GuildMemberList(
-                        guildMembers, HadesRelationsUpdateEvent.ChangeType.RELOAD));
+                        Set.copyOf(guildMembers.keySet()), HadesRelationsUpdateEvent.ChangeType.RELOAD));
             }
         }
     }
@@ -521,12 +562,12 @@ public final class GuildModel extends Model {
         guildName = "";
         guildRank = null;
         guildLevel = -1;
-        guildMembers = new TreeSet<>();
+        guildMembers = new TreeMap<>();
         guildLevelProgress = CappedValue.EMPTY;
         objectivesCompletedProgress = CappedValue.EMPTY;
         objectiveStreak = 0;
-        WynntilsMod.postEvent(new HadesRelationsUpdateEvent.GuildMemberList(
-                guildMembers, HadesRelationsUpdateEvent.ChangeType.RELOAD));
+        WynntilsMod.postEvent(
+                new HadesRelationsUpdateEvent.GuildMemberList(Set.of(), HadesRelationsUpdateEvent.ChangeType.RELOAD));
     }
 
     public String getGuildName() {

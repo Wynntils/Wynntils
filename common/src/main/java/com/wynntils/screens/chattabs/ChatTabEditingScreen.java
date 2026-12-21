@@ -21,6 +21,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
@@ -58,23 +59,42 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
     private boolean firstSetup;
     private final ChatTab edited;
 
+    public final Screen previousScreen;
+
     private ChatTabEditingScreen() {
-        this(null);
+        this(null, null);
+    }
+
+    private ChatTabEditingScreen(Screen previousScreen) {
+        this(null, previousScreen);
     }
 
     private ChatTabEditingScreen(ChatTab tab) {
+        this(tab, null);
+    }
+
+    private ChatTabEditingScreen(ChatTab tab, Screen previousScreen) {
         super(Component.literal("Chat Tab Editing Screen"));
 
         this.edited = tab;
         this.firstSetup = true;
+        this.previousScreen = previousScreen;
     }
 
     public static Screen create() {
         return new ChatTabEditingScreen();
     }
 
+    public static Screen create(Screen previousScreen) {
+        return new ChatTabEditingScreen(previousScreen);
+    }
+
     public static Screen create(ChatTab chatTab) {
         return new ChatTabEditingScreen(chatTab);
+    }
+
+    public static Screen create(ChatTab chatTab, Screen previousScreen) {
+        return new ChatTabEditingScreen(chatTab, previousScreen);
     }
 
     @Override
@@ -359,17 +379,16 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
 
     @Override
     public void onClose() {
-        McUtils.openChatScreen("");
+        if (previousScreen == null) {
+            McUtils.openChatScreen("");
+        } else {
+            McUtils.setScreen(previousScreen);
+        }
     }
 
     private void saveChatTab() {
-        if (edited != null) {
-            Services.ChatTab.removeTab(edited);
-        }
-
-        int insertIndex = orderInput.getTextBoxInput().isEmpty()
-                ? Services.ChatTab.getTabCount()
-                : Math.min(Services.ChatTab.getTabCount(), Integer.parseInt(orderInput.getTextBoxInput()));
+        Optional<Integer> requestedOrder = getRequestedOrder();
+        if (requestedOrder.isEmpty()) return;
 
         ChatTab chatTab = new ChatTab(
                 nameInput.getTextBoxInput(),
@@ -380,28 +399,43 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
                         .map(box -> RecipientType.fromName(box.getMessage().getString()))
                         .collect(Collectors.toSet()),
                 filterRegexInput.getTextBoxInput().isBlank() ? null : filterRegexInput.getTextBoxInput());
+
+        if (edited != null) {
+            Services.ChatTab.removeTab(edited);
+        }
+
+        int insertIndex = Math.min(Services.ChatTab.getTabCount(), requestedOrder.get());
         Services.ChatTab.addTab(insertIndex, chatTab);
-        McUtils.setScreen(ChatTabEditingScreen.create(chatTab));
+        McUtils.setScreen(ChatTabEditingScreen.create(chatTab, previousScreen));
     }
 
     private void updateSaveButtonActive() {
-        if (orderInput != null && !orderInput.getTextBoxInput().isBlank()) {
-            try {
-                Integer.parseInt(orderInput.getTextBoxInput());
-                orderInput.setRenderColor(CommonColors.GREEN);
-            } catch (NumberFormatException ignored) {
-                orderInput.setRenderColor(CommonColors.RED);
-                saveButton.active = false;
-                saveAndCloseButton.active = false;
-            }
-        }
-
         if (saveButton == null || saveAndCloseButton == null) return;
+
+        boolean orderValid = getRequestedOrder().isPresent();
+        orderInput.setRenderColor(
+                orderInput.getTextBoxInput().isEmpty()
+                        ? CommonColors.WHITE
+                        : orderValid ? CommonColors.GREEN : CommonColors.RED);
 
         saveButton.active = !nameInput.getTextBoxInput().isEmpty()
                 && validatePattern()
-                && recipientTypeBoxes.stream().anyMatch(WynntilsCheckbox::isSelected);
+                && recipientTypeBoxes.stream().anyMatch(WynntilsCheckbox::isSelected)
+                && orderValid;
         saveAndCloseButton.active = saveButton.active;
+    }
+
+    private Optional<Integer> getRequestedOrder() {
+        if (orderInput.getTextBoxInput().isEmpty()) {
+            return Optional.of(Services.ChatTab.getTabCount());
+        }
+
+        try {
+            int requestedOrder = Integer.parseInt(orderInput.getTextBoxInput());
+            return requestedOrder >= 0 ? Optional.of(requestedOrder) : Optional.empty();
+        } catch (NumberFormatException ignored) {
+            return Optional.empty();
+        }
     }
 
     private boolean validatePattern() {
@@ -445,7 +479,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
         chatTabsWidgets.add(new Button.Builder(
                         Component.translatable("screens.wynntils.chatTabsGui.new")
                                 .withStyle(color),
-                        (button) -> McUtils.setScreen(ChatTabEditingScreen.create()))
+                        (button) -> McUtils.setScreen(ChatTabEditingScreen.create(previousScreen)))
                 .pos(
                         (int) (dividedWidth * 13),
                         initialVerticalOffset + (int) (dividedHeight * (chatTabs.size() * 5 + 1)))

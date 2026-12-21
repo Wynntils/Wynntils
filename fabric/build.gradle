@@ -26,7 +26,7 @@ repositories {
         url "https://jitpack.io"
     }
     maven {
-        url "https://maven.terraformersmc.com/"
+        url "https://api.modrinth.com/maven"
     }
 }
 
@@ -36,7 +36,7 @@ dependencies {
     include(modImplementation(fabricApi.module("fabric-api-base", fabric_version)))
     include(modImplementation(fabricApi.module("fabric-resource-loader-v1", fabric_version)))
 
-    modCompileOnly("com.terraformersmc:modmenu:${modmenu_version}")
+    modCompileOnly("maven.modrinth:modmenu:${modmenu_version}")
 
     testImplementation(common(project(path: ":common", configuration: "namedElements"))) { transitive false }
     shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
@@ -48,7 +48,11 @@ dependencies {
     }
 
     // Hades Protocol
-    shadowImplementation("com.github.wynntils:hades:v${hades_version}") { transitive false }
+    if (file("${rootDir}/../Hades/build/libs/HadesProtocol-${hades_version}.jar").exists()) {
+        shadowImplementation(files("${rootDir}/../Hades/build/libs/HadesProtocol-${hades_version}.jar"))
+    } else {
+        shadowImplementation("com.github.wynntils:hades:v${hades_version}") { transitive false }
+    }
     shadowImplementation("com.github.wynntils:antiope:v${antiope_version}") { transitive false }
 
     include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:${mixinextras_version}")))

@@ -12,6 +12,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.storage.Storage;
 import com.wynntils.mc.event.ConnectionEvent;
 import com.wynntils.mc.event.ServerResourcePackEvent;
+import com.wynntils.mc.event.WynncraftResourcePackLoadedEvent;
 import com.wynntils.utils.SystemUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.Pair;
@@ -37,6 +38,7 @@ public final class ResourcePackService extends Service {
     }
 
     public void setRequestedPreloadHash(UUID id, String hash) {
+        WynntilsMod.postEvent(new ServerResourcePackEvent.Change());
         resourcePackIdHash.store(Pair.of(id, hash));
     }
 
@@ -49,7 +51,7 @@ public final class ResourcePackService extends Service {
         // 1. We have no preloaded pack
         if (preloadedPack == null) {
             // Let Minecraft download and handle the resource pack,
-            // and we can preload it next disconnect
+            // then select the downloaded Wynncraft pack before Minecraft reloads resources.
             WynntilsMod.info("No preloaded pack, letting Minecraft handle the resource pack.");
             serverHasResourcePack = true;
             return;
@@ -64,15 +66,14 @@ public final class ResourcePackService extends Service {
         }
 
         // 3. Otherwise, we have an old/wrong resource pack preloaded, clear it
-        WynntilsMod.info("Preloaded pack is outdated or wrong, clearing server pack.");
-        WynntilsMod.info("Preloaded pack: " + preloadedPack.getId() + ", expected: " + getExpectedPackId());
+        WynntilsMod.info("Deselecting " + preloadedPack.getId() + " for requested server pack " + event.getHash());
 
         PackRepository resourcePackRepository = McUtils.mc().getResourcePackRepository();
         List<String> selectedIds = new ArrayList<>(resourcePackRepository.getSelectedIds());
         selectedIds.remove(preloadedPack.getId());
         resourcePackRepository.setSelected(selectedIds);
         // Explicitly do not reload the resource pack repository here,
-        // as it will be reloaded when the new pack is loaded
+        // as Minecraft will reload resources after the download.
         serverHasResourcePack = true;
 
         // We can preload the new resource pack next disconnect, like in case #1
@@ -114,7 +115,7 @@ public final class ResourcePackService extends Service {
             return;
         }
 
-        // We reload the resource pack repository, to preload the new pack
+        // Apply the changed selection when Minecraft has no server pack reload pending.
         WynntilsMod.info(
                 "Triggering a resource pack reload, as the server had no resource packs, and a change was made.");
         McUtils.mc().reloadResourcePacks();
@@ -153,6 +154,13 @@ public final class ResourcePackService extends Service {
 
         // Remove all preloaded packs from the selected list
         List<String> selectedIds = new ArrayList<>(resourcePackRepository.getSelectedIds());
+        int previousPosition = -1;
+        for (int i = 0; i < selectedIds.size(); i++) {
+            if (selectedIds.get(i).startsWith(PRELOADED_PACK_PREFIX)) {
+                previousPosition = i;
+                break;
+            }
+        }
         boolean anyRemoved = selectedIds.removeIf(id -> id.startsWith(PRELOADED_PACK_PREFIX));
 
         // If we have no packs to preload, make sure some old pack is not loaded
@@ -161,7 +169,7 @@ public final class ResourcePackService extends Service {
             return anyRemoved;
         }
 
-        // We want to position the preloaded pack above the last required pack
+        // By default, we want to position the preloaded pack above the last required pack
         Pack lastRequiredPack = selectedIds.stream()
                 .map(resourcePackRepository::getPack)
                 .filter(Objects::nonNull)
@@ -175,15 +183,17 @@ public final class ResourcePackService extends Service {
         for (Pack pack : resourcePackRepository.getAvailablePacks()) {
             if (!pack.getId().equals(getExpectedPackId())) continue;
 
-            // If the resource pack is not already selected, select it, and load it
-            if (!selectedIds.contains(pack.getId())) {
-                selectedIds.add(positionToInject, pack.getId());
-                resourcePackRepository.setSelected(selectedIds);
-                return true;
+            int savedPosition = migrateSavedPackOrder(pack, selectedIds);
+            if (previousPosition >= 0) {
+                positionToInject = previousPosition;
+            } else if (savedPosition >= 0) {
+                positionToInject = savedPosition;
             }
+            selectedIds.add(positionToInject, pack.getId());
+            if (selectedIds.equals(List.copyOf(resourcePackRepository.getSelectedIds()))) return false;
 
-            // We found the pack, no need to continue
-            break;
+            resourcePackRepository.setSelected(selectedIds);
+            return true;
         }
 
         WynntilsMod.warn("Could not find the preload target pack to select it.");
@@ -191,10 +201,80 @@ public final class ResourcePackService extends Service {
         return anyRemoved;
     }
 
+    private int migrateSavedPackOrder(Pack pack, List<String> selectedIds) {
+        List<String> saved = McUtils.mc().options.resourcePacks;
+        int slot = 0;
+        while (slot < saved.size() && !saved.get(slot).startsWith(PRELOADED_PACK_PREFIX)) {
+            slot++;
+        }
+
+        if (slot == saved.size()) return -1;
+
+        // Replace old hashes in vanilla's saved order so the position survives a restart.
+        if (saved.stream().anyMatch(id -> id.startsWith(PRELOADED_PACK_PREFIX) && !id.equals(pack.getId()))) {
+            saved.removeIf(id -> id.startsWith(PRELOADED_PACK_PREFIX));
+            saved.add(slot, pack.getId());
+
+            List<String> incompatible = McUtils.mc().options.incompatibleResourcePacks;
+            incompatible.removeIf(id -> id.startsWith(PRELOADED_PACK_PREFIX));
+
+            if (!pack.getCompatibility().isCompatible()) {
+                incompatible.add(pack.getId());
+            }
+
+            McUtils.mc().options.save();
+        }
+
+        // Vanilla omits fixed position packs from its saved list. Anchor the insertion to the next selected pack.
+        for (String next : saved.subList(slot + 1, saved.size())) {
+            int index = selectedIds.indexOf(next);
+
+            if (index >= 0) {
+                return index;
+            }
+        }
+        return selectedIds.size();
+    }
+
+    public List<Pack> useDownloadedPreload(List<Pack> serverPacks) {
+        if (!SystemUtils.usingOpenGL() || !Managers.Connection.onServer() || isResourcePackInfoMissing()) {
+            return serverPacks;
+        }
+
+        String idSuffix = "/" + resourcePackIdHash.get().key();
+        for (Pack pack : serverPacks) {
+            if (!pack.getId().endsWith(idSuffix) || !WynntilsResourceProvider.isWynncraftPack(pack)) continue;
+
+            // Discover the newly downloaded file before vanilla starts the resource reload.
+            PackRepository repository = McUtils.mc().getResourcePackRepository();
+            repository.reload();
+            if (repository.getPack(getExpectedPackId()) == null) break;
+
+            preloadResourcePack();
+            return serverPacks.stream().filter(other -> other != pack).toList();
+        }
+        return serverPacks;
+    }
+
+    public void onResourceReloadFinished() {
+        if (!isWynncraftPackActive()) return;
+
+        WynntilsMod.postEvent(new WynncraftResourcePackLoadedEvent());
+    }
+
+    public boolean isWynncraftPackActive() {
+        return McUtils.mc().getResourcePackRepository().getSelectedPacks().stream()
+                .anyMatch(WynntilsResourceProvider::isWynncraftPack);
+    }
+
     // Note: This method checks if the preloaded pack is selected,
     //       which is not the same as checking if the pack is loaded
     public boolean isPreloadedPackSelected() {
         return McUtils.mc().getResourcePackRepository().getSelectedIds().contains(getExpectedPackId());
+    }
+
+    public String getRequestedPreloadHash() {
+        return resourcePackIdHash.get().value();
     }
 
     private Pack getPreloadedPack() {
@@ -218,6 +298,6 @@ public final class ResourcePackService extends Service {
     }
 
     private String getExpectedPackId() {
-        return PRELOADED_PACK_PREFIX + resourcePackIdHash.get().value();
+        return PRELOADED_PACK_PREFIX + getRequestedPreloadHash();
     }
 }

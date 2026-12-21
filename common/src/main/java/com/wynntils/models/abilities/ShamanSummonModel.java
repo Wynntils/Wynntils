@@ -13,6 +13,7 @@ import com.wynntils.handlers.labels.event.LabelIdentifiedEvent;
 import com.wynntils.mc.event.RemoveEntitiesEvent;
 import com.wynntils.models.abilities.label.ShamanPuppetInfo;
 import com.wynntils.models.abilities.label.ShamanPuppetParser;
+import com.wynntils.models.abilities.type.PuppetType;
 import com.wynntils.models.character.type.ClassType;
 import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.utils.mc.McUtils;
@@ -67,7 +68,7 @@ public class ShamanSummonModel extends Model {
     }
 
     @SubscribeEvent
-    public void onPuppetRemoved(RemoveEntitiesEvent event) {
+    public void onPuppetRemoved(RemoveEntitiesEvent.Post event) {
         if (!Models.WorldState.onWorld()) return;
         if (Models.Character.getClassType() != ClassType.SHAMAN) return;
         event.getEntityIds().forEach(activePuppetsMap::remove);
@@ -75,5 +76,9 @@ public class ShamanSummonModel extends Model {
 
     public Stream<ShamanPuppetInfo> getActivePuppetsLabels() {
         return activePuppetsMap.values().stream();
+    }
+
+    public Stream<ShamanPuppetInfo> getActivePuppetsByType(PuppetType type) {
+        return activePuppetsMap.values().stream().filter(info -> info.getPuppetType() == type);
     }
 }

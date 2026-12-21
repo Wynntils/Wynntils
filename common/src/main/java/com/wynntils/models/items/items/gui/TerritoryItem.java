@@ -100,11 +100,11 @@ public class TerritoryItem extends GuiItem {
                 * EMERALD_MODIFIERS.get(upgrades.getOrDefault(TerritoryUpgrade.EFFICIENT_EMERALDS, 0))
                 * RATE_MODIFIERS.get(upgrades.getOrDefault(TerritoryUpgrade.EMERALD_RATE, 0));
         // If actual production > 1.5x (Max treasury is 1.3x) what we expect based on upgrades, it likely is a city
-        isDoubleEmeralds = production.getOrDefault(GuildResource.EMERALDS, 0) > expectedEmeralds * 1.5f;
+        isDoubleEmeralds = production.getOrDefault(GuildResource.EMERALD, 0) > expectedEmeralds * 1.5f;
 
         Map.Entry<GuildResource, Integer> primaryResource = null;
         for (Map.Entry<GuildResource, Integer> entry : production.entrySet()) {
-            if (entry.getKey() == GuildResource.EMERALDS) continue;
+            if (entry.getKey() == GuildResource.EMERALD) continue;
             if (primaryResource == null) {
                 primaryResource = entry;
             } else if (primaryResource.getValue() < entry.getValue()) {

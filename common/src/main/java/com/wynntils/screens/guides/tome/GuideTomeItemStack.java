@@ -4,63 +4,52 @@
  */
 package com.wynntils.screens.guides.tome;
 
-import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Models;
-import com.wynntils.handlers.tooltip.impl.identifiable.IdentifiableTooltipBuilder;
-import com.wynntils.models.items.WynnItemData;
+import com.wynntils.handlers.tooltip.builders.IdentifiableTooltipBuilder;
+import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.models.items.items.game.TomeItem;
 import com.wynntils.models.rewards.type.TomeInfo;
 import com.wynntils.screens.guides.GuideItemStack;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 
 public class GuideTomeItemStack extends GuideItemStack {
+    private final TomeItem tomeItem;
     private final TomeInfo tomeInfo;
-    private final MutableComponent name;
+
     private List<Component> generatedTooltip;
+    private int currentPage = 0;
 
     public GuideTomeItemStack(TomeInfo tomeInfo) {
         super(tomeInfo.metaInfo().material().itemStack(), new TomeItem(tomeInfo, null), tomeInfo.name());
 
+        this.tomeItem = new TomeItem(tomeInfo, null);
         this.tomeInfo = tomeInfo;
-        this.name = Component.literal(tomeInfo.name()).withStyle(tomeInfo.tier().getChatFormatting());
-        this.generatedTooltip = List.of();
+        this.set(DataComponents.TOOLTIP_STYLE, tomeInfo.tier().getTooltipStyle(false));
     }
 
     @Override
-    public Component getHoverName() {
-        return name;
-    }
+    public List<Component> getTooltipLines(Item.TooltipContext context, Player player, TooltipFlag isAdvanced) {
+        if (generatedTooltip == null) {
+            generatedTooltip = IdentifiableTooltipBuilder.buildNewItem(tomeItem, ItemSourceType.GUIDE, "", currentPage)
+                    .getTooltipLines(Models.Character.getClassType());
+        }
 
-    @Override
-    public List<Component> getTooltipLines(Item.TooltipContext context, Player player, TooltipFlag flag) {
-        List<Component> tooltipLines = new ArrayList<>(generatedTooltip);
-
-        appendObtainInfo(tooltipLines, tomeInfo.metaInfo().obtainInfo());
-        appendFavoriteInfo(tooltipLines);
-        appendWebGuideInfo(tooltipLines);
-
-        return tooltipLines;
+        return generatedTooltip;
     }
 
     public TomeInfo getTomeInfo() {
         return tomeInfo;
     }
 
-    public void buildTooltip() {
-        IdentifiableTooltipBuilder tooltipBuilder =
-                Handlers.Tooltip.buildNew(new TomeItem(tomeInfo, null), true, false);
-        this.generatedTooltip = tooltipBuilder.getTooltipLines(Models.Character.getClassType());
+    public void changePage() {
+        // Page 2 is the lore page in the builder which is what we want here
+        currentPage = currentPage == 0 ? 2 : 0;
 
-        // Force ItemStatInfoFeature to recreate its cache
-        Optional<TomeItem> tomeItemOpt = Models.Item.asWynnItem(this, TomeItem.class);
-        if (tomeItemOpt.isEmpty()) return;
-        tomeItemOpt.get().getData().clear(WynnItemData.TOOLTIP_KEY);
+        generatedTooltip = null;
     }
 }

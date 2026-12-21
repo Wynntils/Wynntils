@@ -4,64 +4,51 @@
  */
 package com.wynntils.screens.guides.charm;
 
-import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Models;
-import com.wynntils.handlers.tooltip.impl.identifiable.IdentifiableTooltipBuilder;
-import com.wynntils.models.items.WynnItemData;
+import com.wynntils.handlers.tooltip.builders.IdentifiableTooltipBuilder;
+import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.models.items.items.game.CharmItem;
 import com.wynntils.models.rewards.type.CharmInfo;
 import com.wynntils.screens.guides.GuideItemStack;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 
 public class GuideCharmItemStack extends GuideItemStack {
+    private final CharmItem charmItem;
     private final CharmInfo charmInfo;
-    private final MutableComponent name;
+
     private List<Component> generatedTooltip;
+    private int currentPage = 0;
 
     public GuideCharmItemStack(CharmInfo charmInfo) {
         super(charmInfo.metaInfo().material().itemStack(), new CharmItem(charmInfo, null), charmInfo.name());
 
+        this.charmItem = new CharmItem(charmInfo, null);
         this.charmInfo = charmInfo;
-        this.name =
-                Component.literal(charmInfo.name()).withStyle(charmInfo.tier().getChatFormatting());
-        this.generatedTooltip = List.of();
+        this.set(DataComponents.TOOLTIP_STYLE, charmInfo.tier().getTooltipStyle(false));
     }
 
     @Override
-    public Component getHoverName() {
-        return name;
-    }
+    public List<Component> getTooltipLines(Item.TooltipContext context, Player player, TooltipFlag isAdvanced) {
+        if (generatedTooltip == null) {
+            generatedTooltip = IdentifiableTooltipBuilder.buildNewItem(charmItem, ItemSourceType.GUIDE, "", currentPage)
+                    .getTooltipLines(Models.Character.getClassType());
+        }
 
-    @Override
-    public List<Component> getTooltipLines(Item.TooltipContext context, Player player, TooltipFlag flag) {
-        List<Component> tooltipLines = new ArrayList<>(generatedTooltip);
-
-        appendObtainInfo(tooltipLines, charmInfo.metaInfo().obtainInfo());
-        appendFavoriteInfo(tooltipLines);
-        appendWebGuideInfo(tooltipLines);
-
-        return tooltipLines;
+        return generatedTooltip;
     }
 
     public CharmInfo getCharmInfo() {
         return charmInfo;
     }
 
-    public void buildTooltip() {
-        IdentifiableTooltipBuilder tooltipBuilder =
-                Handlers.Tooltip.buildNew(new CharmItem(charmInfo, null), true, false);
-        this.generatedTooltip = tooltipBuilder.getTooltipLines(Models.Character.getClassType());
+    public void changePage() {
+        currentPage = (currentPage + 1) % 3;
 
-        // Force ItemStatInfoFeature to recreate its cache
-        Optional<CharmItem> charmItemOpt = Models.Item.asWynnItem(this, CharmItem.class);
-        if (charmItemOpt.isEmpty()) return;
-        charmItemOpt.get().getData().clear(WynnItemData.TOOLTIP_KEY);
+        generatedTooltip = null;
     }
 }

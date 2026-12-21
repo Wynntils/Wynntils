@@ -9,6 +9,7 @@ import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.mod.event.WynncraftConnectionEvent;
 import com.wynntils.core.persisted.Persisted;
+import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.storage.Storage;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
@@ -19,21 +20,27 @@ import com.wynntils.handlers.container.type.ContainerContent;
 import com.wynntils.mc.event.SetSlotEvent;
 import com.wynntils.models.containers.containers.CharacterInfoContainer;
 import com.wynntils.models.containers.containers.StoreContainer;
+import com.wynntils.models.players.type.PlayerRank;
 import com.wynntils.models.players.type.wynnplayer.WynnPlayerInfo;
+import com.wynntils.models.timetrials.type.TimeTrialState;
 import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.models.worlds.type.WorldState;
+import com.wynntils.utils.TaskUtils;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.OptionalBoolean;
 import com.wynntils.utils.wynn.InventoryUtils;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -45,12 +52,30 @@ public final class AccountModel extends Model {
             Pattern.compile("§3Welcome to the §b✮ Silverbull Trading Company§3!");
     private static final Pattern SILVERBULL_UPDATE_PATTERN = Pattern.compile("§7Your subscription has been extended.");
     private static final Pattern SILVERBULL_PATTERN = Pattern.compile("§8Become a Silverbull Member to");
+
     // Test in AccountModel_SILVERBULL_DURATION_PATTERN
     private static final Pattern SILVERBULL_DURATION_PATTERN = Pattern.compile(
             "§#00a2e8ff- §7Expiration: §f(?:(?<weeks>\\d+) weeks?)? ?(?:(?<days>\\d+) days?)? ?(?:(?<hours>\\d+) hours?)? ?(?:(?<minutes>\\d+) minutes?)? ?(?:(?<seconds>\\d+) seconds?)?");
     public static final Component SILVERBULL_STAR = Component.literal(" ✮").withStyle(ChatFormatting.AQUA);
+
+    private static final String RANK_STRING =
+            Arrays.stream(PlayerRank.values()).map(PlayerRank::getTag).collect(Collectors.joining());
+    private static final Pattern RANK_TAG_PATTERN = Pattern.compile("§f(?<rank>[" + RANK_STRING + "])");
+
+    private static final List<Integer> SUPPORTER_RANK_ITEM_SLOTS =
+            IntStream.rangeClosed(0, 8).boxed().toList().reversed();
+    private static final Pattern SUPPORTER_RANK_UNLOCKED_PATTERN =
+            Pattern.compile("§#a0c84bffThanks for supporting Wynncraft!");
+    private static final Pattern SUPPORTER_RANK_PATTERN = Pattern.compile(".*§f(.)");
+
     private static final int COSMETICS_SLOT = 25;
     private static final int SILVERBULL_SLOT = 36;
+
+    @Persisted
+    public final Config<Boolean> queryRankInfoOnJoin = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> queryApiDetails = new Config<>(true);
 
     @Persisted
     private final Storage<Long> silverbullExpiresAt = new Storage<>(0L);
@@ -58,9 +83,16 @@ public final class AccountModel extends Model {
     @Persisted
     private final Storage<OptionalBoolean> silverbullSubscriber = new Storage<>(OptionalBoolean.NULL);
 
+    @Persisted
+    private final Storage<PlayerRank> rank = new Storage<>(PlayerRank.NONE);
+
+    @Persisted
+    private final Storage<PlayerRank> supporterRank = new Storage<>(PlayerRank.NONE);
+
     private static final int PLAYER_INFO_UPDATE_MS = 60000;
     private ScheduledFuture<?> scheduledFuture;
-    private final ScheduledExecutorService timerExecutor = new ScheduledThreadPoolExecutor(1);
+    private final ScheduledExecutorService timerExecutor =
+            TaskUtils.createSingleThreadScheduledExecutor("Wynntils-account-%d");
     private WynnPlayerInfo playerInfo;
     private boolean scanRankInfoPending;
     private boolean scanRankInfoAlreadyScanned;
@@ -115,18 +147,41 @@ public final class AccountModel extends Model {
         return playerInfo;
     }
 
+    public PlayerRank getRank() {
+        return rank.get();
+    }
+
+    public PlayerRank getSupporterRank() {
+        return supporterRank.get();
+    }
+
+    public boolean hasScannedRankInfo() {
+        return scanRankInfoAlreadyScanned;
+    }
+
     public void scanRankInfo(boolean forceParseUnexpired) {
+        scanRankInfo(forceParseUnexpired, null);
+    }
+
+    public void scanRankInfo(boolean forceParseUnexpired, Runnable onComplete) {
         scanRankInfoForceParseUnexpired = forceParseUnexpired;
 
         WynntilsMod.info("Scheduling rank info query");
         QueryBuilder queryBuilder = ScriptedContainerQuery.builder("Rank Info Query");
-        queryBuilder.onError(msg -> WynntilsMod.warn("Error querying Rank Info: " + msg));
+        queryBuilder.onError(msg -> {
+            WynntilsMod.warn("Error querying Rank Info: " + msg);
+            if (onComplete != null) {
+                onComplete.run();
+            }
+        });
 
         // Open compass/character menu
         queryBuilder.then(QueryStep.useItemInHotbar(InventoryUtils.COMPASS_SLOT_NUM)
-                .expectContainer(CharacterInfoContainer.class));
+                .expectContainer(CharacterInfoContainer.class)
+                .processIncomingContainer(this::parseCharacterMenuContainer));
 
-        if (forceParseUnexpired
+        // Store cannot be opened whilst in a time trial
+        if (Models.TimeTrial.getState() == TimeTrialState.NOT_STARTED && forceParseUnexpired
                 || silverbullSubscriber.get() == OptionalBoolean.NULL
                 || (silverbullSubscriber.get() != OptionalBoolean.FALSE
                         && System.currentTimeMillis() > silverbullExpiresAt.get())) {
@@ -139,16 +194,27 @@ public final class AccountModel extends Model {
                     + (silverbullExpiresAt.get() - System.currentTimeMillis()) + " ms left)");
             scanRankInfoPending = false;
             scanRankInfoAlreadyScanned = true;
+            if (onComplete != null) {
+                onComplete.run();
+            }
             return;
         }
 
-        queryBuilder.build().executeQuery();
+        queryBuilder
+                .execute(() -> {
+                    if (onComplete != null) {
+                        onComplete.run();
+                    }
+                })
+                .build()
+                .executeQuery();
         scanRankInfoPending = false;
         scanRankInfoAlreadyScanned = true;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onSetSlot(SetSlotEvent.Post event) {
+        if (!queryRankInfoOnJoin.get()) return;
         if (!scanRankInfoPending || scanRankInfoAlreadyScanned) return;
         if (!Objects.equals(event.getContainer(), McUtils.inventory())) return;
         if (event.getSlot() != InventoryUtils.COMPASS_SLOT_NUM) return;
@@ -156,9 +222,40 @@ public final class AccountModel extends Model {
         scanRankInfo(scanRankInfoForceParseUnexpired);
     }
 
-    private void parseStoreContainer(ContainerContent container) {
-        ItemStack silverbullItem = container.items().get(SILVERBULL_SLOT);
+    private void parseCharacterMenuContainer(ContainerContent container) {
+        ItemStack characterInfoItem = container.items().get(Models.Character.CHARACTER_INFO_SLOT);
+        StyledText hoverName = StyledText.fromComponent(characterInfoItem.getHoverName());
 
+        Matcher rankMatcher = hoverName.getMatcher(RANK_TAG_PATTERN);
+        if (rankMatcher.find()) {
+            rank.store(PlayerRank.fromString(rankMatcher.group("rank")));
+            rank.touched();
+        }
+    }
+
+    private void parseStoreContainer(ContainerContent container) {
+        for (int slot : SUPPORTER_RANK_ITEM_SLOTS) {
+            ItemStack rankItem = container.items().get(slot);
+            Collection<StyledText> lore = LoreUtils.getLore(rankItem);
+
+            if (lore.stream().noneMatch(line -> line.matches(SUPPORTER_RANK_UNLOCKED_PATTERN))) {
+                continue;
+            }
+
+            Matcher matcher = StyledText.fromComponent(rankItem.getHoverName()).getMatcher(SUPPORTER_RANK_PATTERN);
+
+            if (matcher.matches()) {
+                PlayerRank playerRank = PlayerRank.fromString(matcher.group(1));
+
+                WynntilsMod.info("Parsed supporter rank: " + playerRank);
+
+                supporterRank.store(playerRank);
+                supporterRank.touched();
+                break;
+            }
+        }
+
+        ItemStack silverbullItem = container.items().get(SILVERBULL_SLOT);
         Matcher status = LoreUtils.matchLoreLine(silverbullItem, 6, SILVERBULL_PATTERN);
         silverbullSubscriber.store(status.matches() ? OptionalBoolean.FALSE : OptionalBoolean.TRUE);
         WynntilsMod.info("Parsed Silverbull subscription status: " + silverbullSubscriber.get());
@@ -188,6 +285,8 @@ public final class AccountModel extends Model {
     }
 
     private void updatePlayerInfo() {
+        if (!queryApiDetails.get()) return;
+
         Models.Player.getPlayerFullInfo(McUtils.player().getStringUUID()).whenComplete((wynnPlayerInfo, throwable) -> {
             if (throwable != null) {
                 WynntilsMod.warn("Failed to update player info", throwable);

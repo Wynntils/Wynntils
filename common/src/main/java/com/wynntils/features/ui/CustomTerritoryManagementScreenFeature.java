@@ -33,6 +33,7 @@ import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.ShiftBehavior;
 import com.wynntils.utils.wynn.ContainerUtils;
 import com.wynntils.utils.wynn.InventoryUtils;
+import java.util.List;
 import java.util.regex.Pattern;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +44,7 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
     private static final Pattern TERRITORY_MANAGE_ITEM_PATTERN = Pattern.compile("§e§lTerritories \\[.+\\]");
     private static final Pattern MANAGE_TITLE_PATTERN = Pattern.compile(".+: Manage");
     private static final Pattern BACK_BUTTON_PATTERN = Pattern.compile("§7§lBack");
-    private static final int COMPASS_INVENTORY_SLOT = 42;
+    private static final int COMPASS_INVENTORY_SLOT = 43;
     private static final int GUILD_MANAGEMENT_SLOT = 26;
     private static final int TERRITORY_MANAGEMENT_SLOT = 14;
 
@@ -66,11 +67,16 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
 
     private boolean customScreenOpened = false;
     private boolean openTerritoryManagement = false;
+    private Boolean selectedMapMode = null;
 
     public CustomTerritoryManagementScreenFeature() {
-        super(new ProfileDefault.Builder()
-                .enabledFor(ConfigProfile.DEFAULT, ConfigProfile.LITE)
-                .build());
+        super(
+                new ProfileDefault.Builder()
+                        .enabledFor(ConfigProfile.DEFAULT, ConfigProfile.LITE)
+                        .build(),
+                List.of(
+                        ConfigDependency.functionality(Models.Guild.queryGuildDiplomacyMenu),
+                        ConfigDependency.functionality(Models.Territory.territorySource)));
     }
 
     @SubscribeEvent
@@ -106,6 +112,7 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
         // Reset the flag when the screen is closed
         customScreenOpened = false;
         openTerritoryManagement = false;
+        selectedMapMode = null;
     }
 
     @SubscribeEvent
@@ -116,8 +123,8 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
             customScreenOpened = false;
         }
 
-        if (event.getScreen() instanceof TerritoryManagementScreen territoryManagementScreen) {
-            territoryManagementScreen.setMapMode(useTerritoryMap.get());
+        if (event.getScreen() instanceof TerritoryManagementScreen territoryManagementScreen && event.isFirstInit()) {
+            territoryManagementScreen.setMapMode(selectedMapMode != null ? selectedMapMode : useTerritoryMap.get());
         }
     }
 
@@ -125,6 +132,7 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
     public void onContainerClick(ContainerClickEvent event) {
         if (StyledText.fromComponent(event.getItemStack().getHoverName()).matches(TERRITORY_MANAGE_ITEM_PATTERN)) {
             shiftClickedTerritoryItem = KeyboardUtils.isShiftDown();
+            selectedMapMode = null;
             return;
         }
 
@@ -167,7 +175,12 @@ public class CustomTerritoryManagementScreenFeature extends Feature {
         }
     }
 
+    public void rememberMapMode(boolean mapMode) {
+        selectedMapMode = mapMode;
+    }
+
     private void updateTerritoryMenu() {
+        selectedMapMode = null;
         openTerritoryManagement = true;
 
         if (Models.War.isWarActive()) {

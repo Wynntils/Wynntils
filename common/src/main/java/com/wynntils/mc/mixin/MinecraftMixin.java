@@ -17,13 +17,16 @@ import com.wynntils.mc.event.DisplayResizeEvent;
 import com.wynntils.mc.event.ScreenClosedEvent;
 import com.wynntils.mc.event.ScreenOpenedEvent;
 import com.wynntils.mc.event.ServerResourcePackEvent;
+import com.wynntils.mc.event.SetCameraEntityEvent;
 import com.wynntils.mc.event.TickAlwaysEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.extension.MinecraftExtension;
+import com.wynntils.utils.TaskUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.Event;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -102,6 +105,12 @@ public abstract class MinecraftMixin implements MinecraftExtension {
         MixinHelper.postAlways(event);
     }
 
+    @Inject(method = "setCameraEntity(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))
+    private void setCameraEntityPre(Entity viewingEntity, CallbackInfo ci) {
+        SetCameraEntityEvent event = new SetCameraEntityEvent(viewingEntity);
+        MixinHelper.post(event);
+    }
+
     @WrapWithCondition(
             method = "startAttack()Z",
             at =
@@ -128,5 +137,10 @@ public abstract class MinecraftMixin implements MinecraftExtension {
     @Override
     public void setOverridenRenderTarget(RenderTarget renderTarget) {
         this.wynntils_overridenRenderTarget = renderTarget;
+    }
+
+    @Inject(method = "close()V", at = @At("HEAD"))
+    private void closePre(CallbackInfo callbackInfo) {
+        TaskUtils.close();
     }
 }

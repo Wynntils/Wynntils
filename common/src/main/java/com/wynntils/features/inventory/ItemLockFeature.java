@@ -4,6 +4,7 @@
  */
 package com.wynntils.features.inventory;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.consumers.features.Feature;
 import com.wynntils.core.consumers.features.ProfileDefault;
@@ -18,6 +19,8 @@ import com.wynntils.core.persisted.config.HiddenConfig;
 import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerRenderEvent;
 import com.wynntils.mc.event.DropHeldItemEvent;
+import com.wynntils.models.containers.containers.InventoryContainer;
+import com.wynntils.models.containers.containers.MountFeederContainer;
 import com.wynntils.models.containers.type.FullscreenContainerProperty;
 import com.wynntils.models.items.items.game.MultiHealthPotionItem;
 import com.wynntils.models.items.properties.GearTypeItemProperty;
@@ -34,12 +37,12 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import org.lwjgl.glfw.GLFW;
 
 @ConfigCategory(Category.INVENTORY)
 public class ItemLockFeature extends Feature {
@@ -59,6 +62,12 @@ public class ItemLockFeature extends Feature {
 
     @Persisted
     private final Config<Boolean> allowClickOnMultiHealthPotionsInBlockingMode = new Config<>(true);
+
+    @Persisted
+    private final Config<Boolean> preventClicksInCutscene = new Config<>(true);
+
+    @Persisted
+    private final Config<Boolean> preventOffhandSlotClicks = new Config<>(true);
 
     public ItemLockFeature() {
         super(ProfileDefault.ENABLED);
@@ -90,6 +99,17 @@ public class ItemLockFeature extends Feature {
         // Don't lock fullscreen container slots
         if (!(McUtils.screen() instanceof AbstractContainerScreen<?> abstractContainerScreen)
                 || Models.Container.getCurrentContainer() instanceof FullscreenContainerProperty) return;
+        if (Models.Container.getCurrentContainer() instanceof MountFeederContainer) return;
+        if (Models.Container.getCurrentContainer() instanceof InventoryContainer) {
+            if (preventClicksInCutscene.get() && Models.Cutscene.isCutsceneActive()) {
+                event.setCanceled(true);
+                return;
+            }
+            if (preventOffhandSlotClicks.get() && event.getSlotNum() == InventoryMenu.SHIELD_SLOT) {
+                event.setCanceled(true);
+                return;
+            }
+        }
         if (!blockAllActionsOnLockedItems.get() && event.getClickType() != ClickType.THROW) return;
         if (Models.Housing.isInEditMode()) return;
 
@@ -115,7 +135,7 @@ public class ItemLockFeature extends Feature {
         // We want to allow opening emerald pouches and deleting potions even if locked
         // Right click is used to perform these actions, left click picks them up
         // So only allow right click actions
-        if (event.getMouseButton() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (event.getMouseButton() == InputConstants.MOUSE_BUTTON_RIGHT) {
             if (allowClickOnEmeraldPouchInBlockingMode.get()
                     && Models.Emerald.isEmeraldPouch(slotOptional.get().getItem())) {
                 return;

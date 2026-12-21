@@ -21,6 +21,7 @@ import com.wynntils.mc.event.UseItemEvent;
 import com.wynntils.models.character.type.ClassType;
 import com.wynntils.models.spells.QueuedMeleeScheduler;
 import com.wynntils.utils.mc.McUtils;
+import java.util.List;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -29,11 +30,14 @@ public class AutoAttackFeature extends Feature {
     @Persisted
     private final Config<Boolean> adaptiveLagCorrection = new Config<>(true);
 
+    @Persisted
+    private final Config<Boolean> weaponSwing = new Config<>(true);
+
     private long lastSpellInput = -1L;
     private int spellInputs = 0;
 
     public AutoAttackFeature() {
-        super(ProfileDefault.DISABLED);
+        super(ProfileDefault.DISABLED, List.of(ConfigDependency.functionality(Models.Raid.trackRaids)));
     }
 
     @SubscribeEvent
@@ -105,7 +109,7 @@ public class AutoAttackFeature extends Feature {
             return;
         }
 
-        QueuedMeleeScheduler.queueCurrentMelee(0, 0, adaptiveLagCorrection.get(), true);
+        QueuedMeleeScheduler.queueCurrentMelee(0, 0, adaptiveLagCorrection.get(), weaponSwing.get(), true);
     }
 
     static boolean shouldQueueHeldAutoAttack(

@@ -4,6 +4,7 @@
  */
 package com.wynntils.screens.activities.widgets;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.WynnFont;
@@ -11,7 +12,6 @@ import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.models.activities.type.ActivityInfo;
 import com.wynntils.models.activities.type.ActivityStatus;
 import com.wynntils.models.activities.type.ActivityTrackingState;
-import com.wynntils.models.activities.type.ActivityType;
 import com.wynntils.screens.activities.ContentBookHolder;
 import com.wynntils.screens.activities.WynntilsContentBookScreen;
 import com.wynntils.screens.base.TooltipProvider;
@@ -39,7 +39,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
 
 public class ContentBookWidget extends AbstractWidget implements TooltipProvider {
     private static final CustomColor UNAVAILABLE_COLOR = CustomColor.fromHexString("#AD976C");
@@ -154,7 +153,7 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         int button = event.button();
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             if (canSetCompass()) {
                 Models.Activity.placeCompassOnActivity(activityInfo);
             } else {
@@ -165,11 +164,11 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
                     contentBookScreen.removeTrackedActivity();
                 }
             }
-        } else if (button == GLFW.GLFW_MOUSE_BUTTON_MIDDLE && canOpenMap()) {
+        } else if (button == InputConstants.MOUSE_BUTTON_MIDDLE && canOpenMap()) {
             Models.Activity.openMapOnActivity(activityInfo);
-        } else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             // Shift right clicking world events is used to fast travel to them
-            if (activityInfo.type() == ActivityType.WORLD_EVENT
+            if (activityInfo.type().supportsFastTravel()
                     && activityInfo.status() == ActivityStatus.AVAILABLE
                     && KeyboardUtils.isShiftDown()) {
                 holder.pressSlot(slot, button);

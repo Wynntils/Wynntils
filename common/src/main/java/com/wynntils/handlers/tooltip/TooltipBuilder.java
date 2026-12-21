@@ -1,202 +1,322 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip;
 
+import com.wynntils.core.components.Handlers;
+import com.wynntils.core.components.Models;
+import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.wynnfonts.BannerBoxFont;
-import com.wynntils.handlers.tooltip.type.TooltipIdentificationDecorator;
-import com.wynntils.handlers.tooltip.type.TooltipStyle;
-import com.wynntils.handlers.tooltip.type.TooltipWeightDecorator;
+import com.wynntils.core.text.StyledTextPart;
+import com.wynntils.core.text.fonts.CommonFonts;
+import com.wynntils.core.text.fonts.type.TooltipBannerIcon;
+import com.wynntils.core.text.fonts.wynnfonts.TooltipBannerFont;
+import com.wynntils.handlers.tooltip.type.ItemEmblemSprite;
+import com.wynntils.handlers.tooltip.type.ItemSourceType;
+import com.wynntils.handlers.tooltip.type.TooltipAlignment;
+import com.wynntils.handlers.tooltip.type.TooltipElement;
+import com.wynntils.handlers.tooltip.type.TooltipLine;
+import com.wynntils.handlers.tooltip.type.TooltipOptions;
+import com.wynntils.handlers.tooltip.type.TooltipOptions.IdentificationDisplay;
+import com.wynntils.handlers.tooltip.type.TooltipOptions.WeightDisplay;
+import com.wynntils.handlers.tooltip.type.TooltipWrappedText;
+import com.wynntils.models.activities.quests.SimpleQuestInfo;
 import com.wynntils.models.character.type.ClassType;
 import com.wynntils.models.elements.type.Skill;
-import com.wynntils.models.gear.type.ItemWeightSource;
-import com.wynntils.models.stats.type.StatListOrdering;
-import com.wynntils.models.wynnitem.parsing.WynnItemParser;
-import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.type.Pair;
+import com.wynntils.models.gear.type.GearTier;
+import com.wynntils.models.wynnitem.type.ItemEmblem;
+import com.wynntils.models.wynnitem.type.ItemObtainInfo;
+import com.wynntils.models.wynnitem.type.ItemObtainType;
+import com.wynntils.utils.EnumUtils;
+import com.wynntils.utils.colors.CustomColor;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Matcher;
+import java.util.Optional;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 
 public abstract class TooltipBuilder {
-    private static final TooltipStyle DEFAULT_TOOLTIP_STYLE =
-            new TooltipStyle(StatListOrdering.WYNNCRAFT, false, false, true, true);
-    private final List<Component> header;
-    private final List<Component> footer;
-    private final String source;
+    protected static final CustomColor RESTRICTION_BACKGROUND_COLOR = CustomColor.fromInt(0xff4242);
+    private static final CustomColor NORMAL_DIVIDER_COLOR = CustomColor.fromInt(0xe0e0e0);
+    private static final CustomColor UNIQUE_DIVIDER_COLOR = CustomColor.fromInt(0xfff2b3);
+    private static final CustomColor RARE_DIVIDER_COLOR = CustomColor.fromInt(0xf2c2f2);
+    private static final CustomColor LEGENDARY_DIVIDER_COLOR = CustomColor.fromInt(0xc2f2f2);
+    private static final CustomColor FABLED_DIVIDER_COLOR = CustomColor.fromInt(0xf2c2c2);
+    private static final CustomColor MYTHIC_DIVIDER_COLOR = CustomColor.fromInt(0xe0b3e6);
+    private static final CustomColor CRAFTED_DIVIDER_COLOR = CustomColor.fromInt(0xe0b3e6);
+    private static final CustomColor DEFAULT_DIVIDER_COLOR = CustomColor.fromInt(0xaed4d4);
 
-    // The identificationsCache is only valid if the cached dependencies match
+    protected final ItemSourceType sourceType;
+    protected final String source;
+
     private ClassType cachedCurrentClass;
-    private ItemWeightSource cachedWeightSource;
-    private TooltipStyle cachedStyle;
-    private TooltipIdentificationDecorator cachedIdentificationDecorator;
-    private TooltipWeightDecorator cachedWeightDecorator;
-    private List<Component> identificationsCache;
-    private List<Component> weightedHeaderCache;
-    private List<Component> tooltipLinesCache;
+    private TooltipOptions cachedTooltipOptions;
 
-    protected TooltipBuilder(List<Component> header, List<Component> footer, String source) {
-        this.header = header;
-        this.footer = footer;
+    protected List<Component> tooltipLines;
+
+    protected TooltipBuilder(ItemSourceType sourceType, String source) {
+        this.sourceType = sourceType;
         this.source = source;
     }
 
     public List<Component> getTooltipLines(ClassType currentClass) {
-        return getTooltipLines(currentClass, DEFAULT_TOOLTIP_STYLE, null, ItemWeightSource.NONE, null);
-    }
-
-    public List<Component> getTooltipLines(
-            ClassType currentClass,
-            TooltipStyle style,
-            TooltipIdentificationDecorator identificationDecorator,
-            ItemWeightSource weightSource,
-            TooltipWeightDecorator weightDecorator) {
-        List<Component> tooltip;
-        // Identification lines are rendered differently depending on current class, requested
-        // style and provided decorator. If all match, use cache.
-        if (tooltipLinesCache == null
-                || currentClass != cachedCurrentClass
-                || cachedWeightSource != weightSource
-                || !Objects.equals(cachedStyle, style)
-                || !Objects.equals(this.cachedIdentificationDecorator, identificationDecorator)
-                || !Objects.equals(this.cachedWeightDecorator, weightDecorator)) {
-            if (weightSource != ItemWeightSource.NONE) {
-                weightedHeaderCache = getWeightedHeaderLines(header, weightSource, weightDecorator, style);
-            } else {
-                weightedHeaderCache = null;
-            }
-
-            List<Component> headerToUse = weightedHeaderCache != null ? weightedHeaderCache : header;
-            int targetWidth = calculateTargetWidth(headerToUse, footer);
-            identificationsCache = getIdentificationLines(currentClass, style, identificationDecorator, targetWidth);
+        if (currentClass != cachedCurrentClass
+                || !Objects.equals(cachedTooltipOptions, Handlers.Tooltip.getTooltipOptions())) {
             cachedCurrentClass = currentClass;
-            cachedWeightSource = weightSource;
-            cachedStyle = style;
-            this.cachedIdentificationDecorator = identificationDecorator;
-            this.cachedWeightDecorator = weightDecorator;
-
-            tooltip = new ArrayList<>(headerToUse);
-            if (!source.isEmpty()) {
-                tooltip.add(0, buildSourceLine());
-                tooltip.add(1, Component.empty());
-            }
-
-            tooltip.addAll(identificationsCache);
-            tooltip.addAll(footer);
-
-            int finalTargetWidth = tooltip.stream()
-                    .mapToInt(line -> McUtils.mc().font.width(line))
-                    .max()
-                    .orElse(0);
-            tooltipLinesCache = List.copyOf(postProcessTooltipLines(tooltip, finalTargetWidth));
+            cachedTooltipOptions = Handlers.Tooltip.getTooltipOptions();
+            buildTooltip();
         }
 
-        return tooltipLinesCache;
+        return Collections.unmodifiableList(tooltipLines);
     }
 
-    private int calculateTargetWidth(List<Component> headerLines, List<Component> footerLines) {
-        int targetWidth = 0;
+    public static TooltipElement divider(GearTier tier) {
+        return divider(IdentificationDisplay.PERCENTAGE, getDividerColor(tier));
+    }
 
-        for (Component line : headerLines) {
-            targetWidth = Math.max(targetWidth, McUtils.mc().font.width(line));
+    public static TooltipElement divider(CustomColor color) {
+        return divider(IdentificationDisplay.PERCENTAGE, color);
+    }
+
+    public static TooltipElement divider(IdentificationDisplay display, GearTier tier) {
+        return divider(display, getDividerColor(tier));
+    }
+
+    public static TooltipElement divider(WeightDisplay display, GearTier tier) {
+        return divider(display, getDividerColor(tier));
+    }
+
+    public static TooltipElement divider(WeightDisplay display, CustomColor color) {
+        return divider(display == WeightDisplay.OVERALL ? "" : EnumUtils.toNiceString(display), color);
+    }
+
+    public static TooltipElement divider(IdentificationDisplay display, CustomColor color) {
+        return divider(display == IdentificationDisplay.PERCENTAGE ? "" : EnumUtils.toNiceString(display), color);
+    }
+
+    public static TooltipElement divider(String title, CustomColor color) {
+        MutableComponent divider = Component.empty().withColor(color.asInt()).withoutShadow();
+        if (title.isEmpty()) {
+            divider.append(
+                    Component.literal("\uE000").withStyle(Style.EMPTY.withFont(CommonFonts.TOOLTIP_DIVIDER_FONT)));
+        } else {
+            divider.append(Component.literal("\uE000")
+                            .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_TOOLTIP_DIVIDER_FONT)))
+                    .append(Component.literal(" " + title + " ").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT))
+                    .append(Component.literal("\uE001")
+                            .withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_TOOLTIP_DIVIDER_FONT)));
         }
 
-        for (Component line : footerLines) {
-            targetWidth = Math.max(targetWidth, McUtils.mc().font.width(line));
+        return TooltipLine.center(divider);
+    }
+
+    public static CustomColor getDividerColor(GearTier tier) {
+        return switch (tier) {
+            case NORMAL -> NORMAL_DIVIDER_COLOR;
+            case UNIQUE -> UNIQUE_DIVIDER_COLOR;
+            case RARE -> RARE_DIVIDER_COLOR;
+            case LEGENDARY -> LEGENDARY_DIVIDER_COLOR;
+            case FABLED -> FABLED_DIVIDER_COLOR;
+            case MYTHIC -> MYTHIC_DIVIDER_COLOR;
+            case CRAFTED -> CRAFTED_DIVIDER_COLOR;
+            default -> DEFAULT_DIVIDER_COLOR;
+        };
+    }
+
+    public static Component getNonContributingSkillPrefix(Skill skill) {
+        String prefix =
+                switch (skill) {
+                    case STRENGTH -> "\uDAFF\uDFFF\uE010\uDB00\uDC02";
+                    case DEXTERITY -> "\uE011\uDB00\uDC02";
+                    case INTELLIGENCE -> "\uDAFF\uDFFF\uE012\uDB00\uDC02";
+                    case DEFENCE -> "\uDAFF\uDFFF\uE013\uDB00\uDC01\uDB00\uDC02";
+                    case AGILITY -> "\uE014\uDB00\uDC02";
+                };
+
+        return Component.literal(prefix)
+                .withStyle(Style.EMPTY
+                        .withFont(CommonFonts.TOOLTIP_ATTRIBUTE_SPRITE_FONT)
+                        .withoutShadow());
+    }
+
+    protected List<TooltipElement> buildHeader(
+            ItemEmblem emblem,
+            ItemEmblemSprite sprite,
+            Component itemName,
+            Component primaryTag,
+            Component secondaryTag,
+            TooltipBannerIcon bannerIcon,
+            Optional<Component> tertiaryTag,
+            Optional<Component> quaternaryTag) {
+        List<TooltipElement> headerLines = new ArrayList<>();
+
+        MutableComponent emblemLine = Component.empty()
+                .append(Component.literal("\uDAFF\uDFF0").withStyle(Style.EMPTY.withFont(CommonFonts.SPACE_FONT)))
+                .append(Component.literal(emblem.getFrameCode(tertiaryTag.isPresent()))
+                        .withStyle(Style.EMPTY.withFont(CommonFonts.TOOLTIP_EMBLEM_FRAME_FONT))
+                        .withoutShadow())
+                .append(Component.literal("\uDAFF\uDFCF").withStyle(Style.EMPTY.withFont(CommonFonts.SPACE_FONT)))
+                .append(Component.literal(sprite.getSpriteCode(tertiaryTag.isPresent()))
+                        .withStyle(Style.EMPTY
+                                .withFont(CommonFonts.TOOLTIP_EMBLEM_SPRITE_FONT)
+                                .withColor(CustomColor.fromInt(0x00eb1c).asInt()))
+                        .withoutShadow())
+                .append(Component.literal("\uDB00\uDC05").withStyle(Style.EMPTY.withFont(CommonFonts.SPACE_FONT)))
+                .append(itemName);
+        headerLines.add(TooltipLine.left(emblemLine));
+
+        MutableComponent tagLine = Component.empty()
+                .append(Component.literal("\uDB00\uDC26").withStyle(Style.EMPTY.withFont(CommonFonts.SPACE_FONT)))
+                .append(primaryTag)
+                .append(Component.literal("\uDB00\uDC03").withStyle(CommonStyles.SPACE))
+                .append(secondaryTag)
+                .append(Component.literal("\uDB00\uDC01").withStyle(Style.EMPTY.withFont(CommonFonts.SPACE_FONT)));
+
+        if (bannerIcon != null) {
+            tagLine.append(Component.literal("\uDB00\uDC02").withStyle(CommonStyles.SPACE));
+
+            tagLine.append(TooltipBannerFont.buildMessage(bannerIcon, RESTRICTION_BACKGROUND_COLOR, ""));
         }
 
-        if (!source.isEmpty()) {
-            targetWidth = Math.max(targetWidth, McUtils.mc().font.width(buildSourceLine()));
+        headerLines.add(TooltipLine.left(tagLine));
+
+        if (tertiaryTag.isPresent()) {
+            MutableComponent secondTagLine = Component.empty()
+                    .append(Component.literal("\uDB00\uDC26").withStyle(Style.EMPTY.withFont(CommonFonts.SPACE_FONT)))
+                    .append(tertiaryTag.get());
+
+            quaternaryTag.ifPresent(tag -> secondTagLine
+                    .append(Component.literal("\uDB00\uDC01").withStyle(CommonStyles.SPACE))
+                    .append(tag));
+
+            headerLines.add(TooltipLine.left(secondTagLine));
         }
 
-        return targetWidth;
+        return headerLines;
     }
 
-    private Component buildSourceLine() {
-        return BannerBoxFont.buildMessage(source.toLowerCase(Locale.ROOT), CommonColors.WHITE, CommonColors.BLACK, "");
+    protected List<TooltipElement> buildHeader(
+            ItemEmblem emblem,
+            ItemEmblemSprite sprite,
+            Component itemName,
+            Component primaryTag,
+            Component secondaryTag) {
+        return buildHeader(
+                emblem, sprite, itemName, primaryTag, secondaryTag, null, Optional.empty(), Optional.empty());
     }
 
-    protected abstract List<Component> getWeightedHeaderLines(
-            List<Component> originalHeader,
-            ItemWeightSource weightSource,
-            TooltipWeightDecorator weightDecorator,
-            TooltipStyle style);
+    protected static List<TooltipElement> buildObtainInfo(
+            List<ItemObtainInfo> obtainInfos, TooltipAlignment alignment) {
+        Map<ItemObtainType, List<ItemObtainInfo>> groupedObtainInfos = new LinkedHashMap<>();
+        for (ItemObtainInfo obtainInfo : obtainInfos) {
+            groupedObtainInfos
+                    .computeIfAbsent(obtainInfo.sourceType(), type -> new ArrayList<>())
+                    .add(obtainInfo);
+        }
 
-    protected abstract List<Component> getIdentificationLines(
-            ClassType currentClass, TooltipStyle style, TooltipIdentificationDecorator decorator, int targetWidth);
-
-    protected List<Component> postProcessTooltipLines(List<Component> tooltip, int targetWidth) {
-        return tooltip;
-    }
-
-    protected static Pair<List<Component>, List<Component>> extractHeaderAndFooter(List<Component> lore) {
-        List<Component> header = new ArrayList<>();
-        List<Component> footer = new ArrayList<>();
-
-        boolean headerEnded = false;
-        boolean footerStarted = false;
-        boolean skillPointsStarted = false;
-
-        boolean foundSkills = false;
-        boolean foundIdentifications = false;
-        for (Component loreLine : lore) {
-            StyledText codedLine = StyledText.fromComponent(loreLine).getNormalized();
-
-            if (!footerStarted) {
-                if (codedLine.matches(WynnItemParser.SET_BONUS_PATTERN)) {
-                    headerEnded = true;
-                    footerStarted = true;
-                } else {
-                    Matcher matcher = codedLine.getMatcher(WynnItemParser.IDENTIFICATION_STAT_PATTERN);
-                    if (matcher.matches()) {
-                        // Some orders do not have a blank line after a skill point line,
-                        // so reset the flag here
-                        skillPointsStarted = false;
-
-                        String statName = matcher.group("statName");
-
-                        if (Skill.isSkill(statName)) {
-                            skillPointsStarted = true;
-                            foundSkills = true;
-                            // Skill points are in a separate section to the rest of the identifications,
-                            // but we still don't want to keep them
-                        } else {
-                            foundIdentifications = true;
-                            // Don't keep identifications lines at all
-                        }
-
-                        headerEnded = true;
-                        continue;
-                    } else if (skillPointsStarted) {
-                        // If there were skill points, there might be a blank line after them
-                        skillPointsStarted = false;
-                        continue;
-                    }
-                }
-            }
-
-            // We want to keep this line, so figure out where to put it
-            if (!headerEnded) {
-                header.add(loreLine);
+        List<TooltipElement> lines = new ArrayList<>();
+        for (Map.Entry<ItemObtainType, List<ItemObtainInfo>> entry : groupedObtainInfos.entrySet()) {
+            ItemObtainType type = entry.getKey();
+            Component description;
+            if (type == ItemObtainType.UNAVAILABLE) {
+                description = Component.literal("This item is no longer available")
+                        .withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT);
+            } else if (type == ItemObtainType.UNKNOWN) {
+                description = Component.literal("There is no known obtain method for this item")
+                        .withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT);
             } else {
-                // From now on, we can skip looking for identification lines
-                footerStarted = true;
-                footer.add(loreLine);
+                List<String> sources = entry.getValue().stream()
+                        .map(TooltipBuilder::buildObtainDescription)
+                        .distinct()
+                        .toList();
+                String joinedSources = sources.size() == 1
+                        ? sources.getFirst()
+                        : String.join(", ", sources.subList(0, sources.size() - 1)) + " and " + sources.getLast();
+                String prefix = type == ItemObtainType.INTERACTION
+                                && entry.getValue().stream()
+                                        .anyMatch(info -> info.name().isPresent())
+                        ? "This item can be obtained by interacting with "
+                        : "This item can be obtained from ";
+                description = Component.literal(prefix)
+                        .withStyle(CommonStyles.GRAY_LANGUAGE_WYNNCRAFT)
+                        .append(Component.literal(joinedSources).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT));
             }
+
+            lines.add(new TooltipWrappedText(description, alignment));
         }
 
-        if (foundSkills && !foundIdentifications) {
-            // If there were skills but no identifications,
-            // then the footer is missing a blank line
-            footer.addFirst(Component.literal(""));
-        }
-
-        return Pair.of(header, footer);
+        return lines;
     }
+
+    private static String buildObtainDescription(ItemObtainInfo obtainInfo) {
+        ItemObtainType type = obtainInfo.sourceType();
+        String description;
+        if (obtainInfo.name().isEmpty() || type == ItemObtainType.GUILD) {
+            description = type.getDisplayName();
+        } else {
+            String name = obtainInfo.name().get();
+
+            description = switch (type) {
+                case LOOTRUN ->
+                    name.equals("Lootrun Rewards")
+                            ? type.getDisplayName()
+                            : "the " + name + " " + type.getDisplayName();
+                case QUEST -> {
+                    SimpleQuestInfo questInfo = Models.Quest.getQuestInfo(name);
+                    String questName = questInfo == SimpleQuestInfo.UNKNOWN ? name : questInfo.displayName();
+                    yield "the " + questName + " " + type.getDisplayName();
+                }
+                case CAVE_LOOT_CHEST, GATHERING, LOOT_CHEST, NORMAL_MOB_DROP -> type.getDisplayName() + " " + name;
+                case ENVIRONMENT, TINKERING -> "the " + name;
+                case INTERACTION, SPECIFIC_MOB_DROP -> name;
+                case MOB_REGION -> "mobs around " + name;
+                case RARE_MOB_REGION -> "rare mobs around " + name;
+                default -> "the " + name + " " + type.getDisplayName();
+            };
+        }
+
+        return description;
+    }
+
+    protected TooltipElement buildSourceLine() {
+        Component sourceLine = Component.empty()
+                .withStyle(Style.EMPTY
+                        .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
+                        .applyFormat(getSourceColor()))
+                .append(Component.literal("\uE004").withStyle(Style.EMPTY.withFont(CommonFonts.WYNNTILS_TOOLTIP_ICONS)))
+                .append(Component.literal("\uDB00\uDC02"))
+                .append(Component.literal(source)
+                        .withStyle(style -> style.withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
+                                .applyFormat(ChatFormatting.WHITE)));
+
+        return TooltipLine.left(sourceLine);
+    }
+
+    protected ChatFormatting getSourceColor() {
+        return ChatFormatting.WHITE;
+    }
+
+    protected static List<Component> extractHeader(List<Component> tooltips) {
+        List<Component> header = new ArrayList<>();
+
+        for (Component line : tooltips) {
+            StyledTextPart lastPart = StyledText.fromComponent(line).getLastPart();
+            if (lastPart != null && lastPart.getPartStyle().getFont().equals(CommonFonts.TOOLTIP_DIVIDER_FONT)) {
+                break;
+            }
+
+            header.add(line);
+        }
+
+        return header;
+    }
+
+    protected abstract void buildTooltip();
 }

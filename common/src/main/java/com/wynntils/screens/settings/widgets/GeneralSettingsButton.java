@@ -52,7 +52,8 @@ public abstract class GeneralSettingsButton extends WynntilsButton {
                 this.height,
                 1,
                 3,
-                3);
+                4);
+        // outerRadius should usually be innerRadius + lineWidth
 
         FontRenderer.getInstance()
                 .renderScrollingAlignedTextInBox(
@@ -73,7 +74,7 @@ public abstract class GeneralSettingsButton extends WynntilsButton {
             isHovered = false;
         }
 
-        if (isHovered) {
+        if (isHovered && !tooltip.isEmpty()) {
             guiGraphics.setTooltipForNextFrame(Lists.transform(tooltip, Component::getVisualOrderText), mouseX, mouseY);
         }
     }

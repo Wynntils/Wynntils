@@ -4,20 +4,23 @@
  */
 package com.wynntils.core.consumers.screens;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.mod.type.CrashType;
 import com.wynntils.handlers.wrappedscreen.WrappedScreen;
 import com.wynntils.screens.base.TextboxScreen;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
+import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
 import net.minecraft.CrashReport;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 public abstract class WynntilsScreen extends Screen implements TextboxScreen {
     private TextInputBoxWidget focusedTextInput;
@@ -103,7 +106,7 @@ public abstract class WynntilsScreen extends Screen implements TextboxScreen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         // When tab is pressed, focus the next text box
-        if (event.key() == GLFW.GLFW_KEY_TAB) {
+        if (event.key() == InputConstants.KEY_TAB) {
             int index = getFocusedTextInput() == null ? 0 : children().indexOf(getFocusedTextInput());
             int actualIndex = Math.max(index, 0) + 1;
 
@@ -135,5 +138,17 @@ public abstract class WynntilsScreen extends Screen implements TextboxScreen {
         }
 
         return super.keyPressed(event);
+    }
+
+    protected void rememberKeyHolds() {
+        // FIXME: Figure out a way to not need this.
+        //        At the moment, this is needed for Minecraft not to forget we hold keys when we open the GUI...
+        Options options = McUtils.options();
+        KeyMapping.set(options.keyUp.key, KeyboardUtils.isKeyDown(options.keyUp.key.getValue()));
+        KeyMapping.set(options.keyDown.key, KeyboardUtils.isKeyDown(options.keyDown.key.getValue()));
+        KeyMapping.set(options.keyLeft.key, KeyboardUtils.isKeyDown(options.keyLeft.key.getValue()));
+        KeyMapping.set(options.keyRight.key, KeyboardUtils.isKeyDown(options.keyRight.key.getValue()));
+        KeyMapping.set(options.keyJump.key, KeyboardUtils.isKeyDown(options.keyJump.key.getValue()));
+        KeyMapping.set(options.keyShift.key, KeyboardUtils.isKeyDown(options.keyShift.key.getValue()));
     }
 }

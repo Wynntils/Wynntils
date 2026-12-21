@@ -1,15 +1,20 @@
 /*
- * Copyright © Wynntils 2023-2024.
+ * Copyright © Wynntils 2023-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.utils.wynn;
 
+import com.wynntils.core.text.fonts.wynnfonts.TooltipIdentificationMeterFont;
 import com.wynntils.utils.MathUtils;
+import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.colors.WynncraftShaderColor;
+import com.wynntils.utils.type.CappedValue;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Objects;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -27,17 +32,71 @@ public final class ColorScaleUtils {
      * @return the styled percentage text component
      */
     public static MutableComponent getPercentageTextComponent(
-            NavigableMap<Float, TextColor> colorMap, float percentage, boolean colorLerp, int decimalPlaces) {
-        Style color = Style.EMPTY
-                .withColor(
-                        colorLerp
+            NavigableMap<Float, TextColor> colorMap,
+            float percentage,
+            boolean colorLerp,
+            boolean rainbow,
+            int decimalPlaces) {
+        return getPercentageTextComponent(colorMap, percentage, colorLerp, rainbow, decimalPlaces, false);
+    }
+
+    public static MutableComponent getPercentageTextComponent(
+            NavigableMap<Float, TextColor> colorMap,
+            float percentage,
+            boolean colorLerp,
+            boolean rainbow,
+            int decimalPlaces,
+            boolean estimated) {
+        Style color = Style.EMPTY.withColor(
+                rainbow
+                        ? TextColor.fromRgb(WynncraftShaderColor.RAINBOW.color.asInt())
+                        : colorLerp
                                 ? getPercentageColor(colorMap, percentage)
-                                : getFlatPercentageColor(colorMap, percentage))
-                .withItalic(false);
+                                : getFlatPercentageColor(colorMap, percentage));
         String percentString = new BigDecimal(percentage)
                 .setScale(decimalPlaces, RoundingMode.DOWN)
                 .toPlainString();
-        return Component.literal(" [" + percentString + "%]").withStyle(color);
+        return Component.literal(
+                        " [" + (estimated && percentage != 0 && percentage != 100 ? "~" : "") + percentString + "%]")
+                .withStyle(color);
+    }
+
+    public static MutableComponent getWheelTextComponent(
+            NavigableMap<Float, TextColor> colorMap, float percentage, boolean colorLerp, boolean rainbow) {
+        return getWheelTextComponent(
+                colorMap, percentage, CappedValue.fromProgress(percentage / 100, 100), colorLerp, rainbow);
+    }
+
+    public static MutableComponent getWheelTextComponent(
+            NavigableMap<Float, TextColor> colorMap, CappedValue meter, boolean colorLerp, boolean rainbow) {
+        return getWheelTextComponent(colorMap, (float) meter.getPercentage(), meter, colorLerp, rainbow);
+    }
+
+    private static MutableComponent getWheelTextComponent(
+            NavigableMap<Float, TextColor> colorMap,
+            float percentage,
+            CappedValue meter,
+            boolean colorLerp,
+            boolean rainbow) {
+        CustomColor fillColor = rainbow
+                ? WynncraftShaderColor.RAINBOW.color
+                : CustomColor.fromTextColor(
+                        colorLerp
+                                ? getPercentageColor(colorMap, percentage)
+                                : getFlatPercentageColor(colorMap, percentage));
+        return TooltipIdentificationMeterFont.buildCounterSingleLayerMeter(
+                        meter, fillColor, CustomColor.fromChatFormatting(ChatFormatting.DARK_GRAY), "")
+                .copy();
+    }
+
+    public static TextColor getPotentialColor(NavigableMap<Integer, TextColor> colorMap, int potential) {
+        Map.Entry<Integer, TextColor> entry = colorMap.floorEntry(potential);
+
+        if (entry == null) {
+            return colorMap.firstEntry().getValue();
+        }
+
+        return entry.getValue();
     }
 
     private static TextColor getPercentageColor(NavigableMap<Float, TextColor> colorMap, float percentage) {

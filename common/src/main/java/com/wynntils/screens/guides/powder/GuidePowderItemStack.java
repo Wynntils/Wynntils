@@ -5,20 +5,15 @@
 package com.wynntils.screens.guides.powder;
 
 import com.wynntils.core.components.Models;
+import com.wynntils.handlers.tooltip.builders.PowderTooltipBuilder;
+import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.models.elements.type.Powder;
 import com.wynntils.models.elements.type.PowderTierInfo;
 import com.wynntils.models.items.items.game.PowderItem;
 import com.wynntils.screens.guides.GuideItemStack;
-import com.wynntils.utils.MathUtils;
-import com.wynntils.utils.StringUtils;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,7 +22,6 @@ import net.minecraft.world.item.TooltipFlag;
 public final class GuidePowderItemStack extends GuideItemStack {
     private final int tier;
     private final Powder element;
-    private final PowderTierInfo powderTierInfo;
 
     private final List<Component> generatedTooltip;
 
@@ -39,102 +33,15 @@ public final class GuidePowderItemStack extends GuideItemStack {
 
         this.element = powderTierInfo.element();
         this.tier = powderTierInfo.tier();
-        this.powderTierInfo = powderTierInfo;
-        this.generatedTooltip = generateLore();
-    }
-
-    @Override
-    public Component getHoverName() {
-        return Component.empty()
-                .withStyle(Style.EMPTY.withColor(element.getLightColor()))
-                .append(Component.literal(String.valueOf(element.getSymbol()))
-                        .withStyle(Style.EMPTY.withFont(
-                                new FontDescription.Resource(Identifier.withDefaultNamespace("common")))))
-                .append(Component.literal(" " + element.getName() + " Powder " + MathUtils.toRoman(tier)));
+        this.generatedTooltip = PowderTooltipBuilder.buildNewItem(powderTierInfo, ItemSourceType.GUIDE, "")
+                .getTooltipLines(Models.Character.getClassType());
     }
 
     @Override
     public List<Component> getTooltipLines(Item.TooltipContext context, Player player, TooltipFlag flag) {
-        List<Component> tooltip = new ArrayList<>();
-        tooltip.add(getHoverName());
-        tooltip.addAll(generatedTooltip);
-
-        appendFavoriteInfo(tooltip);
+        List<Component> tooltip = new ArrayList<>(generatedTooltip);
 
         return tooltip;
-    }
-
-    private List<Component> generateLore() {
-        List<Component> itemLore = new ArrayList<>();
-
-        String tierStringBuilder = element.getDarkColor()
-                + "■".repeat(Math.max(0, tier))
-                + ChatFormatting.DARK_GRAY
-                + "■".repeat(Math.max(0, 6 - tier));
-
-        String name = element.getName();
-        Powder opposingElement = Models.Element.getOpposingElement(element);
-
-        itemLore.add(Component.literal("Tier " + tier + " [")
-                .withStyle(ChatFormatting.GRAY)
-                .append(Component.literal(tierStringBuilder))
-                .append(Component.literal("]").withStyle(ChatFormatting.GRAY)));
-        itemLore.add(Component.empty());
-        itemLore.add(Component.literal("Effect on Weapons:").withStyle(element.getDarkColor()));
-        itemLore.add(Component.empty()
-                .append(Component.literal(element.getDarkColor() + "— " + ChatFormatting.GRAY + "+"
-                        + powderTierInfo.min() + "-" + powderTierInfo.max() + " " + element.getLightColor()))
-                .append(Component.literal(String.valueOf(element.getSymbol()))
-                        .withStyle(Style.EMPTY
-                                .withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("common")))
-                                .withColor(element.getLightColor())))
-                .append(Component.literal(
-                        element.getLightColor() + " " + name + " " + ChatFormatting.GRAY + "Damage")));
-        itemLore.add(Component.empty()
-                .append(Component.literal(element.getDarkColor() + "— " + ChatFormatting.GRAY + "+"
-                        + powderTierInfo.convertedFromNeutral() + "% " + ChatFormatting.GOLD + "✣ Neutral"
-                        + ChatFormatting.GRAY + " to " + element.getLightColor()))
-                .append(Component.literal(String.valueOf(element.getSymbol()))
-                        .withStyle(Style.EMPTY
-                                .withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("common")))
-                                .withColor(element.getLightColor())))
-                .append(Component.literal(element.getLightColor() + " " + name)));
-        itemLore.add(Component.empty());
-        itemLore.add(Component.literal("Effect on Armour:").withStyle(element.getDarkColor()));
-        itemLore.add(
-                Component.literal("- +" + powderTierInfo.health() + " Health").withStyle(ChatFormatting.GRAY));
-        itemLore.add(Component.empty()
-                .append(Component.literal(element.getDarkColor() + "— " + ChatFormatting.GRAY + "+"
-                        + powderTierInfo.addedDefence() + " " + element.getLightColor()))
-                .append(Component.literal(String.valueOf(element.getSymbol()))
-                        .withStyle(Style.EMPTY
-                                .withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("common")))
-                                .withColor(element.getLightColor())))
-                .append(Component.literal(
-                        element.getLightColor() + " " + name + " " + ChatFormatting.GRAY + "Defence")));
-        itemLore.add(Component.empty()
-                .append(Component.literal(element.getDarkColor() + "— " + ChatFormatting.GRAY + "-"
-                        + powderTierInfo.removedDefence() + " " + opposingElement.getLightColor()))
-                .append(Component.literal(String.valueOf(opposingElement.getSymbol()))
-                        .withStyle(Style.EMPTY
-                                .withFont(new FontDescription.Resource(Identifier.withDefaultNamespace("common")))
-                                .withColor(opposingElement.getLightColor())))
-                .append(Component.literal(opposingElement.getLightColor() + " "
-                        + StringUtils.capitalizeFirst(opposingElement.name().toLowerCase(Locale.ROOT)) + " "
-                        + ChatFormatting.GRAY + "Defence")));
-        itemLore.add(Component.empty());
-        itemLore.add(Component.literal(
-                        "Add this powder to your items by holding the item in your cursor and right-clicking a piece of equipment with an available Powder Socket or use it as an ingredient when crafting.")
-                .withStyle(ChatFormatting.DARK_GRAY));
-
-        if (tier > 3) {
-            itemLore.add(Component.empty());
-            itemLore.add(Component.literal(
-                            "Adding 2 powders of tier 4-6 at the powder master will unlock a special attack/effect.")
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        }
-
-        return itemLore;
     }
 
     private static ItemStack getItemStack(PowderTierInfo profile) {

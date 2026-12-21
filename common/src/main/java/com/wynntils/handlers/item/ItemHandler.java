@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2025.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.item;
@@ -9,14 +9,23 @@ import com.wynntils.core.components.Handler;
 import com.wynntils.core.mod.type.CrashType;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.type.StyleType;
-import com.wynntils.handlers.item.event.ItemRenamedEvent;
+import com.wynntils.mc.event.ContainerClickEvent;
+import com.wynntils.mc.event.ContainerClickSentEvent;
 import com.wynntils.mc.event.ContainerSetContentEvent;
 import com.wynntils.mc.event.ContainerSetSlotEvent;
+import com.wynntils.mc.event.ItemStackSplitEvent;
+import com.wynntils.mc.event.MenuEvent;
+import com.wynntils.mc.event.SetCarriedItemEvent;
 import com.wynntils.mc.event.SetEntityDataEvent;
 import com.wynntils.mc.event.SetSlotEvent;
 import com.wynntils.mc.extension.ItemStackExtension;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.WynnItemData;
+import com.wynntils.models.items.annotators.ItemPageAnnotator;
+import com.wynntils.models.items.items.game.PowderItem;
+import com.wynntils.models.items.properties.PagedItemProperty;
+import com.wynntils.models.items.properties.PowderedItemProperty;
+import com.wynntils.models.wynnitem.parsing.WynnItemParser;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
 import java.util.ArrayList;
@@ -28,32 +37,36 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class ItemHandler extends Handler {
     private static final List<Item> WILDCARD_ITEMS = List.of(Items.DIAMOND_SHOVEL, Items.DIAMOND_PICKAXE);
 
+    // A powder click temporarily swaps the target with the cursor on the client. Keep its
+    // parsed pages until the server sends the updated target back to this menu slot.
+    private PendingPowderTarget pendingPowderTarget;
+    private final PagedItemUpdateTracker pagedUpdates = new PagedItemUpdateTracker();
+
     private final List<ItemAnnotator> annotators = new ArrayList<>();
     private final Map<Class<?>, Integer> profilingTimes = new HashMap<>();
     private final Map<Class<?>, Integer> profilingCounts = new HashMap<>();
     // Keep this as a field just of performance reasons to skip a new allocation in annotate()
     private final List<ItemAnnotator> crashedAnnotators = new ArrayList<>();
-    private final List<Pattern> knownMarkerNames = new ArrayList<>();
     private final List<Pattern> simplifiablePatterns = new ArrayList<>();
-
-    public void registerKnownMarkerNames(List<Pattern> markerPatterns) {
-        knownMarkerNames.addAll(markerPatterns);
-    }
 
     public void addSimplifiablePatterns(Pattern... patterns) {
         Collections.addAll(simplifiablePatterns, patterns);
@@ -77,41 +90,86 @@ public final class ItemHandler extends Handler {
         annotation.onUpdate(itemStack);
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onPowderClick(ContainerClickEvent event) {
+        if (event.isCanceled()) return;
+        pendingPowderTarget = null;
+        ItemStack carried = event.getContainerMenu().getCarried();
+        if (!(((ItemStackExtension) carried).getAnnotation() instanceof PowderItem)) return;
+
+        ItemAnnotation targetAnnotation = ((ItemStackExtension) event.getItemStack()).getAnnotation();
+        if (event.getMouseButton() == 1
+                && event.getClickType() == ClickType.PICKUP
+                && targetAnnotation instanceof PagedItemProperty
+                && targetAnnotation instanceof PowderedItemProperty) {
+            pendingPowderTarget = new PendingPowderTarget(
+                    event.getContainerMenu(),
+                    event.getSlotNum(),
+                    event.getItemStack(),
+                    System.nanoTime() + 5_000_000_000L);
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onSetSlot(SetSlotEvent.Pre event) {
         onItemStackUpdate(event.getContainer().getItem(event.getSlot()), event.getItemStack());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onSetCarried(SetCarriedItemEvent event) {
+        onCarriedItemUpdate(event.getPrevious(), event.getCarried());
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onItemStackSplit(ItemStackSplitEvent event) {
+        ItemStack source = event.getSource();
+        ItemStack result = event.getResult();
+        if (result.isEmpty()) return;
+
+        ItemStackExtension sourceExtension = (ItemStackExtension) source;
+        ItemAnnotation annotation = sourceExtension.getAnnotation();
+        if (annotation == null) return;
+
+        if (source.isEmpty()) {
+            updateItem(result, annotation, sourceExtension.getOriginalName());
+            sourceExtension.setAnnotation(null);
+        } else {
+            sourceExtension.setAnnotation(null);
+            annotate(source);
+            annotate(result);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onContainerSetSlot(ContainerSetSlotEvent.Pre event) {
-        NonNullList<ItemStack> existingItems;
+        AbstractContainerMenu menu;
 
         if (event.getContainerId() == 0) {
             // Set all for inventory
-            existingItems = McUtils.inventoryMenu().getItems();
+            menu = McUtils.inventoryMenu();
         } else if (event.getContainerId() == McUtils.containerMenu().containerId) {
             // Set all for the currently open container. Vanilla has copied inventory in the last
             // slots
-            existingItems = McUtils.containerMenu().getItems();
+            menu = McUtils.containerMenu();
         } else {
             // No matching container found. Annotate anyways.
             annotate(event.getItemStack());
             return;
         }
 
-        onItemStackUpdate(existingItems.get(event.getSlot()), event.getItemStack());
+        updateContainerSlot(menu, event.getSlot(), event.getItemStack());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onContainerSetContent(ContainerSetContentEvent.Pre event) {
-        NonNullList<ItemStack> existingItems;
+        AbstractContainerMenu menu;
         if (event.getContainerId() == 0) {
             // Set all for inventory
-            existingItems = McUtils.inventoryMenu().getItems();
+            menu = McUtils.inventoryMenu();
         } else if (event.getContainerId() == McUtils.containerMenu().containerId) {
             // Set all for the currently open container. Vanilla has copied inventory in the last
             // slots
-            existingItems = McUtils.containerMenu().getItems();
+            menu = McUtils.containerMenu();
         } else {
             // No matching container found. This can be due to a ContainerQuery, so
             // annotate all items
@@ -124,11 +182,8 @@ public final class ItemHandler extends Handler {
             return;
         }
 
-        List<ItemStack> newItems = event.getItems();
-
-        for (int i = 0; i < newItems.size(); i++) {
-            onItemStackUpdate(existingItems.get(i), newItems.get(i));
-        }
+        updateContainerContents(menu, event.getItems(), event.getCarriedItem());
+        pagedUpdates.contentsReceived(menu.containerId, System.nanoTime());
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -156,7 +211,150 @@ public final class ItemHandler extends Handler {
         }
     }
 
+    private void updateContainerContents(AbstractContainerMenu menu, List<ItemStack> newItems, ItemStack carried) {
+        // initializeContents assigns the cursor directly rather than calling setCarried.
+        onCarriedItemUpdate(menu.getCarried(), carried);
+
+        for (int i = 0; i < newItems.size(); i++) {
+            updateContainerSlot(menu, i, newItems.get(i));
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onContainerClickSent(ContainerClickSentEvent event) {
+        if (McUtils.mc().isSameThread()) {
+            trackContainerClick(event);
+        } else {
+            McUtils.mc().execute(() -> trackContainerClick(event));
+        }
+    }
+
+    private void trackContainerClick(ContainerClickSentEvent event) {
+        if (McUtils.player() == null) return;
+        AbstractContainerMenu menu = McUtils.containerMenu();
+        if (event.getContainerId() != menu.containerId
+                || event.getSlotNum() < 0
+                || event.getSlotNum() >= menu.slots.size()) {
+            return;
+        }
+
+        if (event.getClickType() == ClickType.SWAP && event.getMouseButton() == 40) {
+            pagedUpdates.pageChangeRequested(menu.containerId, System.nanoTime());
+            return;
+        }
+
+        // Any other interaction may navigate an unknown UI. Do not let an older
+        // page request authorize annotation reuse for the resulting replacements.
+        pagedUpdates.reset(menu.containerId);
+    }
+
+    @SubscribeEvent
+    public void onMenuOpened(MenuEvent.MenuOpenedEvent.Post event) {
+        pagedUpdates.reset(event.getContainerId());
+        pendingPowderTarget = null;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onMenuClosed(MenuEvent.MenuClosedEvent event) {
+        if (event.isCanceled()
+                || McUtils.player() == null
+                || event.getContainerId() != McUtils.containerMenu().containerId) return;
+        pagedUpdates.reset(-1);
+        pendingPowderTarget = null;
+    }
+
+    private void updateContainerSlot(AbstractContainerMenu menu, int slot, ItemStack incoming) {
+        PendingPowderTarget powderTarget = pendingPowderTarget;
+        ItemStack previous = getPreviousPowderTarget(menu, slot, incoming);
+        boolean playerInventory = menu == McUtils.inventoryMenu()
+                || menu.slots.get(slot).container == McUtils.player().getInventory();
+        boolean paged = ((ItemStackExtension) previous).getAnnotation() instanceof PagedItemProperty;
+        // Identical lore cannot signal a page change. Paged annotations still need their lore for page parsing.
+        boolean sameLoreComponents = !paged && hasSameLoreComponents(previous, incoming);
+        List<StyledText> previousLore = sameLoreComponents ? null : LoreUtils.getLore(previous);
+        List<StyledText> incomingLore = sameLoreComponents ? null : LoreUtils.getLore(incoming);
+        boolean pageChanged = !sameLoreComponents
+                && WynnItemParser.parseTooltipPage(previousLore) != WynnItemParser.parseTooltipPage(incomingLore);
+        boolean reuse = pagedUpdates.canReuse(
+                menu.containerId,
+                playerInventory,
+                pageChanged,
+                sameLoreComponents || Objects.equals(previousLore, incomingLore),
+                System.nanoTime());
+
+        // A pending powder target is an explicitly tracked item transfer, even if its
+        // temporary client-side replacement no longer has the item's annotation.
+        boolean powderUpdate = powderTarget != null && previous == powderTarget.stack();
+        if (paged && !reuse && !powderUpdate) {
+            previous = ItemStack.EMPTY;
+            previousLore = List.of();
+        }
+        onItemStackUpdate(previous, incoming, previousLore, incomingLore, sameLoreComponents);
+    }
+
+    private ItemStack getPreviousPowderTarget(AbstractContainerMenu menu, int slot, ItemStack incoming) {
+        PendingPowderTarget pending = pendingPowderTarget;
+        if (pending != null && (System.nanoTime() > pending.expiresAt() || pending.menu() != McUtils.containerMenu())) {
+            pendingPowderTarget = null;
+            pending = null;
+        }
+        if (pending != null
+                && pending.menu() == menu
+                && pending.slot() == slot
+                && similarStack(pending.stack(), incoming)
+                && StyledText.fromComponent(pending.stack().getHoverName())
+                        .getNormalized()
+                        .equals(StyledText.fromComponent(incoming.getHoverName())
+                                .getNormalized())) {
+            pendingPowderTarget = null;
+            return pending.stack();
+        }
+        return menu.getItems().get(slot);
+    }
+
+    private void onCarriedItemUpdate(ItemStack previous, ItemStack carried) {
+        if (carried.isEmpty()) return;
+        if (((ItemStackExtension) carried).getAnnotation() != null) return;
+
+        ItemStackExtension previousExtension = (ItemStackExtension) previous;
+        if (previousExtension.getAnnotation() instanceof PagedItemProperty pagedItem
+                && similarStack(previous, carried)) {
+            StyledText originalName = previousExtension.getOriginalName();
+            if (isTooltipPlaceholder(carried)) {
+                // Wynncraft can send the bare item before sending its name and tooltip.
+                // Keep the cached pages, but do not parse the missing tooltip as page zero.
+                updateItem(carried, previousExtension.getAnnotation(), originalName);
+                return;
+            }
+            if (isTooltipPlaceholder(previous)
+                    && StyledText.fromComponent(carried.getHoverName())
+                            .getNormalized()
+                            .equals(originalName)) {
+                ItemPageAnnotator.update(pagedItem, carried);
+                updateItem(carried, previousExtension.getAnnotation(), originalName);
+                return;
+            }
+        }
+
+        onItemStackUpdate(previous, carried);
+    }
+
+    private boolean isTooltipPlaceholder(ItemStack itemStack) {
+        return !itemStack.has(DataComponents.CUSTOM_NAME)
+                && itemStack.getComponentsPatch().get(DataComponents.ITEM_NAME) == null
+                && LoreUtils.getLore(itemStack).isEmpty();
+    }
+
     private void onItemStackUpdate(ItemStack existingItem, ItemStack newItem) {
+        onItemStackUpdate(existingItem, newItem, null, null, false);
+    }
+
+    private void onItemStackUpdate(
+            ItemStack existingItem,
+            ItemStack newItem,
+            List<StyledText> existingLore,
+            List<StyledText> newLore,
+            boolean sameLoreComponents) {
         // For e.g. FakeItemStacks we will already have an annotation
         if (((ItemStackExtension) newItem).getAnnotation() != null) return;
 
@@ -179,9 +377,26 @@ public final class ItemHandler extends Handler {
                 StyledText.fromComponent(existingItem.getHoverName()).getNormalized();
         StyledText newName = StyledText.fromComponent(newItem.getHoverName()).getNormalized();
 
-        if (newName.equals(existingName)) {
+        if (!newName.equals(existingName)) {
+            annotate(newItem);
+            return;
+        }
+
+        if (annotation instanceof PagedItemProperty pagedItem) {
+            if (existingLore == null) {
+                existingLore = LoreUtils.getLore(existingItem);
+                newLore = LoreUtils.getLore(newItem);
+            }
+            int page = WynnItemParser.parseTooltipPage(newLore);
+            if (!Objects.equals(existingLore, newLore) || !pagedItem.hasParsedPage(page)) {
+                ItemPageAnnotator.update(pagedItem, newItem);
+            } else {
+                pagedItem.setCurrentPage(page);
+            }
+            updateItem(newItem, annotation, originalName);
+        } else {
             // The name is identical to the existing stack; now check the lore
-            if (isLoreSoftMatching(existingItem, newItem)) {
+            if (isLoreSoftMatching(existingItem, newItem, existingLore, newLore, sameLoreComponents)) {
                 // This is exactly the same item, so copy existing annotation
                 updateItem(newItem, annotation, originalName);
             } else {
@@ -190,40 +405,7 @@ public final class ItemHandler extends Handler {
                 // We need to reparse the lore since it has changed
                 annotate(newItem);
             }
-        } else if (isKnownMarkerName(newName)) {
-            // This object has gotten a known marker name, but it could also be
-            // that the lore has changed (e.g. durability/shiny stats)
-            boolean loreMatch = isLoreSoftMatching(existingItem, newItem);
-            if (!loreMatch) {
-                // We need to reparse the lore since it has changed
-                // Make sure to use the original name instead of the marker name
-                annotation = calculateAnnotation(newItem, originalName);
-            }
-            // Make sure to use the original name instead of the marker name
-            updateItem(newItem, annotation, originalName);
-
-            // Notify about the new name
-            ItemRenamedEvent event = new ItemRenamedEvent(newItem, existingName, newName);
-            WynntilsMod.postEvent(event);
-            if (event.isCanceled()) {
-                newItem.set(DataComponents.CUSTOM_NAME, existingItem.getHoverName());
-            }
-        } else {
-            // The name is different, and it is not a know special name. This means it could be a
-            // completely new item, or it could be the same item slightly changed (e.g. durability
-            // has decreased). In any case, we need to reparse the complete item.
-            annotate(newItem);
         }
-    }
-
-    private boolean isKnownMarkerName(StyledText newName) {
-        String name = newName.getString();
-        for (Pattern markerPattern : knownMarkerNames) {
-            if (markerPattern.matcher(name).matches()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private boolean similarStack(ItemStack firstItem, ItemStack secondItem) {
@@ -245,14 +427,17 @@ public final class ItemHandler extends Handler {
         return WILDCARD_ITEMS.contains(itemStack.getItem());
     }
 
+    private static boolean hasSameLoreComponents(ItemStack firstItem, ItemStack secondItem) {
+        ItemLore firstLore = firstItem.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+        ItemLore secondLore = secondItem.getOrDefault(DataComponents.LORE, ItemLore.EMPTY);
+        return firstLore.lines().equals(secondLore.lines());
+    }
+
     /**
      * This checks if the lore of the second item contains the entirety of the first item's lore, or vice versa.
      * It might have additional lines added, but these are not checked.
      */
-    private boolean isLoreSoftMatching(ItemStack firstItem, ItemStack secondItem) {
-        List<StyledText> firstLoreLines = LoreUtils.getLore(firstItem);
-        List<StyledText> secondLoreLines = LoreUtils.getLore(secondItem);
-
+    private boolean compareLore(List<StyledText> firstLoreLines, List<StyledText> secondLoreLines) {
         // Tags implement equals, so we can use this to check if the lore is identical
         // This is the most common short-circuit case
         if (Objects.equals(firstLoreLines, secondLoreLines)) return true;
@@ -352,6 +537,36 @@ public final class ItemHandler extends Handler {
         updateItem(itemStack, annotation, name);
     }
 
+    public List<ItemAnnotator> getAnnotators() {
+        return Collections.unmodifiableList(annotators);
+    }
+
+    // region Profiling
+
+    private boolean isLoreSoftMatching(
+            ItemStack firstItem,
+            ItemStack secondItem,
+            List<StyledText> firstLoreLines,
+            List<StyledText> secondLoreLines,
+            boolean sameLoreComponents) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("itemLoreComparison");
+        try {
+            // Server updates have already compared the raw lore or built the styled lists.
+            if (sameLoreComponents || (firstLoreLines == null && hasSameLoreComponents(firstItem, secondItem))) {
+                profiler.incrementCounter("fastReturns");
+                return true;
+            }
+            if (firstLoreLines == null) {
+                firstLoreLines = LoreUtils.getLore(firstItem);
+                secondLoreLines = LoreUtils.getLore(secondItem);
+            }
+            return compareLore(firstLoreLines, secondLoreLines);
+        } finally {
+            profiler.pop();
+        }
+    }
+
     private void logProfilingData(long startTime, ItemAnnotation annotation) {
         long endTime = System.currentTimeMillis();
         int timeSpent = (int) (endTime - startTime);
@@ -375,7 +590,7 @@ public final class ItemHandler extends Handler {
         profilingCounts.clear();
     }
 
-    public List<ItemAnnotator> getAnnotators() {
-        return Collections.unmodifiableList(annotators);
-    }
+    // endregion
+
+    private record PendingPowderTarget(AbstractContainerMenu menu, int slot, ItemStack stack, long expiresAt) {}
 }

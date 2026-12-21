@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024.
+ * Copyright © Wynntils 2024-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.territories.type;
@@ -36,7 +36,7 @@ public enum TerritoryUpgrade {
             "Increases the rate the tower does an attack",
             "Attacks per Second: +%s%",
             Items.RABBIT_HIDE,
-            GuildResource.CROPS,
+            GuildResource.CROP,
             new Level[] {
                 new Level(0L, 0d),
                 new Level(100L, 50d),
@@ -120,7 +120,7 @@ public enum TerritoryUpgrade {
             "Cast an outward-moving Aura from the Tower and damaging players between 100% and 200% of the Tower's damage.",
             "Frequency: %ss",
             Items.ENDER_PEARL,
-            GuildResource.CROPS,
+            GuildResource.CROP,
             new Level[] {new Level(0L, 0d), new Level(800L, 24d), new Level(1600L, 18d), new Level(3200L, 12d)}),
     TOWER_VOLLEY(
             "Tower Volley",
@@ -168,7 +168,7 @@ public enum TerritoryUpgrade {
             "Guild members in this territory will deal more damage to mobs",
             "Damage Bonus: +%s%",
             Items.STONE_SWORD,
-            GuildResource.CROPS,
+            GuildResource.CROP,
             new Level[] {
                 new Level(0L, 0d),
                 new Level(600L, 10d),
@@ -202,7 +202,7 @@ public enum TerritoryUpgrade {
             "Your guild will gain XP while holding this territory",
             "Guild XP: +%s/h",
             Items.GLOWSTONE_DUST,
-            GuildResource.EMERALDS,
+            GuildResource.EMERALD,
             new Level[] {
                 new Level(0L, 0d),
                 new Level(100L, 36000d),
@@ -241,7 +241,7 @@ public enum TerritoryUpgrade {
             "Increases the storage limit for resources in this territory",
             "Storage Bonus: +%s%",
             Items.BREAD,
-            GuildResource.EMERALDS,
+            GuildResource.EMERALD,
             new Level[] {
                 new Level(0L, 0d),
                 new Level(400L, 100d),
@@ -271,7 +271,7 @@ public enum TerritoryUpgrade {
             "Increases the amount of resources this territory will produce",
             "Gathering Bonus: +%s%",
             Items.GOLDEN_PICKAXE,
-            GuildResource.EMERALDS,
+            GuildResource.EMERALD,
             new Level[] {
                 new Level(0L, 0d),
                 new Level(6000L, 50d),
@@ -286,7 +286,7 @@ public enum TerritoryUpgrade {
             "Decreases the time needed to produce resources on this territory",
             "Gathering Rate: %ss",
             Items.MUSHROOM_STEM,
-            GuildResource.EMERALDS,
+            GuildResource.EMERALD,
             new Level[] {new Level(0L, 4d), new Level(6000L, 3d), new Level(18000L, 2d), new Level(32000L, 1d)}),
     EFFICIENT_EMERALDS(
             "Efficient Emeralds",
@@ -300,7 +300,7 @@ public enum TerritoryUpgrade {
             "Decreases the time needed to produce emeralds on this territory",
             "Gather Rate: %ss",
             Items.EXPERIENCE_BOTTLE,
-            GuildResource.CROPS,
+            GuildResource.CROP,
             new Level[] {new Level(0L, 4d), new Level(2000L, 3d), new Level(8000L, 2d), new Level(32000L, 1d)});
 
     private final String name;

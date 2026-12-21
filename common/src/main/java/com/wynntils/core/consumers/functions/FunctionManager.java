@@ -34,6 +34,7 @@ import com.wynntils.functions.SocialFunctions;
 import com.wynntils.functions.SpellFunctions;
 import com.wynntils.functions.StatisticFunctions;
 import com.wynntils.functions.StatusEffectFunctions;
+import com.wynntils.functions.TimeTrialFunctions;
 import com.wynntils.functions.WarFunctions;
 import com.wynntils.functions.WorldEventFunctions;
 import com.wynntils.functions.WorldFunctions;
@@ -382,6 +383,7 @@ public final class FunctionManager extends Manager {
         registerFunction(new ConditionalFunctions.IfFunction());
         registerFunction(new ConditionalFunctions.IfNumberFunction());
         registerFunction(new ConditionalFunctions.IfStringFunction());
+        registerFunction(new ConditionalFunctions.SwitchCaseFunction());
 
         registerFunction(new LocationFunctions.DistanceFunction());
         registerFunction(new LocationFunctions.LocationFunction());
@@ -455,6 +457,7 @@ public final class FunctionManager extends Manager {
         registerFunction(new StringFunctions.ToRomanNumeralsFunction());
 
         registerFunction(new StyledTextFunctions.ConcatStyledTextFunction());
+        registerFunction(new StyledTextFunctions.RepeatStyledTextFunction());
         registerFunction(new StyledTextFunctions.StyledTextFunction());
         registerFunction(new StyledTextFunctions.WithAtlasSpriteFontFunction());
         registerFunction(new StyledTextFunctions.WithBoldFunction());
@@ -493,10 +496,10 @@ public final class FunctionManager extends Manager {
         registerFunction(new BombFunctions.BombTypeFunction());
         registerFunction(new BombFunctions.BombWorldFunction());
 
+        registerFunction(new CharacterFunctions.AbilityCooldownFunction());
         registerFunction(new CharacterFunctions.AspectTierFunction());
         registerFunction(new CharacterFunctions.BpsFunction());
         registerFunction(new CharacterFunctions.BpsXzFunction());
-        registerFunction(new CharacterFunctions.CappedAwakenedProgressFunction());
         registerFunction(new CharacterFunctions.CappedBloodPoolFunction());
         registerFunction(new CharacterFunctions.CappedCorruptedFunction());
         registerFunction(new CharacterFunctions.CappedFocusFunction());
@@ -521,16 +524,22 @@ public final class FunctionManager extends Manager {
         registerFunction(new CharacterFunctions.HoundsTimeLeftFunction());
         registerFunction(new CharacterFunctions.HummingbirdsStateFunction());
         registerFunction(new CharacterFunctions.IdFunction());
+        registerFunction(new CharacterFunctions.IsAbilityUnlockedFunction());
         registerFunction(new CharacterFunctions.IsAspectEquippedFunction());
+        registerFunction(new CharacterFunctions.IsMaskOverloadCappedFunction());
         registerFunction(new CharacterFunctions.IsRidingHorseFunction());
         registerFunction(new CharacterFunctions.LeaderboardPositionFunction());
         registerFunction(new CharacterFunctions.ManaFunction());
         registerFunction(new CharacterFunctions.ManaMaxFunction());
         registerFunction(new CharacterFunctions.ManaPctFunction());
+        registerFunction(new CharacterFunctions.MaskOverloadDecayFunction());
+        registerFunction(new CharacterFunctions.MaskOverloadFunction());
         registerFunction(new CharacterFunctions.MirrorImageCloneFunction());
         registerFunction(new CharacterFunctions.MirrorImageDurationFunction());
         registerFunction(new CharacterFunctions.MomentumFunction());
         registerFunction(new CharacterFunctions.MomentumPercentFunction());
+        registerFunction(new CharacterFunctions.OnTheBrinkFunction());
+        registerFunction(new CharacterFunctions.OnTheBrinkPercentFunction());
         registerFunction(new CharacterFunctions.OphanimActive());
         registerFunction(new CharacterFunctions.OphanimHealingPercentFunction());
         registerFunction(new CharacterFunctions.OphanimOrb());
@@ -538,7 +547,10 @@ public final class FunctionManager extends Manager {
         registerFunction(new CharacterFunctions.PersonalObjectiveGoalFunction());
         registerFunction(new CharacterFunctions.PersonalObjectiveScoreFunction());
         registerFunction(new CharacterFunctions.PowderSpecialChargeFunction());
+        registerFunction(new CharacterFunctions.PowderSpecialElementFunction());
         registerFunction(new CharacterFunctions.PuppetCountFunction());
+        registerFunction(new CharacterFunctions.RemnantCountFunction());
+        registerFunction(new CharacterFunctions.PatchworkAbominationDurationFunction());
         registerFunction(new CharacterFunctions.PuppetsInTimeRangeFunction());
         registerFunction(new CharacterFunctions.SnakeCountFunction());
         registerFunction(new CharacterFunctions.SprintFunction());
@@ -553,6 +565,8 @@ public final class FunctionManager extends Manager {
         registerFunction(new CombatFunctions.KillsPerMinuteFunction());
         registerFunction(new CombatFunctions.LastDamageDealtFunction());
         registerFunction(new CombatFunctions.LastKillFunction());
+        registerFunction(new CombatFunctions.LastSpellHealthCostFunction());
+        registerFunction(new CombatFunctions.LastSpellManaCostFunction());
         registerFunction(new CombatFunctions.LastSpellNameFunction());
         registerFunction(new CombatFunctions.LastSpellRepeatCountFunction());
         registerFunction(new CombatFunctions.SpellNameFromDirectionFunction());
@@ -655,6 +669,9 @@ public final class FunctionManager extends Manager {
         registerFunction(new LootrunFunctions.LootrunLastSelectedBeaconColorFunction());
         registerFunction(new LootrunFunctions.LootrunLastSelectedBeaconVibrantFunction());
         registerFunction(new LootrunFunctions.LootrunMissionFunction());
+        registerFunction(new LootrunFunctions.LootrunCurrentMissionFunction());
+        registerFunction(new LootrunFunctions.LootrunCurrentMissionObjectiveFunction());
+        registerFunction(new LootrunFunctions.LootrunCurrentMissionProgressFunction());
         registerFunction(new LootrunFunctions.LootrunNextOrangeExpireFunction());
         registerFunction(new LootrunFunctions.LootrunOrangeBeaconCountFunction());
         registerFunction(new LootrunFunctions.LootrunRainbowBeaconCountFunction());
@@ -663,6 +680,9 @@ public final class FunctionManager extends Manager {
         registerFunction(new LootrunFunctions.LootrunSacrificesFunction());
         registerFunction(new LootrunFunctions.LootrunStateFunction());
         registerFunction(new LootrunFunctions.LootrunTaskLocationFunction());
+        registerFunction(new LootrunFunctions.LootrunCurrentTrialFunction());
+        registerFunction(new LootrunFunctions.LootrunCurrentTrialObjectiveFunction());
+        registerFunction(new LootrunFunctions.LootrunCurrentTrialProgressFunction());
         registerFunction(new LootrunFunctions.LootrunTaskNameFunction());
         registerFunction(new LootrunFunctions.LootrunTaskTypeFunction());
         registerFunction(new LootrunFunctions.LootrunTimeFunction());
@@ -671,14 +691,17 @@ public final class FunctionManager extends Manager {
         registerFunction(new MinecraftFunctions.DirFunction());
         registerFunction(new MinecraftFunctions.FpsFunction());
         registerFunction(new MinecraftFunctions.KeyPressedFunction());
+        registerFunction(new MinecraftFunctions.LocationAtCrosshairFunction());
         registerFunction(new MinecraftFunctions.MinecraftEffectDurationFunction());
         registerFunction(new MinecraftFunctions.MyLocationFunction());
+        registerFunction(new MinecraftFunctions.PitchFunction());
         registerFunction(new MinecraftFunctions.TicksFunction());
 
         registerFunction(new MountFunctions.CappedMountStatFunction());
-        registerFunction(new MountFunctions.MountStatFunction());
-        registerFunction(new MountFunctions.MountStatMaxFunction());
+        registerFunction(new MountFunctions.CurrentMountEnergyFunction());
+        registerFunction(new MountFunctions.MountPotentialFunction());
         registerFunction(new MountFunctions.MountNameFunction());
+        registerFunction(new MountFunctions.MountTypeFunction());
 
         registerFunction(new ProfessionFunctions.LastHarvestMaterialLevelFunction());
         registerFunction(new ProfessionFunctions.LastHarvestMaterialNameFunction());
@@ -732,8 +755,15 @@ public final class FunctionManager extends Manager {
         registerFunction(new SocialFunctions.FriendsFunction());
         registerFunction(new SocialFunctions.IsFriendFunction());
         registerFunction(new SocialFunctions.IsPartyMemberFunction());
+        registerFunction(new SocialFunctions.ScoreboardPartyMembersFunction());
         registerFunction(new SocialFunctions.PartyLeaderFunction());
         registerFunction(new SocialFunctions.PartyMembersFunction());
+        registerFunction(new SocialFunctions.PartyMemberNameFunction());
+        registerFunction(new SocialFunctions.PartyMemberHealthFunction());
+        registerFunction(new SocialFunctions.PartyMemberLevelFunction());
+        registerFunction(new SocialFunctions.IsPartyMemberOnlineFunction());
+        registerFunction(new SocialFunctions.IsPartyMemberAliveFunction());
+        registerFunction(new SocialFunctions.PartyTotalLevelFunction());
         registerFunction(new SocialFunctions.PlayerNameFunction());
         registerFunction(new SocialFunctions.PlayerUuidFunction());
         registerFunction(new SocialFunctions.WynntilsRoleFunction());
@@ -741,12 +771,17 @@ public final class FunctionManager extends Manager {
         registerFunction(new SpellFunctions.ArrowShieldCountFunction());
         registerFunction(new SpellFunctions.GuardianAngelsCountFunction());
         registerFunction(new SpellFunctions.MantleShieldCountFunction());
+        registerFunction(new SpellFunctions.BrokenMantleShieldCountFunction());
+        registerFunction(new SpellFunctions.RitualCircleRadiusFunction());
         registerFunction(new SpellFunctions.ShamanMaskFunction());
         registerFunction(new SpellFunctions.ShamanTotemDistanceFunction());
         registerFunction(new SpellFunctions.ShamanTotemLocationFunction());
         registerFunction(new SpellFunctions.ShamanTotemStateFunction());
         registerFunction(new SpellFunctions.ShamanTotemTimeLeftFunction());
+        registerFunction(new SpellFunctions.ShamanTotemTransfusedAmountFunction());
+        registerFunction(new SpellFunctions.ShamanTotemPoisonAmountFunction());
         registerFunction(new SpellFunctions.ShieldTypeNameFunction());
+        registerFunction(new SpellFunctions.JudrajimActiveFunction());
 
         registerFunction(new StatisticFunctions.StatisticsAverageFunction());
         registerFunction(new StatisticFunctions.StatisticsCountFunction());
@@ -764,6 +799,11 @@ public final class FunctionManager extends Manager {
         registerFunction(new StatusEffectFunctions.StatusEffectModifierFunction());
         registerFunction(new StatusEffectFunctions.StatusEffectPrefixFunction());
         registerFunction(new StatusEffectFunctions.StatusEffectsFunction());
+
+        registerFunction(new TimeTrialFunctions.CurrentTrialCheckpointsFunction());
+        registerFunction(new TimeTrialFunctions.CurrentTrialElapsedTimeFunction());
+        registerFunction(new TimeTrialFunctions.CurrentTrialMountTypeFunction());
+        registerFunction(new TimeTrialFunctions.CurrentTrialNameFunction());
 
         registerFunction(new WarFunctions.AuraTimerFunction());
         registerFunction(new WarFunctions.CurrentTowerAttackSpeedFunction());
@@ -797,6 +837,8 @@ public final class FunctionManager extends Manager {
         registerFunction(new WorldFunctions.CurrentTerritoryOwnerFunction());
         registerFunction(new WorldFunctions.CurrentWorldFunction());
         registerFunction(new WorldFunctions.GatheringTotemCountFunction());
+        registerFunction(new WorldFunctions.ClosestGatheringTotemNumberFunction());
+        registerFunction(new WorldFunctions.GatheringTotemSecondsLeftFunction());
         registerFunction(new WorldFunctions.GatheringTotemDistanceFunction());
         registerFunction(new WorldFunctions.GatheringTotemFunction());
         registerFunction(new WorldFunctions.GatheringTotemOwnerFunction());
@@ -804,6 +846,8 @@ public final class FunctionManager extends Manager {
         registerFunction(new WorldFunctions.InMappedAreaFunction());
         registerFunction(new WorldFunctions.InStreamFunction());
         registerFunction(new WorldFunctions.MobTotemCountFunction());
+        registerFunction(new WorldFunctions.ClosestMobTotemNumberFunction());
+        registerFunction(new WorldFunctions.MobTotemSecondsLeftFunction());
         registerFunction(new WorldFunctions.MobTotemDistanceFunction());
         registerFunction(new WorldFunctions.MobTotemFunction());
         registerFunction(new WorldFunctions.MobTotemOwnerFunction());

@@ -20,6 +20,7 @@ import com.wynntils.mc.event.ChangeCarriedItemEvent;
 import com.wynntils.mc.event.DestroyBlockEvent;
 import com.wynntils.mc.event.PlayerAttackEvent;
 import com.wynntils.mc.event.PlayerInteractEvent;
+import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.event.UseItemEvent;
 import com.wynntils.models.character.type.ClassType;
@@ -96,6 +97,9 @@ public class QuickCastFeature extends Feature {
     @Persisted
     private final Config<Boolean> adaptiveLagCorrection = new Config<>(true);
 
+    @Persisted
+    private final Config<Boolean> weaponSwing = new Config<>(true);
+
     public QuickCastFeature() {
         super(ProfileDefault.ENABLED);
     }
@@ -123,6 +127,11 @@ public class QuickCastFeature extends Feature {
     public void onWorldChange(WorldStateEvent event) {
         clearInputSelectionState();
         Models.SpellCaster.clear();
+    }
+
+    @SubscribeEvent
+    public void onScreenInit(ScreenInitEvent.Pre event) {
+        clearInputSelectionState();
     }
 
     @SubscribeEvent
@@ -281,7 +290,8 @@ public class QuickCastFeature extends Feature {
                 leftClickDelayMs.get(),
                 rightClickDelayMs.get(),
                 spellCooldownMs.get(),
-                adaptiveLagCorrection.get());
+                adaptiveLagCorrection.get(),
+                weaponSwing.get());
     }
 
     private QueuedMeleeScheduler.MeleeQueueResult tryCastMelee(boolean notifyInvalidWeapon) {
@@ -294,7 +304,11 @@ public class QuickCastFeature extends Feature {
         if (!weaponContext.valid()) return QueuedMeleeScheduler.MeleeQueueResult.NOT_QUEUED;
 
         return QueuedMeleeScheduler.queueCurrentMelee(
-                weaponContext, leftClickDelayMs.get(), rightClickDelayMs.get(), adaptiveLagCorrection.get());
+                weaponContext,
+                leftClickDelayMs.get(),
+                rightClickDelayMs.get(),
+                adaptiveLagCorrection.get(),
+                weaponSwing.get());
     }
 
     private void discardBlockedPendingInputs() {

@@ -1,11 +1,10 @@
 /*
- * Copyright © Wynntils 2022-2024.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.territories;
 
 import com.wynntils.core.components.Models;
-import com.wynntils.models.territories.profile.TerritoryProfile;
 import com.wynntils.models.territories.type.GuildResourceValues;
 import com.wynntils.utils.mc.McUtils;
 import java.util.Optional;
@@ -18,8 +17,8 @@ public record TerritoryAttackTimer(String territoryName, long timerEnd) {
                 defense.isEmpty() ? ChatFormatting.GRAY : defense.get().getDefenceColor();
         String defenseString = defense.isEmpty() ? "Unknown" : defense.get().getAsString();
 
-        TerritoryProfile currentTerritory =
-                Models.Territory.getTerritoryProfileForPosition(McUtils.player().position());
+        TerritoryInfo currentTerritory =
+                Models.Territory.getApiTerritoryInfoForPosition(McUtils.player().position());
         boolean isCurrentTerritory =
                 currentTerritory != null && currentTerritory.getName().equals(territoryName);
 

@@ -9,6 +9,56 @@ import net.minecraft.resources.Identifier;
 // If a texture is currently in a specific category but you want to use
 // it elsewhere, please move it to a more appropriate location
 public enum Texture {
+    // region Ability Cooldowns
+    ARCANE_SPEED("ability_cooldowns/arcane_speed.png", 18, 18),
+    ARMOUR_BREAKER("ability_cooldowns/armour_breaker.png", 18, 18),
+    BAKALS_GRASP("ability_cooldowns/bakals_grasp.png", 18, 18),
+    BAMBOOZLE("ability_cooldowns/bamboozle.png", 18, 18),
+    BILLOWING_DEATH("ability_cooldowns/billowing_death.png", 18, 18),
+    BOILING_BLOOD("ability_cooldowns/boiling_blood.png", 18, 18),
+    BURIED_LIGHT("ability_cooldowns/buried_light.png", 18, 18),
+    BURNING_SIGIL("ability_cooldowns/burning_sigil.png", 18, 18),
+    CHILLING_SNARE("ability_cooldowns/chilling_snare.png", 18, 18),
+    CLEANSING_BREEZE("ability_cooldowns/cleansing_breeze.png", 18, 18),
+    COOLDOWN_BACKGROUND("ability_cooldowns/cooldown_background.png", 22, 22),
+    COOLDOWN_TIMERS("ability_cooldowns/cooldown_timers.png", 242, 154),
+    COURSING_RESTRAINTS("ability_cooldowns/coursing_restraints.png", 18, 18),
+    DEFLAGRATE("ability_cooldowns/deflagrate.png", 18, 18),
+    DEVITALIZE("ability_cooldowns/devitalize.png", 18, 18),
+    DIMENSIONAL_TEAR("ability_cooldowns/dimensional_tear.png", 18, 18),
+    DISPLACEMENT("ability_cooldowns/displacement.png", 18, 18),
+    FIERCE_STOMP("ability_cooldowns/fierce_stomp.png", 18, 18),
+    FIRE_CREEP("ability_cooldowns/fire_creep.png", 18, 18),
+    FORTIFIED_FORMATION("ability_cooldowns/fortified_formation.png", 18, 18),
+    FORTITUDE("ability_cooldowns/fortitude.png", 18, 18),
+    FREEZING_SIGIL("ability_cooldowns/freezing_sigil.png", 18, 18),
+    GHOSTLY_TRIGGER("ability_cooldowns/ghostly_trigger.png", 18, 18),
+    HEAVENLY_TRUMPET("ability_cooldowns/heavenly_trumpet.png", 18, 18),
+    HOP("ability_cooldowns/hop.png", 18, 18),
+    JUDRAJIM("ability_cooldowns/judrajim.png", 18, 18),
+    LEAP("ability_cooldowns/leap.png", 18, 18),
+    LUSTER_PURGE("ability_cooldowns/luster_purge.png", 18, 18),
+    MANTLE_OF_THE_BOVEMISTS("ability_cooldowns/mantle_of_the_bovemists.png", 18, 18),
+    MIRAGE("ability_cooldowns/mirage.png", 18, 18),
+    MIRROR_IMAGE("ability_cooldowns/mirror_image.png", 18, 18),
+    OVERCHARGE("ability_cooldowns/overcharge.png", 18, 18),
+    PARTING_GIFT("ability_cooldowns/parting_gift.png", 18, 18),
+    PROVOKE("ability_cooldowns/provoke.png", 18, 18),
+    PURIFICATION("ability_cooldowns/purification.png", 18, 18),
+    RADIANCE("ability_cooldowns/radiance.png", 18, 18),
+    REPEL("ability_cooldowns/repel.png", 18, 18),
+    RIFT_RUPTURE("ability_cooldowns/rift_rupture.png", 18, 18),
+    RIFTBOUND("ability_cooldowns/riftbound.png", 18, 18),
+    SANDBAGGING("ability_cooldowns/sandbagging.png", 18, 18),
+    SECOND_CHANCE("ability_cooldowns/second_chance.png", 18, 18),
+    SHADOW_DANCE("ability_cooldowns/shadow_dance.png", 18, 18),
+    SHADOW_PROJECTION("ability_cooldowns/shadow_projection.png", 18, 18),
+    STRIDES_OF_HERESY("ability_cooldowns/strides_of_heresy.png", 18, 18),
+    SUNFLARE("ability_cooldowns/sunflare.png", 18, 18),
+    VANISH("ability_cooldowns/vanish.png", 18, 18),
+    VIOLENT_VORTEX("ability_cooldowns/violent_vortex.png", 18, 18),
+    // endregion
+
     // region Content Book
     CONFIG_BOOK_BACKGROUND("content_book/config_book.png", 400, 220),
     CONFIG_BOOK_SCROLL_AREA("content_book/config_book_scroll_area.png", 168, 175),
@@ -23,6 +73,54 @@ public enum Texture {
     TAG_RED("content_book/tag_red.png", 22, 44),
     TAG_RED_SELECTED("content_book/tag_red_selected.png", 22, 44),
     TAG_SEARCH("content_book/tag_search.png", 140, 30),
+    // endregion
+
+    // region Build Loadouts
+    BUILD_LOADOUTS_BACKGROUND("build_loadouts/build_loadouts_tome.png", 576, 320),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND("build_loadouts/scallable_widget_background.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT("build_loadouts/scallable_widget_background_light.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_RED("build_loadouts/scallable_widget_background_red.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_GREEN("build_loadouts/scallable_widget_background_green.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_DARKGREEN(
+            "build_loadouts/scallable_widget_background_darkgreen.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE("build_loadouts/scallable_widget_background_blue.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_GOLD("build_loadouts/scallable_widget_background_gold.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_TEXT_INPUT_BOX("build_loadouts/text_input_box.png", 50, 20, 6, 6, 6, 6),
+    BUILD_LOADOUTS_INFO_WIDGET_BOX("build_loadouts/info_widget_box.png", 50, 20, 2, 2, 2, 2),
+    BUILD_LOADOUTS_WARNING_WIDGET_BOX("build_loadouts/warning_widget_box.png", 50, 20, 2, 2, 2, 2),
+    BUILD_LOADOUTS_SCROLL_SIDE_BAR("build_loadouts/scroll_side_bar.png", 9, 61, 4, 5, 9, 9),
+    BUILD_LOADOUTS_MENU_RIBBON("build_loadouts/menu_ribbon.png", 104, 17, 31, 29, 9, 8),
+    BUILD_LOADOUTS_SCROLL_LIST_TOP_BUTTON("build_loadouts/scroll_list_top_button.png", 40, 18, 13, 13, 10, 2),
+    BUILD_LOADOUTS_SCROLL_LIST_TOP_BUTTON_BLUE("build_loadouts/scroll_list_top_button_blue.png", 40, 18, 13, 13, 10, 2),
+    BUILD_LOADOUTS_WIDGET_SELECT_TAB("build_loadouts/widget_select_tab.png", 6, 5),
+    BUILD_LOADOUTS_FLAG("build_loadouts/flag.png", 197, 45),
+    BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON("build_loadouts/ability_tree_loadouts_icon.png", 50, 24),
+    BUILD_LOADOUTS_BUILD_LOADOUTS_ICON("build_loadouts/build_loadouts_icon.png", 31, 28),
+    BUILD_LOADOUTS_PLUS_ICON("build_loadouts/plus_icon.png", 9, 9),
+    BUILD_LOADOUTS_SEARCH_ICON("build_loadouts/search_icon.png", 8, 8),
+    BUILD_LOADOUTS_INFO_ICON("build_loadouts/info_icon.png", 20, 20),
+    BUILD_LOADOUTS_WARNING_ICON("build_loadouts/warning_icon.png", 20, 19),
+    BUILD_LOADOUTS_SCOLL_BAR_BUTTON("build_loadouts/scroll_bar_button.png", 7, 21),
+    BUILD_LOADOUTS_RENAME_ICON("build_loadouts/rename_icon.png", 23, 20),
+    BUILD_LOADOUTS_RENAME_ICON_WITH_INKWELL("build_loadouts/rename_icon_with_inkwell.png", 23, 20),
+    BUILD_LOADOUTS_STAR_ICON("build_loadouts/star_icon.png", 12, 12),
+    BUILD_LOADOUTS_STAR_ICON_OUTLINE("build_loadouts/star_icon_outline.png", 12, 12),
+    // endregion
+
+    // region Emote Wheel
+    EMOTE_CONFIG_GUI("emote_wheel/config_gui.png", 149, 215),
+    EMOTE_CONFIG_BUTTON("emote_wheel/config_button.png", 58, 58),
+    EMOTE_WHEEL_STYLE_TOOLTIP("emote_wheel/tooltip.png", 64, 64),
+    EMOTE_WHEEL_STYLE_TOOLTIP_HOVERED("emote_wheel/tooltip_hovered.png", 64, 64),
+    EMOTE_WHEEL_STYLE_BUTTON("emote_wheel/button.png", 32, 32),
+    EMOTE_WHEEL_STYLE_BUTTON_HOVERED("emote_wheel/button_hovered.png", 32, 32),
+    // endregion
+
+    // region Guide
+    GUIDE_BACKGROUND("guide/guide_background.png", 176, 78, 6, 13, 17, 0),
+    GUIDE_TITLE("guide/guide_title.png", 160, 32),
+    GUIDE_WIDGET_BACKGROUND("guide/widget_background.png", 16, 16, 4, 4, 4, 4),
+    GUIDE_WIDGET_BACKGROUND_HOVERED("guide/widget_background_hovered.png", 16, 16, 4, 4, 4, 4),
     // endregion
 
     // region Guild Log
@@ -54,6 +152,7 @@ public enum Texture {
     MINI_QUEST_ICON("icons/activities/mini_quest_icon.png", 22, 22),
     QUEST_ICON("icons/activities/quest_icon.png", 20, 19),
     STORYLINE_QUEST_ICON("icons/activities/storyline_quest_icon.png", 20, 19),
+    TIME_TRIAL("icons/activities/time_trial_icon.png", 24, 24),
     WORLD_EVENT_ICON("icons/activities/world_event_icon.png", 22, 17),
 
     // Config Categories
@@ -79,6 +178,7 @@ public enum Texture {
     EXPORT_SETTINGS_ICON("icons/config_categories/export_settings_icon.png", 16, 16),
     IMPORT_SETTINGS_ICON("icons/config_categories/import_settings_icon.png", 16, 16),
     SETTINGS_PROFILES_ICON("icons/config_categories/settings_profiles_icon.png", 16, 16),
+    SETTINGS_TYPE_ICON("icons/config_categories/settings_type_icon.png", 16, 16),
     ENABLED_SETTINGS_ICON("icons/config_categories/enabled_icon.png", 16, 16),
     DISABLED_SETTINGS_ICON("icons/config_categories/disabled_icon.png", 16, 16),
     NEUTRAL_SETTINGS_ICON("icons/config_categories/neutral_icon.png", 16, 16),
@@ -124,6 +224,8 @@ public enum Texture {
     DAGGER_FILTER_ICON("icons/guide_filters/dagger_filter_icon.png", 16, 16),
     EXPERTISE_TOME_FILTER_ICON("icons/guide_filters/expertise_tome_filter_icon.png", 16, 16),
     FABLED_FILTER_ICON("icons/guide_filters/fabled_filter_icon.png", 16, 16),
+    FARMING_FILTER_ICON("icons/guide_filters/farming_filter_icon.png", 16, 16),
+    FISHING_FILTER_ICON("icons/guide_filters/fishing_filter_icon.png", 16, 16),
     GUILD_TOME_FILTER_ICON("icons/guide_filters/guild_tome_filter_icon.png", 16, 16),
     HELMET_FILTER_ICON("icons/guide_filters/helmet_filter_icon.png", 16, 16),
     JEWELING_FILTER_ICON("icons/guide_filters/jeweling_filter_icon.png", 16, 16),
@@ -131,6 +233,7 @@ public enum Texture {
     LEGGINGS_FILTER_ICON("icons/guide_filters/leggings_filter_icon.png", 16, 16),
     LOOTRUN_TOME_FILTER_ICON("icons/guide_filters/lootrun_tome_filter_icon.png", 16, 16),
     MARATHON_TOME_FILTER_ICON("icons/guide_filters/marathon_tome_filter_icon.png", 16, 16),
+    MINING_FILTER_ICON("icons/guide_filters/mining_filter_icon.png", 16, 16),
     MYSTICISM_TOME_FILTER_ICON("icons/guide_filters/mysticism_tome_filter_icon.png", 16, 16),
     MYTHIC_FILTER_ICON("icons/guide_filters/mythic_filter_icon.png", 16, 16),
     NECKLACE_FILTER_ICON("icons/guide_filters/necklace_filter_icon.png", 16, 16),
@@ -147,8 +250,9 @@ public enum Texture {
     TIER_3_FILTER_ICON("icons/guide_filters/tier_3_filter_icon.png", 16, 16),
     UNIQUE_FILTER_ICON("icons/guide_filters/unique_filter_icon.png", 16, 16),
     WAND_FILTER_ICON("icons/guide_filters/wand_filter_icon.png", 16, 16),
-    WEAPON_TOME_FILTER_ICON("icons/guide_filters/weapon_tome_filter_icon.png", 16, 16),
     WEAPONSMITHING_FILTER_ICON("icons/guide_filters/weaponsmithing_filter_icon.png", 16, 16),
+    WEAPON_TOME_FILTER_ICON("icons/guide_filters/weapon_tome_filter_icon.png", 16, 16),
+    WOODCUTTING_FILTER_ICON("icons/guide_filters/woodcutting_filter_icon.png", 16, 16),
     WOODWORKING_FILTER_ICON("icons/guide_filters/woodworking_filter_icon.png", 16, 16),
 
     // Trade Market
@@ -184,15 +288,17 @@ public enum Texture {
     SIGN_ICON("icons/generic/sign_icon.png", 17, 18),
     SMALL_ADD_ICON("icons/generic/small_add_icon.png", 16, 16),
     TREASURY("icons/generic/treasury.png", 16, 14),
+    TOOL("icons/generic/tool.png", 12, 15),
     UP_COLORED_ICON("icons/generic/up_colored.png", 16, 16),
     WAYPOINT_FOCUS_ICON("icons/generic/waypoint_focus_icon.png", 12, 16),
     WAYPOINT_MANAGER_ICON("icons/generic/waypoint_manager_icon.png", 12, 16),
 
     // Generic Offset
     ADD_ICON_OFFSET("icons/generic_offset/add_icon_offset.png", 14, 28),
-    BACK_ARROW_OFFSET("icons/generic_offset/back_arrow_icon_offset.png", 32, 9),
     BACKWARD_ARROW_OFFSET("icons/generic_offset/backward_arrow_icon_offset.png", 36, 10),
+    BACK_ARROW_OFFSET("icons/generic_offset/back_arrow_icon_offset.png", 32, 9),
     FORWARD_ARROW_OFFSET("icons/generic_offset/forward_arrow_icon_offset.png", 36, 10),
+    OPEN_EXTERNAL_OFFSET("icons/generic_offset/open_external_offset.png", 10, 20),
     RELOAD_ICON_OFFSET("icons/generic_offset/reload_icon_offset.png", 40, 20),
     REMOVE_ICON_OFFSET("icons/generic_offset/remove_icon_offset.png", 14, 28),
     SHARE_ICON_OFFSET("icons/generic_offset/share_icon_offset.png", 16, 28),
@@ -344,7 +450,11 @@ public enum Texture {
     // endregion
 
     // region Players
-    LEADERBOARD_BADGES("players/leaderboard_badges.png", 760, 54),
+    LEADERBOARD_BADGES("players/leaderboard_badges.png", 855, 54),
+    // endregion
+
+    // region Render
+    WHITE_PIXEL("render/white_pixel.png", 1, 1),
     // endregion
 
     // region Seaskipper
@@ -353,13 +463,16 @@ public enum Texture {
     TRAVEL_BUTTON("seaskipper/travel_button.png", 151, 60),
     // endregion
 
-    // region Territory Management Background
+    // region Territory Management
     TERRITORY_MANAGEMENT_BACKGROUND("territory_management/territory_management_background.png", 256, 136),
     TERRITORY_ITEM("territory_management/territory.png", 16, 16),
     TERRITORY_ITEM_HQ("territory_management/territory_hq.png", 16, 16),
     TERRITORY_ITEM_ALERT("territory_management/territory_alert.png", 16, 16),
     TERRITORY_SIDEBAR("territory_management/territory_sidebar.png", 20, 136),
     TERRITORY_LOADOUT("territory_management/territory_loadout.png", 16, 16),
+    TERRITORY_MAP_MODE("territory_management/map_mode.png", 16, 16),
+    TERRITORY_LIST_MODE("territory_management/list_mode.png", 16, 15),
+    // endregion
 
     // region UI Components
     BACKGROUND_SPLASH("ui_components/background_splash.png", 1920, 1009),
@@ -375,11 +488,21 @@ public enum Texture {
     EMERALD_COUNT_BACKGROUND("ui_components/emerald_count_background.png", 24, 24),
     EXIT_FLAG("ui_components/exit_flag.png", 73, 62),
     GEAR_ICONS("ui_components/gear_icons.png", 64, 192),
-    HIGHLIGHT("ui_components/highlight.png", 256, 256),
-    HOTBAR_SELECTED_HIGHLIGHT("ui_components/hotbar_selected_highlight.png", 16, 16),
+    HIGHLIGHT_WYNN("ui_components", "highlight_wynn", 32, 32),
+    HIGHLIGHT_TAG("ui_components", "highlight_tag", 32, 32),
+    HIGHLIGHT_CIRCLE_TRANSPARENT("ui_components", "highlight_circle_transparent", 32, 32),
+    HIGHLIGHT_CIRCLE_OPAQUE("ui_components", "highlight_circle_opaque", 32, 32),
+    HIGHLIGHT_CIRCLE_OUTLINE_LARGE("ui_components", "highlight_circle_outline_large", 32, 32),
+    HIGHLIGHT_CIRCLE_OUTLINE_SMALL("ui_components", "highlight_circle_outline_small", 32, 32),
+    HIGHLIGHT_BOX_TRANSPARENT("ui_components", "highlight_box_transparent", 32, 32),
+    HIGHLIGHT_BOX_OPAQUE("ui_components", "highlight_box_opaque", 32, 32),
+    HIGHLIGHT_BOX_GRADIENT_1("ui_components", "highlight_box_gradient_1", 32, 32),
+    HIGHLIGHT_BOX_GRADIENT_2("ui_components", "highlight_box_gradient_2", 32, 32),
+    HOTBAR_SELECTED_HIGHLIGHT("ui_components", "hotbar_selected_highlight", 32, 32),
     ITEM_FILTER_BACKGROUND("ui_components/item_filter_background.png", 358, 206),
     ITEM_SHARING_BACKGROUND("ui_components/item_sharing_background.png", 250, 100),
     LIST_SEARCH("ui_components/list_search.png", 133, 23),
+    MOUNT_JUMP_BAR("ui_components/mount_jump_bar.png", 179, 24),
     OVERLAY_ORDERING_BACKGROUND("ui_components/overlay_ordering_background.png", 234, 206),
     OVERLAY_SELECTION_GUI("ui_components/overlay_selection_gui.png", 358, 206),
     PLAYER_VIEWER_BACKGROUND("ui_components/player_viewer_background.png", 126, 88),
@@ -393,17 +516,70 @@ public enum Texture {
     VIGNETTE("ui_components/vignette.png", 512, 512),
     WAYPOINT_MANAGER_BACKGROUND("ui_components/waypoint_manager_background.png", 358, 206),
     WIDGET_BACKGROUND_LONG("ui_components/widget_background_long.png", 198, 20),
-    WOOD_STRIP("ui_components/wood_strip.png", 198, 20);
+    WOOD_STRIP("ui_components/wood_strip.png", 198, 20),
+    // endregion
+
+    // region Aspect
+    ASPECT_ARCHER("aspect", "archer", 48, 48),
+    ASPECT_ARCHER_FLAME("aspect", "flame_pink", 48, 48),
+    ASPECT_ASSASSIN("aspect", "assassin", 48, 48),
+    ASPECT_ASSASSIN_FLAME("aspect", "flame_purple", 48, 48),
+    ASPECT_MAGE("aspect", "mage", 48, 48),
+    ASPECT_MAGE_FLAME("aspect", "flame_yellow", 48, 48),
+    ASPECT_SHAMAN("aspect", "shaman", 48, 48),
+    ASPECT_SHAMAN_FLAME("aspect", "flame_blue", 48, 48),
+    ASPECT_WARRIOR("aspect", "warrior", 48, 48),
+    ASPECT_WARRIOR_FLAME("aspect", "flame_orange", 48, 48);
     // endregion
 
     private final Identifier identifier;
+    private final Identifier atlas;
     private final int width;
     private final int height;
+    private final boolean nineSliced;
+    private final int left;
+    private final int right;
+    private final int top;
+    private final int bottom;
 
     Texture(String name, int width, int height) {
         this.identifier = Identifier.fromNamespaceAndPath("wynntils", "textures/" + name);
         this.width = width;
         this.height = height;
+        atlas = null;
+        this.nineSliced = false;
+        this.left = 0;
+        this.right = 0;
+        this.top = 0;
+        this.bottom = 0;
+    }
+
+    Texture(String atlas, String name, int width, int height) {
+        this.identifier = Identifier.fromNamespaceAndPath("wynntils", name);
+        this.atlas = Identifier.fromNamespaceAndPath("wynntils", atlas);
+        this.width = width;
+        this.height = height;
+        this.nineSliced = false;
+        this.left = 0;
+        this.right = 0;
+        this.top = 0;
+        this.bottom = 0;
+    }
+
+    Texture(String name, int width, int height, int left, int right, int top, int bottom) {
+        this.identifier = Identifier.fromNamespaceAndPath("wynntils", "textures/" + name);
+        this.width = width;
+        this.height = height;
+        atlas = null;
+        this.nineSliced = true;
+        this.left = left;
+        this.right = right;
+        this.top = top;
+        this.bottom = bottom;
+    }
+
+    public Identifier atlas() {
+        return atlas;
     }
 
     public Identifier identifier() {
@@ -416,5 +592,25 @@ public enum Texture {
 
     public int height() {
         return height;
+    }
+
+    public boolean isNineSliced() {
+        return nineSliced;
+    }
+
+    public int left() {
+        return left;
+    }
+
+    public int right() {
+        return right;
+    }
+
+    public int top() {
+        return top;
+    }
+
+    public int bottom() {
+        return bottom;
     }
 }

@@ -8,6 +8,8 @@ import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
+import com.wynntils.core.persisted.Persisted;
+import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
 import com.wynntils.handlers.playerlist.event.PlayerListColumnUpdatedEvent;
@@ -77,6 +79,8 @@ public final class FriendsModel extends Model {
     private static final int REQUEST_RATELIMIT = 250;
 
     private boolean useCommands = false;
+    @Persisted
+    public final Config<Boolean> queryFriendsList = new Config<>(true);
 
     private ListStatus friendMessageStatus = ListStatus.IDLE;
     private long lastFriendRequest = 0;
@@ -274,7 +278,9 @@ public final class FriendsModel extends Model {
      * When the response is received, friends will be updated.
      */
     public void requestData() {
-        if (!useCommands || McUtils.player() == null) return;
+        if (!useCommands) return;
+        if (!queryFriendsList.get()) return;
+        if (McUtils.player() == null) return;
 
         if (System.currentTimeMillis() - lastFriendRequest > REQUEST_RATELIMIT) {
             friendMessageStatus = ListStatus.EXPECTING;

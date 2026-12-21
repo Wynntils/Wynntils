@@ -13,6 +13,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
+import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.mc.event.HotbarSlotRenderEvent;
 import com.wynntils.mc.event.SlotRenderEvent;
 import com.wynntils.models.activities.type.Dungeon;
@@ -33,21 +34,21 @@ import com.wynntils.models.items.items.gui.SeaskipperDestinationItem;
 import com.wynntils.models.items.items.gui.SkillPointItem;
 import com.wynntils.models.items.items.gui.TradeMarketIdentificationFilterItem;
 import com.wynntils.models.items.properties.IdentifiableItemProperty;
-import com.wynntils.models.mount.type.MountStat;
+import com.wynntils.models.mount.type.ConfigMountStat;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
+import com.wynntils.utils.wynn.ColorScaleUtils;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -111,7 +112,13 @@ public class ItemTextOverlayFeature extends Feature {
     private final Config<Boolean> mountItemEnabled = new Config<>(true);
 
     @Persisted
-    private final Config<MountStat> mountItemStat = new Config<>(MountStat.POTENTIAL);
+    private final Config<ConfigMountStat> mountItemStat = new Config<>(ConfigMountStat.POTENTIAL);
+
+    @Persisted
+    private final Config<Boolean> estimatePotential = new Config<>(true);
+
+    @Persisted
+    private final Config<Boolean> dynamicPotentialColor = new Config<>(true);
 
     @Persisted
     private final Config<TextShadow> mountItemShadow = new Config<>(TextShadow.OUTLINE);
@@ -352,7 +359,7 @@ public class ItemTextOverlayFeature extends Feature {
             String text = dungeon.getInitials();
 
             CustomColor textColor;
-            if (item.isCorrupted()) {
+            if (item.isBroken() || item.isCorrupted()) {
                 textColor = dungeon.doesCorruptedExist() ? CORRUPTED_COLOR : REMOVED_COLOR;
             } else {
                 textColor = dungeon.doesExist() ? STANDARD_COLOR : REMOVED_COLOR;
@@ -419,27 +426,29 @@ public class ItemTextOverlayFeature extends Feature {
     }
 
     private final class OverallRollMarkerOverlay implements TextOverlayInfo {
+        private static final float DEFECTIVE_OVERALL_MIN = 0.0f;
         private static final float GREEN_OVERALL_MIN = 80.0f;
         private static final float BLUE_OVERALL_MIN = 95.0f;
         private static final float PERFECT_OVERALL_MIN = 100.0f;
         private static final String MARKER_SYMBOL = "✦";
 
-        private final IdentifiableItemProperty<?, ?> item;
+        private final boolean hasOverallValue;
+        private final float overallPercentage;
 
         private OverallRollMarkerOverlay(IdentifiableItemProperty<?, ?> item) {
-            this.item = item;
+            hasOverallValue = item.hasOverallValue();
+            overallPercentage = hasOverallValue ? item.getOverallPercentage() : 0.0f;
         }
 
         @Override
         public boolean isTextOverlayEnabled() {
             return overallRollMarkersEnabled.get()
-                    && item.hasOverallValue()
-                    && item.getOverallPercentage() >= GREEN_OVERALL_MIN;
+                    && hasOverallValue
+                    && (overallPercentage >= GREEN_OVERALL_MIN || overallPercentage == DEFECTIVE_OVERALL_MIN);
         }
 
         @Override
         public TextOverlay getTextOverlay() {
-            float overallPercentage = item.getOverallPercentage();
             TextRenderSetting style = TextRenderSetting.DEFAULT.withTextShadow(overallRollMarkersShadow.get());
             TextRenderTask task;
 
@@ -449,9 +458,12 @@ public class ItemTextOverlayFeature extends Feature {
             } else if (overallPercentage >= BLUE_OVERALL_MIN) {
                 task = new TextRenderTask(
                         MARKER_SYMBOL, style.withCustomColor(CustomColor.fromChatFormatting(ChatFormatting.AQUA)));
-            } else {
+            } else if (overallPercentage > DEFECTIVE_OVERALL_MIN) {
                 task = new TextRenderTask(
                         MARKER_SYMBOL, style.withCustomColor(CustomColor.fromChatFormatting(ChatFormatting.GREEN)));
+            } else {
+                task = new TextRenderTask(
+                        StyledText.fromComponent(ComponentUtils.makeCrimsonStyle(MARKER_SYMBOL, true)), style);
             }
 
             return new TextOverlay(task, -1, 1, 0.85f);
@@ -474,27 +486,38 @@ public class ItemTextOverlayFeature extends Feature {
         public TextOverlay getTextOverlay() {
             int value = getSelectedMountStatValue();
             String text = String.valueOf(value);
-            float scale = text.length() >= 4 ? 0.75f : 0.9f;
             TextRenderSetting style = TextRenderSetting.DEFAULT
-                    .withCustomColor(CustomColor.fromChatFormatting(ChatFormatting.DARK_AQUA))
-                    .withTextShadow(mountItemShadow.get());
+                    .withCustomColor(getTextColor())
+                    .withTextShadow(mountItemShadow.get())
+                    .withHorizontalAlignment(HorizontalAlignment.CENTER);
 
-            return new TextOverlay(new TextRenderTask(text, style), -1, 1, scale);
+            return new TextOverlay(new TextRenderTask(text, style), 8, 2, 0.65f);
         }
 
         private int getSelectedMountStatValue() {
-            return switch (mountItemStat.get()) {
-                case ACCELERATION -> item.getAcceleration().current();
-                case ALTITUDE -> item.getAltitude().current();
-                case JUMP_HEIGHT -> item.getJumpHeight().current();
-                case ENERGY -> item.getEnergy().current();
-                case HANDLING -> item.getHandling().current();
-                case POTENTIAL -> item.getPotential();
-                case BOOST -> item.getBoost().current();
-                case SPEED -> item.getSpeed().current();
-                case TOUGHNESS -> item.getToughness().current();
-                case TRAINING -> item.getTraining().current();
-            };
+            if (mountItemStat.get() == ConfigMountStat.POTENTIAL) {
+                int potential = item.getMountInfo().potential();
+
+                return estimatePotential.get() && potential >= 1000
+                        ? item.getMountInfo().maxStats().values().stream()
+                                .mapToInt(Integer::intValue)
+                                .sum()
+                        : potential;
+            } else {
+                return item.getMountInfo()
+                        .stats()
+                        .get(mountItemStat.get().getMountStat())
+                        .current();
+            }
+        }
+
+        private CustomColor getTextColor() {
+            if (mountItemStat.get() == ConfigMountStat.POTENTIAL && dynamicPotentialColor.get()) {
+                return CustomColor.fromTextColor(ColorScaleUtils.getPotentialColor(
+                        Models.Mount.POTENTIAL_COLOR_MAP, getSelectedMountStatValue()));
+            } else {
+                return CustomColor.fromChatFormatting(ChatFormatting.DARK_AQUA);
+            }
         }
     }
 
@@ -558,9 +581,8 @@ public class ItemTextOverlayFeature extends Feature {
         public ItemTextOverlayFeature.TextOverlay getTextOverlay() {
             Skill skill = item.getSkill();
 
-            StyledText text = StyledText.fromComponent(Component.literal(skill.getSymbol())
-                    .withStyle(Style.EMPTY.withFont(
-                            new FontDescription.Resource(Identifier.withDefaultNamespace("common")))));
+            StyledText text = StyledText.fromComponent(
+                    Component.literal(skill.getSymbol()).withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)));
             TextRenderSetting style = TextRenderSetting.DEFAULT
                     .withCustomColor(CustomColor.fromChatFormatting(skill.getColorCode()))
                     .withTextShadow(skillIconShadow.get());
@@ -585,9 +607,8 @@ public class ItemTextOverlayFeature extends Feature {
         public TextOverlay getTextOverlay() {
             Skill skill = item.getType().getSkill();
 
-            StyledText text = StyledText.fromComponent(Component.literal(skill.getSymbol())
-                    .withStyle(Style.EMPTY.withFont(
-                            new FontDescription.Resource(Identifier.withDefaultNamespace("common")))));
+            StyledText text = StyledText.fromComponent(
+                    Component.literal(skill.getSymbol()).withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)));
             TextRenderSetting style = TextRenderSetting.DEFAULT
                     .withCustomColor(CustomColor.fromChatFormatting(skill.getColorCode()))
                     .withTextShadow(skillIconShadow.get());

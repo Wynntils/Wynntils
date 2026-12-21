@@ -4,11 +4,12 @@
  */
 package com.wynntils.models.stats.type;
 
+import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.RangedValue;
 
 public record StatActualValue(
-        StatType statType, int value, int stars, RangedValue internalRoll, boolean hasIconPrefix) {
-    public StatActualValue(StatType statType, int value, int stars, RangedValue internalRoll) {
-        this(statType, value, stars, internalRoll, false);
+        StatType statType, int value, RangedValue internalRoll, boolean perfectInternalRoll, CappedValue vanillaMeter) {
+    public StatActualValue(StatType statType, int value, RangedValue internalRoll, boolean perfectInternalRoll) {
+        this(statType, value, internalRoll, perfectInternalRoll, CappedValue.EMPTY);
     }
 }
