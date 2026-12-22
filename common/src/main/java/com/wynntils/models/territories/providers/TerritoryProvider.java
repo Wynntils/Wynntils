@@ -12,14 +12,15 @@ import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.providers.builtin.BuiltInProvider;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.stream.Stream;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public class TerritoryProvider extends BuiltInProvider {
-    private final List<MapFeature> apiTerritories = new ArrayList<>();
-    private final List<MapFeature> advancementTerritories = new ArrayList<>();
+    private List<MapFeature> apiTerritories = List.of();
+    private List<MapFeature> advancementTerritories = List.of();
     private boolean usingAdvancements;
 
     @SubscribeEvent
@@ -33,25 +34,30 @@ public class TerritoryProvider extends BuiltInProvider {
     }
 
     private void updateTerritories() {
-        apiTerritories.forEach(this::notifyCallbacks);
-        advancementTerritories.forEach(this::notifyCallbacks);
-        apiTerritories.clear();
-        advancementTerritories.clear();
-
+        // Both sources share the provider's reuse cache, so refresh them in a single pass.
+        Map<TerritoryArea.State, TerritoryInfo> territories = new LinkedHashMap<>();
         for (TerritoryInfo apiInfo : Models.Territory.getApiTerritoryInfos()) {
-            int queueTime = Models.Territory.getQueueTime(apiInfo.getName());
-
             if (apiInfo.hasDetails()) {
-                apiTerritories.add(new TerritoryArea(
-                        apiInfo.getLocation(), apiInfo, Models.Territory.getUpgradeEstimate(apiInfo), queueTime));
+                territories.put(TerritoryArea.State.of(apiInfo, apiInfo.getLocation(), false), apiInfo);
             }
 
             TerritoryInfo advancementInfo = Models.Territory.getAdvancementTerritoryInfo(apiInfo.getName());
             if (advancementInfo != null) {
-                advancementTerritories.add(
-                        new TerritoryArea(apiInfo.getLocation(), advancementInfo, Optional.empty(), queueTime));
+                territories.put(TerritoryArea.State.of(advancementInfo, apiInfo.getLocation(), true), advancementInfo);
             }
         }
+
+        List<MapFeature> nextApi = new ArrayList<>();
+        List<MapFeature> nextAdvancements = new ArrayList<>();
+        reuseFeatures(territories.keySet().stream(), TerritoryArea::new).forEach(feature -> {
+            TerritoryArea area = (TerritoryArea) feature;
+            TerritoryArea.State state = area.getState();
+            // Live values must refresh even when the resolved map attributes can be reused.
+            area.update(territories.get(state), Models.Territory.getQueueTime(state.name()));
+            (state.advancement() ? nextAdvancements : nextApi).add(area);
+        });
+        apiTerritories = nextApi;
+        advancementTerritories = nextAdvancements;
     }
 
     @Override

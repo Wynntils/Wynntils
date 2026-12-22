@@ -4,6 +4,7 @@
  */
 package com.wynntils.services.mapdata.features.builtin;
 
+import com.google.common.base.Suppliers;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.TerritoryInfo.TerritoryLocation;
@@ -18,25 +19,20 @@ import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.type.BoundingPolygon;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public class TerritoryArea implements MapArea {
-    private final TerritoryInfo territoryInfo;
-    private final Optional<TerritoryUpgradeEstimate> defenseEstimate;
-    private final int queueTime;
+    private final State state;
+    private TerritoryInfo territoryInfo;
+    private Supplier<Optional<TerritoryUpgradeEstimate>> defenseEstimate;
+    private int queueTime;
 
     private final List<Location> polygonArea;
     private final BoundingPolygon boundingPolygon;
 
-    public TerritoryArea(
-            TerritoryLocation bounds,
-            TerritoryInfo territoryInfo,
-            Optional<TerritoryUpgradeEstimate> defenseEstimate,
-            int queueTime) {
-        this.territoryInfo = territoryInfo;
-        this.defenseEstimate = defenseEstimate;
-        this.queueTime = queueTime;
-
-        this.polygonArea = createPolygonArea(bounds);
+    public TerritoryArea(State state) {
+        this.state = state;
+        this.polygonArea = createPolygonArea(state.bounds());
         this.boundingPolygon = BoundingPolygon.fromLocations(polygonArea);
     }
 
@@ -57,6 +53,43 @@ public class TerritoryArea implements MapArea {
                 new Location(startX, 0, endZ));
     }
 
+    // Include everything that affects geometry, attributes and guild map overrides.
+    public record State(
+            String name,
+            boolean advancement,
+            TerritoryLocation bounds,
+            boolean headquarters,
+            TerritoryInfo.GuildInfo guild,
+            CustomColor guildColor,
+            List<CustomColor> resourceColors) {
+        public static State of(TerritoryInfo info, TerritoryLocation bounds, boolean advancement) {
+            CustomColor color = info.getGuildInfo() == TerritoryInfo.GuildInfo.NONE
+                    ? CommonColors.WHITE
+                    : info.getGuildInfo().color().orElseGet(() -> Models.Guild.getColor(info.getGuild()));
+            return new State(
+                    info.getName(),
+                    advancement,
+                    bounds,
+                    info.isHeadquarters(),
+                    info.getGuildInfo(),
+                    color,
+                    List.copyOf(info.getResourceColors()));
+        }
+    }
+
+    public State getState() {
+        return state;
+    }
+
+    public void update(TerritoryInfo info, int queueTime) {
+        this.territoryInfo = info;
+        this.queueTime = queueTime;
+        // Only the guild map tooltip needs this estimate. Cache it until the next update.
+        this.defenseEstimate = state.advancement()
+                ? Optional::empty
+                : Suppliers.memoize(() -> Models.Territory.getUpgradeEstimate(info));
+    }
+
     @Override
     public List<Location> getPolygonArea() {
         return polygonArea;
@@ -69,47 +102,40 @@ public class TerritoryArea implements MapArea {
 
     @Override
     public String getFeatureId() {
-        return MapDataUtils.sanitizeFeatureId(territoryInfo.getName());
+        return MapDataUtils.sanitizeFeatureId(state.name());
     }
 
     @Override
     public String getCategoryId() {
-        return territoryInfo.isHeadquarters() ? "wynntils:territory:headquarters" : "wynntils:territory";
+        return state.headquarters() ? "wynntils:territory:headquarters" : "wynntils:territory";
     }
 
     @Override
     public Optional<MapAreaAttributes> getAttributes() {
         return Optional.of(new AbstractMapAreaAttributes() {
-            private final CustomColor guildColor = territoryInfo.getGuildInfo() == TerritoryInfo.GuildInfo.NONE
-                    ? CommonColors.WHITE
-                    : territoryInfo
-                            .getGuildInfo()
-                            .color()
-                            .orElseGet(() -> Models.Guild.getColor(territoryInfo.getGuild()));
-
             @Override
             public Optional<String> getLabel() {
-                return Optional.of(territoryInfo.getGuildPrefix());
+                return Optional.of(state.guild().prefix());
             }
 
             @Override
             public Optional<String> getDescription() {
-                return Optional.of(territoryInfo.getName());
+                return Optional.of(state.name());
             }
 
             @Override
             public Optional<CustomColor> getLabelColor() {
-                return Optional.of(guildColor);
+                return Optional.of(state.guildColor());
             }
 
             @Override
             public Optional<List<CustomColor>> getFillColors() {
-                return Optional.of(List.of(guildColor.withAlpha(80)));
+                return Optional.of(List.of(state.guildColor().withAlpha(80)));
             }
 
             @Override
             public Optional<List<CustomColor>> getBorderColors() {
-                return Optional.of(List.of(guildColor));
+                return Optional.of(List.of(state.guildColor()));
             }
         });
     }
@@ -124,7 +150,7 @@ public class TerritoryArea implements MapArea {
     }
 
     public Optional<TerritoryUpgradeEstimate> getDefenseEstimate() {
-        return defenseEstimate;
+        return defenseEstimate.get();
     }
 
     public int getQueueTime() {
