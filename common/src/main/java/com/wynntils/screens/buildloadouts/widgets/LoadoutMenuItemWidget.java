@@ -193,7 +193,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
                 && identifications.stream().map(StatActualValue::statType).noneMatch(rollableStats::contains);
     }
 
-    private Optional<ItemStack> decodeItemStack(SavableItem stored) {
+    public static Optional<ItemStack> decodeItemStack(SavableItem stored) {
         if (stored == null || stored.encoded() == null || stored.encoded().isEmpty()) return Optional.empty();
 
         EncodedByteBuffer encodedByteBuffer = EncodedByteBuffer.fromBase64String(stored.encoded());
@@ -270,7 +270,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
         orderedSlots.addAll(skillPoints.accessoryNames());
 
         return orderedSlots.stream()
-                .map(this::decodeItemStack)
+                .map(LoadoutMenuItemWidget::decodeItemStack)
                 .map(opt -> opt.orElse(ItemStack.EMPTY))
                 .toList();
     }
