@@ -355,6 +355,7 @@ public class TestWynnBuilder {
         // The first ring, which is where the wand was saved
         Assertions.assertEquals(WynnBuilderEquipment.EMPTY, build.equipment().get(4));
         Assertions.assertEquals(WynnBuilderEquipment.Kind.CUSTOM, build.weapon().kind());
+        Assertions.assertEquals(105, build.level()); // The level of the wand
     }
 
     @Test

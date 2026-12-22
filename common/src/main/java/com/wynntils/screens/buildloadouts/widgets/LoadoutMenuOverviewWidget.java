@@ -25,6 +25,8 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
     private final int x;
     private final int y;
     private final BuildLoadoutsScreen parent;
+    private Loadout cachedLoadout;
+    private int cachedLevel;
 
     public LoadoutMenuOverviewWidget(int x, int y, BuildLoadoutsScreen parent) {
         super(x, y, 98, 68, Component.literal("Loadout Menu Overview Widget"));
@@ -105,7 +107,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
             startY += 11;
         }
 
-        int level = selectedLoadout.getMaxLevel();
+        int level = getLevel(selectedLoadout);
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -117,6 +119,14 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
         startY += 11;
+    }
+
+    private int getLevel(Loadout loadout) {
+        if (loadout != cachedLoadout) {
+            cachedLoadout = loadout;
+            cachedLevel = loadout.getMaxLevel();
+        }
+        return cachedLevel;
     }
 
     @Override

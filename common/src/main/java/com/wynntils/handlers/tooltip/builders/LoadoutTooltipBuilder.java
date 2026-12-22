@@ -16,7 +16,6 @@ import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.handlers.tooltip.type.TooltipElement;
 import com.wynntils.handlers.tooltip.type.TooltipLine;
 import com.wynntils.models.character.type.SavableGear;
-import com.wynntils.models.character.type.SavableSkillPointSet;
 import com.wynntils.models.elements.type.Powder;
 import com.wynntils.models.gear.type.GearTier;
 import com.wynntils.models.gear.type.GearType;
@@ -34,7 +33,6 @@ import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -52,12 +50,7 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
         this.loadout = loadout;
         this.warningCount = warningCount;
 
-        SavableSkillPointSet skillPoints = loadout.skillPoints();
-        this.gear = Stream.of(
-                        skillPoints.armourNames().stream(),
-                        skillPoints.accessoryNames().stream(),
-                        Stream.ofNullable(skillPoints.weapon()))
-                .flatMap(savableGear -> savableGear)
+        this.gear = loadout.skillPoints().getGear().stream()
                 .map(LoadoutGear::fromSavableGear)
                 .flatMap(Optional::stream)
                 .toList();
@@ -83,7 +76,7 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
         lines.add(divider(getTier()));
         lines.addAll(RequirementsLineBuilder.buildSkillPointLines(
                 loadout.skillPoints().getSkillPointsAsArray(), getTier()));
-        lines.add(RequirementsLineBuilder.buildLevelRequirementLine(getLevel()));
+        lines.add(RequirementsLineBuilder.buildLevelRequirementLine(loadout.getMaxLevel()));
         lines.add(divider(getTier()));
         if (!gear.isEmpty()) {
             gear.forEach(item -> lines.add(buildGearLine(item)));
@@ -133,11 +126,6 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
                 archetypeTag);
     }
 
-    private int getLevel() {
-        int gearLevel = gear.stream().mapToInt(LoadoutGear::level).max().orElse(0);
-        return Math.max(gearLevel, loadout.getMaxLevel());
-    }
-
     private static TooltipElement buildGearLine(LoadoutGear item) {
         MutableComponent name = Component.empty()
                 .append(Component.literal(item.name())
@@ -175,12 +163,7 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
     }
 
     private record LoadoutGear(
-            String name,
-            GearType type,
-            GearTier tier,
-            int level,
-            List<Pair<Powder, Integer>> powders,
-            ItemEmblem emblem) {
+            String name, GearType type, GearTier tier, List<Pair<Powder, Integer>> powders, ItemEmblem emblem) {
         private static Optional<LoadoutGear> fromSavableGear(SavableGear savableGear) {
             // Empty slots are saved without an item
             if (savableGear.encoded().isEmpty()) return Optional.empty();
@@ -195,7 +178,6 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
                             item.getName(),
                             item.getGearType(),
                             item.getGearTier(),
-                            item.getLevel(),
                             item.getPowders(),
                             item.getItemInfo().emblem()));
                 case CraftedGearItem item ->
@@ -203,7 +185,6 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
                             item.getName(),
                             item.getGearType(),
                             item.getGearTier(),
-                            item.getLevel(),
                             item.getPowders(),
                             ItemEmblem.fromCraftedItem(item.getGearType())));
                 default -> Optional.empty();

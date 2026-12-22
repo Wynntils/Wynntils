@@ -4,14 +4,23 @@
  */
 package com.wynntils.services.loadout.type;
 
+import com.wynntils.core.components.Models;
 import com.wynntils.models.abilitytree.type.ArchetypeType;
 import com.wynntils.models.abilitytree.type.SavableAbilityTree;
 import com.wynntils.models.aspects.type.SavableAspectSet;
 import com.wynntils.models.character.type.ClassType;
+import com.wynntils.models.character.type.SavableItem;
 import com.wynntils.models.character.type.SavableSkillPointSet;
 import com.wynntils.models.character.type.SavableTomeSet;
+import com.wynntils.models.items.WynnItem;
+import com.wynntils.models.items.properties.LeveledItemProperty;
 import com.wynntils.screens.buildloadouts.type.MenuCategory;
+import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.render.Texture;
+import com.wynntils.utils.type.ErrorOr;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.IntStream;
 
 public record Loadout(
         String name,
@@ -82,7 +91,30 @@ public record Loadout(
         int atLevel = hasAbilityTree() ? abilityTree.getLevel(includeLoanedPoints) : 0;
         int asLevel = hasAspects() ? aspects.getLevel() : 0;
 
-        return Math.max(1, Math.max(spLevel, Math.max(atLevel, asLevel)));
+        return IntStream.of(1, spLevel, atLevel, asLevel, getItemLevel()).max().orElseThrow();
+    }
+
+    private int getItemLevel() {
+        List<SavableItem> items = new ArrayList<>();
+        if (hasSkillPoints()) {
+            items.addAll(skillPoints.getGear());
+        }
+        if (hasTomes()) {
+            items.addAll(tomes.getAllTomes());
+        }
+
+        return items.stream().mapToInt(Loadout::getItemLevel).max().orElse(0);
+    }
+
+    private static int getItemLevel(SavableItem savableItem) {
+        // Empty slots are saved without an item
+        if (savableItem.encoded() == null || savableItem.encoded().isEmpty()) return 0;
+
+        ErrorOr<WynnItem> errorOrItem = Models.ItemEncoding.decodeItem(
+                EncodedByteBuffer.fromBase64String(savableItem.encoded()), savableItem.itemName());
+        return !errorOrItem.hasError() && errorOrItem.getValue() instanceof LeveledItemProperty leveledItem
+                ? leveledItem.getLevel()
+                : 0;
     }
 
     public int getSkillPointsSum() {

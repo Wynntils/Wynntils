@@ -25,7 +25,6 @@ import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.items.items.game.GearItem;
 import com.wynntils.models.items.items.game.TomeItem;
 import com.wynntils.models.items.properties.GearTypeItemProperty;
-import com.wynntils.models.items.properties.LeveledItemProperty;
 import com.wynntils.models.items.properties.PowderedItemProperty;
 import com.wynntils.models.profession.type.CraftedItemRecipe;
 import com.wynntils.models.rewards.type.TomeInfo;
@@ -150,11 +149,15 @@ public final class WynnBuilderConverter {
         // WynnBuilder doesn't know about loaned ability points, so the tree needs a higher level there
         int level = Math.max(
                 loadout.getMaxLevel(false), Models.CombatXp.getCombatLevel().current());
+
         List<WynnBuilderEquipment> equipment =
                 new ArrayList<>(Collections.nCopies(WynnBuilderBuild.EQUIPMENT_SLOTS, WynnBuilderEquipment.EMPTY));
+
         List<List<Pair<Powder, Integer>>> powders =
                 new ArrayList<>(Collections.nCopies(WynnBuilderBuild.POWDERABLE_SLOTS.size(), List.of()));
-        for (SavableGear savedGear : getSavedGear(skillPoints)) {
+
+        List<SavableGear> gear = loadout.hasSkillPoints() ? skillPoints.getGear() : List.of();
+        for (SavableGear savedGear : gear) {
             WynnItem item = decodeGear(savedGear, warnings).orElse(null);
             WynnBuilderEquipment itemEquipment = toEquipment(item, savedGear.craft(), data, warnings);
             if (itemEquipment.kind() == WynnBuilderEquipment.Kind.EMPTY) continue;
@@ -167,9 +170,6 @@ public final class WynnBuilderConverter {
             }
 
             equipment.set(slot.get(), itemEquipment);
-            if (item instanceof LeveledItemProperty leveledItem) {
-                level = Math.max(level, leveledItem.getLevel());
-            }
             // The stats of custom items already include the powders
             int powderIndex = WynnBuilderBuild.POWDERABLE_SLOTS.indexOf(slot.get());
             if (powderIndex != -1
@@ -392,17 +392,6 @@ public final class WynnBuilderConverter {
 
         warnings.add("Unable to export " + gear.itemName());
         return Optional.empty();
-    }
-
-    private static List<SavableGear> getSavedGear(SavableSkillPointSet skillPoints) {
-        if (skillPoints == null) return List.of();
-
-        List<SavableGear> gear = new ArrayList<>(skillPoints.armourNames());
-        gear.addAll(skillPoints.accessoryNames());
-        if (skillPoints.weapon() != null) {
-            gear.add(skillPoints.weapon());
-        }
-        return gear;
     }
 
     private static Optional<Integer> getFreeSlot(WynnItem item, List<WynnBuilderEquipment> equipment) {
