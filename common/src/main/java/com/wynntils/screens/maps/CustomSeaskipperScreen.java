@@ -23,13 +23,9 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
-import com.wynntils.utils.render.type.HorizontalAlignment;
-import com.wynntils.utils.render.type.TextShadow;
-import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -42,6 +38,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import org.joml.Vector2f;
 
 public final class CustomSeaskipperScreen extends AbstractMapScreen {
@@ -414,128 +411,49 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         if (!(hoveredFeature instanceof SeaskipperDestinationArea seaskipperDestinationArea)) return;
         SeaskipperDestination destination = seaskipperDestinationArea.getDestination();
 
-        int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
-        int yOffset = (int) (SCREEN_SIDE_OFFSET + 40);
-
-        boolean isAccessible = destination.isAvailable();
-
-        final float centerHeight = isAccessible ? 50 : 30;
-        final int textureWidth = Texture.MAP_INFO_TOOLTIP_CENTER.width();
-
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MAP_INFO_TOOLTIP_TOP, xOffset, yOffset);
-        RenderUtils.drawScalingTexturedRect(
+        renderInfoTooltip(
                 guiGraphics,
-                Texture.MAP_INFO_TOOLTIP_CENTER,
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + yOffset,
-                textureWidth,
-                centerHeight);
-        RenderUtils.drawTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_NAME_BOX,
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset);
+                StyledText.fromString(destination.profile().destination()),
+                getDestinationTooltipLines(destination));
+    }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.customSeaskipperScreen.level",
-                                destination.profile().combatLevel())),
-                        10 + xOffset,
-                        10 + yOffset,
-                        CommonColors.ORANGE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+    private List<StyledText> getDestinationTooltipLines(SeaskipperDestination destination) {
+        List<StyledText> lines = new ArrayList<>();
 
-        float renderYOffset = 10 + yOffset;
+        lines.add(createTooltipLine(
+                Component.translatable(
+                        "screens.wynntils.customSeaskipperScreen.level",
+                        destination.profile().combatLevel()),
+                CommonColors.ORANGE));
+        lines.add(StyledText.EMPTY);
 
-        boolean origin = destination == currentLocation;
-
-        if (isAccessible) {
+        if (destination.isAvailable()) {
             int price = destination.item().getPrice();
+            boolean canAfford = Models.Emerald.getAmountInInventory() >= price;
 
-            CustomColor priceColor;
-            Component travelComponent;
-
-            if (Models.Emerald.getAmountInInventory() >= destination.item().getPrice()) {
-                priceColor = CommonColors.GREEN;
-                travelComponent = Component.translatable("screens.wynntils.customSeaskipperScreen.clickToGo");
-            } else {
-                priceColor = CommonColors.RED;
-                travelComponent = Component.translatable("screens.wynntils.customSeaskipperScreen.cannotAfford");
-            }
-
-            renderYOffset += 10;
-
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.customSeaskipperScreen.cost", price)),
-                            10 + xOffset,
-                            10 + renderYOffset,
-                            priceColor,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE);
-
-            renderYOffset += 20;
-
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(travelComponent),
-                            10 + xOffset,
-                            10 + renderYOffset,
-                            CommonColors.LIGHT_BLUE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE);
-        } else if (origin) {
-            renderYOffset += 10;
-
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.customSeaskipperScreen.origin")),
-                            10 + xOffset,
-                            10 + renderYOffset,
-                            CommonColors.ORANGE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE);
+            lines.add(createTooltipLine(
+                    Component.translatable("screens.wynntils.customSeaskipperScreen.cost", price),
+                    canAfford ? CommonColors.GREEN : CommonColors.RED));
+            lines.add(StyledText.EMPTY);
+            lines.add(createTooltipLine(
+                    Component.translatable(
+                            canAfford
+                                    ? "screens.wynntils.customSeaskipperScreen.clickToGo"
+                                    : "screens.wynntils.customSeaskipperScreen.cannotAfford"),
+                    CommonColors.LIGHT_BLUE));
+        } else if (destination == currentLocation) {
+            lines.add(createTooltipLine(
+                    Component.translatable("screens.wynntils.customSeaskipperScreen.origin"), CommonColors.ORANGE));
         } else {
-            renderYOffset += 10;
-
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.customSeaskipperScreen.inaccessible")),
-                            10 + xOffset,
-                            10 + renderYOffset,
-                            CommonColors.GRAY,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE);
+            lines.add(createTooltipLine(
+                    Component.translatable("screens.wynntils.customSeaskipperScreen.inaccessible"), CommonColors.GRAY));
         }
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(destination.profile().destination()),
-                        7,
-                        textureWidth,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + Texture.MAP_INFO_NAME_BOX.height(),
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        return lines;
+    }
+
+    private static StyledText createTooltipLine(MutableComponent component, CustomColor color) {
+        return StyledText.fromComponent(component.withColor(color.asInt()));
     }
 
     private void renderScrollButton(GuiGraphicsExtractor guiGraphics) {

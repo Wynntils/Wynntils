@@ -17,6 +17,10 @@ import com.wynntils.models.territories.TerritoryAttackTimer;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.GuildResourceValues;
+import com.wynntils.models.territories.type.TerritoryCombatStats;
+import com.wynntils.models.territories.type.TerritoryUpgrade;
+import com.wynntils.models.territories.type.TerritoryUpgradeEstimate;
+import com.wynntils.models.territories.type.UpgradeLevelRange;
 import com.wynntils.screens.maps.managers.CategoryManagementScreen;
 import com.wynntils.screens.maps.managers.ProviderManagementScreen;
 import com.wynntils.screens.maps.widgets.MapButton;
@@ -27,6 +31,7 @@ import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.features.type.MapLocation;
 import com.wynntils.services.mapdata.providers.type.AbstractMapDataOverrideProvider;
+import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
@@ -46,6 +51,7 @@ import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -78,6 +84,23 @@ public final class GuildMapScreen extends AbstractMapScreen {
     private static final String TERRITORY_NAME_OVERRIDE_PROVIDER_ID = "override:territory_name";
     private static final TerritoryAreaNameOverrideProvider TERRITORY_NAME_OVERRIDE_PROVIDER =
             new TerritoryAreaNameOverrideProvider();
+
+    private static final List<TerritoryUpgrade> ESTIMATE_DEFENCE_UPGRADES = List.of(
+            TerritoryUpgrade.DAMAGE,
+            TerritoryUpgrade.ATTACK,
+            TerritoryUpgrade.HEALTH,
+            TerritoryUpgrade.DEFENCE,
+            TerritoryUpgrade.TOWER_AURA,
+            TerritoryUpgrade.TOWER_VOLLEY,
+            TerritoryUpgrade.STRONGER_MINIONS,
+            TerritoryUpgrade.TOWER_MULTI_ATTACKS);
+    private static final List<TerritoryUpgrade> ESTIMATE_BONUS_UPGRADES = List.of(
+            TerritoryUpgrade.GATHERING_EXPERIENCE,
+            TerritoryUpgrade.MOB_EXPERIENCE,
+            TerritoryUpgrade.MOB_DAMAGE,
+            TerritoryUpgrade.PVP_DAMAGE,
+            TerritoryUpgrade.TOME_SEEKING,
+            TerritoryUpgrade.EMERALD_SEEKING);
 
     private boolean resourceMode = false;
     private boolean territoryNameMode = false;
@@ -560,10 +583,164 @@ public final class GuildMapScreen extends AbstractMapScreen {
     private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof TerritoryArea territoryArea)) return;
 
-        int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
-        int yOffset = (int) (SCREEN_SIDE_OFFSET + 40);
+        renderInfoTooltip(
+                guiGraphics,
+                StyledText.fromString(territoryArea.getTerritoryInfo().getName()),
+                getTerritoryTooltipLines(territoryArea));
+    }
 
-        renderTerritoryTooltip(guiGraphics, xOffset, yOffset, territoryArea.getTerritoryInfo());
+    private static List<StyledText> getTerritoryTooltipLines(TerritoryArea territoryArea) {
+        GuildMapFeature feature = Managers.Feature.getFeatureInstance(GuildMapFeature.class);
+        TerritoryInfo territoryInfo = territoryArea.getTerritoryInfo();
+        List<StyledText> lines = new ArrayList<>();
+
+        lines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE
+                + "%s [%s]".formatted(territoryInfo.getGuild(), territoryInfo.getGuildPrefix())));
+
+        for (GuildResource value : GuildResource.values()) {
+            int generation = territoryInfo.getGeneration(value);
+            CappedValue storage = territoryInfo.getStorage(value);
+
+            if (generation != 0) {
+                lines.add(StyledText.fromString(
+                        "%s+%d %s per Hour".formatted(value.getPrettySymbol(), generation, value.getName())));
+            }
+
+            if (storage != null) {
+                lines.add(StyledText.fromString("%s%d/%d %s stored"
+                        .formatted(value.getPrettySymbol(), storage.current(), storage.max(), value.getName())));
+            }
+        }
+
+        lines.add(StyledText.EMPTY);
+
+        GuildResourceValues treasuryLevel =
+                Optional.ofNullable(territoryInfo.getTreasury()).orElse(GuildResourceValues.NONE);
+        GuildResourceValues defenceLevel =
+                Optional.ofNullable(territoryInfo.getDefences()).orElse(GuildResourceValues.NONE);
+
+        lines.add(StyledText.fromString(ChatFormatting.GRAY
+                + "Territory Defences: %s".formatted(defenceLevel.getDefenceColor() + defenceLevel.getAsString())));
+
+        if (territoryInfo.getAcquired() != null) {
+            lines.add(StyledText.fromString(ChatFormatting.GRAY + "Time Held: "
+                    + territoryInfo.getTimeAcquiredColor()
+                    + territoryInfo.getReadableRelativeTimeAcquired()));
+        }
+
+        if (feature.showQueueTime.get()) {
+            lines.add(StyledText.fromString(ChatFormatting.GRAY + "Fastest Queue Time: " + ChatFormatting.WHITE
+                    + territoryArea.getQueueTime() + " min"));
+        }
+
+        if (territoryInfo.isHeadquarters()) {
+            lines.add(StyledText.fromString(ChatFormatting.RED + "Guild Headquarters"));
+        }
+
+        if (treasuryLevel != GuildResourceValues.NONE) {
+            lines.add(StyledText.EMPTY);
+            lines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE
+                    + "✦ Treasury: %s".formatted(treasuryLevel.getTreasuryColor() + treasuryLevel.getAsString())));
+        }
+
+        territoryArea.getDefenseEstimate().ifPresent(estimate -> addEstimateLines(lines, estimate, feature));
+
+        return lines;
+    }
+
+    private static void addEstimateLines(
+            List<StyledText> lines, TerritoryUpgradeEstimate estimate, GuildMapFeature feature) {
+        boolean showDefences = feature.showPredictedDefences.get();
+        boolean showBonuses = feature.showPredictedBonuses.get();
+        boolean showStats = feature.showPredictedStats.get();
+        int previousLineCount = lines.size();
+
+        if (showDefences) {
+            addUpgradeLines(lines, estimate, "Predicted Defences:", ESTIMATE_DEFENCE_UPGRADES);
+        }
+        if (showBonuses) {
+            addUpgradeLines(lines, estimate, "Predicted Bonuses:", ESTIMATE_BONUS_UPGRADES);
+        }
+        if (showStats) {
+            addStatLines(lines, estimate);
+        }
+
+        if (lines.size() == previousLineCount) return;
+
+        boolean showsRanges = ((showDefences || showStats) && !estimate.isExact(ESTIMATE_DEFENCE_UPGRADES))
+                || (showBonuses && !estimate.isExact(ESTIMATE_BONUS_UPGRADES));
+
+        if (!estimate.matchesDefences()) {
+            lines.add(StyledText.fromString(ChatFormatting.RED + "Does not match territory defences"));
+        } else if (showsRanges) {
+            lines.add(StyledText.fromString(ChatFormatting.DARK_GRAY + "Ranges: exact level is uncertain"));
+        }
+    }
+
+    private static void addStatLines(List<StyledText> lines, TerritoryUpgradeEstimate estimate) {
+        TerritoryCombatStats low = estimate.lowStats();
+        TerritoryCombatStats high = estimate.highStats();
+
+        lines.add(StyledText.EMPTY);
+        lines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE + "Predicted Stats:"));
+        lines.add(createStatLine(
+                "DMG",
+                ChatFormatting.RED,
+                formatStat(low.minDamage()) + ChatFormatting.DARK_RED + "-" + ChatFormatting.RED
+                        + formatStat(high.maxDamage()) + ChatFormatting.GRAY + " (" + ChatFormatting.AQUA
+                        + formatDecimalRange(low.attackSpeed(), high.attackSpeed(), 2)
+                        + "x" + ChatFormatting.GRAY + ")"));
+        lines.add(createStatLine(
+                "HP",
+                ChatFormatting.DARK_RED,
+                formatStatRange(low.health(), high.health()) + ChatFormatting.GRAY + " (" + ChatFormatting.GOLD
+                        + formatDecimalRange(low.defence() * 100.0, high.defence() * 100.0, 1)
+                        + "%" + ChatFormatting.GRAY + ")"));
+        lines.add(createStatLine("Avg DPS", ChatFormatting.RED, formatStatRange(low.averageDps(), high.averageDps())));
+        lines.add(createStatLine(
+                "EHP", ChatFormatting.GREEN, formatStatRange(low.effectiveHealth(), high.effectiveHealth())));
+    }
+
+    private static void addUpgradeLines(
+            List<StyledText> lines, TerritoryUpgradeEstimate estimate, String header, List<TerritoryUpgrade> upgrades) {
+        List<StyledText> upgradeLines = new ArrayList<>();
+
+        for (TerritoryUpgrade upgrade : upgrades) {
+            UpgradeLevelRange level = estimate.getUpgradeLevel(upgrade);
+            if (level.isNone()) continue;
+
+            upgradeLines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE + "- " + ChatFormatting.GRAY
+                    + upgrade.getName() + ChatFormatting.DARK_GRAY + " [Lv. " + level.format() + "]"));
+        }
+
+        if (upgradeLines.isEmpty()) return;
+
+        lines.add(StyledText.EMPTY);
+        lines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE + header));
+        lines.addAll(upgradeLines);
+    }
+
+    private static StyledText createStatLine(String name, ChatFormatting valueColor, String value) {
+        return StyledText.fromString(
+                ChatFormatting.LIGHT_PURPLE + "- " + ChatFormatting.GRAY + name + ": " + valueColor + value);
+    }
+
+    private static String formatRange(String low, String high) {
+        return low.equals(high) ? low : low + "-" + high;
+    }
+
+    private static String formatDecimalRange(double low, double high, int decimals) {
+        return formatRange(
+                String.format(Locale.ROOT, "%." + decimals + "f", low),
+                String.format(Locale.ROOT, "%." + decimals + "f", high));
+    }
+
+    private static String formatStatRange(double low, double high) {
+        return formatRange(formatStat(low), formatStat(high));
+    }
+
+    private static String formatStat(double value) {
+        return Double.isInfinite(value) ? "∞" : StringUtils.formatAmount(value);
     }
 
     public boolean isResourceMode() {
@@ -605,168 +782,6 @@ public final class GuildMapScreen extends AbstractMapScreen {
             case LOWER -> guildResourceValue.getLevel() <= filterLevel.getLevel();
             case DEFAULT -> guildResourceValue.getLevel() == filterLevel.getLevel();
         };
-    }
-
-    private static void renderTerritoryTooltip(
-            GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset, TerritoryInfo territoryInfo) {
-        final int textureWidth = Texture.MAP_INFO_TOOLTIP_CENTER.width();
-
-        final float centerHeight = (territoryInfo.getAcquired() != null ? 75 : 55)
-                + (territoryInfo.getStorage().size()
-                                + territoryInfo.getGenerators().size())
-                        * 10
-                + (territoryInfo.isHeadquarters() ? 20 : 0);
-
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MAP_INFO_TOOLTIP_TOP, xOffset, yOffset);
-        RenderUtils.drawScalingTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_TOOLTIP_CENTER.identifier(),
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + yOffset,
-                textureWidth,
-                centerHeight,
-                textureWidth,
-                Texture.MAP_INFO_TOOLTIP_CENTER.height());
-        RenderUtils.drawTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_NAME_BOX,
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset);
-
-        // guild
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(
-                                "%s [%s]".formatted(territoryInfo.getGuild(), territoryInfo.getGuildPrefix())),
-                        10 + xOffset,
-                        10 + yOffset,
-                        CommonColors.MAGENTA,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
-
-        float renderYOffset = 20 + yOffset;
-
-        for (GuildResource value : GuildResource.values()) {
-            int generation = territoryInfo.getGeneration(value);
-            CappedValue storage = territoryInfo.getStorage(value);
-
-            if (generation != 0) {
-                StyledText formattedGenerated = StyledText.fromString(
-                        "%s+%d %s per Hour".formatted(value.getPrettySymbol(), generation, value.getName()));
-
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                formattedGenerated,
-                                10 + xOffset,
-                                10 + renderYOffset,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.OUTLINE);
-                renderYOffset += 10;
-            }
-
-            if (storage != null) {
-                StyledText formattedStored = StyledText.fromString("%s%d/%d %s stored"
-                        .formatted(value.getPrettySymbol(), storage.current(), storage.max(), value.getName()));
-
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                formattedStored,
-                                10 + xOffset,
-                                10 + renderYOffset,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.OUTLINE);
-                renderYOffset += 10;
-            }
-        }
-
-        renderYOffset += 10;
-
-        GuildResourceValues treasuryLevel =
-                Optional.ofNullable(territoryInfo.getTreasury()).orElse(GuildResourceValues.NONE);
-        GuildResourceValues defenceLevel =
-                Optional.ofNullable(territoryInfo.getDefences()).orElse(GuildResourceValues.NONE);
-        StyledText treasury = StyledText.fromString(ChatFormatting.GRAY
-                + "✦ Treasury: %s".formatted(treasuryLevel.getTreasuryColor() + treasuryLevel.getAsString()));
-        StyledText defences = StyledText.fromString(ChatFormatting.GRAY
-                + "Territory Defences: %s".formatted(defenceLevel.getDefenceColor() + defenceLevel.getAsString()));
-
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        treasury,
-                        10 + xOffset,
-                        10 + renderYOffset,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
-        renderYOffset += 10;
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        defences,
-                        10 + xOffset,
-                        10 + renderYOffset,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
-
-        if (territoryInfo.isHeadquarters()) {
-            renderYOffset += 20;
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString("Guild Headquarters"),
-                            10 + xOffset,
-                            10 + renderYOffset,
-                            CommonColors.RED,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE);
-        }
-
-        if (territoryInfo.getAcquired() != null) {
-            renderYOffset += 20;
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(ChatFormatting.GRAY + "Time Held: "
-                                    + territoryInfo.getTimeAcquiredColor()
-                                    + territoryInfo.getReadableRelativeTimeAcquired()),
-                            10 + xOffset,
-                            10 + renderYOffset,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE);
-        }
-
-        // Territory name
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(territoryInfo.getName()),
-                        7 + xOffset,
-                        textureWidth + xOffset,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height()
-                                + centerHeight
-                                + Texture.MAP_INFO_NAME_BOX.height()
-                                + yOffset,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
     }
 
     private List<Component> getCompleteDefenseFilterTooltip() {

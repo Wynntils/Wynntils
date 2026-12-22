@@ -4,6 +4,7 @@
  */
 package com.wynntils.models.territories.providers;
 
+import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.event.TerritoriesUpdatedEvent;
@@ -12,6 +13,7 @@ import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.providers.builtin.BuiltInProvider;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -37,13 +39,17 @@ public class TerritoryProvider extends BuiltInProvider {
         advancementTerritories.clear();
 
         for (TerritoryInfo apiInfo : Models.Territory.getApiTerritoryInfos()) {
+            int queueTime = Models.Territory.getQueueTime(apiInfo.getName());
+
             if (apiInfo.hasDetails()) {
-                apiTerritories.add(new TerritoryArea(apiInfo.getLocation(), apiInfo));
+                apiTerritories.add(new TerritoryArea(
+                        apiInfo.getLocation(), apiInfo, Models.Territory.getUpgradeEstimate(apiInfo), queueTime));
             }
 
             TerritoryInfo advancementInfo = Models.Territory.getAdvancementTerritoryInfo(apiInfo.getName());
             if (advancementInfo != null) {
-                advancementTerritories.add(new TerritoryArea(apiInfo.getLocation(), advancementInfo));
+                advancementTerritories.add(
+                        new TerritoryArea(apiInfo.getLocation(), advancementInfo, Optional.empty(), queueTime));
             }
         }
     }
@@ -67,6 +73,7 @@ public class TerritoryProvider extends BuiltInProvider {
 
     @Override
     public void reloadData() {
-        updateTerritories();
+        // This can be called from a download thread
+        Managers.TickScheduler.scheduleNextTick(this::updateTerritories);
     }
 }

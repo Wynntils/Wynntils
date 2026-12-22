@@ -7,6 +7,7 @@ package com.wynntils.services.mapdata.features.builtin;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.TerritoryInfo.TerritoryLocation;
+import com.wynntils.models.territories.type.TerritoryUpgradeEstimate;
 import com.wynntils.services.mapdata.attributes.impl.AbstractMapAreaAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapAreaAttributes;
 import com.wynntils.services.mapdata.features.type.MapArea;
@@ -20,12 +21,20 @@ import java.util.Optional;
 
 public class TerritoryArea implements MapArea {
     private final TerritoryInfo territoryInfo;
+    private final Optional<TerritoryUpgradeEstimate> defenseEstimate;
+    private final int queueTime;
 
     private final List<Location> polygonArea;
     private final BoundingPolygon boundingPolygon;
 
-    public TerritoryArea(TerritoryLocation bounds, TerritoryInfo territoryInfo) {
+    public TerritoryArea(
+            TerritoryLocation bounds,
+            TerritoryInfo territoryInfo,
+            Optional<TerritoryUpgradeEstimate> defenseEstimate,
+            int queueTime) {
         this.territoryInfo = territoryInfo;
+        this.defenseEstimate = defenseEstimate;
+        this.queueTime = queueTime;
 
         // Polygon vertices, with the last vertex connecting to the first,
         // in a counterclockwise orientation
@@ -108,5 +117,13 @@ public class TerritoryArea implements MapArea {
 
     public TerritoryInfo getTerritoryInfo() {
         return territoryInfo;
+    }
+
+    public Optional<TerritoryUpgradeEstimate> getDefenseEstimate() {
+        return defenseEstimate;
+    }
+
+    public int getQueueTime() {
+        return queueTime;
     }
 }
