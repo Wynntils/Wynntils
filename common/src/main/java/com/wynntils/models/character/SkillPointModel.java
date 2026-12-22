@@ -32,6 +32,7 @@ import com.wynntils.models.stats.type.SkillStatType;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.mc.LoreUtils;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.ErrorOr;
 import com.wynntils.utils.wynn.ContainerUtils;
 import com.wynntils.utils.wynn.InventoryUtils;
@@ -97,48 +98,16 @@ public final class SkillPointModel extends Model {
      * Saves the current equipped gear and provided skill points.
      */
     public void saveSkillPointsAndItems(String name, int[] skillPoints) {
-        EncodingSettings encodingSettings = new EncodingSettings(true, true);
-        List<ItemStack> equippedItems = Models.Inventory.getEquippedItems();
-
-        SavableGear weaponSavableGear = null;
-        List<SavableGear> armourSavableGears =
-                new ArrayList<>(List.of(new SavableGear(), new SavableGear(), new SavableGear(), new SavableGear()));
-        List<SavableGear> accessorySavableGears =
-                new ArrayList<>(List.of(new SavableGear(), new SavableGear(), new SavableGear(), new SavableGear()));
-
-        for (int i = 0; i < equippedItems.size(); i++) {
-            ItemStack itemStack = equippedItems.get(i);
-
-            Optional<WynnItem> wynnItemOptional = Models.Item.getWynnItem(itemStack);
-            if (wynnItemOptional.isEmpty()) continue;
-
-            WynnItem wynnItem = wynnItemOptional.get();
-            ErrorOr<EncodedByteBuffer> errorOrEncoded = Models.ItemEncoding.encodeItem(wynnItem, encodingSettings);
-            if (errorOrEncoded.hasError()) {
-                WynntilsMod.warn(
-                        "Failed to encode " + itemStack.getHoverName().getString() + ": " + errorOrEncoded.getError());
-                continue;
-            }
-
-            ItemType itemType;
-            if (wynnItem instanceof CraftedGearItem craftedGearItem) {
-                itemType = ItemType.CRAFTED_GEAR;
-            } else {
-                itemType = ItemType.GEAR;
-            }
-
-            String itemName = SANITIZE_PATTERN
-                    .matcher(itemStack.getHoverName().getString())
-                    .replaceAll("");
-            String encoded = errorOrEncoded.getValue().toBase64String();
-            if (i < 4) {
-                armourSavableGears.set(i, new SavableGear(encoded, itemName, itemType));
-            } else if (i < 8) {
-                accessorySavableGears.set(i - 4, new SavableGear(encoded, itemName, itemType));
-            } else {
-                weaponSavableGear = new SavableGear(encoded, itemName, itemType);
-            }
-        }
+        // Empty slots have to be saved too, as the position of an item determines its slot
+        List<SavableGear> armourSavableGears = InventoryUtils.getArmor(McUtils.player()).stream()
+                .map(itemStack -> toSavableGear(itemStack).orElseGet(SavableGear::new))
+                .toList();
+        List<SavableGear> accessorySavableGears = InventoryUtils.getAccessories(McUtils.player()).stream()
+                .map(itemStack -> toSavableGear(itemStack).orElseGet(SavableGear::new))
+                .toList();
+        SavableGear weaponSavableGear = Models.Inventory.getHeldOrHotbarWeapon()
+                .flatMap(this::toSavableGear)
+                .orElse(null);
 
         SavableSkillPointSet assignedSkillPointSet =
                 new SavableSkillPointSet(skillPoints, weaponSavableGear, armourSavableGears, accessorySavableGears);
@@ -299,6 +268,25 @@ public final class SkillPointModel extends Model {
             }
         }
         return false;
+    }
+
+    private Optional<SavableGear> toSavableGear(ItemStack itemStack) {
+        Optional<WynnItem> wynnItemOptional = Models.Item.getWynnItem(itemStack);
+        if (wynnItemOptional.isEmpty()) return Optional.empty();
+
+        WynnItem wynnItem = wynnItemOptional.get();
+        ErrorOr<EncodedByteBuffer> errorOrEncoded =
+                Models.ItemEncoding.encodeItem(wynnItem, new EncodingSettings(true, true));
+        if (errorOrEncoded.hasError()) {
+            WynntilsMod.warn(
+                    "Failed to encode " + itemStack.getHoverName().getString() + ": " + errorOrEncoded.getError());
+            return Optional.empty();
+        }
+
+        ItemType itemType = wynnItem instanceof CraftedGearItem ? ItemType.CRAFTED_GEAR : ItemType.GEAR;
+        String itemName =
+                SANITIZE_PATTERN.matcher(itemStack.getHoverName().getString()).replaceAll("");
+        return Optional.of(new SavableGear(errorOrEncoded.getValue().toBase64String(), itemName, itemType));
     }
 
     private void calculateGearSkillPoints() {
