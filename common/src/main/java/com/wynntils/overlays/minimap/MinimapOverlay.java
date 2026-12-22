@@ -275,10 +275,10 @@ public class MinimapOverlay extends Overlay {
 
         // Get all MapData features
         Stream<Pair<MapFeature, ResolvedMapAttributes>> mapFeatures = Services.MapData.getFeatures()
-                .filter(feature -> feature.isVisible(visibleWorldBox))
                 .filter(feature -> !(feature instanceof TerritoryArea) || renderTerritories.get())
                 .filter(feature -> !(feature instanceof SeaskipperDestinationArea))
                 .filter(feature -> !(feature instanceof TerritoryAttackArea))
+                .filter(feature -> feature.isVisible(visibleWorldBox))
                 .map(feature -> Pair.of(feature, Services.MapData.resolveMapAttributes(feature)))
                 .sorted(Comparator.comparing(pair -> pair.b().priority()));
 
