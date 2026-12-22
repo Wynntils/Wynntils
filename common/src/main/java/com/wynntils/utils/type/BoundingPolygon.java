@@ -18,14 +18,6 @@ public record BoundingPolygon(List<Vector2f> vertices, List<Vector2f> axes) impl
                 .toList());
     }
 
-    public static BoundingPolygon fromBox(BoundingBox box) {
-        return BoundingPolygon.fromVertices(List.of(
-                new Vector2f(box.x1(), box.z1()),
-                new Vector2f(box.x2(), box.z1()),
-                new Vector2f(box.x2(), box.z2()),
-                new Vector2f(box.x1(), box.z2())));
-    }
-
     public static BoundingPolygon fromVertices(List<Vector2f> vertices) {
         // Sort the vertices in counterclockwise order
         List<Vector2f> verticeList = sortVerticesCCW(vertices);
@@ -134,7 +126,39 @@ public record BoundingPolygon(List<Vector2f> vertices, List<Vector2f> axes) impl
 
     @Override
     public boolean intersects(BoundingBox boundingBox) {
-        return BoundingShape.intersects(boundingBox, this);
+        // Separating Axis Theorem algorithm
+        // This is called for a lot of polygons on each frame, so avoid turning the box into a polygon
+
+        // Check the axes of the box
+        float minX = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY;
+        float minZ = Float.POSITIVE_INFINITY;
+        float maxZ = Float.NEGATIVE_INFINITY;
+        for (Vector2f vertex : vertices) {
+            minX = Math.min(minX, vertex.x());
+            maxX = Math.max(maxX, vertex.x());
+            minZ = Math.min(minZ, vertex.y());
+            maxZ = Math.max(maxZ, vertex.y());
+        }
+
+        if (maxX < boundingBox.x1() || minX > boundingBox.x2() || maxZ < boundingBox.z1() || minZ > boundingBox.z2()) {
+            return false;
+        }
+
+        // Check the axes of the polygon
+        for (Vector2f axis : axes) {
+            float x1 = axis.x() * boundingBox.x1();
+            float x2 = axis.x() * boundingBox.x2();
+            float z1 = axis.y() * boundingBox.z1();
+            float z2 = axis.y() * boundingBox.z2();
+            Projection boxProjection =
+                    new Projection(Math.min(x1, x2) + Math.min(z1, z2), Math.max(x1, x2) + Math.max(z1, z2));
+            if (!projectPolygon(this, axis).overlaps(boxProjection)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     @Override
