@@ -14,6 +14,7 @@ import com.wynntils.core.text.fonts.wynnfonts.BannerBoxFont;
 import com.wynntils.core.text.fonts.wynnfonts.TooltipIdentificationMeterFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.handlers.tooltip.TooltipBuilder;
+import com.wynntils.handlers.tooltip.components.HeaderStatsLineBuilder;
 import com.wynntils.handlers.tooltip.components.IdentificationLineBuilder;
 import com.wynntils.handlers.tooltip.components.RequirementsLineBuilder;
 import com.wynntils.handlers.tooltip.type.ItemEmblemSprite;
@@ -32,6 +33,7 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.LoreUtils;
+import com.wynntils.utils.type.RangedValue;
 import com.wynntils.utils.wynn.ColorScaleUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -231,14 +233,7 @@ public class CraftedConsumableTooltipBuilder extends TooltipBuilder {
             if (effect.type() != ConsumableEffect.HEAL) continue;
 
             int healing = effect.value();
-            String value = StringUtils.toSignedCommaString((double) healing / duration, 2) + "/s";
-
-            lines.add(TooltipLine.leftRight(
-                    Component.literal("Health").withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT),
-                    Component.literal(value)
-                            .withStyle(Style.EMPTY
-                                    .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                                    .withColor(CommonColors.WYNNCRAFT_GREEN.asInt()))));
+            lines.add(HeaderStatsLineBuilder.buildHealingLine(RangedValue.of(healing, healing), duration));
 
             // If the item has a healing effect it should not have any identifications but just in case we still
             // add them below

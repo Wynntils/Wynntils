@@ -1288,6 +1288,22 @@ public final class RenderUtils {
                 guiGraphics, FontRenderer.getInstance().getFont(), tooltipLines, Optional.empty(), mouseX, mouseY);
     }
 
+    public static void renderTooltip(
+            GuiGraphicsExtractor guiGraphics,
+            List<Component> tooltipLines,
+            int mouseX,
+            int mouseY,
+            Identifier background) {
+        renderTooltip(
+                guiGraphics,
+                FontRenderer.getInstance().getFont(),
+                tooltipLines,
+                Optional.empty(),
+                mouseX,
+                mouseY,
+                background);
+    }
+
     public static void renderTooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
         renderTooltip(
                 guiGraphics,

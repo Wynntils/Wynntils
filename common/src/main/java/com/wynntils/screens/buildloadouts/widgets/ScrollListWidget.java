@@ -52,6 +52,10 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
     protected abstract List<AbstractWidget> getWidgets();
 
+    protected boolean isWidgetHovered(AbstractWidget widget) {
+        return widget.isVisible() && widget.isHovered();
+    }
+
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(

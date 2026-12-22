@@ -56,6 +56,7 @@ import com.wynntils.models.objectives.ObjectivesModel;
 import com.wynntils.models.players.FriendsModel;
 import com.wynntils.models.players.PartyModel;
 import com.wynntils.models.players.PlayerModel;
+import com.wynntils.models.profession.CraftingModel;
 import com.wynntils.models.profession.ProfessionModel;
 import com.wynntils.models.raid.RaidModel;
 import com.wynntils.models.resourcepack.ResourcePackModel;
@@ -101,6 +102,7 @@ public final class Models {
     public static final CombatModel Combat = new CombatModel();
     public static final CombatXpModel CombatXp = new CombatXpModel();
     public static final ContainerModel Container = new ContainerModel();
+    public static final CraftingModel Crafting = new CraftingModel();
     public static final CutsceneModel Cutscene = new CutsceneModel();
     public static final DialogueModel Dialogue = new DialogueModel();
     public static final DiscoveryModel Discovery = new DiscoveryModel();

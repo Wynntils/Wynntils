@@ -143,6 +143,7 @@ import com.wynntils.features.trademarket.TradeMarketQuickSearchFeature;
 import com.wynntils.features.ui.AutoExpandUseItems;
 import com.wynntils.features.ui.BulkBuyFeature;
 import com.wynntils.features.ui.ContainerScrollFeature;
+import com.wynntils.features.ui.CraftedPreviewFeature;
 import com.wynntils.features.ui.CraftingProfessionLevelProgressBarFeature;
 import com.wynntils.features.ui.CustomGuildLogScreenFeature;
 import com.wynntils.features.ui.CustomLoadingScreenFeature;
@@ -393,6 +394,7 @@ public final class FeatureManager extends Manager {
         registerFeature(new AutoExpandUseItems());
         registerFeature(new BulkBuyFeature());
         registerFeature(new ContainerScrollFeature());
+        registerFeature(new CraftedPreviewFeature());
         registerFeature(new CraftingProfessionLevelProgressBarFeature());
         registerFeature(new CustomGuildLogScreenFeature());
         registerFeature(new CustomLoadingScreenFeature());
