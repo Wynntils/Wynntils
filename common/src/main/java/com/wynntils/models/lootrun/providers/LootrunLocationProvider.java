@@ -22,10 +22,16 @@ import com.wynntils.utils.MapDataUtils;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CustomColor;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 public class LootrunLocationProvider extends BuiltInProvider {
+    // Resolved attributes are cached for each feature instance. Creating new instances on every call would add
+    // new entries to that cache each time, so the instances are reused. Their attributes never change.
+    private final Map<LootrunLocationKey, LootrunLocation> locations = new ConcurrentHashMap<>();
+
     @Override
     public String getProviderId() {
         return "lootrun-locations";
@@ -44,8 +50,16 @@ public class LootrunLocationProvider extends BuiltInProvider {
                         .isEnabled()) return Stream.empty();
 
         return Models.LootrunBeacon.getBeacons().entrySet().stream()
-                .map(entry -> new LootrunLocation(entry.getValue().taskLocation(), entry.getKey()));
+                .map(entry -> getLocation(entry.getValue().taskLocation(), entry.getKey()));
     }
+
+    LootrunLocation getLocation(TaskLocation taskLocation, LootrunBeaconKind beaconKind) {
+        return locations.computeIfAbsent(
+                new LootrunLocationKey(taskLocation, beaconKind),
+                key -> new LootrunLocation(key.taskLocation(), key.beaconKind()));
+    }
+
+    private record LootrunLocationKey(TaskLocation taskLocation, LootrunBeaconKind beaconKind) {}
 
     public static class LootrunLocation extends MapLocationImpl {
         private final TaskLocation taskLocation;
