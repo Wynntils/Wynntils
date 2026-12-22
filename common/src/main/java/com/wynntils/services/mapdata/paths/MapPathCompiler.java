@@ -18,8 +18,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.BoundedFloatFunction;
-import net.minecraft.util.CubicSpline;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -62,46 +61,29 @@ public final class MapPathCompiler {
         for (PathPoints current : positions) {
             if (current.points().size() < 2) continue;
 
-            float distance = 0f;
-            CubicSpline.Builder<BoundedFloatFunction<Float>> builderX =
-                    CubicSpline.builder(BoundedFloatFunction.IDENTITY);
-            CubicSpline.Builder<BoundedFloatFunction<Float>> builderY =
-                    CubicSpline.builder(BoundedFloatFunction.IDENTITY);
-            CubicSpline.Builder<BoundedFloatFunction<Float>> builderZ =
-                    CubicSpline.builder(BoundedFloatFunction.IDENTITY);
-            for (int i = 0; i < current.points().size(); i++) {
-                Vec3 position = current.points().get(i);
-                if (i > 0) {
-                    distance += current.points().get(i - 1).distanceTo(position);
-                }
-
-                float slopeX = 0f;
-                float slopeY = 0f;
-                float slopeZ = 0f;
-                if (i < current.points().size() - 1) {
-                    Vec3 next = current.points().get(i + 1);
-                    slopeX = (float) ((next.x - position.x) / position.distanceTo(next));
-                    slopeY = (float) ((next.y - position.y) / position.distanceTo(next));
-                    slopeZ = (float) ((next.z - position.z) / position.distanceTo(next));
-                }
-
-                builderX.addPoint(distance, (float) position.x, slopeX);
-                builderY.addPoint(distance, (float) position.y, slopeY);
-                builderZ.addPoint(distance, (float) position.z, slopeZ);
-            }
-
-            CubicSpline<BoundedFloatFunction<Float>> splineX = builderX.build();
-            CubicSpline<BoundedFloatFunction<Float>> splineY = builderY.build();
-            CubicSpline<BoundedFloatFunction<Float>> splineZ = builderZ.build();
-
             PathPoints newResult = new PathPoints(new ArrayList<>());
-            for (float i = 0f; i < distance; i += (1f / sampleRate)) {
-                newResult
-                        .points()
-                        .add(new Vec3(
-                                CubicSpline.sample(splineX, i),
-                                CubicSpline.sample(splineY, i),
-                                CubicSpline.sample(splineZ, i)));
+            float segmentStart = 0f;
+            float sampleDistance = 0f;
+            Vec3 startSlope = getSlope(current.points(), 0);
+            for (int i = 1; i < current.points().size(); i++) {
+                Vec3 start = current.points().get(i - 1);
+                Vec3 end = current.points().get(i);
+                Vec3 endSlope = getSlope(current.points(), i);
+                float segmentEnd = (float) (segmentStart + start.distanceTo(end));
+
+                for (; sampleDistance < segmentEnd; sampleDistance += (1f / sampleRate)) {
+                    float length = segmentEnd - segmentStart;
+                    float progress = (sampleDistance - segmentStart) / length;
+                    newResult
+                            .points()
+                            .add(new Vec3(
+                                    interpolate(progress, length, start.x, end.x, startSlope.x, endSlope.x),
+                                    interpolate(progress, length, start.y, end.y, startSlope.y, endSlope.y),
+                                    interpolate(progress, length, start.z, end.z, startSlope.z, endSlope.z)));
+                }
+
+                segmentStart = segmentEnd;
+                startSlope = endSlope;
             }
 
             newResult.points().add(current.points().getLast());
@@ -109,6 +91,27 @@ public final class MapPathCompiler {
         }
 
         return result;
+    }
+
+    // The direction towards the next point, or zero for the last point
+    private static Vec3 getSlope(List<Vec3> points, int index) {
+        if (index == points.size() - 1) return Vec3.ZERO;
+
+        Vec3 position = points.get(index);
+        Vec3 next = points.get(index + 1);
+        return next.subtract(position).scale(1 / position.distanceTo(next));
+    }
+
+    // Interpolates one axis of a segment, the same way as Minecraft's CubicSpline does. That can't be used directly,
+    // as it searches all segments from the start of the path for each sample, which is very slow for long paths.
+    private static float interpolate(
+            float progress, float length, double start, double end, double startSlope, double endSlope) {
+        float difference = (float) end - (float) start;
+        float startOffset = (float) startSlope * length - difference;
+        float endOffset = -(float) endSlope * length + difference;
+
+        return Mth.lerp(progress, (float) start, (float) end)
+                + progress * (1f - progress) * Mth.lerp(progress, startOffset, endOffset);
     }
 
     private static Long2ObjectMap<List<ColoredPath>> generatePointsByChunk(
