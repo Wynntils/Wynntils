@@ -45,6 +45,7 @@ import com.wynntils.utils.type.ErrorOr;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.wynn.WynnUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
@@ -100,7 +101,7 @@ public final class WynnBuilderConverter {
         SavableGear weapon = gear.get(WynnBuilderBuild.WEAPON_SLOT);
 
         SavableSkillPointSet skillPoints = new SavableSkillPointSet(
-                getAssignedSkillPoints(build, data),
+                getAssignedSkillPoints(build, data, warnings),
                 weapon.encoded().isEmpty() ? null : weapon,
                 new ArrayList<>(gear.subList(0, ARMOR_SLOTS)),
                 new ArrayList<>(gear.subList(ARMOR_SLOTS, ARMOR_SLOTS + ACCESSORY_SLOTS)));
@@ -120,6 +121,9 @@ public final class WynnBuilderConverter {
             // The first ability is always unlocked in WynnBuilder, even if no ability tree has been made
             if (abilityNames.size() > 1) {
                 abilityTree = new SavableAbilityTree(abilityNames, classType);
+                if (!Models.AbilityTree.isPossibleTree(abilityTree)) {
+                    warnings.add("The ability tree is not possible in game, so it can't be loaded");
+                }
             }
 
             List<String> aspectNames = getAspectNames(build, classType, data, warnings);
@@ -359,7 +363,7 @@ public final class WynnBuilderConverter {
             return WynnBuilderEquipment.EMPTY;
         }
 
-        warnings.add(item.getName() + " was exported as a custom item, since its ingredients are unknown");
+        warnings.add(item.getName() + " was exported as a custom item, since no ingredients are known for it");
         // WynnBuilder calculates the wrong damage for custom weapons with the crafted tier
         boolean craftedTier = !item.getGearType().isWeapon();
         return WynnBuilderEquipment.custom(Optional.of(new WynnBuilderCustomItem(item, craftedTier)));
@@ -405,17 +409,22 @@ public final class WynnBuilderConverter {
                 .findFirst();
     }
 
-    private static int[] getAssignedSkillPoints(WynnBuilderBuild build, WynnBuilderData data) {
+    private static int[] getAssignedSkillPoints(WynnBuilderBuild build, WynnBuilderData data, List<String> warnings) {
         WynnBuilderSkillPoints calculated = calculateSkillPoints(build.equipment(), build.tomes(), data);
 
-        return IntStream.range(0, WynnBuilderSkillPoints.SKILL_COUNT)
+        int[] assigned = IntStream.range(0, WynnBuilderSkillPoints.SKILL_COUNT)
                 .map(skill -> {
                     int total = calculated.total()[skill];
                     int manuallyAdded = build.skillPoints().get(skill).orElse(total) - total;
-                    // WynnBuilder allows any value, but it is not possible to assign less than zero points
-                    return Math.max(0, calculated.assigned()[skill] + manuallyAdded);
+                    return calculated.assigned()[skill] + manuallyAdded;
                 })
                 .toArray();
+
+        // WynnBuilder allows any value, but it is not possible to assign less than zero points
+        if (Arrays.stream(assigned).anyMatch(points -> points < 0)) {
+            warnings.add("Less than 0 skill points were assigned to a skill, so 0 was used instead");
+        }
+        return Arrays.stream(assigned).map(points -> Math.max(0, points)).toArray();
     }
 
     private static List<Optional<Integer>> getTotalSkillPoints(

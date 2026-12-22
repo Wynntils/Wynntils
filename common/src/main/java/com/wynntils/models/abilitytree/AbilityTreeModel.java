@@ -22,6 +22,7 @@ import com.wynntils.mc.event.KeyMappingEvent;
 import com.wynntils.mc.event.MouseScrollEvent;
 import com.wynntils.mc.event.ScreenClosedEvent;
 import com.wynntils.models.abilitytree.parser.AbilityTreeParser;
+import com.wynntils.models.abilitytree.type.AbilityPointProgression;
 import com.wynntils.models.abilitytree.type.AbilityTreeInfo;
 import com.wynntils.models.abilitytree.type.AbilityTreeNodeState;
 import com.wynntils.models.abilitytree.type.AbilityTreeSkillNode;
@@ -491,6 +492,39 @@ public final class AbilityTreeModel extends Model {
                 });
     }
 
+    public boolean isPossibleTree(SavableAbilityTree savedTree) {
+        List<AbilityTreeSkillNode> remaining = savedTree.abilities().stream()
+                .map(name -> getNodeFromNameAndClass(name, savedTree.classType()))
+                .collect(Collectors.toCollection(ArrayList::new));
+        if (remaining.contains(null)) return false;
+
+        Map<String, AbilityTreeSkillNode> byName =
+                remaining.stream().collect(Collectors.toMap(AbilityTreeSkillNode::name, n -> n, (a, b) -> a));
+        if (remaining.stream().flatMap(node -> node.willBlock().stream()).anyMatch(byName::containsKey)) return false;
+
+        int cost = remaining.stream().mapToInt(AbilityTreeSkillNode::cost).sum();
+        if (cost > AbilityPointProgression.getPointsAtLevel(Models.CombatXp.MAX_LEVEL)) return false;
+
+        AbilityTreeSkillNode root =
+                getAbilityTree(savedTree.classType()).nodes().getFirst();
+        Set<AbilityTreeSkillNode> unlocked = new HashSet<>();
+        Map<String, Integer> archetypePoints = new HashMap<>();
+        while (!remaining.isEmpty()) {
+            Optional<AbilityTreeSkillNode> next = remaining.stream()
+                    .filter(node -> node.id() == root.id() || isConnected(node, unlocked))
+                    .filter(node -> isAvailable(node, byName, unlocked, archetypePoints))
+                    .findFirst();
+            if (next.isEmpty()) return false;
+
+            remaining.remove(next.get());
+            unlocked.add(next.get());
+            if (next.get().archetypeInfo() != null) {
+                archetypePoints.merge(next.get().archetypeInfo().archetype(), 1, Integer::sum);
+            }
+        }
+        return true;
+    }
+
     private List<AbilityTreeSkillNode> getIdealApplicationOrder(
             SavableAbilityTree savedTree, Consumer<String> onError) {
         List<AbilityTreeSkillNode> nodes = new ArrayList<>();
@@ -617,6 +651,16 @@ public final class AbilityTreeModel extends Model {
         }
 
         return distances;
+    }
+
+    private static boolean isConnected(AbilityTreeSkillNode node, Set<AbilityTreeSkillNode> unlocked) {
+        // Connections go down, except for the ones in the same row. These go both ways, but are only stored in one
+        // node.
+        return unlocked.stream()
+                .anyMatch(other -> other.connections().contains(node.id())
+                        || (node.connections().contains(other.id())
+                                && node.location().page() == other.location().page()
+                                && node.location().row() == other.location().row()));
     }
 
     private static boolean isAvailable(

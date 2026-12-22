@@ -208,7 +208,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                 (int) (offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f) - (180 / 2f)),
                 offsetY + HEIGHT_OFFSET + 50,
                 180,
-                (s) -> {},
+                (s) -> makeNewLoadoutButton.setButtonConfirm(false),
                 this);
         this.addRenderableWidget(newLoadoutInputWidget);
 
