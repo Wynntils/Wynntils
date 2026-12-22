@@ -43,22 +43,31 @@ public class LootrunLocationProvider extends BuiltInProvider {
                 || !Managers.Feature.getFeatureInstance(CustomLootrunBeaconsFeature.class)
                         .isEnabled()) return Stream.empty();
 
-        return Models.LootrunBeacon.getBeacons().entrySet().stream()
-                .map(entry -> new LootrunLocation(entry.getValue().taskLocation(), entry.getKey()));
+        return reuseFeatures(getBeaconStates(), LootrunLocation::new);
     }
+
+    private static Stream<BeaconState> getBeaconStates() {
+        return Models.LootrunBeacon.getBeacons().entrySet().stream()
+                .map(entry -> new BeaconState(entry.getValue().taskLocation(), entry.getKey()));
+    }
+
+    private record BeaconState(TaskLocation taskLocation, LootrunBeaconKind beaconKind) {}
 
     public static class LootrunLocation extends MapLocationImpl {
         private final TaskLocation taskLocation;
         private final LootrunBeaconKind beaconKind;
 
-        public LootrunLocation(TaskLocation taskLocation, LootrunBeaconKind beaconKind) {
+        private LootrunLocation(BeaconState state) {
             super(
-                    MapDataUtils.sanitizeFeatureId("lootrun-location-" + taskLocation.name()),
-                    "wynntils:lootrun:" + CaseFormat.UPPER_UNDERSCORE.to(CaseFormat.LOWER_HYPHEN, beaconKind.name()),
+                    MapDataUtils.sanitizeFeatureId(
+                            "lootrun-location-" + state.taskLocation().name()),
+                    "wynntils:lootrun:"
+                            + CaseFormat.UPPER_UNDERSCORE.to(
+                                    CaseFormat.LOWER_HYPHEN, state.beaconKind().name()),
                     null,
-                    taskLocation.location());
-            this.taskLocation = taskLocation;
-            this.beaconKind = beaconKind;
+                    state.taskLocation().location());
+            this.taskLocation = state.taskLocation();
+            this.beaconKind = state.beaconKind();
         }
 
         @Override
