@@ -9,8 +9,11 @@ import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Services;
 import com.wynntils.services.mapdata.attributes.MapAttributesBuilder;
+import com.wynntils.services.mapdata.attributes.MapMarkerOptionsBuilder;
 import com.wynntils.services.mapdata.attributes.impl.MapAttributesImpl;
+import com.wynntils.services.mapdata.attributes.impl.MapVisibilityImpl;
 import com.wynntils.services.mapdata.attributes.resolving.MapAttributesResolver;
+import com.wynntils.services.mapdata.attributes.resolving.ResolvedMapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.features.impl.MapAreaImpl;
 import com.wynntils.services.mapdata.features.impl.MapLocationImpl;
@@ -140,6 +143,40 @@ public class TestMapOverrideTypes {
                 Optional.empty(),
                 Services.MapData.getInheritedAttributesForCategory(CATEGORY + ":child", MapFeatureType.LOCATION)
                         .flatMap(MapAttributes::getLabel));
+    }
+
+    @Test
+    public void parentAndChildOverrides_areCombined() {
+        MapAttributesImpl child = new MapAttributesBuilder()
+                .setMarkerOptions(
+                        new MapMarkerOptionsBuilder().withMaxDistance(300f).build())
+                .setLabelVisibility(new MapVisibilityImpl(20f, null, null))
+                .setIconVisibility(new MapVisibilityImpl(30f, null, null))
+                .asLocationAttributes()
+                .build();
+        MapAttributesImpl parent = new MapAttributesBuilder()
+                .setMarkerOptions(new MapMarkerOptionsBuilder()
+                        .withMaxDistance(900f)
+                        .withHasLabel(false)
+                        .build())
+                .setLabelVisibility(new MapVisibilityImpl(40f, 60f, null))
+                .setIconVisibility(new MapVisibilityImpl(40f, 70f, null))
+                .asLocationAttributes()
+                .build();
+        overrideProviders.put(
+                "child", new JsonOverrideProvider("child", child, Set.of(), Set.of(CATEGORY), MapFeatureType.LOCATION));
+        overrideProviders.put(
+                "parent",
+                new JsonOverrideProvider("parent", parent, Set.of(), Set.of("test"), MapFeatureType.LOCATION));
+
+        ResolvedMapAttributes attributes = MapAttributesResolver.resolve(LOCATION);
+
+        Assertions.assertEquals(300f, attributes.markerOptions().maxDistance());
+        Assertions.assertFalse(attributes.markerOptions().hasLabel());
+        Assertions.assertEquals(20f, attributes.labelVisibility().min());
+        Assertions.assertEquals(60f, attributes.labelVisibility().max());
+        Assertions.assertEquals(30f, attributes.iconVisibility().min());
+        Assertions.assertEquals(70f, attributes.iconVisibility().max());
     }
 
     private static JsonOverrideProvider reload(JsonOverrideProvider provider) {
