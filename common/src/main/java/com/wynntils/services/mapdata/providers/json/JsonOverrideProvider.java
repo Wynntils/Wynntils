@@ -10,7 +10,6 @@ import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.providers.type.MapDataOverrideProvider;
 import com.wynntils.services.mapdata.type.MapDataProvidedType;
 import com.wynntils.services.mapdata.type.MapFeatureType;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -72,16 +71,7 @@ public class JsonOverrideProvider implements MapDataOverrideProvider, Comparable
 
     @Override
     public Optional<MapFeatureType> getOverridenFeatureType() {
-        if (featureType != null) return Optional.of(featureType);
-
-        // Overrides saved before the type was stored only have it as the prefix of their id
-        for (MapFeatureType type : MapFeatureType.values()) {
-            if (providerId.startsWith("map_" + type.name().toLowerCase(Locale.ROOT) + "_override:")) {
-                return Optional.of(type);
-            }
-        }
-
-        return Optional.empty();
+        return Optional.ofNullable(featureType);
     }
 
     @Override
