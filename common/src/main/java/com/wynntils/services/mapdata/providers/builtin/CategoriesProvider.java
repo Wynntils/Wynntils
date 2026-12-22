@@ -65,6 +65,7 @@ public class CategoriesProvider extends BuiltInProvider {
         PROVIDED_CATEGORIES.add(new SeaskipperDestinationCategory());
         PROVIDED_CATEGORIES.add(new LootrunCategory());
         PROVIDED_CATEGORIES.add(new GuildAttackCategory());
+        PROVIDED_CATEGORIES.add(new GuildAttackAreaCategory());
         PROVIDED_CATEGORIES.add(new UserMarkerCategory());
     }
 
@@ -676,6 +677,28 @@ public class CategoriesProvider extends BuiltInProvider {
                             .withHasIcon(true)
                             .withHasLabel(true)
                             .withHasDistance(true));
+                }
+            });
+        }
+    }
+
+    private static final class GuildAttackAreaCategory implements MapCategory {
+        @Override
+        public String getCategoryId() {
+            return "wynntils:territory:attack:area";
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of("Guild Attack Areas");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<Boolean> getHasMarker() {
+                    return Optional.of(true);
                 }
             });
         }

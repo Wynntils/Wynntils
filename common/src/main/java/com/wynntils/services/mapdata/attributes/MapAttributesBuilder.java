@@ -271,6 +271,8 @@ public class MapAttributesBuilder {
                     labelVisibility,
                     labelColor,
                     labelShadow,
+                    hasMarker,
+                    markerOptions,
                     fillColor,
                     borderColor,
                     borderWidth);

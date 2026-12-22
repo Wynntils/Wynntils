@@ -5,6 +5,7 @@
 package com.wynntils.services.mapdata.attributes.impl;
 
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
+import com.wynntils.services.mapdata.type.MapAreaBorderStyle;
 import com.wynntils.utils.colors.CustomColor;
 import java.util.Optional;
 
@@ -16,6 +17,8 @@ public class MapMarkerOptionsImpl implements MapMarkerOptions {
     private final Boolean hasLabel;
     private final Boolean hasDistance;
     private final Boolean hasIcon;
+    private final MapAreaBorderStyle borderStyle;
+    private final Float lineWidth;
 
     public MapMarkerOptionsImpl(
             Float minDistance,
@@ -24,7 +27,9 @@ public class MapMarkerOptionsImpl implements MapMarkerOptions {
             CustomColor beaconColor,
             Boolean hasLabel,
             Boolean hasDistance,
-            Boolean hasIcon) {
+            Boolean hasIcon,
+            MapAreaBorderStyle borderStyle,
+            Float lineWidth) {
         this.minDistance = minDistance;
         this.maxDistance = maxDistance;
         this.fade = fade;
@@ -32,6 +37,8 @@ public class MapMarkerOptionsImpl implements MapMarkerOptions {
         this.hasLabel = hasLabel;
         this.hasDistance = hasDistance;
         this.hasIcon = hasIcon;
+        this.borderStyle = borderStyle;
+        this.lineWidth = lineWidth;
     }
 
     @Override
@@ -67,5 +74,15 @@ public class MapMarkerOptionsImpl implements MapMarkerOptions {
     @Override
     public Optional<Boolean> getHasIcon() {
         return Optional.ofNullable(hasIcon);
+    }
+
+    @Override
+    public Optional<MapAreaBorderStyle> getBorderStyle() {
+        return Optional.ofNullable(borderStyle);
+    }
+
+    @Override
+    public Optional<Float> getLineWidth() {
+        return Optional.ofNullable(lineWidth);
     }
 }

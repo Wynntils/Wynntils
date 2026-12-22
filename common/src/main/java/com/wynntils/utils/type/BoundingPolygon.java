@@ -85,6 +85,32 @@ public record BoundingPolygon(List<Vector2f> vertices, List<Vector2f> axes) impl
         return maxX - minX;
     }
 
+    /**
+     * The distance from a point to the nearest edge of the polygon, regardless of
+     * whether the point is inside or outside the polygon.
+     */
+    public double distanceToEdge(double x, double z) {
+        double minDistanceSquared = Double.POSITIVE_INFINITY;
+
+        for (int i = 0; i < vertices.size(); i++) {
+            Vector2f a = vertices.get(i);
+            Vector2f b = vertices.get((i + 1) % vertices.size());
+
+            double edgeX = b.x() - a.x();
+            double edgeZ = b.y() - a.y();
+
+            // Project the point to the edge, clamped to the end points of the edge
+            double projection = ((x - a.x()) * edgeX + (z - a.y()) * edgeZ) / (edgeX * edgeX + edgeZ * edgeZ);
+            double clamped = Math.max(0, Math.min(1, projection));
+
+            double dx = x - (a.x() + clamped * edgeX);
+            double dz = z - (a.y() + clamped * edgeZ);
+            minDistanceSquared = Math.min(minDistanceSquared, dx * dx + dz * dz);
+        }
+
+        return Math.sqrt(minDistanceSquared);
+    }
+
     @Override
     public boolean contains(float x, float z) {
         // Ray casting algorithm / crossing number algorithm

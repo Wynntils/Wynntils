@@ -19,8 +19,6 @@ public interface MapAreaAttributes extends MapAttributes {
                 "iconId",
                 "iconVisibility",
                 "iconColor",
-                "iconDecoration",
-                "hasMarker",
-                "markerOptions");
+                "iconDecoration");
     }
 }

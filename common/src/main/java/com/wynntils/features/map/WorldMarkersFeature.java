@@ -21,6 +21,7 @@ import com.wynntils.mc.event.SubmitCustomGeometryEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.services.mapdata.attributes.resolving.ResolvedMapAttributes;
 import com.wynntils.services.mapdata.attributes.resolving.ResolvedMarkerOptions;
+import com.wynntils.services.mapdata.features.type.MapArea;
 import com.wynntils.services.mapdata.features.type.MapLocation;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.MathUtils;
@@ -30,6 +31,7 @@ import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.CustomBeaconRenderer;
 import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.MapAreaBorderRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -106,6 +108,8 @@ public class WorldMarkersFeature extends Feature {
     // Beacon beam rendering happens here (world-space rendering)
     @SubscribeEvent
     public void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
+        renderAreaBorders(event.getCameraRenderState().pos);
+
         if (renderedMapLocations.isEmpty()) return;
 
         PoseStack poseStack = event.getPoseStack();
@@ -169,6 +173,30 @@ public class WorldMarkersFeature extends Feature {
 
             poseStack.popPose();
         }
+    }
+
+    private void renderAreaBorders(Vec3 cameraPosition) {
+        Services.MapData.getFeatures()
+                .filter(mapFeature -> mapFeature instanceof MapArea)
+                .map(mapFeature -> (MapArea) mapFeature)
+                .forEach(mapArea -> {
+                    ResolvedMapAttributes attributes = Services.MapData.resolveMapAttributes(mapArea);
+                    if (!attributes.hasMarker()) return;
+
+                    ResolvedMarkerOptions markerOptions = attributes.markerOptions();
+                    CustomColor color = markerOptions.beaconColor();
+                    if (color.equals(CustomColor.NONE) || color.a() == 0) return;
+
+                    double visibility = Services.MapData.calculateMarkerVisibility(mapArea, markerOptions);
+                    if (visibility < MINIMUM_RENDER_VISIBILITY) return;
+
+                    MapAreaBorderRenderer.renderBorder(
+                            mapArea,
+                            cameraPosition,
+                            markerOptions.borderStyle(),
+                            color.withAlpha(color.a() / 255f * (float) visibility),
+                            markerOptions.lineWidth());
+                });
     }
 
     private void updateRenderedMapLocations(Matrix4f projectionMatrix, CameraRenderState cameraRenderState) {

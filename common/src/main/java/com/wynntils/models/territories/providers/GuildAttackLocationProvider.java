@@ -11,6 +11,7 @@ import com.wynntils.services.mapdata.attributes.MapMarkerOptionsBuilder;
 import com.wynntils.services.mapdata.attributes.impl.AbstractMapLocationAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapLocationAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
+import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
 import com.wynntils.services.mapdata.features.impl.MapLocationImpl;
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.providers.builtin.BuiltInProvider;
@@ -21,6 +22,7 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.Texture;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -29,7 +31,7 @@ import java.util.stream.Stream;
 public class GuildAttackLocationProvider extends BuiltInProvider {
     @Override
     public Stream<MapFeature> getFeatures() {
-        return reuseFeatures(getAttackStates(), TerritoryAttackLocation::new);
+        return reuseFeatures(getAttackStates(), AttackState::createFeature);
     }
 
     private static Stream<AttackState> getAttackStates() {
@@ -41,20 +43,27 @@ public class GuildAttackLocationProvider extends BuiltInProvider {
 
         return Models.Territory.getApiTerritoryInfos().stream()
                 .filter(territoryInfo -> attackedTerritories.containsKey(territoryInfo.getName()))
-                .map(territoryInfo -> createAttackState(
+                .flatMap(territoryInfo -> createAttackStates(
                         territoryInfo,
                         attackedTerritories.get(territoryInfo.getName()),
                         territoryInfo.getName().equals(minAttackTimerTerritory)));
     }
 
-    private static AttackState createAttackState(
+    private static Stream<AttackState> createAttackStates(
             TerritoryInfo territoryInfo, TerritoryAttackTimer attackTimer, boolean isFirst) {
-        return new AttackState(
-                territoryInfo.getName(),
-                territoryInfo.getCenterLocation().asLocation(),
-                attackTimer.asString(),
-                getAttackColor(attackTimer),
-                isFirst);
+        CustomColor attackColor = getAttackColor(attackTimer);
+
+        return Stream.of(
+                new LocationState(
+                        territoryInfo.getName(),
+                        territoryInfo.getCenterLocation().asLocation(),
+                        attackTimer.asString(),
+                        attackColor,
+                        isFirst),
+                new AreaState(
+                        territoryInfo.getName(),
+                        TerritoryArea.createPolygonArea(territoryInfo.getLocation()),
+                        attackColor));
     }
 
     private static CustomColor getAttackColor(TerritoryAttackTimer attackTimer) {
@@ -74,13 +83,31 @@ public class GuildAttackLocationProvider extends BuiltInProvider {
         // This built-in provider does not load any external data, so no explicit reload is needed.
     }
 
-    private record AttackState(
-            String territoryName, Location location, String label, CustomColor color, boolean isFirst) {}
+    private sealed interface AttackState {
+        MapFeature createFeature();
+    }
+
+    private record LocationState(
+            String territoryName, Location location, String label, CustomColor color, boolean isFirst)
+            implements AttackState {
+        @Override
+        public MapFeature createFeature() {
+            return new TerritoryAttackLocation(this);
+        }
+    }
+
+    private record AreaState(String territoryName, List<Location> polygonArea, CustomColor color)
+            implements AttackState {
+        @Override
+        public MapFeature createFeature() {
+            return new TerritoryAttackArea(territoryName, polygonArea, color);
+        }
+    }
 
     private static final class TerritoryAttackLocation extends MapLocationImpl {
-        private final AttackState state;
+        private final LocationState state;
 
-        private TerritoryAttackLocation(AttackState state) {
+        private TerritoryAttackLocation(LocationState state) {
             super(
                     MapDataUtils.sanitizeFeatureId("territory-attack-" + state.territoryName()),
                     "wynntils:territory:attack",

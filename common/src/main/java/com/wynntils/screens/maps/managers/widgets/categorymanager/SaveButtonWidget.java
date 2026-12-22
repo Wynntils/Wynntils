@@ -12,6 +12,7 @@ import com.wynntils.screens.maps.managers.CategoryManagementScreen;
 import com.wynntils.screens.maps.managers.type.OverrideType;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.AbstractOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.ColorOptionWidget;
+import com.wynntils.screens.maps.managers.widgets.categorymanager.options.EnumOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.FloatSliderOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.ToggleOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.VisiblityOptionWidget;
@@ -20,6 +21,7 @@ import com.wynntils.services.mapdata.attributes.impl.MapAttributesImpl;
 import com.wynntils.services.mapdata.attributes.impl.MapMarkerOptionsImpl;
 import com.wynntils.services.mapdata.attributes.impl.MapVisibilityImpl;
 import com.wynntils.services.mapdata.providers.json.JsonOverrideProvider;
+import com.wynntils.services.mapdata.type.MapAreaBorderStyle;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.RenderedStringUtils;
 import com.wynntils.utils.render.FontRenderer;
@@ -143,6 +145,8 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
         ToggleOptionWidget markerHasLabel = parent.markerHasLabelOptionWidget;
         ToggleOptionWidget markerHasDistanceLabel = parent.markerHasDistanceLabelOptionWidget;
         ToggleOptionWidget markerHasIcon = parent.markerHasIconOptionWidget;
+        EnumOptionWidget<MapAreaBorderStyle> markerBorderStyle = parent.markerBorderStyleOptionWidget;
+        FloatSliderOptionWidget markerLineWidth = parent.markerLineWidthOptionWidget;
 
         boolean markerOptionsInherited = markerMinDistance.isChanged()
                 || markerMaxDistance.isChanged()
@@ -150,7 +154,9 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
                 || markerBeaconColor.isChanged()
                 || markerHasLabel.isChanged()
                 || markerHasDistanceLabel.isChanged()
-                || markerHasIcon.isChanged();
+                || markerHasIcon.isChanged()
+                || markerBorderStyle.isChanged()
+                || markerLineWidth.isChanged();
 
         MapMarkerOptionsImpl markerOptionsValue = new MapMarkerOptionsImpl(
                 valueOrNull(markerMinDistance),
@@ -159,7 +165,9 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
                 valueOrNull(markerBeaconColor),
                 valueOrNull(markerHasLabel),
                 valueOrNull(markerHasDistanceLabel),
-                valueOrNull(markerHasIcon));
+                valueOrNull(markerHasIcon),
+                valueOrNull(markerBorderStyle),
+                valueOrNull(markerLineWidth));
 
         buildOption(builder, markerOptionsInherited, markerOptionsValue, MapAttributesBuilder::setMarkerOptions);
 

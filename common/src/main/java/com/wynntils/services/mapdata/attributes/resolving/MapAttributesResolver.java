@@ -9,6 +9,7 @@ import com.wynntils.services.mapdata.attributes.DefaultMapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
 import com.wynntils.services.mapdata.attributes.type.MapVisibility;
+import com.wynntils.services.mapdata.features.type.MapArea;
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.type.MapCategory;
 import java.util.Optional;
@@ -91,7 +92,7 @@ public final class MapAttributesResolver {
         }
 
         // Otherwise return the fallback default value
-        return attributeGetter.apply(DefaultMapAttributes.INSTANCE).get();
+        return attributeGetter.apply(getDefaultAttributes()).get();
     }
 
     private ResolvedMarkerOptions getResolvedMarkerOptions(
@@ -103,7 +104,9 @@ public final class MapAttributesResolver {
                 getInheritedValue(MapMarkerOptions::getBeaconColor, attributeGetter),
                 getInheritedValue(MapMarkerOptions::getHasLabel, attributeGetter),
                 getInheritedValue(MapMarkerOptions::getHasDistanceLabel, attributeGetter),
-                getInheritedValue(MapMarkerOptions::getHasIcon, attributeGetter));
+                getInheritedValue(MapMarkerOptions::getHasIcon, attributeGetter),
+                getInheritedValue(MapMarkerOptions::getBorderStyle, attributeGetter),
+                getInheritedValue(MapMarkerOptions::getLineWidth, attributeGetter));
     }
 
     private ResolvedMapVisibility getResolvedMapVisibility(
@@ -157,8 +160,12 @@ public final class MapAttributesResolver {
 
         // Otherwise return the fallback default value
         return valueGetter
-                .apply(attributeGetter.apply(DefaultMapAttributes.INSTANCE).get())
+                .apply(attributeGetter.apply(getDefaultAttributes()).get())
                 .get();
+    }
+
+    private DefaultMapAttributes getDefaultAttributes() {
+        return feature instanceof MapArea ? DefaultMapAttributes.AREA_INSTANCE : DefaultMapAttributes.INSTANCE;
     }
 
     private String getCategoryId() {
