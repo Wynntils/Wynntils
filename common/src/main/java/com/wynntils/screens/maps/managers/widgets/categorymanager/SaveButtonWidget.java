@@ -170,7 +170,11 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
         };
 
         Services.MapData.addOverrideProvider(new JsonOverrideProvider(
-                parent.getOverrideName(false), attributes, Set.of(), Set.of(parent.getSelectedCategory())));
+                parent.getOverrideName(false),
+                attributes,
+                Set.of(),
+                Set.of(parent.getSelectedCategory()),
+                parent.getSelectedOverrideType().getFeatureType()));
 
         parent.setSelectedCategory(parent.getSelectedCategory());
 

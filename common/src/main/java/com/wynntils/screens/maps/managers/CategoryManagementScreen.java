@@ -675,9 +675,10 @@ public final class CategoryManagementScreen extends WynntilsScreen {
     }
 
     private void updateOptionWidgets() {
-        Optional<MapAttributes> ownAttributes = Services.MapData.getOwnAttributesForCategory(this.selectedCategory);
-        Optional<MapAttributes> resolvedAttributes =
-                Services.MapData.getInheritedAttributesForCategory(this.selectedCategory);
+        Optional<MapAttributes> ownAttributes = Services.MapData.getOwnAttributesForCategory(
+                this.selectedCategory, selectedOverrideType.getFeatureType());
+        Optional<MapAttributes> resolvedAttributes = Services.MapData.getInheritedAttributesForCategory(
+                this.selectedCategory, selectedOverrideType.getFeatureType());
 
         for (AbstractOptionWidget<?> widget : optionsScrollBar.getRegisteredWidgets()) {
             widget.updateFromAttributes(ownAttributes, resolvedAttributes);

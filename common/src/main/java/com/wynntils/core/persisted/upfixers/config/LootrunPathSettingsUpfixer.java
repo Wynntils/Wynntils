@@ -13,6 +13,7 @@ import com.wynntils.core.persisted.upfixers.Upfixer;
 import com.wynntils.services.mapdata.attributes.MapAttributesBuilder;
 import com.wynntils.services.mapdata.paths.PathCategoriesProvider;
 import com.wynntils.services.mapdata.providers.json.JsonOverrideProvider;
+import com.wynntils.services.mapdata.type.MapFeatureType;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.colors.WynncraftShaderColor;
@@ -75,7 +76,8 @@ public final class LootrunPathSettingsUpfixer implements Upfixer {
                         .asPathAttributes()
                         .build(),
                 Set.of(),
-                Set.of(categoryId));
+                Set.of(categoryId),
+                MapFeatureType.PATH);
         if (Services.MapData.getOverrideProvider(provider.getProviderId()) == null) {
             Services.MapData.addOverrideProvider(provider);
         }
