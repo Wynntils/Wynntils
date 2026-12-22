@@ -46,7 +46,6 @@ public final class PlayerListHandler extends Handler {
     private final Map<String, Column> columns = new HashMap<>();
     private final List<PlayerInfo> listedPlayers = new ArrayList<>(MAX_PLAYERS);
 
-    private ClientPacketListener connection;
     private boolean dirty;
     private boolean inWorld;
 
@@ -61,12 +60,12 @@ public final class PlayerListHandler extends Handler {
             column.previousUpdate = null;
             column.reportedMissing = false;
         }
-        dirty = dirty || inWorld;
+        dirty = inWorld;
     }
 
     @SubscribeEvent
     public void onPlayerInfoUpdate(PlayerInfoUpdateEvent event) {
-        if (dirty) return;
+        if (!inWorld || dirty) return;
         for (Action action : TAB_LIST_ACTIONS) {
             if (event.getActions().contains(action)) {
                 dirty = true;
@@ -77,17 +76,15 @@ public final class PlayerListHandler extends Handler {
 
     @SubscribeEvent
     public void onPlayerRemoved(PlayerLogOutEvent event) {
-        dirty = true;
+        if (inWorld) dirty = true;
     }
 
     @SubscribeEvent
     public void onTick(TickEvent event) {
-        ClientPacketListener currentConnection = McUtils.mc().getConnection();
-        if (currentConnection != connection) {
-            connection = currentConnection;
-            dirty = true;
-        }
-        if (!dirty || connection == null) return;
+        if (!dirty) return;
+
+        ClientPacketListener connection = McUtils.mc().getConnection();
+        if (connection == null) return;
 
         dirty = false;
         // PlayerInfoUpdateEvent runs before vanilla applies the packet. Read the resulting state once per tick.
