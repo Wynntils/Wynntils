@@ -11,12 +11,18 @@ import com.wynntils.services.mapdata.type.MapCategory;
 import com.wynntils.services.mapdata.type.MapDataProvidedType;
 import com.wynntils.services.mapdata.type.MapIcon;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.network.chat.Component;
 
 public abstract class BuiltInProvider implements MapDataProvider {
+    // Replaced as a whole on every use, and never modified afterwards
+    private volatile Map<Object, MapFeature> reusedFeatures = Map.of();
+
     protected final List<Consumer<MapDataProvidedType>> callbacks = new ArrayList<>();
 
     public abstract String getProviderId();
@@ -52,6 +58,28 @@ public abstract class BuiltInProvider implements MapDataProvider {
     @Override
     public void onChange(Consumer<MapDataProvidedType> callback) {
         callbacks.add(callback);
+    }
+
+    /**
+     * Provides features that are based on frequently changing data, without recreating them on every call.
+     * A feature is reused for as long as its state is present and stays the same. This also allows its resolved
+     * attributes to be cached.
+     *
+     * @param states  The current state of each feature. A state must contain everything that the feature and its
+     *                attributes depend on, and must implement equals and hashCode, so it should be a record.
+     * @param factory Creates the feature for a new state
+     */
+    protected <S> Stream<MapFeature> reuseFeatures(Stream<S> states, Function<S, ? extends MapFeature> factory) {
+        Map<Object, MapFeature> previousFeatures = reusedFeatures;
+        Map<Object, MapFeature> currentFeatures = new LinkedHashMap<>();
+
+        states.forEach(state -> {
+            MapFeature previousFeature = previousFeatures.get(state);
+            currentFeatures.put(state, previousFeature != null ? previousFeature : factory.apply(state));
+        });
+
+        reusedFeatures = currentFeatures;
+        return currentFeatures.values().stream();
     }
 
     protected void notifyCallbacks(MapDataProvidedType type) {

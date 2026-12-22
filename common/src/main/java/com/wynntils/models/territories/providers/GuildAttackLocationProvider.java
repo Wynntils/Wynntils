@@ -19,64 +19,42 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.Texture;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public class GuildAttackLocationProvider extends BuiltInProvider {
-    // Resolved attributes are cached for each feature instance. Creating new instances on every call would add
-    // new entries to that cache each time, so there is a single instance for each territory, which is kept even
-    // after the attack is over.
-    private final Map<String, TerritoryAttackLocation> attackLocations = new ConcurrentHashMap<>();
-
     @Override
     public Stream<MapFeature> getFeatures() {
         Map<String, TerritoryAttackTimer> attackedTerritories = Models.GuildAttackTimer.getUpcomingTimers()
                 .collect(Collectors.toMap(TerritoryAttackTimer::territoryName, timer -> timer));
+
         if (attackedTerritories.isEmpty()) return Stream.empty();
 
-        String minAttackTimerTerritory = attackedTerritories.keySet().stream()
-                .min(Comparator.naturalOrder())
-                .orElse(null);
+        String minAttackTimerTerritory = Collections.min(attackedTerritories.keySet());
 
-        return Models.Territory.getApiTerritoryInfos().stream()
-                .filter(territoryInfo -> attackedTerritories.containsKey(territoryInfo.getName()))
-                .map(territoryInfo -> {
-                    String territoryName = territoryInfo.getName();
-                    TerritoryAttackTimer attackTimer = attackedTerritories.get(territoryName);
-                    AttackState state = new AttackState(
-                            attackTimer.asString(),
-                            attackTimer
-                                    .defense()
-                                    .map(defense -> CustomColor.fromChatFormatting(defense.getDefenceColor()))
-                                    .orElse(CommonColors.WHITE),
-                            territoryName.equals(minAttackTimerTerritory));
-
-                    return updateLocation(
-                            territoryName, territoryInfo.getCenterLocation().asLocation(), state);
-                });
+        return reuseFeatures(
+                Models.Territory.getApiTerritoryInfos().stream()
+                        .filter(territoryInfo -> attackedTerritories.containsKey(territoryInfo.getName()))
+                        .map(territoryInfo -> {
+                            TerritoryAttackTimer attackTimer = attackedTerritories.get(territoryInfo.getName());
+                            return new AttackState(
+                                    territoryInfo.getName(),
+                                    territoryInfo.getCenterLocation().asLocation(),
+                                    attackTimer.asString(),
+                                    getAttackColor(attackTimer),
+                                    territoryInfo.getName().equals(minAttackTimerTerritory));
+                        }),
+                TerritoryAttackLocation::new);
     }
 
-    TerritoryAttackLocation updateLocation(String territoryName, Location location, AttackState state) {
-        TerritoryAttackLocation attackLocation = attackLocations.get(territoryName);
-
-        if (attackLocation == null || !attackLocation.getLocation().equals(location)) {
-            if (attackLocation != null) {
-                notifyCallbacks(attackLocation);
-            }
-
-            attackLocation = new TerritoryAttackLocation(territoryName, location, state);
-            attackLocations.put(territoryName, attackLocation);
-        } else if (!attackLocation.state.equals(state)) {
-            // The attributes changed, for example because the timer is counting down
-            attackLocation.state = state;
-            notifyCallbacks(attackLocation);
-        }
-
-        return attackLocation;
+    private static CustomColor getAttackColor(TerritoryAttackTimer attackTimer) {
+        return attackTimer
+                .defense()
+                .map(defense -> CustomColor.fromChatFormatting(defense.getDefenceColor()))
+                .orElse(CommonColors.WHITE);
     }
 
     @Override
@@ -89,44 +67,43 @@ public class GuildAttackLocationProvider extends BuiltInProvider {
         // This built-in provider does not load any external data, so no explicit reload is needed.
     }
 
-    record AttackState(String label, CustomColor color, boolean isFirst) {}
+    private record AttackState(
+            String territoryName, Location location, String label, CustomColor color, boolean isFirst) {}
 
-    public static class TerritoryAttackLocation extends MapLocationImpl {
-        private volatile AttackState state;
+    private static final class TerritoryAttackLocation extends MapLocationImpl {
+        private final AttackState state;
 
-        private TerritoryAttackLocation(String territoryName, Location location, AttackState state) {
+        private TerritoryAttackLocation(AttackState state) {
             super(
-                    MapDataUtils.sanitizeFeatureId("territory-attack-" + territoryName),
+                    MapDataUtils.sanitizeFeatureId("territory-attack-" + state.territoryName()),
                     "wynntils:territory:attack",
                     null,
-                    location);
+                    state.location());
             this.state = state;
         }
 
         @Override
         public Optional<MapLocationAttributes> getAttributes() {
-            AttackState currentState = state;
-
             return Optional.of(new AbstractMapLocationAttributes() {
                 @Override
                 public Optional<String> getLabel() {
-                    return Optional.of(currentState.label());
+                    return Optional.of(state.label());
                 }
 
                 @Override
                 public Optional<CustomColor> getLabelColor() {
-                    return Optional.of(currentState.color());
+                    return Optional.of(state.color());
                 }
 
                 @Override
                 public Optional<MapMarkerOptions> getMarkerOptions() {
-                    return Optional.of(new MapMarkerOptionsBuilder().withBeaconColor(currentState.color()));
+                    return Optional.of(new MapMarkerOptionsBuilder().withBeaconColor(state.color()));
                 }
 
                 @Override
                 public Optional<String> getIconId() {
-                    return Optional.of(MapIconsProvider.getIconIdFromTexture(
-                            currentState.isFirst() ? Texture.STAR : Texture.WALL));
+                    return Optional.of(
+                            MapIconsProvider.getIconIdFromTexture(state.isFirst() ? Texture.STAR : Texture.WALL));
                 }
             });
         }

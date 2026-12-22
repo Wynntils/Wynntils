@@ -4,6 +4,7 @@
  */
 package com.wynntils.services.mapdata;
 
+import com.google.common.collect.MapMaker;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Service;
 import com.wynntils.core.components.Services;
@@ -71,7 +72,9 @@ public class MapDataService extends Service {
     private final LinkedHashMap<String, MapDataOverrideProvider> overrideProviders = new LinkedHashMap();
 
     // Cache for resolved attributes and icons
-    private final Map<MapFeature, ResolvedMapAttributes> resolvedAttributesCache = new ConcurrentHashMap<>();
+    // The features are weak keys, so the ones that are no longer provided do not stay in the cache
+    private final Map<MapFeature, ResolvedMapAttributes> resolvedAttributesCache =
+            new MapMaker().weakKeys().makeMap();
     private final Map<String, Optional<MapIcon>> iconCache = new ConcurrentHashMap<>();
 
     // Storage for json providers, keyed by provider id
