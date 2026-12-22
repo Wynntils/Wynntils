@@ -4,6 +4,7 @@
  */
 package com.wynntils.models.territories.providers;
 
+import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.event.TerritoriesUpdatedEvent;
@@ -72,6 +73,7 @@ public class TerritoryProvider extends BuiltInProvider {
 
     @Override
     public void reloadData() {
-        updateTerritories();
+        // This can be called from a download thread
+        Managers.TickScheduler.scheduleNextTick(this::updateTerritories);
     }
 }

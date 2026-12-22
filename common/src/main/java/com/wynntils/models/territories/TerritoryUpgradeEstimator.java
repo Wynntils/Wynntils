@@ -668,7 +668,7 @@ final class TerritoryUpgradeEstimator {
     }
 
     private static int getProductionModifierKey(double efficiency, double rate) {
-        return (int) ((100 + efficiency) * (4.0 / rate));
+        return (int) Math.round((100 + efficiency) * (4.0 / rate));
     }
 
     private static Map<Integer, List<EmeraldProductionUpgrade>> createEmeraldProductionUpgrades() {
