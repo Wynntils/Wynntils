@@ -23,6 +23,7 @@ import com.wynntils.handlers.chat.event.ChatMessageEvent;
 import com.wynntils.handlers.container.scriptedquery.QueryBuilder;
 import com.wynntils.handlers.container.scriptedquery.QueryStep;
 import com.wynntils.handlers.container.type.ContainerContent;
+import com.wynntils.handlers.playerlist.event.PlayerListColumnUpdatedEvent;
 import com.wynntils.mc.event.ContainerSetContentEvent;
 import com.wynntils.models.character.CharacterModel;
 import com.wynntils.models.containers.containers.GuildDiplomacyContainer;
@@ -57,6 +58,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -65,6 +68,10 @@ public final class GuildModel extends Model {
             .registerTypeHierarchyAdapter(GuildProfile.class, new GuildProfile.GuildProfileDeserializer())
             .registerTypeHierarchyAdapter(GuildInfo.class, new GuildInfo.GuildDeserializer())
             .create();
+
+    private static final String PLAYER_LIST_COLUMN = "Guild";
+    private static final Pattern GUILD_PLAYER_LIST_REGEX =
+            Pattern.compile("(?:\\[[A-Z]+\\d{1,3}\\] +)?(?<username>\\w{1,16})");
 
     // Test in GuildModel_GUILD_NAME_MATCHER
     private static final Pattern GUILD_NAME_MATCHER =
@@ -177,6 +184,7 @@ public final class GuildModel extends Model {
         Handlers.Label.registerParser(new GuildSeasonLeaderboardLabelParser());
 
         Handlers.WrappedScreen.registerWrappedScreen(new GuildLogHolder());
+        Handlers.PlayerList.registerColumn(PLAYER_LIST_COLUMN);
     }
 
     @Override
@@ -337,6 +345,29 @@ public final class GuildModel extends Model {
         if (!Models.WorldState.onWorld()) return;
 
         requestGuildMembers();
+    }
+
+    @SubscribeEvent
+    public void onPlayerListColumnUpdated(PlayerListColumnUpdatedEvent event) {
+        if (!PLAYER_LIST_COLUMN.equals(event.getColumn())) return;
+
+        if (!event.isExhaustive()) {
+            requestGuildMembers();
+            return;
+        }
+
+        Map<String, Boolean> newMembers = new TreeMap<>();
+        Matcher matcher = GUILD_PLAYER_LIST_REGEX.matcher("");
+        for (Component row : event.getRows()) {
+            matcher.reset(ChatFormatting.stripFormatting(row.getString()).strip());
+            if (!matcher.matches()) return;
+
+            newMembers.put(matcher.group("username"), true);
+        }
+
+        guildMembers = newMembers;
+        WynntilsMod.postEvent(new HadesRelationsUpdateEvent.GuildMemberList(
+                Set.copyOf(guildMembers.keySet()), HadesRelationsUpdateEvent.ChangeType.RELOAD));
     }
 
     public void parseGuildInfoFromGuildMenu(ItemStack guildInfoItem) {

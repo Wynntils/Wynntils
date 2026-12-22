@@ -12,6 +12,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
+import com.wynntils.handlers.playerlist.event.PlayerListColumnUpdatedEvent;
 import com.wynntils.models.players.event.FriendsEvent;
 import com.wynntils.models.players.event.HadesRelationsUpdateEvent;
 import com.wynntils.models.worlds.event.WorldStateEvent;
@@ -29,12 +30,18 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class FriendsModel extends Model {
     // \uE008\uE002 is for the first line
     // \uE001  is for the other lines
     private static final String FRIEND_PREFIX_REGEX = "(?:§(?:a|4))?(?:\uE008\uE002|\uE001) ";
+
+    private static final String PLAYER_LIST_COLUMN = "Friends";
+    private static final Pattern FRIEND_PLAYER_LIST_REGEX =
+            Pattern.compile("\\[(?<server>[A-Z]+\\d{1,3})\\] +(?<username>\\w{1,16})");
 
     // region Friend Regexes
     /*
@@ -71,6 +78,8 @@ public final class FriendsModel extends Model {
 
     private static final int REQUEST_RATELIMIT = 250;
 
+    private boolean useCommands = false;
+
     @Persisted
     public final Config<Boolean> queryFriendsList = new Config<>(true);
 
@@ -87,6 +96,7 @@ public final class FriendsModel extends Model {
         super(List.of());
 
         resetData();
+        Handlers.PlayerList.registerColumn(PLAYER_LIST_COLUMN);
     }
 
     @SubscribeEvent
@@ -98,6 +108,7 @@ public final class FriendsModel extends Model {
 
     @SubscribeEvent
     public void onWorldStateChange(WorldStateEvent event) {
+        useCommands = false;
         if (event.getNewState() == WorldState.WORLD) {
             requestData();
         } else {
@@ -173,6 +184,33 @@ public final class FriendsModel extends Model {
         }
     }
 
+    @SubscribeEvent
+    public void onPlayerListColumnUpdate(PlayerListColumnUpdatedEvent event) {
+        if (!PLAYER_LIST_COLUMN.equals(event.getColumn())) return;
+
+        boolean wasUsingCommands = useCommands;
+        useCommands = !event.isExhaustive();
+        if (useCommands) {
+            if (!wasUsingCommands) requestData();
+            return;
+        }
+
+        Map<String, String> newOnlineFriends = new HashMap<>();
+        Matcher matcher = FRIEND_PLAYER_LIST_REGEX.matcher("");
+        for (Component row : event.getRows()) {
+            matcher.reset(ChatFormatting.stripFormatting(row.getString()).strip());
+            if (!matcher.matches()) return;
+
+            newOnlineFriends.put(matcher.group("username"), matcher.group("server"));
+        }
+
+        friends = new HashSet<>(newOnlineFriends.keySet());
+        onlineFriends = newOnlineFriends;
+        WynntilsMod.postEvent(
+                new HadesRelationsUpdateEvent.FriendList(friends, HadesRelationsUpdateEvent.ChangeType.RELOAD));
+        WynntilsMod.postEvent(new FriendsEvent.OnlineListed());
+    }
+
     private boolean tryParseNoFriendList(StyledText styledText) {
         if (styledText.getMatcher(FRIEND_LIST_FAIL_2).matches()) {
             WynntilsMod.info("Friend list is empty.");
@@ -241,6 +279,7 @@ public final class FriendsModel extends Model {
      * When the response is received, friends will be updated.
      */
     public void requestData() {
+        if (!useCommands) return;
         if (!queryFriendsList.get()) return;
         if (McUtils.player() == null) return;
 

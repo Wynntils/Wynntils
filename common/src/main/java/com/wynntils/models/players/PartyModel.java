@@ -12,8 +12,10 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
+import com.wynntils.handlers.playerlist.event.PlayerListColumnUpdatedEvent;
 import com.wynntils.handlers.scoreboard.ScoreboardPart;
 import com.wynntils.mc.event.SetPlayerTeamEvent;
+import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.players.event.HadesRelationsUpdateEvent;
 import com.wynntils.models.players.event.PartyEvent;
 import com.wynntils.models.players.scoreboard.PartyScoreboardPart;
@@ -35,6 +37,9 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
 /**
@@ -44,6 +49,9 @@ public final class PartyModel extends Model {
     // \uE005\uE002 is for the first line
     // \uE001  is for the other lines
     private static final String PARTY_PREFIX_REGEX = "§e(?:\uE005\uE002|\uE001) ";
+
+    private static final String PLAYER_LIST_COLUMN = "Party";
+    private static final Pattern PARTY_PLAYER_LIST_REGEX = Pattern.compile("§(?<role>[ce]) *(?<username>\\w{1,16})");
 
     // region Party Regexes
     /*
@@ -100,6 +108,11 @@ public final class PartyModel extends Model {
     private static final ScoreboardPart PARTY_SCOREBOARD_PART = new PartyScoreboardPart();
 
     public static final int MAX_PARTY_MEMBER_COUNT = 10;
+    private static final int REQUEST_RATELIMIT = 250;
+
+    private boolean useCommands = false;
+    private boolean partyColumnMissing;
+    private boolean missingColumnRequestPending;
 
     @Persisted
     public final Config<Boolean> queryPartyMembers = new Config<>(true);
@@ -120,6 +133,7 @@ public final class PartyModel extends Model {
 
         resetData();
         Handlers.Scoreboard.addPart(PARTY_SCOREBOARD_PART);
+        Handlers.PlayerList.registerColumn(PLAYER_LIST_COLUMN);
     }
 
     @SubscribeEvent
@@ -131,6 +145,9 @@ public final class PartyModel extends Model {
 
     @SubscribeEvent
     public void onWorldStateChange(WorldStateEvent event) {
+        useCommands = false;
+        partyColumnMissing = false;
+        missingColumnRequestPending = false;
         if (event.getNewState() == WorldState.WORLD) {
             requestData();
         } else {
@@ -151,6 +168,73 @@ public final class PartyModel extends Model {
                 return;
             }
         }
+    }
+
+    @SubscribeEvent
+    public void onPlayerListColumnUpdated(PlayerListColumnUpdatedEvent event) {
+        if (!PLAYER_LIST_COLUMN.equals(event.getColumn())) return;
+
+        partyColumnMissing = false;
+        missingColumnRequestPending = false;
+        boolean wasUsingCommands = useCommands;
+        useCommands = !event.isExhaustive();
+        if (useCommands) {
+            if (!wasUsingCommands) requestData();
+            return;
+        }
+
+        if (event.isEmpty()) {
+            resetData();
+            return;
+        }
+
+        List<String> newParty = new ArrayList<>(event.getRows().size());
+        String newLeader = null;
+        Matcher matcher = PARTY_PLAYER_LIST_REGEX.matcher("");
+        for (Component row : event.getRows()) {
+            matcher.reset(StyledText.fromComponent(row).getString().strip());
+            if (!matcher.matches()) return;
+
+            String username = matcher.group("username");
+            newParty.add(username);
+            char role = matcher.group("role").charAt(0);
+            if (role == ChatFormatting.RED.getChar()) {
+                newLeader = username;
+            }
+        }
+
+        // Retain assigned priorities and append new members in tab order.
+        // @see PartyMembersWidget
+        newParty.sort(Comparator.comparingInt(member -> {
+            int index = partyMembers.indexOf(member);
+            return index < 0 ? Integer.MAX_VALUE : index;
+        }));
+        String oldLeader = partyLeader;
+        if (newLeader != null) partyLeader = newLeader;
+        partyMembers = newParty;
+        inParty = true;
+        if (newLeader != null && !newLeader.equals(oldLeader)) {
+            WynntilsMod.postEvent(new PartyEvent.Promoted(oldLeader, partyLeader));
+        }
+        WynntilsMod.postEvent(new HadesRelationsUpdateEvent.PartyList(
+                Set.copyOf(partyMembers), HadesRelationsUpdateEvent.ChangeType.RELOAD));
+        WynntilsMod.postEvent(new PartyEvent.Listed());
+    }
+
+    @SubscribeEvent
+    public void onPlayerListColumnMissing(PlayerListColumnUpdatedEvent.Missing event) {
+        if (!PLAYER_LIST_COLUMN.equals(event.getColumn())) return;
+
+        useCommands = false;
+        partyColumnMissing = true;
+        missingColumnRequestPending = true;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onTick(TickEvent event) {
+        if (!missingColumnRequestPending || System.currentTimeMillis() - lastPartyRequest < REQUEST_RATELIMIT) return;
+
+        requestData();
     }
 
     private boolean tryParsePartyMessages(StyledText styledText) {
@@ -351,22 +435,29 @@ public final class PartyModel extends Model {
 
     /**
      * Sends "/party list" to Wynncraft and waits for the response.
-     * (!) Skips if the last request was less than 250ms ago.
+     * Requests during the 250ms cooldown are deferred while the party column is missing.
      * When the response is received, partyMembers and partyLeader will be updated.
      * After that, the offlineMembers list will be updated from scoreboard data.
      * Hades relations will be updated and PartyEvent.Listed will be posted.
      */
     public void requestData() {
+        if (!useCommands && !partyColumnMissing) return;
         if (!queryPartyMembers.get()) return;
         if (McUtils.player() == null) return;
 
-        if (System.currentTimeMillis() - lastPartyRequest < 250) {
-            WynntilsMod.info("Skipping party list request because it was requested less than 250ms ago.");
+        missingColumnRequestPending = partyColumnMissing;
+
+        long now = System.currentTimeMillis();
+        if (now - lastPartyRequest < REQUEST_RATELIMIT) {
+            if (!partyColumnMissing) {
+                WynntilsMod.info("Skipping party list request because it was requested less than 250ms ago.");
+            }
             return;
         }
 
+        missingColumnRequestPending = false;
         expectingPartyMessage = true;
-        lastPartyRequest = System.currentTimeMillis();
+        lastPartyRequest = now;
         Handlers.Command.queueCommand("party list");
     }
 
