@@ -206,18 +206,32 @@ public class ItemHighlightFeature extends Feature {
 
         CustomModelData itemStackModelData = event.getOriginalValue();
 
+        // This is called multiple times per frame for each rendered item, so don't create anything unless it is needed
+        if (!hasHiddenHighlight(itemStackModelData.strings())) return;
+
         // The index of model data matters, so instead of removing the tier string, just replace it with an empty string
         List<String> newStrings = itemStackModelData.strings().stream()
-                .map(s -> DEFAULT_HIGHLIGHT_KEYS.stream().anyMatch(s::startsWith)
-                                || (hideProfessionStar.get() && s.startsWith(PROFESSION_STAR_KEY))
-                        ? ""
-                        : s)
+                .map(s -> isHiddenHighlight(s) ? "" : s)
                 .toList();
 
-        if (!newStrings.equals(itemStackModelData.strings())) {
-            event.setValue(new CustomModelData(
-                    itemStackModelData.floats(), itemStackModelData.flags(), newStrings, itemStackModelData.colors()));
+        event.setValue(new CustomModelData(
+                itemStackModelData.floats(), itemStackModelData.flags(), newStrings, itemStackModelData.colors()));
+    }
+
+    private boolean hasHiddenHighlight(List<String> strings) {
+        for (int i = 0; i < strings.size(); i++) {
+            if (isHiddenHighlight(strings.get(i))) return true;
         }
+
+        return false;
+    }
+
+    private boolean isHiddenHighlight(String modelString) {
+        for (int i = 0; i < DEFAULT_HIGHLIGHT_KEYS.size(); i++) {
+            if (modelString.startsWith(DEFAULT_HIGHLIGHT_KEYS.get(i))) return true;
+        }
+
+        return hideProfessionStar.get() && modelString.startsWith(PROFESSION_STAR_KEY);
     }
 
     private CustomColor getHighlightColor(ItemStack itemStack, boolean hotbarHighlight) {
