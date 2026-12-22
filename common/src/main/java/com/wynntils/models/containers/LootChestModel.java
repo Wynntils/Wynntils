@@ -249,7 +249,7 @@ public final class LootChestModel extends Model {
     public void addFoundChestLocation(FoundChestLocation location) {
         foundChestLocations.get().add(location);
         foundChestLocations.touched();
-        LOOT_CHESTS_PROVIDER.updateFoundChests(foundChestLocations.get());
+        LootChestsProvider.registerFeature(location);
     }
 
     public void removeFoundChestLocation(FoundChestLocation location) {
