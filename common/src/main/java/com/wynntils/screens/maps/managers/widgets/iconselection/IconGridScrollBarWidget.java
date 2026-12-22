@@ -66,7 +66,7 @@ public class IconGridScrollBarWidget extends ScrollBarWidget {
 
     @Override
     protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
-        getWidgets().forEach(widget -> widget.extractWidgetRenderState(guiGraphics));
+        getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override

@@ -47,9 +47,7 @@ public final class StyledButton extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        if (active) {
-            handleCursor(guiGraphics);
-        }
+        handleCursor(guiGraphics);
 
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,

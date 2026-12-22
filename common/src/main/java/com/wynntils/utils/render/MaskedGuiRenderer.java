@@ -38,8 +38,10 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 public final class MaskedGuiRenderer extends PictureInPictureRenderer<MaskedGuiRenderState> {
+    // AMD GPUs do not support D24_UNORM_S8_UINT on Vulkan, which silently breaks the stencil test
+    private static final GpuFormat DEPTH_STENCIL_FORMAT = GpuFormat.D32_FLOAT_S8_UINT;
     private static final RenderPassLayout LAYOUT =
-            RenderPassLayout.simple("Masked GUI", GpuFormat.RGBA8_UNORM, GpuFormat.D24_UNORM_S8_UINT);
+            RenderPassLayout.simple("Masked GUI", GpuFormat.RGBA8_UNORM, DEPTH_STENCIL_FORMAT);
     private final Projection projection = new Projection();
     private final ProjectionMatrixBuffer projectionBuffer = new ProjectionMatrixBuffer("Masked GUI projection");
     private final StagedVertexBuffer vertices = new StagedVertexBuffer(() -> "Masked GUI vertices", 65536);
@@ -56,7 +58,7 @@ public final class MaskedGuiRenderer extends PictureInPictureRenderer<MaskedGuiR
                     width * guiScale,
                     height * guiScale,
                     GpuFormat.RGBA8_UNORM,
-                    GpuFormat.D24_UNORM_S8_UINT);
+                    DEPTH_STENCIL_FORMAT);
         } else if (target.width != width * guiScale || target.height != height * guiScale) {
             target.resize(width * guiScale, height * guiScale);
         }
