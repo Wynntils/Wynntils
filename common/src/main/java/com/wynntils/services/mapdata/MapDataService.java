@@ -41,6 +41,7 @@ import com.wynntils.utils.mc.type.Location;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -244,6 +245,24 @@ public class MapDataService extends Service {
         return getProvidersIncluding(includedProviderId)
                 .flatMap(MapDataProvider::getCategories)
                 .filter(p -> p.getCategoryId().equals(categoryId));
+    }
+
+    /**
+     * Get all definitions of a category and its parents, starting with the most specific ones.
+     */
+    public Stream<MapCategory> getCategoryHierarchy(String categoryId, String includedProviderId) {
+        // All matching ids are a prefix of the category id, so a longer id is always more specific
+        return getProvidersIncluding(includedProviderId)
+                .flatMap(MapDataProvider::getCategories)
+                .filter(category -> isSameOrParentCategory(category.getCategoryId(), categoryId))
+                .sorted(Comparator.comparingInt((MapCategory category) ->
+                                category.getCategoryId().length())
+                        .reversed());
+    }
+
+    private static boolean isSameOrParentCategory(String parentId, String categoryId) {
+        return categoryId.startsWith(parentId)
+                && (categoryId.length() == parentId.length() || categoryId.charAt(parentId.length()) == ':');
     }
 
     public String getCategoryName(String categoryId) {
