@@ -6,6 +6,7 @@ package com.wynntils.models.territories.providers;
 
 import com.wynntils.core.components.Models;
 import com.wynntils.models.territories.TerritoryAttackTimer;
+import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.services.mapdata.attributes.MapMarkerOptionsBuilder;
 import com.wynntils.services.mapdata.attributes.impl.AbstractMapLocationAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapLocationAttributes;
@@ -28,26 +29,32 @@ import java.util.stream.Stream;
 public class GuildAttackLocationProvider extends BuiltInProvider {
     @Override
     public Stream<MapFeature> getFeatures() {
+        return reuseFeatures(getAttackStates(), TerritoryAttackLocation::new);
+    }
+
+    private static Stream<AttackState> getAttackStates() {
         Map<String, TerritoryAttackTimer> attackedTerritories = Models.GuildAttackTimer.getUpcomingTimers()
                 .collect(Collectors.toMap(TerritoryAttackTimer::territoryName, timer -> timer));
-
         if (attackedTerritories.isEmpty()) return Stream.empty();
 
         String minAttackTimerTerritory = Collections.min(attackedTerritories.keySet());
 
-        return reuseFeatures(
-                Models.Territory.getApiTerritoryInfos().stream()
-                        .filter(territoryInfo -> attackedTerritories.containsKey(territoryInfo.getName()))
-                        .map(territoryInfo -> {
-                            TerritoryAttackTimer attackTimer = attackedTerritories.get(territoryInfo.getName());
-                            return new AttackState(
-                                    territoryInfo.getName(),
-                                    territoryInfo.getCenterLocation().asLocation(),
-                                    attackTimer.asString(),
-                                    getAttackColor(attackTimer),
-                                    territoryInfo.getName().equals(minAttackTimerTerritory));
-                        }),
-                TerritoryAttackLocation::new);
+        return Models.Territory.getApiTerritoryInfos().stream()
+                .filter(territoryInfo -> attackedTerritories.containsKey(territoryInfo.getName()))
+                .map(territoryInfo -> createAttackState(
+                        territoryInfo,
+                        attackedTerritories.get(territoryInfo.getName()),
+                        territoryInfo.getName().equals(minAttackTimerTerritory)));
+    }
+
+    private static AttackState createAttackState(
+            TerritoryInfo territoryInfo, TerritoryAttackTimer attackTimer, boolean isFirst) {
+        return new AttackState(
+                territoryInfo.getName(),
+                territoryInfo.getCenterLocation().asLocation(),
+                attackTimer.asString(),
+                getAttackColor(attackTimer),
+                isFirst);
     }
 
     private static CustomColor getAttackColor(TerritoryAttackTimer attackTimer) {
