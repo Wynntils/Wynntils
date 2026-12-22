@@ -13,6 +13,7 @@ import com.wynntils.models.character.type.ClassType;
 import com.wynntils.models.gear.type.GearInfo;
 import com.wynntils.models.profession.type.CraftedItemType;
 import com.wynntils.models.rewards.type.TomeInfo;
+import com.wynntils.models.rewards.type.TomeType;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderAbility;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderConstants;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderEquipment;
@@ -85,9 +86,14 @@ public final class WynnBuilderData {
         return findId(data.tomes(), name);
     }
 
-    public Optional<TomeInfo> getTomeInfo(int id) {
-        // Unlike for items, the ids of old tomes have been reused for different ones
-        return getTomeName(id).map(Models.Rewards::getTomeInfoFromDisplayName);
+    public Optional<TomeInfo> getTomeInfo(int id, TomeType type) {
+        // Tomes also keep their id when they are renamed, but a few ids are now used for a tome of a different type
+        return Stream.of(data, latestData)
+                .flatMap(versionData -> versionData.getTomeName(id).stream())
+                .map(Models.Rewards::getTomeInfoFromDisplayName)
+                .filter(Objects::nonNull)
+                .filter(tomeInfo -> tomeInfo.type() == type)
+                .findFirst();
     }
 
     public Optional<Recipe> getRecipe(int id) {

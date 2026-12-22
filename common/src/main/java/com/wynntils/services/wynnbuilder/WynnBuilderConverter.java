@@ -17,12 +17,14 @@ import com.wynntils.models.character.type.SavableTomeSet;
 import com.wynntils.models.elements.type.Powder;
 import com.wynntils.models.gear.type.GearInfo;
 import com.wynntils.models.gear.type.GearInstance;
+import com.wynntils.models.gear.type.GearType;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.encoding.type.EncodingSettings;
 import com.wynntils.models.items.encoding.type.ItemType;
 import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.items.items.game.GearItem;
 import com.wynntils.models.items.items.game.TomeItem;
+import com.wynntils.models.items.properties.GearTypeItemProperty;
 import com.wynntils.models.items.properties.LeveledItemProperty;
 import com.wynntils.models.items.properties.PowderedItemProperty;
 import com.wynntils.models.profession.type.CraftedItemRecipe;
@@ -61,6 +63,16 @@ public final class WynnBuilderConverter {
 
     private static final int ARMOR_SLOTS = 4;
     private static final int ACCESSORY_SLOTS = 4;
+    // The types of all slots before the weapon
+    private static final List<GearType> GEAR_SLOTS = List.of(
+            GearType.HELMET,
+            GearType.CHESTPLATE,
+            GearType.LEGGINGS,
+            GearType.BOOTS,
+            GearType.RING,
+            GearType.RING,
+            GearType.BRACELET,
+            GearType.NECKLACE);
     // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/builder/builder_constants.js#L44-L59
     // WynnBuilder calls marathon tomes gatherXpTome, mysticism tomes dungeonXpTome, and expertise tomes mobXpTome
     private static final List<TomeType> TOME_SLOTS = List.of(
@@ -94,9 +106,9 @@ public final class WynnBuilderConverter {
                 new ArrayList<>(gear.subList(0, ARMOR_SLOTS)),
                 new ArrayList<>(gear.subList(ARMOR_SLOTS, ARMOR_SLOTS + ACCESSORY_SLOTS)));
 
-        List<SavableTome> tomes = build.tomes().stream()
-                .flatMap(Optional::stream)
-                .map(id -> toSavableTome(id, data, warnings))
+        List<SavableTome> tomes = IntStream.range(0, TOME_SLOTS.size())
+                .mapToObj(slot ->
+                        build.tomes().get(slot).flatMap(id -> toSavableTome(id, TOME_SLOTS.get(slot), data, warnings)))
                 .flatMap(Optional::stream)
                 .toList();
 
@@ -130,49 +142,56 @@ public final class WynnBuilderConverter {
         return new WynnBuilderResult<>(loadout, warnings.stream().distinct().toList());
     }
 
-    public static WynnBuilderResult<WynnBuilderBuild> toWynnBuilderBuild(Loadout loadout, WynnBuilderData data) {
+    public static ErrorOr<WynnBuilderResult<WynnBuilderBuild>> toWynnBuilderBuild(
+            Loadout loadout, WynnBuilderData data) {
         List<String> warnings = new ArrayList<>();
         SavableSkillPointSet skillPoints = loadout.skillPoints();
 
         // WynnBuilder doesn't know about loaned ability points, so the tree needs a higher level there
         int level = Math.max(
                 loadout.getMaxLevel(false), Models.CombatXp.getCombatLevel().current());
-        List<SavableGear> gear = getGearSlots(skillPoints);
-        List<WynnBuilderEquipment> equipment = new ArrayList<>();
-        List<List<Pair<Powder, Integer>>> powders = new ArrayList<>();
-        for (int slot = 0; slot < WynnBuilderBuild.EQUIPMENT_SLOTS; slot++) {
-            SavableGear savedGear = gear.get(slot);
+        List<WynnBuilderEquipment> equipment =
+                new ArrayList<>(Collections.nCopies(WynnBuilderBuild.EQUIPMENT_SLOTS, WynnBuilderEquipment.EMPTY));
+        List<List<Pair<Powder, Integer>>> powders =
+                new ArrayList<>(Collections.nCopies(WynnBuilderBuild.POWDERABLE_SLOTS.size(), List.of()));
+        for (SavableGear savedGear : getSavedGear(skillPoints)) {
             WynnItem item = decodeGear(savedGear, warnings).orElse(null);
-            WynnBuilderEquipment slotEquipment = toEquipment(item, savedGear.craft(), data, warnings);
-            List<Pair<Powder, Integer>> slotPowders = List.of();
+            WynnBuilderEquipment itemEquipment = toEquipment(item, savedGear.craft(), data, warnings);
+            if (itemEquipment.kind() == WynnBuilderEquipment.Kind.EMPTY) continue;
 
-            if (slotEquipment.kind() != WynnBuilderEquipment.Kind.EMPTY) {
-                if (item instanceof LeveledItemProperty leveledItem) {
-                    level = Math.max(level, leveledItem.getLevel());
-                }
-                // The stats of custom items already include the powders
-                if (item instanceof PowderedItemProperty powderedItem
-                        && slotEquipment.kind() != WynnBuilderEquipment.Kind.CUSTOM) {
-                    slotPowders = powderedItem.getPowders();
-                }
+            // Loadouts can contain items in the wrong slot, but WynnBuilder can't load them
+            Optional<Integer> slot = getFreeSlot(item, equipment);
+            if (slot.isEmpty()) {
+                warnings.add("There is no free slot for " + savedGear.itemName());
+                continue;
             }
 
-            equipment.add(slotEquipment);
-            if (WynnBuilderBuild.POWDERABLE_SLOTS.contains(slot)) {
-                powders.add(slotPowders);
+            equipment.set(slot.get(), itemEquipment);
+            if (item instanceof LeveledItemProperty leveledItem) {
+                level = Math.max(level, leveledItem.getLevel());
+            }
+            // The stats of custom items already include the powders
+            int powderIndex = WynnBuilderBuild.POWDERABLE_SLOTS.indexOf(slot.get());
+            if (powderIndex != -1
+                    && item instanceof PowderedItemProperty powderedItem
+                    && itemEquipment.kind() != WynnBuilderEquipment.Kind.CUSTOM) {
+                powders.set(powderIndex, powderedItem.getPowders());
             }
         }
 
         ClassType classType = data.getClassType(equipment.get(WynnBuilderBuild.WEAPON_SLOT));
-        if (classType == ClassType.NONE && loadout.hasClassType()) {
-            // WynnBuilder gets the class from the weapon, and can't store abilities or aspects without one
-            classType = loadout.getClassType();
+        if (classType == ClassType.NONE) {
+            // WynnBuilder gets the class from the weapon, and can't load links without one, see
+            // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/builder/build_encode_decode.js#L649-L657
+            classType = loadout.hasClassType() ? loadout.getClassType() : Models.Character.getClassType();
             Optional<String> placeholder = getPlaceholderWeapon(classType, data);
-            if (placeholder.isPresent()) {
-                int id = data.getItemId(placeholder.get()).orElseThrow();
-                equipment.set(WynnBuilderBuild.WEAPON_SLOT, WynnBuilderEquipment.normal(id));
-                warnings.add("WynnBuilder needs a weapon to select the class, so " + placeholder.get() + " was added");
+            if (placeholder.isEmpty()) {
+                return ErrorOr.error("WynnBuilder needs a weapon to select the class, but there is none");
             }
+
+            int id = data.getItemId(placeholder.get()).orElseThrow();
+            equipment.set(WynnBuilderBuild.WEAPON_SLOT, WynnBuilderEquipment.normal(id));
+            warnings.add("WynnBuilder needs a weapon to select the class, so " + placeholder.get() + " was added");
         }
 
         boolean treeMatches = loadout.hasAbilityTree() && loadout.abilityTree().classType() == classType;
@@ -190,8 +209,10 @@ public final class WynnBuilderConverter {
                 getTotalSkillPoints(skillPoints, equipment, tomes, data),
                 Math.min(level, data.getConstants().maxLevel()),
                 getAspects(aspectsMatch ? loadout.aspects().aspectNames() : List.of(), classType, data, warnings),
-                treeMatches ? getAbilityTreeBits(loadout.abilityTree(), data, warnings) : List.of());
-        return new WynnBuilderResult<>(build, warnings.stream().distinct().toList());
+                getAbilityTreeBits(
+                        treeMatches ? loadout.abilityTree().abilities() : List.of(), classType, data, warnings));
+        return ErrorOr.of(
+                new WynnBuilderResult<>(build, warnings.stream().distinct().toList()));
     }
 
     // The first level of an ability is named inconsistently, like "Cheaper Bash" and "Cheaper Bash I", or
@@ -279,11 +300,16 @@ public final class WynnBuilderConverter {
                 .orElseGet(SavableGear::new);
     }
 
-    private static Optional<SavableTome> toSavableTome(int id, WynnBuilderData data, List<String> warnings) {
-        TomeInfo tomeInfo = data.getTomeInfo(id).orElse(null);
+    private static Optional<SavableTome> toSavableTome(
+            int id, TomeType type, WynnBuilderData data, List<String> warnings) {
+        String linkName = data.getTomeName(id).orElse("#" + id);
+        TomeInfo tomeInfo = data.getTomeInfo(id, type).orElse(null);
         if (tomeInfo == null) {
-            warnings.add("Unknown tome: " + data.getTomeName(id).orElse("#" + id));
+            warnings.add("Unknown tome: " + linkName);
             return Optional.empty();
+        }
+        if (!tomeInfo.name().equals(linkName)) {
+            warnings.add(linkName + " does not exist anymore, so " + tomeInfo.name() + " was used");
         }
 
         TomeItem tomeItem = new TomeItem(tomeInfo, TomeInstance.create(0, tomeInfo, List.of()));
@@ -368,23 +394,26 @@ public final class WynnBuilderConverter {
         return Optional.empty();
     }
 
-    private static List<SavableGear> getGearSlots(SavableSkillPointSet skillPoints) {
-        List<SavableGear> gear =
-                new ArrayList<>(Collections.nCopies(WynnBuilderBuild.EQUIPMENT_SLOTS, new SavableGear()));
-        if (skillPoints == null) return gear;
+    private static List<SavableGear> getSavedGear(SavableSkillPointSet skillPoints) {
+        if (skillPoints == null) return List.of();
 
-        for (int i = 0; i < Math.min(ARMOR_SLOTS, skillPoints.armourNames().size()); i++) {
-            gear.set(i, skillPoints.armourNames().get(i));
-        }
-        for (int i = 0;
-                i < Math.min(ACCESSORY_SLOTS, skillPoints.accessoryNames().size());
-                i++) {
-            gear.set(ARMOR_SLOTS + i, skillPoints.accessoryNames().get(i));
-        }
+        List<SavableGear> gear = new ArrayList<>(skillPoints.armourNames());
+        gear.addAll(skillPoints.accessoryNames());
         if (skillPoints.weapon() != null) {
-            gear.set(WynnBuilderBuild.WEAPON_SLOT, skillPoints.weapon());
+            gear.add(skillPoints.weapon());
         }
         return gear;
+    }
+
+    private static Optional<Integer> getFreeSlot(WynnItem item, List<WynnBuilderEquipment> equipment) {
+        if (!(item instanceof GearTypeItemProperty gearItem)) return Optional.empty();
+
+        GearType type = gearItem.getGearType();
+        return IntStream.range(0, WynnBuilderBuild.EQUIPMENT_SLOTS)
+                .filter(slot -> slot == WynnBuilderBuild.WEAPON_SLOT ? type.isWeapon() : GEAR_SLOTS.get(slot) == type)
+                .filter(slot -> equipment.get(slot).kind() == WynnBuilderEquipment.Kind.EMPTY)
+                .boxed()
+                .findFirst();
     }
 
     private static int[] getAssignedSkillPoints(WynnBuilderBuild build, WynnBuilderData data) {
@@ -450,7 +479,7 @@ public final class WynnBuilderConverter {
                         IntStream.of(3, 2, 1, 0, 4, 5, 6, 7).mapToObj(getSkillPoints),
                         tomes
                                 .get(GUILD_TOME_SLOT)
-                                .flatMap(data::getTomeInfo)
+                                .flatMap(id -> data.getTomeInfo(id, TomeType.GUILD_TOME))
                                 .map(WynnBuilderItemSkillPoints::fromTomeInfo)
                                 .stream())
                 .toList();
@@ -493,12 +522,12 @@ public final class WynnBuilderConverter {
     }
 
     private static List<Boolean> getAbilityTreeBits(
-            SavableAbilityTree savedTree, WynnBuilderData data, List<String> warnings) {
-        WynnBuilderAbilityTree tree = data.getAbilityTree(savedTree.classType());
+            List<String> names, ClassType classType, WynnBuilderData data, List<String> warnings) {
+        WynnBuilderAbilityTree tree = data.getAbilityTree(classType);
         Map<String, Integer> idsByName = tree.getAbilities().stream()
                 .collect(Collectors.toMap(WynnBuilderAbility::name, WynnBuilderAbility::id));
 
-        Set<Integer> unlockedIds = savedTree.abilities().stream()
+        Set<Integer> unlockedIds = names.stream()
                 .map(name -> {
                     Optional<String> knownName = findAbilityName(name, idsByName.keySet());
                     if (knownName.isEmpty()) {

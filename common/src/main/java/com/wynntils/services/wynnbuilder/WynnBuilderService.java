@@ -70,7 +70,11 @@ public final class WynnBuilderService extends Service {
 
         try {
             WynnBuilderData data = WynnBuilderData.fromJson(versions, versions.size() - 1);
-            WynnBuilderResult<WynnBuilderBuild> result = WynnBuilderConverter.toWynnBuilderBuild(loadout, data);
+            ErrorOr<WynnBuilderResult<WynnBuilderBuild>> errorOrResult =
+                    WynnBuilderConverter.toWynnBuilderBuild(loadout, data);
+            if (errorOrResult.hasError()) return ErrorOr.error(errorOrResult.getError());
+
+            WynnBuilderResult<WynnBuilderBuild> result = errorOrResult.getValue();
             String hash = WynnBuilderCodec.encode(result.value(), data.getConstants());
             URI link = URI.create(Managers.Url.getUrl(UrlId.LINK_WYNNBUILDER) + hash);
             return ErrorOr.of(new WynnBuilderResult<>(link, result.warnings()));

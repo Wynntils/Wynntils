@@ -11,6 +11,7 @@ import com.wynntils.core.components.Models;
 import com.wynntils.core.json.JsonManager;
 import com.wynntils.models.character.type.ClassType;
 import com.wynntils.models.character.type.SavableGear;
+import com.wynntils.models.character.type.SavableSkillPointSet;
 import com.wynntils.models.elements.type.Element;
 import com.wynntils.models.elements.type.Powder;
 import com.wynntils.models.elements.type.Skill;
@@ -19,6 +20,7 @@ import com.wynntils.models.gear.type.GearRequirements;
 import com.wynntils.models.gear.type.GearType;
 import com.wynntils.models.gear.type.SetBonus;
 import com.wynntils.models.gear.type.SetInfo;
+import com.wynntils.models.items.encoding.type.EncodingSettings;
 import com.wynntils.models.items.encoding.type.ItemType;
 import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.profession.type.CraftedItemType;
@@ -26,6 +28,8 @@ import com.wynntils.models.stats.type.DamageType;
 import com.wynntils.models.stats.type.SkillStatType;
 import com.wynntils.models.stats.type.StatActualValue;
 import com.wynntils.models.stats.type.StatUnit;
+import com.wynntils.services.loadout.type.Loadout;
+import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderAbility;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderAspect;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderBuild;
@@ -315,6 +319,45 @@ public class TestWynnBuilder {
     }
 
     @Test
+    public void loadoutWithoutWeaponOrClass_isNotExported() {
+        JsonArray versions = JsonParser.parseString("[{}]").getAsJsonArray();
+        SavableSkillPointSet skillPoints = new SavableSkillPointSet(new int[] {1, 2, 3, 4, 5});
+        Loadout loadout = new Loadout("Loadout", LoadoutType.SKILL_POINT, skillPoints, null, null, null, false);
+
+        Assertions.assertTrue(WynnBuilderConverter.toWynnBuilderBuild(loadout, WynnBuilderData.fromJson(versions, 0))
+                .hasError());
+    }
+
+    @Test
+    public void itemInWrongSlot_isExportedInCorrectSlot() {
+        JsonArray versions = JsonParser.parseString("""
+                [{
+                    "constants": {"maxLevel": 121, "aspectSlots": 5},
+                    "aspects": {},
+                    "abilities": {"mage": {"1": {"name": "Root", "parents": []}}}
+                }]
+                """).getAsJsonArray();
+        String encodedWand = Models.ItemEncoding.encodeItem(
+                        customWand("Wand", List.of()), new EncodingSettings(true, true))
+                .getValue()
+                .toBase64String();
+        SavableSkillPointSet skillPoints = new SavableSkillPointSet(
+                new int[] {0, 0, 0, 0, 0},
+                null,
+                List.of(),
+                List.of(new SavableGear(encodedWand, "Wand", ItemType.CRAFTED_GEAR)));
+        Loadout loadout = new Loadout("Loadout", LoadoutType.SKILL_POINT, skillPoints, null, null, null, false);
+
+        WynnBuilderBuild build = WynnBuilderConverter.toWynnBuilderBuild(loadout, WynnBuilderData.fromJson(versions, 0))
+                .getValue()
+                .value();
+
+        // The first ring, which is where the wand was saved
+        Assertions.assertEquals(WynnBuilderEquipment.EMPTY, build.equipment().get(4));
+        Assertions.assertEquals(WynnBuilderEquipment.Kind.CUSTOM, build.weapon().kind());
+    }
+
+    @Test
     public void customItem_roundTrips() {
         for (CraftedGearItem item : List.of(customWand("Mage's Wänd \u2764"), customHelmet())) {
             List<Boolean> bits = WynnBuilderCustomItemCodec.encode(new WynnBuilderCustomItem(item, false));
@@ -379,6 +422,8 @@ public class TestWynnBuilder {
         Assertions.assertEquals(
                 List.of("Root", "Right", "Shared"),
                 tree.decode(bits).stream().map(WynnBuilderAbility::name).toList());
+        // The root is always unlocked in WynnBuilder, which needs the bits of its children even if there is no tree
+        Assertions.assertEquals(List.of(false, false), tree.encode(Set.of()));
         Assertions.assertEquals(List.of(), tree.decode(List.of()));
         Assertions.assertThrows(IllegalArgumentException.class, () -> tree.decode(List.of(true)));
     }
@@ -481,6 +526,11 @@ public class TestWynnBuilder {
 
     // Crafted with a Sliver of Sunrise
     private static CraftedGearItem customWand(String name) {
+        return customWand(
+                name, List.of(stat("fireDamage", 12), stat("thunderDamage", 13), stat("elementalDefence", 7)));
+    }
+
+    private static CraftedGearItem customWand(String name, List<StatActualValue> identifications) {
         return new CraftedGearItem(
                 name,
                 GearType.WAND,
@@ -503,7 +553,7 @@ public class TestWynnBuilder {
                                 Pair.of(Skill.AGILITY, 5)),
                         Optional.empty()),
                 null,
-                List.of(stat("fireDamage", 12), stat("thunderDamage", 13), stat("elementalDefence", 7)),
+                identifications,
                 3, // Powder slots
                 List.of(Pair.of(Powder.EARTH, 6)),
                 0); // Current page
