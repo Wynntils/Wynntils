@@ -13,6 +13,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.models.seaskipper.type.SeaskipperDestinationArea;
+import com.wynntils.models.territories.providers.TerritoryAttackArea;
 import com.wynntils.services.hades.providers.PlayerProvider;
 import com.wynntils.services.hades.type.PlayerRelation;
 import com.wynntils.services.map.MapTexture;
@@ -277,6 +278,7 @@ public class MinimapOverlay extends Overlay {
                 .filter(feature -> feature.isVisible(visibleWorldBox))
                 .filter(feature -> !(feature instanceof TerritoryArea) || renderTerritories.get())
                 .filter(feature -> !(feature instanceof SeaskipperDestinationArea))
+                .filter(feature -> !(feature instanceof TerritoryAttackArea))
                 .map(feature -> Pair.of(feature, Services.MapData.resolveMapAttributes(feature)))
                 .sorted(Comparator.comparing(pair -> pair.b().priority()));
 

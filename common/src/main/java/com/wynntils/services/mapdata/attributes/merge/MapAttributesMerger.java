@@ -10,6 +10,7 @@ import com.wynntils.services.mapdata.attributes.impl.MapVisibilityImpl;
 import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
 import com.wynntils.services.mapdata.attributes.type.MapVisibility;
+import com.wynntils.services.mapdata.type.MapAreaBorderStyle;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.type.TextShadow;
 import java.util.List;
@@ -116,8 +117,18 @@ public final class MapAttributesMerger {
         Boolean hasLabel = getFirstOrNull(options, MapMarkerOptions::getHasLabel);
         Boolean hasDistanceLabel = getFirstOrNull(options, MapMarkerOptions::getHasDistanceLabel);
         Boolean hasIcon = getFirstOrNull(options, MapMarkerOptions::getHasIcon);
+        MapAreaBorderStyle borderStyle = getFirstOrNull(options, MapMarkerOptions::getBorderStyle);
+        Float lineWidth = getFirstOrNull(options, MapMarkerOptions::getLineWidth);
 
         return new MapMarkerOptionsImpl(
-                minDistance, maxDistance, fade, beaconColor, hasLabel, hasDistanceLabel, hasIcon);
+                minDistance,
+                maxDistance,
+                fade,
+                beaconColor,
+                hasLabel,
+                hasDistanceLabel,
+                hasIcon,
+                borderStyle,
+                lineWidth);
     }
 }

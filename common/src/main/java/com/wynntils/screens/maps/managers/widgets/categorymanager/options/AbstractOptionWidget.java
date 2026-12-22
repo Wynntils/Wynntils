@@ -30,7 +30,7 @@ import net.minecraft.network.chat.Component;
 
 public abstract class AbstractOptionWidget<T> extends AbstractWidget {
     protected final OptionCategory category;
-    protected final T defaultValue;
+    protected T defaultValue;
     protected T value;
     protected T loadedValue;
     protected Component description;
@@ -70,6 +70,12 @@ public abstract class AbstractOptionWidget<T> extends AbstractWidget {
 
     public void setValue(T newValue) {
         value = newValue;
+    }
+
+    public void setDefaultAttributes(MapAttributes defaultAttributes) {
+        if (valueGetter == null) return;
+
+        defaultValue = valueGetter.apply(defaultAttributes).get();
     }
 
     public void resetToDefault() {

@@ -36,6 +36,11 @@ public class TerritoryArea implements MapArea {
         this.defenseEstimate = defenseEstimate;
         this.queueTime = queueTime;
 
+        this.polygonArea = createPolygonArea(bounds);
+        this.boundingPolygon = BoundingPolygon.fromLocations(polygonArea);
+    }
+
+    public static List<Location> createPolygonArea(TerritoryLocation bounds) {
         // Polygon vertices, with the last vertex connecting to the first,
         // in a counterclockwise orientation
         // The provided coordinates are not trusted to be in a specific order,
@@ -45,12 +50,11 @@ public class TerritoryArea implements MapArea {
         int endX = Math.min(bounds.startX(), bounds.endX());
         int endZ = Math.min(bounds.startZ(), bounds.endZ());
 
-        this.polygonArea = List.of(
+        return List.of(
                 new Location(startX, 0, startZ),
                 new Location(endX, 0, startZ),
                 new Location(endX, 0, endZ),
                 new Location(startX, 0, endZ));
-        this.boundingPolygon = BoundingPolygon.fromLocations(polygonArea);
     }
 
     @Override

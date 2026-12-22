@@ -51,6 +51,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.core.Position;
 
 public class MapDataService extends Service {
     public static final File LOCAL_PROVIDERS = WynntilsMod.getModStorageDir("localProviders");
@@ -807,9 +808,23 @@ public class MapDataService extends Service {
     }
 
     public double calculateMarkerVisibility(Location location, ResolvedMarkerOptions resolvedMarkerOptions) {
-        double distanceToPlayer =
-                Math.sqrt(location.distanceToSqr(McUtils.player().position()));
+        return calculateMarkerVisibility(
+                Math.sqrt(location.distanceToSqr(McUtils.player().position())), resolvedMarkerOptions);
+    }
 
+    public double calculateMarkerVisibility(MapArea mapArea, ResolvedMarkerOptions resolvedMarkerOptions) {
+        Position position = McUtils.player().position();
+        double distanceToEdge = mapArea.getBoundingPolygon().distanceToEdge(position.x(), position.z());
+
+        // Without a minimum distance, the border should not fade out when standing next to it
+        if (resolvedMarkerOptions.minDistance() <= 0) {
+            distanceToEdge = Math.max(distanceToEdge, resolvedMarkerOptions.fade() + 0.001);
+        }
+
+        return calculateMarkerVisibility(distanceToEdge, resolvedMarkerOptions);
+    }
+
+    private double calculateMarkerVisibility(double distanceToPlayer, ResolvedMarkerOptions resolvedMarkerOptions) {
         double startFadeInDistance = resolvedMarkerOptions.maxDistance() + resolvedMarkerOptions.fade();
         double stopFadeInDistance = resolvedMarkerOptions.maxDistance() - resolvedMarkerOptions.fade();
         float startFadeOutDistance = resolvedMarkerOptions.minDistance() + resolvedMarkerOptions.fade();

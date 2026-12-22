@@ -11,6 +11,7 @@ import com.wynntils.services.mapdata.attributes.type.MapDecoration;
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
 import com.wynntils.services.mapdata.attributes.type.MapVisibility;
 import com.wynntils.services.mapdata.paths.PathCategoriesProvider;
+import com.wynntils.services.mapdata.type.MapAreaBorderStyle;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
@@ -29,11 +30,20 @@ public final class DefaultMapAttributes implements MapAttributes {
     public static final MapVisibilityImpl LABEL_NEVER = new MapVisibilityImpl(100f, 0f, 3f);
 
     public static final MapMarkerOptionsImpl DEFAULT_MARKER_OPTIONS =
-            new MapMarkerOptionsImpl(0f, 15000f, 3f, CommonColors.RED, true, true, true);
+            new MapMarkerOptionsImpl(0f, 15000f, 3f, CommonColors.RED, true, true, true, MapAreaBorderStyle.LAYERS, 2f);
 
-    public static final DefaultMapAttributes INSTANCE = new DefaultMapAttributes();
+    // Areas can be large and numerous, so their borders are only drawn nearby by default
+    public static final MapMarkerOptionsImpl DEFAULT_AREA_MARKER_OPTIONS =
+            new MapMarkerOptionsImpl(0f, 500f, 3f, CommonColors.RED, true, true, true, MapAreaBorderStyle.LAYERS, 2f);
 
-    private DefaultMapAttributes() {}
+    public static final DefaultMapAttributes INSTANCE = new DefaultMapAttributes(DEFAULT_MARKER_OPTIONS);
+    public static final DefaultMapAttributes AREA_INSTANCE = new DefaultMapAttributes(DEFAULT_AREA_MARKER_OPTIONS);
+
+    private final MapMarkerOptions markerOptions;
+
+    private DefaultMapAttributes(MapMarkerOptions markerOptions) {
+        this.markerOptions = markerOptions;
+    }
 
     @Override
     public Optional<Integer> getPriority() {
@@ -97,7 +107,7 @@ public final class DefaultMapAttributes implements MapAttributes {
 
     @Override
     public Optional<MapMarkerOptions> getMarkerOptions() {
-        return Optional.of(DEFAULT_MARKER_OPTIONS);
+        return Optional.of(markerOptions);
     }
 
     @Override

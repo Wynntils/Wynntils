@@ -64,9 +64,10 @@ public interface MapAttributes {
 
     // endregion
 
-    // region MapLocation Marker Attributes
+    // region Marker Attributes
 
-    // Whether the marker is enabled on the map
+    // Whether the marker is enabled in the world
+    // For locations, this is a beacon, icon and label. For areas, this is the border of the area.
     // (the marker may still not be visible, depending on the marker options)
     Optional<Boolean> getHasMarker();
 

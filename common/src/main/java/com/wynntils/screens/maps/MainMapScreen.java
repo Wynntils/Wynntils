@@ -12,6 +12,7 @@ import com.wynntils.core.components.Services;
 import com.wynntils.features.debug.MappingProgressFeature;
 import com.wynntils.features.map.MainMapFeature;
 import com.wynntils.models.seaskipper.type.SeaskipperDestinationArea;
+import com.wynntils.models.territories.providers.TerritoryAttackArea;
 import com.wynntils.screens.maps.managers.CategoryManagementScreen;
 import com.wynntils.screens.maps.managers.ProviderManagementScreen;
 import com.wynntils.screens.maps.waypoints.GatheringNodeFilterScreen;
@@ -325,7 +326,8 @@ public final class MainMapScreen extends AbstractMapScreen {
             mapFeatures = mapFeatures.filter(feature -> !(feature instanceof TerritoryArea));
         }
 
-        mapFeatures = mapFeatures.filter(feature -> !(feature instanceof SeaskipperDestinationArea));
+        mapFeatures = mapFeatures.filter(feature ->
+                !(feature instanceof SeaskipperDestinationArea) && !(feature instanceof TerritoryAttackArea));
 
         return mapFeatures;
     }

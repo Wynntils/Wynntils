@@ -22,6 +22,7 @@ import com.wynntils.screens.maps.managers.widgets.categorymanager.ResetButtonWid
 import com.wynntils.screens.maps.managers.widgets.categorymanager.SaveButtonWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.AbstractOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.ColorOptionWidget;
+import com.wynntils.screens.maps.managers.widgets.categorymanager.options.EnumOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.FloatSliderOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.IconOptionWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.IntSliderOptionWidget;
@@ -33,6 +34,7 @@ import com.wynntils.screens.maps.paths.widgets.PathTextureOptionWidget;
 import com.wynntils.services.mapdata.attributes.DefaultMapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
+import com.wynntils.services.mapdata.type.MapAreaBorderStyle;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
@@ -88,6 +90,8 @@ public final class CategoryManagementScreen extends WynntilsScreen {
     public ToggleOptionWidget markerHasLabelOptionWidget;
     public ToggleOptionWidget markerHasDistanceLabelOptionWidget;
     public ToggleOptionWidget markerHasIconOptionWidget;
+    public EnumOptionWidget<MapAreaBorderStyle> markerBorderStyleOptionWidget;
+    public FloatSliderOptionWidget markerLineWidthOptionWidget;
 
     // endregion
 
@@ -295,7 +299,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
 
         // endregion
 
-        // region MapLocation Marker Attributes
+        // region Marker Attributes
 
         hasMarkerOptionWidget = new ToggleOptionWidget(
                 Component.translatable("screens.wynntils.map.managers.categoryManager.hasMarker"),
@@ -359,6 +363,21 @@ public final class CategoryManagementScreen extends WynntilsScreen {
                 Component.translatable("screens.wynntils.map.managers.categoryManager.markerHasIcon.description"),
                 OptionCategory.MARKER,
                 attrs -> attrs.getMarkerOptions().flatMap(MapMarkerOptions::getHasIcon));
+
+        markerBorderStyleOptionWidget = new EnumOptionWidget<>(
+                Component.translatable("screens.wynntils.map.managers.categoryManager.markerBorderStyle"),
+                Component.translatable("screens.wynntils.map.managers.categoryManager.markerBorderStyle.description"),
+                OptionCategory.MARKER,
+                attrs -> attrs.getMarkerOptions().flatMap(MapMarkerOptions::getBorderStyle));
+
+        markerLineWidthOptionWidget = new FloatSliderOptionWidget(
+                Component.translatable("screens.wynntils.map.managers.categoryManager.markerLineWidth"),
+                Component.translatable("screens.wynntils.map.managers.categoryManager.markerLineWidth.description"),
+                OptionCategory.MARKER,
+                1f,
+                10f,
+                attrs -> attrs.getMarkerOptions().flatMap(MapMarkerOptions::getLineWidth),
+                this);
 
         // endregion
 
@@ -463,6 +482,8 @@ public final class CategoryManagementScreen extends WynntilsScreen {
         optionsScrollBar.addWidget(markerHasLabelOptionWidget);
         optionsScrollBar.addWidget(markerHasDistanceLabelOptionWidget);
         optionsScrollBar.addWidget(markerHasIconOptionWidget);
+        optionsScrollBar.addWidget(markerBorderStyleOptionWidget);
+        optionsScrollBar.addWidget(markerLineWidthOptionWidget);
 
         optionsScrollBar.addWidget(fillColorOptionWidget);
         optionsScrollBar.addWidget(pathIconOptionWidget);
@@ -679,8 +700,12 @@ public final class CategoryManagementScreen extends WynntilsScreen {
                 this.selectedCategory, selectedOverrideType.getFeatureType());
         Optional<MapAttributes> resolvedAttributes = Services.MapData.getInheritedAttributesForCategory(
                 this.selectedCategory, selectedOverrideType.getFeatureType());
+        MapAttributes defaultAttributes = selectedOverrideType == OverrideType.MAP_AREA_OVERRIDE
+                ? DefaultMapAttributes.AREA_INSTANCE
+                : DefaultMapAttributes.INSTANCE;
 
         for (AbstractOptionWidget<?> widget : optionsScrollBar.getRegisteredWidgets()) {
+            widget.setDefaultAttributes(defaultAttributes);
             widget.updateFromAttributes(ownAttributes, resolvedAttributes);
         }
 
@@ -710,15 +735,17 @@ public final class CategoryManagementScreen extends WynntilsScreen {
         iconVisibilityOptionWidget.display = isLocation;
         iconColorOptionWidget.display = isLocation;
 
-        // MapLocation Marker Attributes - MapLocation only
-        hasMarkerOptionWidget.display = isLocation;
-        markerMinDistanceOptionWidget.display = isLocation;
-        markerMaxDistanceOptionWidget.display = isLocation;
-        markerFadeOptionWidget.display = isLocation;
-        markerBeaconColorOptionWidget.display = isLocation;
+        // Marker Attributes - MapLocation and MapArea
+        hasMarkerOptionWidget.display = isLocation || isArea;
+        markerMinDistanceOptionWidget.display = isLocation || isArea;
+        markerMaxDistanceOptionWidget.display = isLocation || isArea;
+        markerFadeOptionWidget.display = isLocation || isArea;
+        markerBeaconColorOptionWidget.display = isLocation || isArea;
         markerHasLabelOptionWidget.display = isLocation;
         markerHasDistanceLabelOptionWidget.display = isLocation;
         markerHasIconOptionWidget.display = isLocation;
+        markerBorderStyleOptionWidget.display = isArea;
+        markerLineWidthOptionWidget.display = isArea;
 
         // Paths have a colored interior and an independently sized border.
         fillColorOptionWidget.display = isArea;
