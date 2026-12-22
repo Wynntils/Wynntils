@@ -4,6 +4,7 @@
  */
 package com.wynntils.services.mapdata.attributes.resolving;
 
+import com.wynntils.services.mapdata.attributes.merge.MapAttributesMerger;
 import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapDecoration;
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
@@ -30,6 +31,9 @@ public final class OverrideMapAttributes implements MapAttributes {
                 : Optional.of(new OverrideMapAttributes(attributes));
     }
 
+    // Overrides only contain the values that differ from the inherited ones. This means that attributes made up of
+    // multiple values (visibilities and marker options) can be spread over multiple overrides, for example on a
+    // parent and a child category, so those need to be combined instead of using this method.
     public <T> Optional<T> resolveAttribute(Function<MapAttributes, Optional<T>> valueGetter) {
         for (MapAttributes attribute : attributes) {
             Optional<T> value = valueGetter.apply(attribute);
@@ -62,7 +66,8 @@ public final class OverrideMapAttributes implements MapAttributes {
 
     @Override
     public Optional<MapVisibility> getLabelVisibility() {
-        return resolveAttribute(MapAttributes::getLabelVisibility);
+        return Optional.ofNullable(
+                MapAttributesMerger.mergeVisibilities(attributes, MapAttributes::getLabelVisibility));
     }
 
     @Override
@@ -82,7 +87,7 @@ public final class OverrideMapAttributes implements MapAttributes {
 
     @Override
     public Optional<MapVisibility> getIconVisibility() {
-        return resolveAttribute(MapAttributes::getIconVisibility);
+        return Optional.ofNullable(MapAttributesMerger.mergeVisibilities(attributes, MapAttributes::getIconVisibility));
     }
 
     @Override
@@ -102,7 +107,7 @@ public final class OverrideMapAttributes implements MapAttributes {
 
     @Override
     public Optional<MapMarkerOptions> getMarkerOptions() {
-        return resolveAttribute(MapAttributes::getMarkerOptions);
+        return Optional.ofNullable(MapAttributesMerger.mergeMarkerOptions(attributes));
     }
 
     @Override

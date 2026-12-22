@@ -79,7 +79,7 @@ public final class MapAttributesMerger {
         return firstPresent(items, extractor).orElse(null);
     }
 
-    private static MapVisibilityImpl mergeVisibilities(
+    public static MapVisibilityImpl mergeVisibilities(
             List<MapAttributes> attributes, Function<MapAttributes, Optional<MapVisibility>> getter) {
         List<MapVisibility> visibilities = attributes.stream()
                 .map(getter)
@@ -98,7 +98,7 @@ public final class MapAttributesMerger {
         return new MapVisibilityImpl(min, max, fade);
     }
 
-    private static MapMarkerOptionsImpl mergeMarkerOptions(List<MapAttributes> attributes) {
+    public static MapMarkerOptionsImpl mergeMarkerOptions(List<MapAttributes> attributes) {
         List<MapMarkerOptions> options = attributes.stream()
                 .map(MapAttributes::getMarkerOptions)
                 .filter(Optional::isPresent)

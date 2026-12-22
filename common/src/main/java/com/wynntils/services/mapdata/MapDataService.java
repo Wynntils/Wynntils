@@ -33,6 +33,7 @@ import com.wynntils.services.mapdata.providers.type.MapDataOverrideProvider;
 import com.wynntils.services.mapdata.providers.type.MapDataProvider;
 import com.wynntils.services.mapdata.type.MapCategory;
 import com.wynntils.services.mapdata.type.MapDataProvidedType;
+import com.wynntils.services.mapdata.type.MapFeatureType;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.FileUtils;
 import com.wynntils.utils.mc.McUtils;
@@ -158,15 +159,24 @@ public class MapDataService extends Service {
         return Optional.of(MapAttributesMerger.mergeAttributes(attributesList));
     }
 
-    public Optional<MapAttributes> getOwnAttributesForCategory(String categoryId) {
-        return getOwnAttributesForCategory(categoryId, null);
+    /**
+     * @param featureType Only include overrides that apply to this type of features
+     */
+    public Optional<MapAttributes> getOwnAttributesForCategory(String categoryId, MapFeatureType featureType) {
+        return getOwnAttributesForCategory(categoryId, null, featureType);
     }
 
     public Optional<MapAttributes> getOwnAttributesForCategory(String categoryId, String includedProviderId) {
+        return getOwnAttributesForCategory(categoryId, includedProviderId, null);
+    }
+
+    private Optional<MapAttributes> getOwnAttributesForCategory(
+            String categoryId, String includedProviderId, MapFeatureType featureType) {
         List<MapAttributes> ownAttributes = new ArrayList<>();
 
         overrideProviders.values().stream()
                 .filter(provider -> provider.getOverridenCategoryIds().anyMatch(categoryId::equals))
+                .filter(provider -> featureType == null || appliesToType(provider, featureType))
                 .map(provider -> provider.getOverrideAttributes(null))
                 .filter(Objects::nonNull)
                 .forEach(ownAttributes::add);
@@ -179,15 +189,24 @@ public class MapDataService extends Service {
         return Optional.of(MapAttributesMerger.mergeAttributes(ownAttributes));
     }
 
-    public Optional<MapAttributes> getInheritedAttributesForCategory(String categoryId) {
-        return getInheritedAttributesForCategory(categoryId, null);
+    /**
+     * @param featureType Only include overrides that apply to this type of features
+     */
+    public Optional<MapAttributes> getInheritedAttributesForCategory(String categoryId, MapFeatureType featureType) {
+        return getInheritedAttributesForCategory(categoryId, null, featureType);
     }
 
     public Optional<MapAttributes> getInheritedAttributesForCategory(String categoryId, String includedProviderId) {
+        return getInheritedAttributesForCategory(categoryId, includedProviderId, null);
+    }
+
+    private Optional<MapAttributes> getInheritedAttributesForCategory(
+            String categoryId, String includedProviderId, MapFeatureType featureType) {
         List<MapAttributes> resolvedAttributes = new ArrayList<>();
 
         overrideProviders.values().stream()
                 .filter(provider -> provider.getOverridenCategoryIds().anyMatch(id -> categoryId.startsWith(id + ":")))
+                .filter(provider -> featureType == null || appliesToType(provider, featureType))
                 .map(provider -> provider.getOverrideAttributes(null))
                 .filter(Objects::nonNull)
                 .forEach(resolvedAttributes::add);
@@ -283,8 +302,17 @@ public class MapDataService extends Service {
                                 .filter(attr -> attr.getOverridenCategoryIds()
                                         .anyMatch(attrCategoryId -> categoryId.equals(attrCategoryId)
                                                 || categoryId.startsWith(attrCategoryId + ":"))))
+                .filter(provider -> provider.getOverridenFeatureType()
+                        .map(type -> type.matches(feature))
+                        .orElse(true))
                 .map(provider -> provider.getOverrideAttributes(feature))
                 .toList());
+    }
+
+    private static boolean appliesToType(MapDataOverrideProvider provider, MapFeatureType featureType) {
+        return provider.getOverridenFeatureType()
+                .map(type -> type == featureType)
+                .orElse(true);
     }
 
     // endregion
