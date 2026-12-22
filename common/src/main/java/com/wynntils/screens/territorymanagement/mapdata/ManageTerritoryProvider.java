@@ -28,8 +28,8 @@ import net.minecraft.world.item.ItemStack;
  * {@code notifyCallbacks} from a registered provider - a screen-local feature list has no way to do
  * that. The colors of a managed territory change on every container update (upgrades, selection,
  * connections) and on every info type switch, so this provider reuses {@link ManageTerritoryArea}
- * instances by territory name across updates and explicitly invalidates them instead of doing a full
- * rebuild-and-notify every time, the way {@code TerritoryProvider} does for the real territories.
+ * instances by territory name across updates and explicitly invalidates them when their
+ * backing items or the selected info type change.
  * <p>
  * {@link #getFeatures()} returns an empty stream unless the territory management screen is currently
  * open, since both {@code MainMapScreen} and {@code MinimapOverlay} consume the unfiltered
