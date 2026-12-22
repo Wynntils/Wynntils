@@ -37,6 +37,7 @@ public class MapIconsProvider extends BuiltInProvider {
             new BuiltInIcon("wynntils:icon:lootchest:tier-4", Texture.CHEST_T4),
             new BuiltInIcon("wynntils:icon:lootrun:loot", Texture.SPELUNK),
             new BuiltInIcon("wynntils:icon:lootrun:slay", Texture.SLAY),
+            new BuiltInIcon("wynntils:icon:lootrun:target", Texture.TARGET),
             new BuiltInIcon("wynntils:icon:lootrun:destroy", Texture.DESTROY),
             new BuiltInIcon("wynntils:icon:lootrun:defend", Texture.DEFEND),
             new BuiltInIcon("wynntils:icon:path:arrows", Texture.LOOTRUN_LINE),
