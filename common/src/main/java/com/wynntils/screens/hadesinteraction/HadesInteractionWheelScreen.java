@@ -15,8 +15,8 @@ import com.wynntils.features.players.HadesFeature;
 import com.wynntils.features.players.PlayerPingFeature;
 import com.wynntils.features.players.PlayerViewerFeature;
 import com.wynntils.hades.protocol.enums.PlayerPingType;
+import com.wynntils.screens.hadesinteraction.type.HadesWheelLayout;
 import com.wynntils.services.hades.HadesUser;
-import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
@@ -26,49 +26,66 @@ import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import com.wynntils.utils.render.type.WheelButtonStyle;
-import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.resources.DefaultPlayerSkin;
-import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
-public class HadesInteractionWheelScreen extends WynntilsScreen {
-    private static final int BUTTON_SIZE = 50;
-    private static final int DIST_FROM_CENTER = 110;
-    private static final int DEAD_ZONE = 20;
-    private static final int PARTY_MEMBER_WIDGET_WIDTH = 110;
-    private static final int PARTY_MEMBER_WIDGET_HEIGHT = 20;
-    private static final int PARTY_MEMBER_WIDGET_SPACING = 2;
-    private static final int PARTY_MEMBER_WIDGET_MARGIN = 8;
-    private static final int PARTY_MEMBER_SELECTOR_INDICATOR_WIDTH = 12;
+public final class HadesInteractionWheelScreen extends WynntilsScreen {
+    private static final float WHEEL_CENTER_X = 108.5f;
+    private static final float WHEEL_CENTER_Y = 109.5f;
+    private static final int DEAD_ZONE_RADIUS = 36;
+
+    private static final float SELECTED_SLOT_OFFSET = 3.4f;
+    private static final int LABEL_OFFSET_Y = 29;
+    private static final int SINGLE_LINE_LABEL_OFFSET_Y = 31;
+
+    // The following positions are all relative to the wheel texture
+    private static final int PING_TITLE_Y = 86;
+    private static final int PING_TARGET_Y = 97;
+    private static final int PING_TARGET_MAX_WIDTH = 54;
+    private static final int MOUSE_Y = 109;
+    private static final int TARGET_INDICATOR_Y = 125;
+    private static final int TARGET_INDICATOR_SPACING_X = 6;
+    private static final int TARGET_INDICATOR_SPACING_Y = 5;
+    private static final int TARGET_INDICATORS_PER_ROW = 5;
+    private static final int TARGET_INDICATORS_PER_PAGE = 2 * TARGET_INDICATORS_PER_ROW;
+
+    private static final int BANNER_Y = 215;
+    private static final int VINES_Y = 180;
+    private static final int VINES_MIN_X = 29;
+    private static final int VINES_MAX_X = 191;
+
+    // The following positions are all relative to the banner texture
+    private static final int BANNER_PADDING = 31;
+    private static final int BANNER_TEXT_Y = 14;
+    private static final float BANNER_MOUSE_Y = 11.6f;
+    private static final int BANNER_MOUSE_WIDTH = 14;
+    private static final int BANNER_ACTION_SPACING = 12;
+    private static final int LEFT_VINE_INSET = 6;
+    private static final int RIGHT_VINE_INSET = 3;
 
     private final HadesFeature hadesFeature;
     private final PlayerPingFeature playerPingFeature;
     private final PlayerViewerFeature playerViewerFeature;
     private final Optional<Player> hoveredPlayer;
     private final List<WheelOption> options = new ArrayList<>();
-    private final List<Pair<Integer, Integer>> buttonPositions = new ArrayList<>();
+    // The first target is always an empty string, meaning everyone
     private final List<String> pingTargets = new ArrayList<>();
 
-    private int centerX;
-    private int centerY;
-    private int hoveredOption = -1;
+    private HadesWheelLayout layout;
+    private int wheelX;
+    private int wheelY;
     private int selectedPingTarget;
-
-    private String pingTarget = "";
+    private int hoveredOption = -1;
 
     private HadesInteractionWheelScreen(
             HadesFeature hadesFeature,
@@ -91,84 +108,26 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doInit() {
+    protected void doInit() {
+        super.doInit();
+
         rememberKeyHolds();
         createOptions();
-        getButtonPositions();
         createPingTargets();
+
+        wheelX = (this.width - layout.background().width()) / 2;
+        wheelY = (this.height - layout.background().height()) / 2;
     }
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        MutableComponent selectMessage = Component.empty()
-                .append(WynnFont.asFont("left_click", WynncraftKeybindsFont.class)
-                        .withStyle(Style::withoutShadow))
-                .append(Component.translatable("screens.wynntils.hadesInteractionWheel.toSelectAnOption")
-                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
-
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(selectMessage),
-                        this.width / 2f,
-                        this.height / 2f - 8,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.5f);
-
-        MutableComponent closeMessage = Component.empty()
-                .append(WynnFont.asFont("right_click", WynncraftKeybindsFont.class)
-                        .withStyle(Style::withoutShadow))
-                .append(Component.translatable("screens.wynntils.hadesInteractionWheel.toClose")
-                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
-
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(closeMessage),
-                        this.width / 2f,
-                        this.height / 2f + 8,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.5f);
-
         hoveredOption = getHoveredOption(guiGraphics.mouseX(), guiGraphics.mouseY());
-        for (int i = 0; i < options.size(); i++) {
-            WheelOption option = options.get(i);
-            Pair<Integer, Integer> centerPos = buttonPositions.get(i);
-            float buttonX = centerPos.key() - BUTTON_SIZE / 2f;
-            float buttonY = centerPos.value() - BUTTON_SIZE / 2f;
-            WheelButtonStyle buttonStyle = playerPingFeature.buttonStyle.get();
-            Texture buttonTexture = getButtonTexture(i, buttonStyle);
-            CustomColor buttonColor = getButtonColor(i, buttonStyle);
 
-            if (buttonTexture != null) {
-                RenderUtils.drawScalingTexturedRect(
-                        guiGraphics, buttonTexture, buttonColor, buttonX, buttonY, BUTTON_SIZE, BUTTON_SIZE);
-            } else if (buttonStyle == WheelButtonStyle.WHEEL) {
-                renderWheelStyle(guiGraphics, buttonColor, i);
-            } else {
-                RenderUtils.drawRoundedRect(guiGraphics, buttonColor, buttonX, buttonY, BUTTON_SIZE, BUTTON_SIZE, 0, 0);
-            }
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.literal(option.label()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            buttonX + 4,
-                            buttonX + BUTTON_SIZE - 4,
-                            buttonY + 4,
-                            buttonY + BUTTON_SIZE - 4,
-                            BUTTON_SIZE - 8,
-                            getTextColor(i),
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            playerPingFeature.textShadow.get(),
-                            0.9f);
+        renderBanner(guiGraphics);
+        renderWheel(guiGraphics);
+
+        for (int i = 0; i < options.size(); i++) {
+            renderOption(guiGraphics, i, i == hoveredOption);
         }
 
         renderPingTargetSelector(guiGraphics);
@@ -180,6 +139,263 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
     @Override
     protected void extractMenuBackground(GuiGraphicsExtractor partialTick) {}
 
+    private boolean isHoldMode() {
+        return playerPingFeature.wheelMode.get() == PlayerPingFeature.WheelMode.HOLD;
+    }
+
+    private void createOptions() {
+        options.clear();
+
+        if (hoveredPlayer.isPresent() && playerViewerFeature.isEnabled()) {
+            options.add(new WheelOption(
+                    Component.translatable("screens.wynntils.hadesInteractionWheel.viewPlayer"),
+                    Texture.HADES_WHEEL_PLAYER_VIEWER_ICON,
+                    null));
+        }
+
+        for (PlayerPingType pingType : PlayerPingType.values()) {
+            options.add(createPingOption(pingType));
+        }
+
+        layout = HadesWheelLayout.fromSlotCount(options.size());
+    }
+
+    private void createPingTargets() {
+        pingTargets.clear();
+        pingTargets.add("");
+
+        List<HadesUser> hadesUsingPartyMembers = Services.Hades.getPingEligibleHadesUsers();
+
+        for (HadesUser partyMember : hadesUsingPartyMembers) {
+            if (partyMember.getName().equals(McUtils.playerName())) continue;
+
+            pingTargets.add(partyMember.getName());
+        }
+
+        selectedPingTarget = 0;
+    }
+
+    private void renderWheel(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.drawTexturedRect(guiGraphics, layout.background(), wheelX, wheelY);
+
+        if (hoveredOption != -1) {
+            RenderUtils.drawTexturedRect(
+                    guiGraphics, layout.slots().get(hoveredOption).selectedTexture(), wheelX, wheelY);
+        }
+    }
+
+    private void renderOption(GuiGraphicsExtractor guiGraphics, int index, boolean hovered) {
+        WheelOption option = options.get(index);
+        HadesWheelLayout.Slot slot = layout.slots().get(index);
+
+        int iconX = wheelX + slot.iconX();
+        int iconY = wheelY + slot.iconY();
+
+        if (hovered) {
+            double angle = 2 * Math.PI * index / options.size();
+            iconX += (int) Math.round(SELECTED_SLOT_OFFSET * Math.sin(angle));
+            iconY -= (int) Math.round(SELECTED_SLOT_OFFSET * Math.cos(angle));
+        }
+
+        RenderUtils.drawTexturedRect(guiGraphics, option.icon(), iconX, iconY);
+
+        StyledText[] labelLines = Arrays.stream(option.label().getString().split(" "))
+                .map(word ->
+                        StyledText.fromComponent(Component.literal(word).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)))
+                .toArray(StyledText[]::new);
+        int labelY = iconY + (labelLines.length == 1 ? SINGLE_LINE_LABEL_OFFSET_Y : LABEL_OFFSET_Y);
+
+        FontRenderer.getInstance()
+                .renderAlignedTextInBox(
+                        guiGraphics,
+                        labelLines,
+                        iconX,
+                        iconX + option.icon().width(),
+                        labelY,
+                        labelY,
+                        0,
+                        hovered ? playerPingFeature.textColorHovered.get() : playerPingFeature.textColor.get(),
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.TOP,
+                        playerPingFeature.textShadow.get(),
+                        1f);
+    }
+
+    private void renderPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
+        FontRenderer.getInstance()
+                .renderText(
+                        guiGraphics,
+                        StyledText.fromComponent(Component.translatable("screens.wynntils.hadesInteractionWheel.ping")
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                        wheelX + WHEEL_CENTER_X,
+                        wheelY + PING_TITLE_Y,
+                        CustomColor.fromHexString("#c5b490"),
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.TOP,
+                        TextShadow.OUTLINE);
+
+        String pingTarget = pingTargets.get(selectedPingTarget);
+        Component targetName = pingTarget.isEmpty()
+                ? Component.translatable("screens.wynntils.hadesInteractionWheel.everyone")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
+                : Component.literal(pingTarget).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
+
+        FontRenderer.getInstance()
+                .renderScrollingText(
+                        guiGraphics,
+                        StyledText.fromComponent(targetName),
+                        wheelX + WHEEL_CENTER_X,
+                        wheelY + PING_TARGET_Y + FontRenderer.getInstance().getFont().lineHeight / 2f,
+                        PING_TARGET_MAX_WIDTH,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.OUTLINE);
+
+        // I'm not really a fan of using an icon for this, but otherwise positioning the font relative to the arrows
+        // will be annoying. And the mouse icon is slightly different.
+        RenderUtils.drawTexturedRect(
+                guiGraphics,
+                Texture.HADES_WHEEL_MOUSE_CENTER,
+                wheelX + WHEEL_CENTER_X - Texture.HADES_WHEEL_MOUSE_CENTER.width() / 2f,
+                wheelY + MOUSE_Y);
+
+        renderPingTargetIndicators(guiGraphics, wheelX + WHEEL_CENTER_X);
+    }
+
+    private void renderPingTargetIndicators(GuiGraphicsExtractor guiGraphics, float centerX) {
+        int pageStart = selectedPingTarget - selectedPingTarget % TARGET_INDICATORS_PER_PAGE;
+        int pageEnd = Math.min(pageStart + TARGET_INDICATORS_PER_PAGE, pingTargets.size());
+
+        for (int rowStart = pageStart; rowStart < pageEnd; rowStart += TARGET_INDICATORS_PER_ROW) {
+            int rowSize = Math.min(TARGET_INDICATORS_PER_ROW, pageEnd - rowStart);
+            int rowWidth = (rowSize - 1) * TARGET_INDICATOR_SPACING_X + Texture.HADES_WHEEL_PLUS.width();
+            int row = (rowStart - pageStart) / TARGET_INDICATORS_PER_ROW;
+
+            for (int i = 0; i < rowSize; i++) {
+                RenderUtils.drawTexturedRect(
+                        guiGraphics,
+                        rowStart + i == selectedPingTarget
+                                ? Texture.HADES_WHEEL_PLUS_SELECTED
+                                : Texture.HADES_WHEEL_PLUS,
+                        centerX - rowWidth / 2f + i * TARGET_INDICATOR_SPACING_X,
+                        wheelY + TARGET_INDICATOR_Y + row * TARGET_INDICATOR_SPACING_Y);
+            }
+        }
+    }
+
+    private void renderBanner(GuiGraphicsExtractor guiGraphics) {
+        List<BannerAction> actions = List.of(
+                isHoldMode()
+                        ? new BannerAction(
+                                null,
+                                StyledText.fromComponent(
+                                        Component.translatable("screens.wynntils.hadesInteractionWheel.releaseToPing")
+                                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)))
+                        : new BannerAction(
+                                StyledText.fromComponent(WynnFont.asFont("left_click", WynncraftKeybindsFont.class)),
+                                StyledText.fromComponent(
+                                        Component.translatable("screens.wynntils.hadesInteractionWheel.ping")
+                                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT))),
+                new BannerAction(
+                        StyledText.fromComponent(WynnFont.asFont("right_click", WynncraftKeybindsFont.class)),
+                        StyledText.fromComponent(Component.translatable("screens.wynntils.hadesInteractionWheel.close")
+                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT))));
+
+        int contentWidth =
+                actions.stream().mapToInt(BannerAction::width).sum() + (actions.size() - 1) * BANNER_ACTION_SPACING - 1;
+        int bannerWidth = contentWidth + 2 * BANNER_PADDING;
+
+        int bannerX = (int) (wheelX + WHEEL_CENTER_X - bannerWidth / 2f);
+        int bannerY = wheelY + BANNER_Y;
+
+        renderVines(guiGraphics, bannerX, bannerWidth);
+        RenderUtils.drawNineSliceScalingTexturedRect(
+                guiGraphics,
+                Texture.HADES_WHEEL_BOTTOM_BANNER,
+                bannerX,
+                bannerY,
+                bannerWidth,
+                Texture.HADES_WHEEL_BOTTOM_BANNER.height());
+
+        int actionX = bannerX + BANNER_PADDING;
+        for (BannerAction action : actions) {
+            renderBannerAction(guiGraphics, action, actionX, bannerY);
+            actionX += action.width() + BANNER_ACTION_SPACING;
+        }
+    }
+
+    private void renderVines(GuiGraphicsExtractor guiGraphics, int bannerX, int bannerWidth) {
+        int leftVineX = Math.max(bannerX + LEFT_VINE_INSET, wheelX + VINES_MIN_X);
+        int rightVineX = Math.min(bannerX + bannerWidth - RIGHT_VINE_INSET, wheelX + VINES_MAX_X)
+                - Texture.HADES_WHEEL_VINE_RIGHT.width();
+
+        RenderUtils.drawTexturedRect(guiGraphics, Texture.HADES_WHEEL_VINE_LEFT, leftVineX, wheelY + VINES_Y);
+        RenderUtils.drawTexturedRect(guiGraphics, Texture.HADES_WHEEL_VINE_RIGHT, rightVineX, wheelY + VINES_Y);
+    }
+
+    private void renderBannerAction(GuiGraphicsExtractor guiGraphics, BannerAction action, int x, int bannerY) {
+        if (action.mouse() != null) {
+            FontRenderer.getInstance()
+                    .renderText(
+                            guiGraphics,
+                            action.mouse(),
+                            x,
+                            bannerY + BANNER_MOUSE_Y,
+                            CommonColors.WHITE,
+                            HorizontalAlignment.LEFT,
+                            VerticalAlignment.TOP,
+                            TextShadow.NONE,
+                            1.6f);
+        }
+
+        FontRenderer.getInstance()
+                .renderText(
+                        guiGraphics,
+                        action.text(),
+                        x + action.mouseWidth(),
+                        bannerY + BANNER_TEXT_Y,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.OUTLINE);
+    }
+
+    private WheelOption createPingOption(PlayerPingType pingType) {
+        return switch (pingType) {
+            case FOCUS ->
+                new WheelOption(
+                        Component.translatable("screens.wynntils.hadesInteractionWheel.focus"),
+                        Texture.HADES_WHEEL_FOCUS_ICON,
+                        pingType);
+            case NEED_HELP ->
+                new WheelOption(
+                        Component.translatable("screens.wynntils.hadesInteractionWheel.needHelp"),
+                        Texture.HADES_WHEEL_NEED_HELP_ICON,
+                        pingType);
+            case WAIT_HERE ->
+                new WheelOption(
+                        Component.translatable("screens.wynntils.hadesInteractionWheel.waitHere"),
+                        Texture.HADES_WHEEL_WAIT_HERE_ICON,
+                        pingType);
+            case ATTACK_HERE ->
+                new WheelOption(
+                        Component.translatable("screens.wynntils.hadesInteractionWheel.attackHere"),
+                        Texture.HADES_WHEEL_ATTACK_HERE_ICON,
+                        pingType);
+            case LOOK_HERE ->
+                new WheelOption(
+                        Component.translatable("screens.wynntils.hadesInteractionWheel.lookHere"),
+                        Texture.HADES_WHEEL_LOOK_HERE_ICON,
+                        pingType);
+            case GROUP_UP ->
+                new WheelOption(
+                        Component.translatable("screens.wynntils.hadesInteractionWheel.groupUp"),
+                        Texture.HADES_WHEEL_GROUP_UP_ICON,
+                        pingType);
+        };
+    }
+
     @Override
     public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -187,8 +403,32 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
             return true;
         }
 
-        executeOption(hoveredOption);
+        executeOption(getHoveredOption(event.x(), event.y()));
         return super.doMouseClicked(event, isDoubleClick);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (isHoldMode()
+                && hadesFeature.openInteractionWheelKeybind.getKeyMapping().matchesMouse(event)) {
+            executeOption(getHoveredOption(event.x(), event.y()));
+            return false;
+        }
+
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean keyReleased(KeyEvent event) {
+        if (isHoldMode()
+                && hadesFeature.openInteractionWheelKeybind.getKeyMapping().matches(event)) {
+            MouseHandler mouseHandler = McUtils.mc().mouseHandler;
+            executeOption(getHoveredOption(
+                    mouseHandler.getScaledXPos(McUtils.window()), mouseHandler.getScaledYPos(McUtils.window())));
+            return false;
+        }
+
+        return super.keyReleased(event);
     }
 
     @Override
@@ -196,7 +436,6 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         if (scrollY == 0 || pingTargets.isEmpty()) return true;
 
         selectedPingTarget = Math.floorMod(selectedPingTarget - (int) Math.signum(scrollY), pingTargets.size());
-        pingTarget = selectedPingTarget == 0 ? "" : pingTargets.get(selectedPingTarget);
         return true;
     }
 
@@ -213,196 +452,15 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         return false;
     }
 
-    private void createOptions() {
-        options.clear();
-        if (hoveredPlayer.isPresent() && playerViewerFeature.isEnabled()) {
-            options.add(new WheelOption("View Player", null));
-        }
+    private int getHoveredOption(double mouseX, double mouseY) {
+        double distanceX = mouseX - (wheelX + WHEEL_CENTER_X);
+        double distanceY = mouseY - (wheelY + WHEEL_CENTER_Y);
+        if (Math.hypot(distanceX, distanceY) < DEAD_ZONE_RADIUS) return -1;
 
-        for (PlayerPingType pingType : PlayerPingType.values()) {
-            options.add(new WheelOption(EnumUtils.toNiceString(pingType), pingType));
-        }
-    }
-
-    private void createPingTargets() {
-        pingTargets.clear();
-        pingTargets.add("All");
-
-        List<HadesUser> hadesUsingPartyMembers = Services.Hades.getPingEligibleHadesUsers();
-
-        for (HadesUser partyMember : hadesUsingPartyMembers) {
-            if (partyMember.getName().equals(McUtils.playerName())) continue;
-
-            pingTargets.add(partyMember.getName());
-        }
-
-        selectedPingTarget = 0;
-        pingTarget = "";
-    }
-
-    private void renderPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
-        int widgetX = Math.min(
-                centerX + DIST_FROM_CENTER + BUTTON_SIZE / 2 + PARTY_MEMBER_WIDGET_MARGIN,
-                width - PARTY_MEMBER_WIDGET_WIDTH - PARTY_MEMBER_SELECTOR_INDICATOR_WIDTH - PARTY_MEMBER_WIDGET_MARGIN);
-        int totalHeight = pingTargets.size() * PARTY_MEMBER_WIDGET_HEIGHT
-                + (pingTargets.size() - 1) * PARTY_MEMBER_WIDGET_SPACING;
-        int widgetY = Math.max(PARTY_MEMBER_WIDGET_MARGIN + 14, (height - totalHeight) / 2);
-
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.hadesInteractionWheel.scrollToSelect")
-                                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        widgetX + PARTY_MEMBER_WIDGET_WIDTH / 2f,
-                        widgetY - 5,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL,
-                        1f);
-
-        for (int i = 0; i < pingTargets.size(); i++) {
-            int y = widgetY + i * (PARTY_MEMBER_WIDGET_HEIGHT + PARTY_MEMBER_WIDGET_SPACING);
-            boolean selected = i == selectedPingTarget;
-            RenderUtils.drawNineSliceScalingTexturedRect(
-                    guiGraphics,
-                    selected ? Texture.GUIDE_WIDGET_BACKGROUND_HOVERED : Texture.GUIDE_WIDGET_BACKGROUND,
-                    widgetX,
-                    y,
-                    PARTY_MEMBER_WIDGET_WIDTH,
-                    PARTY_MEMBER_WIDGET_HEIGHT);
-
-            String target = pingTargets.get(i);
-            int textX = widgetX + 5;
-            if (i != 0) {
-                renderPlayerHead(guiGraphics, target, widgetX + 3, y + 2);
-                textX += 18;
-            }
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.literal(target).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            textX,
-                            widgetX + PARTY_MEMBER_WIDGET_WIDTH - 4,
-                            y,
-                            y + PARTY_MEMBER_WIDGET_HEIGHT,
-                            PARTY_MEMBER_WIDGET_WIDTH - (textX - widgetX) - 4,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
-
-            if (selected) {
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                StyledText.fromComponent(WynnFont.asFont("middle_click", WynncraftKeybindsFont.class)
-                                        .withStyle(Style::withoutShadow)),
-                                widgetX + PARTY_MEMBER_WIDGET_WIDTH + 4,
-                                y + PARTY_MEMBER_WIDGET_HEIGHT / 2f,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NONE);
-            }
-        }
-    }
-
-    private void renderPlayerHead(GuiGraphicsExtractor guiGraphics, String playerName, int x, int y) {
-        PlayerInfo playerInfo = McUtils.mc().getConnection() == null
-                ? null
-                : McUtils.mc().getConnection().getPlayerInfo(playerName);
-        Identifier skin = playerInfo == null
-                ? DefaultPlayerSkin.getDefaultTexture()
-                : playerInfo.getSkin().body().texturePath();
-
-        RenderUtils.drawTexturedRect(guiGraphics, skin, x, y, 16, 16, 8, 8, 8, 8, 64, 64);
-        RenderUtils.drawTexturedRect(guiGraphics, skin, x, y, 16, 16, 40, 8, 8, 8, 64, 64);
-    }
-
-    private Texture getButtonTexture(int index, WheelButtonStyle buttonStyle) {
-        switch (buttonStyle) {
-            case TOOLTIP -> {
-                return hoveredOption == index
-                        ? Texture.EMOTE_WHEEL_STYLE_TOOLTIP_HOVERED
-                        : Texture.EMOTE_WHEEL_STYLE_TOOLTIP;
-            }
-            case BUTTON -> {
-                return hoveredOption == index
-                        ? Texture.EMOTE_WHEEL_STYLE_BUTTON_HOVERED
-                        : Texture.EMOTE_WHEEL_STYLE_BUTTON;
-            }
-            default -> {
-                return null;
-            }
-        }
-    }
-
-    private CustomColor getButtonColor(int index, WheelButtonStyle buttonStyle) {
-        if (buttonStyle == WheelButtonStyle.BUTTON) {
-            return CustomColor.NONE;
-        }
-
-        return hoveredOption == index
-                ? playerPingFeature.backgroundColorHovered.get()
-                : playerPingFeature.backgroundColor.get();
-    }
-
-    private CustomColor getTextColor(int index) {
-        return hoveredOption == index ? playerPingFeature.textColorHovered.get() : playerPingFeature.textColor.get();
-    }
-
-    private void renderWheelStyle(GuiGraphicsExtractor guiGraphics, CustomColor color, int buttonNum) {
-        float segmentFillPercent = (float) 1 / options.size();
-        double segmentAngleDegrees = 360.0 / options.size();
-        int innerRadius = DIST_FROM_CENTER - 5 - BUTTON_SIZE / 2;
-        int outerRadius = DIST_FROM_CENTER + 5 + BUTTON_SIZE / 2;
-        float angleOffset = (float) Math.toRadians((segmentAngleDegrees * buttonNum) - segmentAngleDegrees / 2);
-
-        RenderUtils.drawArc(
-                guiGraphics,
-                color,
-                centerX - outerRadius,
-                centerY - outerRadius,
-                segmentFillPercent,
-                innerRadius,
-                outerRadius,
-                angleOffset,
-                getMaxArcSegments());
-    }
-
-    private float getMaxArcSegments() {
-        return switch (options.size()) {
-            case 7 -> 21;
-            case 6 -> 18;
-            default -> 20;
-        };
-    }
-
-    private void getButtonPositions() {
-        buttonPositions.clear();
-        centerX = width / 2;
-        centerY = height / 2;
-        double buttonAngle = 360.0 / options.size();
-
-        for (int i = 0; i < options.size(); i++) {
-            double angle = Math.toRadians((buttonAngle * i) - 90);
-            int x = (int) (centerX + DIST_FROM_CENTER * Math.cos(angle));
-            int y = (int) (centerY + DIST_FROM_CENTER * Math.sin(angle));
-            buttonPositions.add(new Pair<>(x, y));
-        }
-    }
-
-    private int getHoveredOption(int mouseX, int mouseY) {
-        if (new Vec3i(mouseX, 0, mouseY).distManhattan(new Vec3i(centerX, 0, centerY)) < DEAD_ZONE) {
-            return -1;
-        }
-
-        double angle = Math.atan2(centerY - mouseY, centerX - mouseX) % (2 * Math.PI) + (Math.PI / 2);
-        float position = (float) ((angle + Math.PI) / (Math.PI / ((double) options.size() / 2)));
-        return Math.round(position) % options.size();
+        // Clockwise, starting at the top
+        double angle = Math.atan2(distanceX, -distanceY);
+        double slotAngle = 2 * Math.PI / options.size();
+        return Math.floorMod((int) Math.round(angle / slotAngle), options.size());
     }
 
     private void executeOption(int optionIndex) {
@@ -414,11 +472,21 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         WheelOption option = options.get(optionIndex);
         onClose();
         if (option.pingType() != null) {
-            Services.Hades.sendPlayerPing(option.pingType(), pingTarget);
+            Services.Hades.sendPlayerPing(option.pingType(), pingTargets.get(selectedPingTarget));
         } else if (playerViewerFeature.isEnabled()) {
             hadesFeature.tryOpenPlayerViewer(hoveredPlayer);
         }
     }
 
-    private record WheelOption(String label, PlayerPingType pingType) {}
+    private record WheelOption(Component label, Texture icon, PlayerPingType pingType) {}
+
+    private record BannerAction(StyledText mouse, StyledText text) {
+        private int mouseWidth() {
+            return mouse == null ? 0 : BANNER_MOUSE_WIDTH;
+        }
+
+        private int width() {
+            return mouseWidth() + FontRenderer.getInstance().getFont().width(text.getComponent());
+        }
+    }
 }

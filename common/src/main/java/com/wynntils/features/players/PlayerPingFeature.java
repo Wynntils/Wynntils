@@ -23,7 +23,6 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.PlayerPingRenderer;
 import com.wynntils.utils.render.type.TextShadow;
-import com.wynntils.utils.render.type.WheelButtonStyle;
 import com.wynntils.utils.type.TimedSet;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -71,22 +70,16 @@ public class PlayerPingFeature extends Feature {
     private final Config<Boolean> showChatMessage = new Config<>(false);
 
     @Persisted
-    public final Config<WheelButtonStyle> buttonStyle = new Config<>(WheelButtonStyle.BUTTON);
+    public final Config<WheelMode> wheelMode = new Config<>(WheelMode.CLICK);
 
     @Persisted
     public final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE);
 
     @Persisted
-    public final Config<CustomColor> textColorHovered = new Config<>(CommonColors.WHITE);
+    public final Config<CustomColor> textColorHovered = new Config<>(CustomColor.fromHexString("#f9e1a0"));
 
     @Persisted
     public final Config<TextShadow> textShadow = new Config<>(TextShadow.OUTLINE);
-
-    @Persisted
-    public final Config<CustomColor> backgroundColor = new Config<>(CustomColor.fromHexString("#2D2D2DEE"));
-
-    @Persisted
-    public final Config<CustomColor> backgroundColorHovered = new Config<>(CustomColor.fromHexString("#4C8D2CEE"));
 
     public PlayerPingFeature() {
         super(
@@ -262,5 +255,10 @@ public class PlayerPingFeature extends Feature {
     private enum MarkerStyle {
         FLOATING_ICON,
         CUBE_OUTLINE
+    }
+
+    public enum WheelMode {
+        CLICK,
+        HOLD
     }
 }
