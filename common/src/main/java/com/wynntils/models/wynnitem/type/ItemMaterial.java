@@ -23,7 +23,11 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomModelData;
 
-public record ItemMaterial(ItemStackTemplate itemStackTemplate) {
+public record ItemMaterial(ItemStackTemplate itemStackTemplate, Optional<String> modelName) {
+    public ItemMaterial(ItemStackTemplate itemStackTemplate) {
+        this(itemStackTemplate, Optional.empty());
+    }
+
     public ItemStack itemStack() {
         return itemStackTemplate.create();
     }
@@ -54,8 +58,12 @@ public record ItemMaterial(ItemStackTemplate itemStackTemplate) {
     }
 
     public static ItemMaterial fromItemId(String itemId, int customModelData) {
+        return fromItemId(itemId, customModelData, null);
+    }
+
+    public static ItemMaterial fromItemId(String itemId, int customModelData, String modelName) {
         ItemStackTemplate template = createTemplate(getItem(itemId), customModelData);
-        return new ItemMaterial(template);
+        return new ItemMaterial(template, Optional.ofNullable(modelName));
     }
 
     public static ItemMaterial fromItemTypeCode(int itemTypeCode, int damageCode) {

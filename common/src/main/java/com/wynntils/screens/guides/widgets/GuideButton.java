@@ -59,7 +59,11 @@ public abstract class GuideButton extends WynntilsButton {
 
     protected void renderBaseItem(GuiGraphicsExtractor guiGraphics, CustomColor color) {
         RenderUtils.drawSprite(guiGraphics, Texture.HIGHLIGHT_WYNN, color, getX() - 6, getY() - 6);
-        RenderUtils.renderItem(guiGraphics, itemStack, getX() + 2, getY() + 2);
+        renderIcon(guiGraphics, getX() + 2, getY() + 2);
+    }
+
+    protected void renderIcon(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        RenderUtils.renderItem(guiGraphics, itemStack, x, y);
     }
 
     protected void renderFavoriteIcon(GuiGraphicsExtractor guiGraphics) {
