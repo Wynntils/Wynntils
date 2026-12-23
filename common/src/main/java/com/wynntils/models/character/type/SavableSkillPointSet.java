@@ -52,6 +52,15 @@ public record SavableSkillPointSet(
         return (int) Math.ceil(getSkillPointsSum() / 2.0) + 1;
     }
 
+    public List<SavableGear> getGear() {
+        List<SavableGear> gear = new ArrayList<>(armourNames);
+        gear.addAll(accessoryNames);
+        if (weapon != null) {
+            gear.add(weapon);
+        }
+        return gear;
+    }
+
     public boolean isBuild() {
         return weapon != null || !armourNames.isEmpty() || !accessoryNames.isEmpty();
     }

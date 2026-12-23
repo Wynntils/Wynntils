@@ -21,6 +21,7 @@ import com.wynntils.utils.type.RangedValue;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -122,7 +123,8 @@ public class RecipeInfoRegistry {
                 basicDuration = RangedValue.of(basicDurationMin, basicDurationMax);
             }
 
-            Map<String, Integer> materialAmounts = new HashMap<>();
+            // The order is needed to know which material goes in which slot
+            Map<String, Integer> materialAmounts = new LinkedHashMap<>();
             for (JsonElement materialElement : json.getAsJsonArray("materials")) {
                 JsonObject material = materialElement.getAsJsonObject();
                 materialAmounts.put(

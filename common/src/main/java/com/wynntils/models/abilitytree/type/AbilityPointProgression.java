@@ -44,8 +44,13 @@ public final class AbilityPointProgression {
     }
 
     public static int getLevelForPoints(int abilityPoints) {
+        return getLevelForPoints(abilityPoints, true);
+    }
+
+    public static int getLevelForPoints(int abilityPoints, boolean includeLoanedPoints) {
         int maxLevel = Models.CombatXp.MAX_LEVEL;
-        int earnedPoints = Math.min(abilityPoints, MAX_ABILITY_POINTS) - getLoanedPoints();
+        int loanedPoints = includeLoanedPoints ? getLoanedPoints() : 0;
+        int earnedPoints = Math.min(abilityPoints, MAX_ABILITY_POINTS) - loanedPoints;
         if (earnedPoints <= 0) return 1;
         if (earnedPoints >= MAX_ABILITY_POINTS) return maxLevel - 1;
 

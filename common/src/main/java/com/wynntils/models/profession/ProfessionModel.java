@@ -269,6 +269,10 @@ public final class ProfessionModel extends Model {
         return materialInfo;
     }
 
+    public Optional<MaterialInfo> getMaterialInfoFromApiName(String apiName) {
+        return Optional.ofNullable(materialInfoRegistry.getFromApiName(apiName));
+    }
+
     public Stream<MaterialInfo> getAllMaterialInfos() {
         return materialInfoRegistry.getMaterialInfoStream();
     }
