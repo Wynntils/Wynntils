@@ -17,6 +17,7 @@ import com.wynntils.hades.protocol.enums.PlayerPingType;
 import com.wynntils.mc.event.SubmitCustomGeometryEvent;
 import com.wynntils.services.hades.event.HadesPlayerPingEvent;
 import com.wynntils.services.hades.type.PlayerPingData;
+import com.wynntils.services.hades.type.PlayerPingIcon;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
@@ -49,7 +50,7 @@ public class PlayerPingFeature extends Feature {
     private TimedSet<PlayerPingData> otherPlayerPingDataSet;
 
     @Persisted
-    private final Config<MarkerStyle> markerStyle = new Config<>(MarkerStyle.FLOATING_ICON);
+    private final Config<MarkerStyle> markerStyle = new Config<>(MarkerStyle.WHEEL_ICON);
 
     @Persisted
     private final Config<Float> markerScale = new Config<>(1f);
@@ -137,7 +138,7 @@ public class PlayerPingFeature extends Feature {
                     pingData.getDirection(),
                     pingData.getPingTarget(),
                     pingData.getPingType(),
-                    pingData.getPingType().getColor());
+                    getMarkerColor(pingData.getPingType()));
         }
 
         for (PlayerPingData pingData : selfPlayerPingDataSet) {
@@ -147,7 +148,7 @@ public class PlayerPingFeature extends Feature {
                     pingData.getDirection(),
                     pingData.getPingTarget(),
                     pingData.getPingType(),
-                    tintSelfColor(pingData.getPingType().getColor()));
+                    tintSelfColor(getMarkerColor(pingData.getPingType())));
         }
     }
 
@@ -174,7 +175,19 @@ public class PlayerPingFeature extends Feature {
         if (McUtils.mc().level == null || !McUtils.mc().level.hasChunk(chunk.x(), chunk.z())) return;
         if (isObscuredByMobEffect(worldPosition, event.getCameraRenderState().pos)) return;
 
-        if (markerStyle.get() == MarkerStyle.FLOATING_ICON) {
+        if (markerStyle.get() == MarkerStyle.WHEEL_ICON) {
+            PlayerPingRenderer.submitWheelIconMarker(
+                    event.getSubmitNodeCollector(),
+                    event.getCameraRenderState().pos,
+                    event.getPoseStack(),
+                    worldPosition,
+                    direction,
+                    markerScale.get(),
+                    pingTarget,
+                    PlayerPingIcon.fromPingType(pingType).getTexture(),
+                    event.getLevelRenderState().gameTime,
+                    color);
+        } else if (markerStyle.get() == MarkerStyle.FLOATING_ICON) {
             PlayerPingRenderer.submitMarker(
                     event.getSubmitNodeCollector(),
                     event.getCameraRenderState().pos,
@@ -255,11 +268,18 @@ public class PlayerPingFeature extends Feature {
         McUtils.playSoundAmbient(SoundEvents.EXPERIENCE_ORB_PICKUP, pingVolume.get() * attenuation, pitch);
     }
 
+    private int getMarkerColor(PlayerPingType pingType) {
+        return markerStyle.get() == MarkerStyle.WHEEL_ICON
+                ? PlayerPingIcon.fromPingType(pingType).getColor().asInt()
+                : pingType.getColor();
+    }
+
     private int tintSelfColor(int color) {
         return CustomColor.fromARGBInt(color).brightnessShift(0.1f).asInt();
     }
 
     private enum MarkerStyle {
+        WHEEL_ICON,
         FLOATING_ICON,
         CUBE_OUTLINE
     }

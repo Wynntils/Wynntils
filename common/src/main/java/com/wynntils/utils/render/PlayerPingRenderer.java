@@ -6,6 +6,7 @@ package com.wynntils.utils.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.wynntils.core.text.CommonStyles;
 import com.wynntils.hades.protocol.enums.PlayerPingType;
 import com.wynntils.utils.colors.CustomColor;
@@ -47,6 +48,18 @@ public final class PlayerPingRenderer {
 
     private static final int TARGET_TEXT_RENDER_ORDER = 1;
 
+    private static final float WHEEL_ICON_PIXEL = 1 / 32f;
+    private static final float WHEEL_ICON_HALF_DEPTH = 2.5f * WHEEL_ICON_PIXEL;
+    private static final float WHEEL_ICON_LABEL_HEIGHT = 0.72f;
+    private static final int WHEEL_ICON_WIDEST_ROW = 13;
+
+    // The sides are colored by pixels in the middle column of the icon, which are part of the frame in every icon
+    private static final int WHEEL_ICON_CENTER_COLUMN = 13;
+    private static final int WHEEL_ICON_OUTLINE_ROW = 0;
+    private static final int WHEEL_ICON_LIGHT_ROW = 4;
+    private static final int WHEEL_ICON_MEDIUM_ROW = 20;
+    private static final int WHEEL_ICON_DARK_ROW = 23;
+
     private static final float[] EYE_OUTER_X = {-.46f, -.20f, 0f, .20f, .46f, .20f, 0f, -.20f};
     private static final float[] EYE_OUTER_Y = {0f, .17f, .22f, .17f, 0f, -.17f, -.22f, -.17f};
     private static final float[] EYE_INNER_X = {-.34f, -.14f, 0f, .14f, .34f, .14f, 0f, -.14f};
@@ -87,8 +100,72 @@ public final class PlayerPingRenderer {
             submitTargetLabel(
                     submitNodeCollector.order(TARGET_TEXT_RENDER_ORDER),
                     poseStack,
-                    direction,
-                    markerScale,
+                    direction.getUnitVec3().scale(LABEL_DISTANCE * markerScale),
+                    targetName,
+                    color);
+        }
+
+        poseStack.popPose();
+    }
+
+    public static void submitWheelIconMarker(
+            SubmitNodeCollector submitNodeCollector,
+            Vec3 cameraPosition,
+            PoseStack poseStack,
+            Vec3 worldPosition,
+            Direction direction,
+            float markerScale,
+            String targetName,
+            Texture icon,
+            long gameTime,
+            int color) {
+        float animationTime = (gameTime % ANIMATION_PERIOD_TICKS)
+                + McUtils.mc().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float bobOffset = (float)
+                (Math.sin(cycleProgress(animationTime, ORB_BOB_PERIOD_TICKS) * 2 * Math.PI) * ORB_BOB_AMPLITUDE);
+        // Both sides look the same, so half a turn is enough for a seamless loop
+        float rotationRadians = (float) (cycleProgress(animationTime, ORB_ROTATION_PERIOD_TICKS) * Math.PI);
+
+        Vec3 faceCenter = getFaceCenter(worldPosition, direction);
+        Vec3 iconOffset = direction.getUnitVec3().scale(MARKER_HEIGHT * markerScale);
+        Vec3 iconPosition = faceCenter.add(iconOffset).add(0, bobOffset * markerScale, 0);
+        double cameraHeight = cameraPosition.y - iconPosition.y;
+        float cameraRow = icon.height() / 2f - (float) cameraHeight / (WHEEL_ICON_PIXEL * markerScale);
+        // Icons that are closer have to be drawn later, in steps of 1/16 of a block
+        int renderOrder = Integer.MAX_VALUE - (int) (iconPosition.distanceTo(cameraPosition) * 16);
+
+        poseStack.pushPose();
+        poseStack.translate(
+                faceCenter.x - cameraPosition.x, faceCenter.y - cameraPosition.y, faceCenter.z - cameraPosition.z);
+
+        poseStack.pushPose();
+        poseStack.rotate(direction.getRotation());
+        poseStack.scale(markerScale, markerScale, markerScale);
+        submitNodeCollector.submitCustomGeometry(
+                poseStack,
+                CustomRenderTypes.PLAYER_PING_QUAD,
+                (pose, consumer) ->
+                        drawPulseRings(pose.pose(), consumer, CustomColor.fromARGBInt(color), animationTime));
+        poseStack.popPose();
+
+        // Only the rings follow the face that was pinged, as the icon would be sideways or upside down otherwise
+        poseStack.pushPose();
+        poseStack.translate(iconOffset.x, iconOffset.y + bobOffset * markerScale, iconOffset.z);
+        poseStack.rotate(Axis.YP.rotation(rotationRadians));
+        poseStack.scale(markerScale, markerScale, markerScale);
+        submitNodeCollector
+                .order(renderOrder)
+                .submitCustomGeometry(
+                        poseStack,
+                        CustomRenderTypes.playerPingIcon(icon.identifier()),
+                        (pose, consumer) -> drawWheelIcon(pose.pose(), consumer, icon, cameraRow));
+        poseStack.popPose();
+
+        if (targetName != null && !targetName.isBlank()) {
+            submitTargetLabel(
+                    submitNodeCollector.order(TARGET_TEXT_RENDER_ORDER),
+                    poseStack,
+                    iconOffset.add(0, WHEEL_ICON_LABEL_HEIGHT * markerScale, 0),
                     targetName,
                     color);
         }
@@ -116,8 +193,7 @@ public final class PlayerPingRenderer {
         submitTargetLabel(
                 submitNodeCollector.order(TARGET_TEXT_RENDER_ORDER),
                 poseStack,
-                direction,
-                markerScale,
+                direction.getUnitVec3().scale(LABEL_DISTANCE * markerScale),
                 targetName,
                 color);
 
@@ -142,6 +218,103 @@ public final class PlayerPingRenderer {
 
         drawPingIcon(matrix, consumer, pingType, markerColor, markerY, rotationRadians);
         drawPulseRings(matrix, consumer, markerColor, animationTime);
+    }
+
+    private static void drawWheelIcon(Matrix4f matrix, VertexConsumer consumer, Texture icon, float cameraRow) {
+        int closestRow = Math.clamp((int) Math.floor(cameraRow), 0, icon.height() - 1);
+
+        for (int row = 0; row < closestRow; row++) {
+            drawWheelIconRow(matrix, consumer, icon, row);
+        }
+
+        for (int row = icon.height() - 1; row >= closestRow; row--) {
+            drawWheelIconRow(matrix, consumer, icon, row);
+        }
+
+        float x = icon.width() / 2f * WHEEL_ICON_PIXEL;
+        float y = icon.height() / 2f * WHEEL_ICON_PIXEL;
+        float z = WHEEL_ICON_HALF_DEPTH;
+
+        addVertex(matrix, consumer, -x, y, z, 0f, 0f);
+        addVertex(matrix, consumer, -x, -y, z, 0f, 1f);
+        addVertex(matrix, consumer, x, -y, z, 1f, 1f);
+        addVertex(matrix, consumer, x, y, z, 1f, 0f);
+
+        addVertex(matrix, consumer, x, y, -z, 0f, 0f);
+        addVertex(matrix, consumer, x, -y, -z, 0f, 1f);
+        addVertex(matrix, consumer, -x, -y, -z, 1f, 1f);
+        addVertex(matrix, consumer, -x, y, -z, 1f, 0f);
+    }
+
+    private static void drawWheelIconRow(Matrix4f matrix, VertexConsumer consumer, Texture icon, int row) {
+        // The diamond shape of the icons
+        int pixelsFromCenter =
+                row <= WHEEL_ICON_WIDEST_ROW ? row : Math.min(WHEEL_ICON_WIDEST_ROW - 1, icon.height() - 1 - row);
+
+        float x = (pixelsFromCenter + 0.5f) * WHEEL_ICON_PIXEL;
+        float top = (icon.height() / 2f - row) * WHEEL_ICON_PIXEL;
+        float bottom = top - WHEEL_ICON_PIXEL;
+
+        drawWheelIconSide(matrix, consumer, icon, -x, top, x, top, WHEEL_ICON_LIGHT_ROW);
+        drawWheelIconSide(matrix, consumer, icon, x, top, x, bottom, WHEEL_ICON_MEDIUM_ROW);
+        drawWheelIconSide(matrix, consumer, icon, x, bottom, -x, bottom, WHEEL_ICON_DARK_ROW);
+        drawWheelIconSide(matrix, consumer, icon, -x, bottom, -x, top, WHEEL_ICON_MEDIUM_ROW);
+    }
+
+    private static void drawWheelIconSide(
+            Matrix4f matrix,
+            VertexConsumer consumer,
+            Texture icon,
+            float startX,
+            float startY,
+            float endX,
+            float endY,
+            int colorRow) {
+        float outlineZ = WHEEL_ICON_HALF_DEPTH - WHEEL_ICON_PIXEL;
+
+        drawWheelIconStrip(
+                matrix,
+                consumer,
+                icon,
+                startX,
+                startY,
+                endX,
+                endY,
+                -WHEEL_ICON_HALF_DEPTH,
+                -outlineZ,
+                WHEEL_ICON_OUTLINE_ROW);
+        drawWheelIconStrip(matrix, consumer, icon, startX, startY, endX, endY, -outlineZ, outlineZ, colorRow);
+        drawWheelIconStrip(
+                matrix,
+                consumer,
+                icon,
+                startX,
+                startY,
+                endX,
+                endY,
+                outlineZ,
+                WHEEL_ICON_HALF_DEPTH,
+                WHEEL_ICON_OUTLINE_ROW);
+    }
+
+    private static void drawWheelIconStrip(
+            Matrix4f matrix,
+            VertexConsumer consumer,
+            Texture icon,
+            float startX,
+            float startY,
+            float endX,
+            float endY,
+            float startZ,
+            float endZ,
+            int colorRow) {
+        float u = (WHEEL_ICON_CENTER_COLUMN + 0.5f) / icon.width();
+        float v = (colorRow + 0.5f) / icon.height();
+
+        addVertex(matrix, consumer, startX, startY, startZ, u, v);
+        addVertex(matrix, consumer, startX, startY, endZ, u, v);
+        addVertex(matrix, consumer, endX, endY, endZ, u, v);
+        addVertex(matrix, consumer, endX, endY, startZ, u, v);
     }
 
     private static float cycleProgress(float time, float period) {
@@ -744,6 +917,11 @@ public final class PlayerPingRenderer {
         addVertex(matrix, consumer, ax, ay, az, color);
     }
 
+    private static void addVertex(
+            Matrix4f matrix, VertexConsumer consumer, float x, float y, float z, float u, float v) {
+        consumer.addVertex(matrix, x, y, z).setColor(0xFFFFFFFF).setUv(u, v).setLight(LightCoordsUtil.FULL_BRIGHT);
+    }
+
     private static void addVertex(Matrix4f matrix, VertexConsumer consumer, float x, float y, float z, int color) {
         consumer.addVertex(matrix, x, y, z).setColor(color).setUv(0.5f, 0.5f).setLight(LightCoordsUtil.FULL_BRIGHT);
     }
@@ -751,21 +929,14 @@ public final class PlayerPingRenderer {
     private static void submitTargetLabel(
             OrderedSubmitNodeCollector submitNodeCollector,
             PoseStack poseStack,
-            Direction direction,
-            float markerScale,
+            Vec3 offset,
             String targetName,
             int color) {
         Font font = McUtils.mc().font;
 
         poseStack.pushPose();
 
-        float labelDistance = LABEL_DISTANCE * markerScale;
-
-        poseStack.translate(
-                direction.getStepX() * labelDistance,
-                direction.getStepY() * labelDistance,
-                direction.getStepZ() * labelDistance);
-
+        poseStack.translate(offset.x, offset.y, offset.z);
         poseStack.rotate(McUtils.mc().gameRenderer.mainCamera().rotation());
         poseStack.scale(0.025f, -0.025f, 0.025f);
 
