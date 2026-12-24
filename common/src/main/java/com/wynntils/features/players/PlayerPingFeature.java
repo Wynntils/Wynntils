@@ -109,8 +109,15 @@ public class PlayerPingFeature extends Feature {
         playPingSound(pingData, 1.0f);
 
         if (showChatMessage.get()) {
-            MutableComponent message = Component.literal(pingData.getUsername() + ": ")
-                    .withStyle(ChatFormatting.AQUA)
+            MutableComponent message = Component.literal(pingData.getUsername()).withStyle(ChatFormatting.AQUA);
+
+            String pingTarget = pingData.getPingTarget();
+            if (pingTarget != null && !pingTarget.isBlank()) {
+                message.append(Component.literal(" pinged ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.literal(pingTarget));
+            }
+
+            message.append(Component.literal(": "))
                     .append(Component.literal(EnumUtils.toNiceString(pingData.getPingType()))
                             .withColor(pingData.getPingType().getColor()))
                     .append(Component.literal(" at ").withStyle(ChatFormatting.GRAY))
