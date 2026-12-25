@@ -109,13 +109,13 @@ public class HadesFeature extends Feature implements ExternalConfigurationScreen
     }
 
     private void openInteractionWheel() {
+        if (McUtils.screen() != null) return;
+
         List<HadesUser> hadesUsingPartyMembers = Services.Hades.getPingEligibleHadesUsers();
         Optional<Player> hoveredPlayer = RaycastUtils.getHoveredPlayer();
 
         if (shouldOpenWheelScreen(hadesUsingPartyMembers, hoveredPlayer)) {
-            if (McUtils.screen() == null) {
-                McUtils.setScreen(HadesInteractionWheelScreen.create(this, playerPing, playerViewer, hoveredPlayer));
-            }
+            McUtils.setScreen(HadesInteractionWheelScreen.create(this, playerPing, playerViewer, hoveredPlayer));
         } else if (playerViewer.isEnabled()) {
             tryOpenPlayerViewer(hoveredPlayer);
         }

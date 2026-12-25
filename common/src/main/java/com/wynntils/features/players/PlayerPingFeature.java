@@ -17,13 +17,13 @@ import com.wynntils.hades.protocol.enums.PlayerPingType;
 import com.wynntils.mc.event.SubmitCustomGeometryEvent;
 import com.wynntils.services.hades.event.HadesPlayerPingEvent;
 import com.wynntils.services.hades.type.PlayerPingData;
+import com.wynntils.services.hades.type.PlayerPingIcon;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.PlayerPingRenderer;
 import com.wynntils.utils.render.type.TextShadow;
-import com.wynntils.utils.render.type.WheelButtonStyle;
 import com.wynntils.utils.type.TimedSet;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -50,7 +50,7 @@ public class PlayerPingFeature extends Feature {
     private TimedSet<PlayerPingData> otherPlayerPingDataSet;
 
     @Persisted
-    private final Config<MarkerStyle> markerStyle = new Config<>(MarkerStyle.FLOATING_ICON);
+    private final Config<MarkerStyle> markerStyle = new Config<>(MarkerStyle.WHEEL_ICON);
 
     @Persisted
     private final Config<Float> markerScale = new Config<>(1f);
@@ -71,22 +71,16 @@ public class PlayerPingFeature extends Feature {
     private final Config<Boolean> showChatMessage = new Config<>(false);
 
     @Persisted
-    public final Config<WheelButtonStyle> buttonStyle = new Config<>(WheelButtonStyle.BUTTON);
+    public final Config<WheelMode> wheelMode = new Config<>(WheelMode.CLICK);
 
     @Persisted
     public final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE);
 
     @Persisted
-    public final Config<CustomColor> textColorHovered = new Config<>(CommonColors.WHITE);
+    public final Config<CustomColor> textColorHovered = new Config<>(CustomColor.fromHexString("#f9e1a0"));
 
     @Persisted
     public final Config<TextShadow> textShadow = new Config<>(TextShadow.OUTLINE);
-
-    @Persisted
-    public final Config<CustomColor> backgroundColor = new Config<>(CustomColor.fromHexString("#2D2D2DEE"));
-
-    @Persisted
-    public final Config<CustomColor> backgroundColorHovered = new Config<>(CustomColor.fromHexString("#4C8D2CEE"));
 
     public PlayerPingFeature() {
         super(
@@ -116,8 +110,15 @@ public class PlayerPingFeature extends Feature {
         playPingSound(pingData, 1.0f);
 
         if (showChatMessage.get()) {
-            MutableComponent message = Component.literal(pingData.getUsername() + ": ")
-                    .withStyle(ChatFormatting.AQUA)
+            MutableComponent message = Component.literal(pingData.getUsername()).withStyle(ChatFormatting.AQUA);
+
+            String pingTarget = pingData.getPingTarget();
+            if (pingTarget != null && !pingTarget.isBlank()) {
+                message.append(Component.literal(" pinged ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.literal(pingTarget));
+            }
+
+            message.append(Component.literal(": "))
                     .append(Component.literal(EnumUtils.toNiceString(pingData.getPingType()))
                             .withColor(pingData.getPingType().getColor()))
                     .append(Component.literal(" at ").withStyle(ChatFormatting.GRAY))
@@ -137,7 +138,7 @@ public class PlayerPingFeature extends Feature {
                     pingData.getDirection(),
                     pingData.getPingTarget(),
                     pingData.getPingType(),
-                    pingData.getPingType().getColor());
+                    getMarkerColor(pingData.getPingType()));
         }
 
         for (PlayerPingData pingData : selfPlayerPingDataSet) {
@@ -147,7 +148,7 @@ public class PlayerPingFeature extends Feature {
                     pingData.getDirection(),
                     pingData.getPingTarget(),
                     pingData.getPingType(),
-                    tintSelfColor(pingData.getPingType().getColor()));
+                    tintSelfColor(getMarkerColor(pingData.getPingType())));
         }
     }
 
@@ -174,7 +175,19 @@ public class PlayerPingFeature extends Feature {
         if (McUtils.mc().level == null || !McUtils.mc().level.hasChunk(chunk.x(), chunk.z())) return;
         if (isObscuredByMobEffect(worldPosition, event.getCameraRenderState().pos)) return;
 
-        if (markerStyle.get() == MarkerStyle.FLOATING_ICON) {
+        if (markerStyle.get() == MarkerStyle.WHEEL_ICON) {
+            PlayerPingRenderer.submitWheelIconMarker(
+                    event.getSubmitNodeCollector(),
+                    event.getCameraRenderState().pos,
+                    event.getPoseStack(),
+                    worldPosition,
+                    direction,
+                    markerScale.get(),
+                    pingTarget,
+                    PlayerPingIcon.fromPingType(pingType).getTexture(),
+                    event.getLevelRenderState().gameTime,
+                    color);
+        } else if (markerStyle.get() == MarkerStyle.FLOATING_ICON) {
             PlayerPingRenderer.submitMarker(
                     event.getSubmitNodeCollector(),
                     event.getCameraRenderState().pos,
@@ -255,12 +268,24 @@ public class PlayerPingFeature extends Feature {
         McUtils.playSoundAmbient(SoundEvents.EXPERIENCE_ORB_PICKUP, pingVolume.get() * attenuation, pitch);
     }
 
+    private int getMarkerColor(PlayerPingType pingType) {
+        return markerStyle.get() == MarkerStyle.WHEEL_ICON
+                ? PlayerPingIcon.fromPingType(pingType).getColor().asInt()
+                : pingType.getColor();
+    }
+
     private int tintSelfColor(int color) {
         return CustomColor.fromARGBInt(color).brightnessShift(0.1f).asInt();
     }
 
     private enum MarkerStyle {
+        WHEEL_ICON,
         FLOATING_ICON,
         CUBE_OUTLINE
+    }
+
+    public enum WheelMode {
+        CLICK,
+        HOLD
     }
 }
