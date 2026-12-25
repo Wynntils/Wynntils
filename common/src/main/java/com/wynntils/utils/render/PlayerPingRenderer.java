@@ -16,12 +16,14 @@ import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 public final class PlayerPingRenderer {
     private static final float ORB_RADIUS = 0.22f;
@@ -46,11 +48,10 @@ public final class PlayerPingRenderer {
     private static final float PULSE_MAX_RADIUS = 1.2f;
     private static final float PULSE_HEIGHT = 0.02f;
 
-    private static final int TARGET_TEXT_RENDER_ORDER = 1;
-
     private static final float WHEEL_ICON_PIXEL = 1 / 32f;
     private static final float WHEEL_ICON_HALF_DEPTH = 2.5f * WHEEL_ICON_PIXEL;
     private static final float WHEEL_ICON_LABEL_HEIGHT = 0.72f;
+    private static final float MAX_LABEL_DISTANCE = MARKER_HEIGHT + WHEEL_ICON_LABEL_HEIGHT;
     private static final int WHEEL_ICON_WIDEST_ROW = 13;
 
     // The sides are colored by pixels in the middle column of the icon, which are part of the frame in every icon
@@ -89,16 +90,17 @@ public final class PlayerPingRenderer {
         poseStack.rotate(direction.getRotation());
         poseStack.scale(markerScale, markerScale, markerScale);
 
-        submitNodeCollector.submitCustomGeometry(
+        submitGeometry(
+                submitNodeCollector,
                 poseStack,
                 CustomRenderTypes.PLAYER_PING_QUAD,
+                markerScale,
                 (pose, consumer) -> drawMarker(pose, consumer, pingType, color, animationTime));
         poseStack.popPose();
 
         if (targetName != null && !targetName.isBlank()) {
-            // Render the label after the marker so its see-through glyphs cannot be overwritten by the marker.
             submitTargetLabel(
-                    submitNodeCollector.order(TARGET_TEXT_RENDER_ORDER),
+                    submitNodeCollector,
                     poseStack,
                     direction.getUnitVec3().scale(LABEL_DISTANCE * markerScale),
                     targetName,
@@ -131,8 +133,6 @@ public final class PlayerPingRenderer {
         Vec3 iconPosition = faceCenter.add(iconOffset).add(0, bobOffset * markerScale, 0);
         double cameraHeight = cameraPosition.y - iconPosition.y;
         float cameraRow = icon.height() / 2f - (float) cameraHeight / (WHEEL_ICON_PIXEL * markerScale);
-        // Icons that are closer have to be drawn later, in steps of 1/16 of a block
-        int renderOrder = Integer.MAX_VALUE - (int) (iconPosition.distanceTo(cameraPosition) * 16);
 
         poseStack.pushPose();
         poseStack.translate(
@@ -141,9 +141,11 @@ public final class PlayerPingRenderer {
         poseStack.pushPose();
         poseStack.rotate(direction.getRotation());
         poseStack.scale(markerScale, markerScale, markerScale);
-        submitNodeCollector.submitCustomGeometry(
+        submitGeometry(
+                submitNodeCollector,
                 poseStack,
                 CustomRenderTypes.PLAYER_PING_QUAD,
+                markerScale,
                 (pose, consumer) ->
                         drawPulseRings(pose.pose(), consumer, CustomColor.fromARGBInt(color), animationTime));
         poseStack.popPose();
@@ -153,17 +155,17 @@ public final class PlayerPingRenderer {
         poseStack.translate(iconOffset.x, iconOffset.y + bobOffset * markerScale, iconOffset.z);
         poseStack.rotate(Axis.YP.rotation(rotationRadians));
         poseStack.scale(markerScale, markerScale, markerScale);
-        submitNodeCollector
-                .order(renderOrder)
-                .submitCustomGeometry(
-                        poseStack,
-                        CustomRenderTypes.playerPingIcon(icon.identifier()),
-                        (pose, consumer) -> drawWheelIcon(pose.pose(), consumer, icon, cameraRow));
+        submitGeometry(
+                submitNodeCollector,
+                poseStack,
+                CustomRenderTypes.playerPingIcon(icon.identifier()),
+                markerScale,
+                (pose, consumer) -> drawWheelIcon(pose.pose(), consumer, icon, cameraRow));
         poseStack.popPose();
 
         if (targetName != null && !targetName.isBlank()) {
             submitTargetLabel(
-                    submitNodeCollector.order(TARGET_TEXT_RENDER_ORDER),
+                    submitNodeCollector,
                     poseStack,
                     iconOffset.add(0, WHEEL_ICON_LABEL_HEIGHT * markerScale, 0),
                     targetName,
@@ -191,13 +193,27 @@ public final class PlayerPingRenderer {
                 faceCenter.x - cameraPosition.x, faceCenter.y - cameraPosition.y, faceCenter.z - cameraPosition.z);
 
         submitTargetLabel(
-                submitNodeCollector.order(TARGET_TEXT_RENDER_ORDER),
+                submitNodeCollector,
                 poseStack,
                 direction.getUnitVec3().scale(LABEL_DISTANCE * markerScale),
                 targetName,
                 color);
 
         poseStack.popPose();
+    }
+
+    private static void submitGeometry(
+            SubmitNodeCollector submitNodeCollector,
+            PoseStack poseStack,
+            RenderType renderType,
+            float markerScale,
+            SubmitNodeCollector.CustomGeometryRenderer geometryRenderer) {
+        // Everything is drawn from far to near, so this makes sure that a marker never covers its own label
+        float distanceToCamera =
+                poseStack.last().pose().getTranslation(new Vector3f()).length() + MAX_LABEL_DISTANCE * markerScale;
+
+        SeeThroughGeometryRenderer.submit(
+                submitNodeCollector, poseStack, renderType, distanceToCamera, geometryRenderer);
     }
 
     private static Vec3 getFaceCenter(Vec3 worldPosition, Direction direction) {
