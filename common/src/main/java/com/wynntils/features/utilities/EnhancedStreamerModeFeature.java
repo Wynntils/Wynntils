@@ -16,7 +16,7 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.mc.event.SlotRenderEvent;
 import com.wynntils.models.items.properties.GearTypeItemProperty;
 import com.wynntils.utils.colors.CommonColors;
@@ -103,7 +103,7 @@ public class EnhancedStreamerModeFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void onRenderTooltip(ItemTooltipRenderEvent event) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent event) {
         if (!Models.StreamerMode.isInStream()) return;
         if (!hideGearTooltips.get()) return;
         if (KeyboardUtils.isKeybindDown(revealTooltip)) return;

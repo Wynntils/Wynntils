@@ -24,7 +24,7 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.type.StyleType;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.mc.event.TooltipRenderEvent;
 import com.wynntils.mc.extension.GameRendererExtension;
 import com.wynntils.utils.SystemUtils;
@@ -93,7 +93,7 @@ public class ItemScreenshotFeature extends Feature {
 
     // All other features must be able to update the tooltip first
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void render(ItemTooltipRenderEvent e) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent e) {
         if (!Models.WorldState.onWorld()) return;
         if (screenshotSlot == null || !screenshotSlot.slot().hasItem()) return;
 

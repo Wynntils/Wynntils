@@ -5,7 +5,7 @@
 package com.wynntils.mc.mixin;
 
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.mc.event.SlotRenderEvent;
 import com.wynntils.mc.mixin.accessors.TooltipAccessor;
 import com.wynntils.utils.mc.McUtils;
@@ -46,8 +46,8 @@ public class SlotWidgetMixin {
 
         if (itemStack.isEmpty()) return;
 
-        ItemTooltipRenderEvent event =
-                new ItemTooltipRenderEvent(graphics, itemStack, Screen.getTooltipFromItem(McUtils.mc(), itemStack));
+        ItemTooltipExtractEvent event =
+                new ItemTooltipExtractEvent(graphics, itemStack, Screen.getTooltipFromItem(McUtils.mc(), itemStack));
         MixinHelper.post(event);
 
         if (event.isCanceled()) {

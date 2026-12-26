@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.wynnfonts.BannerSymbolFont;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.models.emeralds.type.EmeraldUnits;
 import com.wynntils.models.ingredients.type.IngredientInfo;
 import com.wynntils.models.items.items.gui.IngredientPouchItem;
@@ -61,7 +61,7 @@ public class IngredientPouchTooltipCustomizationFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onTooltipRender(ItemTooltipRenderEvent event) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent event) {
         Optional<IngredientPouchItem> ingredientPouchItemOpt =
                 Models.Item.asWynnItem(event.getItemStack(), IngredientPouchItem.class);
 
