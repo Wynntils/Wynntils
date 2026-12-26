@@ -7,6 +7,8 @@ package com.wynntils.screens.buildloadouts.widgets;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Services;
+import com.wynntils.core.text.fonts.WynnFont;
+import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderResult;
@@ -52,7 +54,7 @@ public class LoadoutMenuWynnBuilderButton extends AbstractWidget implements Tool
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
+        if (event.button() == InputConstants.MOUSE_BUTTON_MIDDLE) return false;
 
         this.playDownSound(McUtils.mc().getSoundManager());
 
@@ -62,10 +64,18 @@ public class LoadoutMenuWynnBuilderButton extends AbstractWidget implements Tool
             return true;
         }
 
-        Managers.Net.openLink(errorOrResult.getValue().value());
+        URI link = errorOrResult.getValue().value();
+        List<String> warnings = errorOrResult.getValue().warnings();
+
+        if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+            McUtils.mc().keyboardHandler.setClipboard(link.toString());
+            parent.statusWidget.completed(I18n.get("screens.wynntils.buildLoadouts.statusWidget.linkCopied"), warnings);
+            return true;
+        }
+
+        Managers.Net.openLink(link);
         parent.statusWidget.completed(
-                I18n.get("screens.wynntils.buildLoadouts.statusWidget.openedInWynnBuilder"),
-                errorOrResult.getValue().warnings());
+                I18n.get("screens.wynntils.buildLoadouts.statusWidget.openedInWynnBuilder"), warnings);
 
         return true;
     }
@@ -76,7 +86,20 @@ public class LoadoutMenuWynnBuilderButton extends AbstractWidget implements Tool
     @Override
     public List<Component> getTooltipLines() {
         return List.of(
-                Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.wynnBuilderButton.tooltip.open")
-                        .withStyle(ChatFormatting.GOLD));
+                Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.wynnBuilderButton.tooltip.title")
+                        .withStyle(ChatFormatting.GOLD),
+                Component.empty(),
+                Component.empty()
+                        .append(WynnFont.asFont("left_click", WynncraftKeybindsFont.class))
+                        .append(" ")
+                        .append(Component.translatable(
+                                        "screens.wynntils.buildLoadouts.loadoutMenu.wynnBuilderButton.tooltip.leftClick")
+                                .withStyle(ChatFormatting.GREEN)),
+                Component.empty()
+                        .append(WynnFont.asFont("right_click", WynncraftKeybindsFont.class))
+                        .append(" ")
+                        .append(Component.translatable(
+                                        "screens.wynntils.buildLoadouts.loadoutMenu.wynnBuilderButton.tooltip.rightClick")
+                                .withStyle(ChatFormatting.GREEN)));
     }
 }
