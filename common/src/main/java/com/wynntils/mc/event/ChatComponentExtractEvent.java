@@ -10,8 +10,8 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.neoforged.bus.api.Event;
 
-public abstract class ChatComponentRenderEvent extends Event {
-    public static class Pre extends ChatComponentRenderEvent {
+public abstract class ChatComponentExtractEvent extends Event {
+    public static class Pre extends ChatComponentExtractEvent {
         private final ChatComponent chatComponent;
 
         public Pre(ChatComponent chatComponent) {
@@ -23,7 +23,7 @@ public abstract class ChatComponentRenderEvent extends Event {
         }
     }
 
-    public static class Translate extends ChatComponentRenderEvent {
+    public static class Translate extends ChatComponentExtractEvent {
         private float x;
 
         public Translate(float x) {
@@ -39,7 +39,7 @@ public abstract class ChatComponentRenderEvent extends Event {
         }
     }
 
-    public static class Background extends ChatComponentRenderEvent {
+    public static class Background extends ChatComponentExtractEvent {
         private final GuiGraphicsExtractor guiGraphics;
         private final int renderY;
         private final int lineHeight;
@@ -69,7 +69,7 @@ public abstract class ChatComponentRenderEvent extends Event {
         }
     }
 
-    public static class Text extends ChatComponentRenderEvent {
+    public static class Text extends ChatComponentExtractEvent {
         private final GuiGraphicsExtractor guiGraphics;
         private final GuiMessage.Line line;
         private final Font font;
