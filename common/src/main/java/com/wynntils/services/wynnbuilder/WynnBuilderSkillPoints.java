@@ -30,10 +30,10 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
 
     public static WynnBuilderSkillPoints calculate(
             List<WynnBuilderItemSkillPoints> equipment, WynnBuilderItemSkillPoints weapon) {
-        return new Solver(equipment, weapon).solve();
+        return new SkillPointSolver(equipment, weapon).solve();
     }
 
-    private static final class Solver {
+    private static final class SkillPointSolver {
         private final List<WynnBuilderItemSkillPoints> equipment;
         private final WynnBuilderItemSkillPoints weapon;
 
@@ -44,9 +44,9 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
         // All orders in which each group can be equipped
         private final List<List<List<WynnBuilderItemSkillPoints>>> groupOrders;
 
-        private State best = null;
+        private SkillPointState best = null;
 
-        private Solver(List<WynnBuilderItemSkillPoints> equipment, WynnBuilderItemSkillPoints weapon) {
+        private SkillPointSolver(List<WynnBuilderItemSkillPoints> equipment, WynnBuilderItemSkillPoints weapon) {
             this.equipment = equipment;
             this.weapon = weapon;
 
@@ -69,12 +69,12 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
                     .filter(WynnBuilderItemSkillPoints::hasPositiveBonus)
                     .toList();
             this.groupOrders = groupByDependency(positiveBonus).stream()
-                    .map(Solver::getPermutations)
+                    .map(SkillPointSolver::getPermutations)
                     .toList();
         }
 
         private WynnBuilderSkillPoints solve() {
-            State start = new State();
+            SkillPointState start = new SkillPointState();
             withoutRequirements.forEach(item -> addTo(start.total, item.bonuses()));
             searchGroup(0, start);
 
@@ -97,9 +97,9 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
             return new WynnBuilderSkillPoints(best.assigned, total);
         }
 
-        private void searchGroup(int groupIndex, State state) {
+        private void searchGroup(int groupIndex, SkillPointState state) {
             if (groupIndex == groupOrders.size()) {
-                State finished = new State(state);
+                SkillPointState finished = new SkillPointState(state);
                 negativeBonus.forEach(item -> finished.equip(item, true));
                 for (WynnBuilderItemSkillPoints item : lastItems) {
                     // These are not affected by each other
@@ -114,14 +114,14 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
             }
 
             for (List<WynnBuilderItemSkillPoints> order : groupOrders.get(groupIndex)) {
-                State next = new State(state);
+                SkillPointState next = new SkillPointState(state);
                 if (equipIfBetter(next, order)) {
                     searchGroup(groupIndex + 1, next);
                 }
             }
         }
 
-        private boolean equipIfBetter(State state, List<WynnBuilderItemSkillPoints> order) {
+        private boolean equipIfBetter(SkillPointState state, List<WynnBuilderItemSkillPoints> order) {
             for (WynnBuilderItemSkillPoints item : order) {
                 state.equip(item, true);
                 // Equipping more items never reduces the assigned points
@@ -218,19 +218,19 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
         }
     }
 
-    private static final class State {
+    private static final class SkillPointState {
         private final int[] assigned;
         private final int[] total;
         // The points that the already equipped items need to stay equipped
         private final int[] required;
 
-        private State() {
+        private SkillPointState() {
             assigned = new int[SKILL_COUNT];
             total = new int[SKILL_COUNT];
             required = new int[SKILL_COUNT];
         }
 
-        private State(State other) {
+        private SkillPointState(SkillPointState other) {
             assigned = other.assigned.clone();
             total = other.total.clone();
             required = other.required.clone();
@@ -255,7 +255,7 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
             }
         }
 
-        private boolean isBetterThan(State other) {
+        private boolean isBetterThan(SkillPointState other) {
             if (other == null) return true;
             if (isPossible() != other.isPossible()) return isPossible();
 
