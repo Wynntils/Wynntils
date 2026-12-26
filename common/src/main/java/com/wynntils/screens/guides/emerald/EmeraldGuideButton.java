@@ -22,10 +22,10 @@ public class EmeraldGuideButton extends GuideButton {
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor color = getColor();
-        renderBaseItem(guiGraphics, color);
+        extractBaseItem(guiGraphics, color);
 
         if (emeraldItemStack.getTier() > 0) {
-            renderTextOverlay(
+            extractTextOverlay(
                     guiGraphics,
                     String.valueOf(emeraldItemStack.getTier()),
                     4,
@@ -35,7 +35,7 @@ public class EmeraldGuideButton extends GuideButton {
                     HorizontalAlignment.CENTER);
         }
 
-        renderFavoriteIcon(guiGraphics);
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
             extractTooltip(guiGraphics);

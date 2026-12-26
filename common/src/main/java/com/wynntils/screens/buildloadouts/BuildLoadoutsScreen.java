@@ -352,9 +352,9 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         // end region
 
         if (getCurrentCategory() == MenuCategory.NEW_LOADOUT) {
-            renderNewLoadoutMenu(guiGraphics);
+            extractNewLoadoutMenu(guiGraphics);
         } else if (getCurrentCategory() != MenuCategory.NEW_LOADOUT && getSelectedLoadout() != null) {
-            renderLoadoutMenu(guiGraphics);
+            extractLoadoutMenu(guiGraphics);
         }
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
@@ -365,7 +365,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderNewLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
+    private void extractNewLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -407,7 +407,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                         TextShadow.NONE);
     }
 
-    private void renderLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
+    private void extractLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
         // background for skillpoint, overview, and item widgets
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,

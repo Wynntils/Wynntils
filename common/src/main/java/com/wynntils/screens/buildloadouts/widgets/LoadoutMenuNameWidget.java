@@ -90,7 +90,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
             super.extractWidgetRenderState(guiGraphics);
         }
 
-        renderEditButton(guiGraphics);
+        extractEditButton(guiGraphics);
     }
 
     @Override
@@ -155,7 +155,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
                         TextShadow.NORMAL);
 
         // Cursor
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 this.getX()
                         + font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length())))
@@ -166,7 +166,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
                 false);
     }
 
-    private void renderEditButton(GuiGraphicsExtractor guiGraphics) {
+    private void extractEditButton(GuiGraphicsExtractor guiGraphics) {
         int btnX = this.getX() + this.width - EDIT_BUTTON_WIDTH;
         int btnY = this.getY() + (this.height - EDIT_BUTTON_HEIGHT) / 2;
 

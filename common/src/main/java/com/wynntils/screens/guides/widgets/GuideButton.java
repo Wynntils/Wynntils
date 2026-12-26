@@ -49,15 +49,15 @@ public abstract class GuideButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        renderBaseItem(guiGraphics, getColor());
-        renderFavoriteIcon(guiGraphics);
+        extractBaseItem(guiGraphics, getColor());
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
             extractTooltip(guiGraphics);
         }
     }
 
-    protected void renderBaseItem(GuiGraphicsExtractor guiGraphics, CustomColor color) {
+    protected void extractBaseItem(GuiGraphicsExtractor guiGraphics, CustomColor color) {
         RenderUtils.drawSprite(guiGraphics, Texture.HIGHLIGHT_WYNN, color, getX() - 6, getY() - 6);
         extractIcon(guiGraphics, getX() + 2, getY() + 2);
     }
@@ -66,7 +66,7 @@ public abstract class GuideButton extends WynntilsButton {
         RenderUtils.renderItem(guiGraphics, itemStack, x, y);
     }
 
-    protected void renderFavoriteIcon(GuiGraphicsExtractor guiGraphics) {
+    protected void extractFavoriteIcon(GuiGraphicsExtractor guiGraphics) {
         if (!Services.Favorites.isFavorite(itemName)) return;
 
         RenderUtils.drawScalingTexturedRect(
@@ -80,7 +80,7 @@ public abstract class GuideButton extends WynntilsButton {
                 Texture.FAVORITE_ICON.height());
     }
 
-    protected void renderTextOverlay(
+    protected void extractTextOverlay(
             GuiGraphicsExtractor guiGraphics,
             String text,
             int minXOffset,

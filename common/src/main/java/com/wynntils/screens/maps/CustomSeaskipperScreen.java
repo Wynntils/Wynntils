@@ -186,7 +186,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         extractMapFeatures(guiGraphics);
 
         if (renderRoutes) {
-            renderSeaskipperPaths(guiGraphics);
+            extractSeaskipperPaths(guiGraphics);
         }
 
         extractCursor(
@@ -209,7 +209,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
 
         extractZoomWidgets(guiGraphics);
 
-        renderHoveredSeaskipperDestination(guiGraphics);
+        extractHoveredSeaskipperDestination(guiGraphics);
 
         extractTooltip(guiGraphics);
 
@@ -238,7 +238,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         }
     }
 
-    private void renderSeaskipperPaths(GuiGraphicsExtractor guiGraphics) {
+    private void extractSeaskipperPaths(GuiGraphicsExtractor guiGraphics) {
         List<SeaskipperDestinationArea> seaskipperDestinationsAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof SeaskipperDestinationArea)
                 .map(f -> (SeaskipperDestinationArea) f)
@@ -407,11 +407,11 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
                 .map(f -> f);
     }
 
-    private void renderHoveredSeaskipperDestination(GuiGraphicsExtractor guiGraphics) {
+    private void extractHoveredSeaskipperDestination(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof SeaskipperDestinationArea seaskipperDestinationArea)) return;
         SeaskipperDestination destination = seaskipperDestinationArea.getDestination();
 
-        renderInfoTooltip(
+        extractInfoTooltip(
                 guiGraphics,
                 StyledText.fromString(destination.profile().destination()),
                 getDestinationTooltipLines(destination));

@@ -194,7 +194,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
 
-        renderInfoPanel(guiGraphics);
+        extractInfoPanel(guiGraphics);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
         extractTooltips(guiGraphics);
@@ -213,7 +213,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
         return handled;
     }
 
-    private void renderInfoPanel(GuiGraphicsExtractor guiGraphics) {
+    private void extractInfoPanel(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,

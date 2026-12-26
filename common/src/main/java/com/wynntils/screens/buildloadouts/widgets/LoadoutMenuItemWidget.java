@@ -76,7 +76,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
             RenderUtils.drawRectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
 
-            renderBoxItem(guiGraphics, boxItemStacks, BOXES_PER_ROW + i, bx, by);
+            extractBoxItem(guiGraphics, boxItemStacks, BOXES_PER_ROW + i, bx, by);
         }
 
         // Top row: 5 boxes (weapon + accessories, indices 0-4)
@@ -87,7 +87,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
             RenderUtils.drawRectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
 
-            renderBoxItem(guiGraphics, boxItemStacks, i, bx, by);
+            extractBoxItem(guiGraphics, boxItemStacks, i, bx, by);
         }
 
         RenderUtils.drawNineSliceScalingTexturedRect(
@@ -125,7 +125,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
         return new int[] {bx, by};
     }
 
-    private void renderBoxItem(
+    private void extractBoxItem(
             GuiGraphicsExtractor guiGraphics, List<ItemStack> boxItemStacks, int index, int bx, int by) {
         ItemStack itemStack = index < boxItemStacks.size() ? boxItemStacks.get(index) : ItemStack.EMPTY;
 

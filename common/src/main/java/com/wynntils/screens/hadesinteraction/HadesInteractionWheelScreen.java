@@ -150,7 +150,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
                 RenderUtils.drawScalingTexturedRect(
                         guiGraphics, buttonTexture, buttonColor, buttonX, buttonY, BUTTON_SIZE, BUTTON_SIZE);
             } else if (buttonStyle == WheelButtonStyle.WHEEL) {
-                renderWheelStyle(guiGraphics, buttonColor, i);
+                extractWheelStyle(guiGraphics, buttonColor, i);
             } else {
                 RenderUtils.drawRoundedRect(guiGraphics, buttonColor, buttonX, buttonY, BUTTON_SIZE, BUTTON_SIZE, 0, 0);
             }
@@ -171,7 +171,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
                             0.9f);
         }
 
-        renderPingTargetSelector(guiGraphics);
+        extractPingTargetSelector(guiGraphics);
     }
 
     @Override
@@ -240,7 +240,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         pingTarget = "";
     }
 
-    private void renderPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
+    private void extractPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
         int widgetX = Math.min(
                 centerX + DIST_FROM_CENTER + BUTTON_SIZE / 2 + PARTY_MEMBER_WIDGET_MARGIN,
                 width - PARTY_MEMBER_WIDGET_WIDTH - PARTY_MEMBER_SELECTOR_INDICATOR_WIDTH - PARTY_MEMBER_WIDGET_MARGIN);
@@ -276,7 +276,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
             String target = pingTargets.get(i);
             int textX = widgetX + 5;
             if (i != 0) {
-                renderPlayerHead(guiGraphics, target, widgetX + 3, y + 2);
+                extractPlayerHead(guiGraphics, target, widgetX + 3, y + 2);
                 textX += 18;
             }
             FontRenderer.getInstance()
@@ -310,7 +310,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         }
     }
 
-    private void renderPlayerHead(GuiGraphicsExtractor guiGraphics, String playerName, int x, int y) {
+    private void extractPlayerHead(GuiGraphicsExtractor guiGraphics, String playerName, int x, int y) {
         PlayerInfo playerInfo = McUtils.mc().getConnection() == null
                 ? null
                 : McUtils.mc().getConnection().getPlayerInfo(playerName);
@@ -354,7 +354,7 @@ public class HadesInteractionWheelScreen extends WynntilsScreen {
         return hoveredOption == index ? playerPingFeature.textColorHovered.get() : playerPingFeature.textColor.get();
     }
 
-    private void renderWheelStyle(GuiGraphicsExtractor guiGraphics, CustomColor color, int buttonNum) {
+    private void extractWheelStyle(GuiGraphicsExtractor guiGraphics, CustomColor color, int buttonNum) {
         float segmentFillPercent = (float) 1 / options.size();
         double segmentAngleDegrees = 360.0 / options.size();
         int innerRadius = DIST_FROM_CENTER - 5 - BUTTON_SIZE / 2;

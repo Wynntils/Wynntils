@@ -67,14 +67,14 @@ public class ProviderEntryWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        renderExtras(guiGraphics);
+        extractExtras(guiGraphics);
     }
 
     protected int getTextMaxWidth() {
         return getWidth() - TEXT_PADDING * 2;
     }
 
-    protected void renderExtras(GuiGraphicsExtractor guiGraphics) {}
+    protected void extractExtras(GuiGraphicsExtractor guiGraphics) {}
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {

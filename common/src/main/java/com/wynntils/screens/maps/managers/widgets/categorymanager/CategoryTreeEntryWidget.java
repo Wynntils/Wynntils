@@ -147,7 +147,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
         }
 
         if (!node.isLeaf()) {
-            renderArrow(guiGraphics, getArrowX());
+            extractArrow(guiGraphics, getArrowX());
         }
 
         extractIcon(guiGraphics, getIconX(), node.isLeaf());
@@ -167,7 +167,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
     }
 
     // Render this as a polygon, otherwise it looks bad.
-    private void renderArrow(GuiGraphicsExtractor guiGraphics, int arrowX) {
+    private void extractArrow(GuiGraphicsExtractor guiGraphics, int arrowX) {
         float cx = arrowX + ARROW_WIDTH / 2f;
         float cy = y + ROW_HEIGHT / 2f;
         float half = 3.2f;

@@ -116,14 +116,14 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
             extractScrollBar(guiGraphics);
         }
 
-        renderPageInfo(guiGraphics, getCurrentPage() + 1, getMaxPage() + 1);
+        extractPageInfo(guiGraphics, getCurrentPage() + 1, getMaxPage() + 1);
 
         for (Renderable renderable : this.renderables) {
             renderable.extractRenderState(guiGraphics);
         }
     }
 
-    private void renderPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
+    private void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,

@@ -612,7 +612,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 (int) (zoomHandleRenderY + Texture.ZOOM_HANDLE.height()));
     }
 
-    protected void renderInfoTooltip(GuiGraphicsExtractor guiGraphics, StyledText name, List<StyledText> lines) {
+    protected void extractInfoTooltip(GuiGraphicsExtractor guiGraphics, StyledText name, List<StyledText> lines) {
         Font font = FontRenderer.getInstance().getFont();
 
         int tooltipWidth =

@@ -87,7 +87,7 @@ public class NewLoadoutInputWidget extends SearchWidget {
                             TextShadow.NORMAL);
         }
 
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 this.getX()
                         + font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length())))

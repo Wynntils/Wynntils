@@ -344,13 +344,13 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderTerritoryAreaPaths(guiGraphics);
+        extractTerritoryAreaPaths(guiGraphics);
 
         extractMapFeatures(guiGraphics);
 
-        renderHeadquarterIcons(guiGraphics);
+        extractHeadquarterIcons(guiGraphics);
 
-        renderAttackTimers(guiGraphics);
+        extractAttackTimers(guiGraphics);
 
         extractCursor(
                 guiGraphics,
@@ -372,7 +372,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         extractZoomWidgets(guiGraphics);
 
-        renderHoveredTerritoryInfo(guiGraphics);
+        extractHoveredTerritoryInfo(guiGraphics);
 
         if (isPanning) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
@@ -386,7 +386,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
         extractTooltip(guiGraphics);
     }
 
-    private void renderTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {
+    private void extractTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {
         List<TerritoryArea> territoryAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -440,7 +440,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 guiGraphics.scissorStack.peek()));
     }
 
-    private void renderHeadquarterIcons(GuiGraphicsExtractor guiGraphics) {
+    private void extractHeadquarterIcons(GuiGraphicsExtractor guiGraphics) {
         List<TerritoryArea> hqTerritoryAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -460,7 +460,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
         }
     }
 
-    private void renderAttackTimers(GuiGraphicsExtractor guiGraphics) {
+    private void extractAttackTimers(GuiGraphicsExtractor guiGraphics) {
         List<Pair<TerritoryArea, Optional<TerritoryAttackTimer>>> attackedTerritories = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -580,10 +580,10 @@ public final class GuildMapScreen extends AbstractMapScreen {
         McUtils.setScreen(MainMapScreen.create(mapCenterX, mapCenterZ, zoomLevel));
     }
 
-    private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
+    private void extractHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof TerritoryArea territoryArea)) return;
 
-        renderInfoTooltip(
+        extractInfoTooltip(
                 guiGraphics,
                 StyledText.fromString(territoryArea.getTerritoryInfo().getName()),
                 getTerritoryTooltipLines(territoryArea));

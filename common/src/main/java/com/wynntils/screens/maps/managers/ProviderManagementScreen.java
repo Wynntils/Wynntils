@@ -176,7 +176,7 @@ public final class ProviderManagementScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         extractBackgroundTexture(guiGraphics);
 
-        renderNewProviderMenu(guiGraphics);
+        extractNewProviderMenu(guiGraphics);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
         extractTooltips(guiGraphics);
@@ -186,7 +186,7 @@ public final class ProviderManagementScreen extends WynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderNewProviderMenu(GuiGraphicsExtractor guiGraphics) {
+    private void extractNewProviderMenu(GuiGraphicsExtractor guiGraphics) {
         if (providerManagerMode == ProviderManagerMode.NEW_PROVIDER) {
             // Local provider
             RenderUtils.drawNineSliceScalingTexturedRect(

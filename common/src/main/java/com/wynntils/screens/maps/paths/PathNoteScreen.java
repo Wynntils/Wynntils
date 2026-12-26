@@ -159,7 +159,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
         if (editingNote) {
-            renderNoteOptions(guiGraphics);
+            extractNoteOptions(guiGraphics);
         }
 
         updateButtons();
@@ -300,7 +300,7 @@ public final class PathNoteScreen extends WynntilsScreen {
         addRenderableWidget(inputZ);
     }
 
-    private void renderNoteOptions(GuiGraphicsExtractor graphics) {
+    private void extractNoteOptions(GuiGraphicsExtractor graphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 graphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,

@@ -443,11 +443,11 @@ public final class ItemFilterScreen extends WynntilsScreen {
         }
 
         if (itemStatProviders.size() > MAX_PROVIDERS_PER_PAGE) {
-            renderProvidersScroll(guiGraphics);
+            extractProvidersScroll(guiGraphics);
         }
 
         if (sortMode && sorts.size() > MAX_SORTS_PER_PAGE) {
-            renderSortScroll(guiGraphics);
+            extractSortScroll(guiGraphics);
         }
 
         if (draggingProviderScroll || draggingSortScroll) {
@@ -1109,7 +1109,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
                 guiGraphics.mouseY());
     }
 
-    private void renderProvidersScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractProvidersScroll(GuiGraphicsExtractor guiGraphics) {
         providerScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -1122,7 +1122,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, providerScrollY);
     }
 
-    private void renderSortScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractSortScroll(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics, CommonColors.LIGHT_GRAY, 330 + offsetX, 30 + offsetY, 6, MAX_SORTS_PER_PAGE * 21);
 

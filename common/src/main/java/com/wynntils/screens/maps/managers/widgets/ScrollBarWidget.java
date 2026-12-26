@@ -107,7 +107,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderVerticalScroll(guiGraphics);
+        extractVerticalScroll(guiGraphics);
 
         if (draggingScrollY) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -126,7 +126,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
 
     protected abstract void extractWidgets(GuiGraphicsExtractor guiGraphics);
 
-    private void renderVerticalScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractVerticalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isVerticalScrollNeeded()) {
             verticalButtonLength = 0;
             scrollBarY = this.y;

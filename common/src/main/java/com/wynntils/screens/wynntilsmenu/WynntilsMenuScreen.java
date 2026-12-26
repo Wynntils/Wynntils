@@ -325,9 +325,9 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
 
         extractWidgetRenderStates(guiGraphics);
 
-        renderPlayerInfo(guiGraphics);
+        extractPlayerInfo(guiGraphics);
 
-        renderPlayer(guiGraphics);
+        extractPlayer(guiGraphics);
 
         extractTooltip(guiGraphics);
     }
@@ -349,7 +349,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
                         2f);
     }
 
-    private void renderPlayerInfo(GuiGraphicsExtractor guiGraphics) {
+    private void extractPlayerInfo(GuiGraphicsExtractor guiGraphics) {
         if (!Models.Guild.getGuildName().isEmpty()) {
             String rank = Models.Guild.getGuildRank().getGuildDescription();
 
@@ -445,7 +445,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
         }
     }
 
-    private void renderPlayer(GuiGraphicsExtractor guiGraphics) {
+    private void extractPlayer(GuiGraphicsExtractor guiGraphics) {
         int posX = (int) (Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + 50 + offsetX);
         int posY = (int) (Texture.CONTENT_BOOK_BACKGROUND.height() / 2f - 40 + offsetY);
 

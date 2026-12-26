@@ -57,7 +57,7 @@ public class GuideFilterPanel extends AbstractWidget {
         }
         RenderUtils.disableScissor(guiGraphics);
 
-        renderCategoryShortcuts(guiGraphics);
+        extractCategoryShortcuts(guiGraphics);
         extractScroll(guiGraphics);
     }
 
@@ -126,7 +126,7 @@ public class GuideFilterPanel extends AbstractWidget {
         }
     }
 
-    private void renderCategoryShortcuts(GuiGraphicsExtractor guiGraphics) {
+    private void extractCategoryShortcuts(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
         boolean overScrollBar = isOverScrollBar(guiGraphics.mouseX(), guiGraphics.mouseY());

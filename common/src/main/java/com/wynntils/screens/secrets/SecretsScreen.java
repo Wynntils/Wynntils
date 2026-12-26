@@ -80,7 +80,7 @@ public class SecretsScreen extends WynntilsScreen {
                         VerticalAlignment.BOTTOM,
                         TextShadow.OUTLINE);
 
-        renderSecrets(guiGraphics);
+        extractSecrets(guiGraphics);
 
         extractScroll(guiGraphics);
 
@@ -200,7 +200,7 @@ public class SecretsScreen extends WynntilsScreen {
         return (secretInputs.size() - WIDGETS_PER_PAGE) * 22;
     }
 
-    private void renderSecrets(GuiGraphicsExtractor guiGraphics) {
+    private void extractSecrets(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.enableScissor(guiGraphics, offsetX + 9, offsetY + 8, 322, 134);
         secretInputs.forEach(secretInput -> secretInput.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
