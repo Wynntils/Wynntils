@@ -82,7 +82,7 @@ public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
     }
 
     @Override
-    protected void renderBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
         RenderUtils.drawColoredProgressBar(
                 guiGraphics,
                 Texture.UNIVERSAL_BAR,

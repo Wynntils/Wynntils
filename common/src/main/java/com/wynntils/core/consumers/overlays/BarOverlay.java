@@ -57,7 +57,7 @@ public abstract class BarOverlay extends DynamicOverlay {
         if (templateCache == null) {
             templateCache = calculateTemplate(template);
         }
-        render(guiGraphics, currentProgress, templateCache.key());
+        extractBarAndText(guiGraphics, currentProgress, templateCache.key());
     }
 
     @Override
@@ -67,14 +67,14 @@ public abstract class BarOverlay extends DynamicOverlay {
 
         ErrorOr<CappedValue> valueOrError = calculatedTemplate.value();
         if (valueOrError.hasError()) {
-            renderText(guiGraphics, getModifiedRenderY(10), StyledText.fromString(valueOrError.getError()));
+            extractText(guiGraphics, getModifiedRenderY(10), StyledText.fromString(valueOrError.getError()));
             return;
         }
 
         // Do not render bars that has no value
         if (valueOrError.getValue().equals(CappedValue.EMPTY)) return;
 
-        render(guiGraphics, (float) valueOrError.getValue().getProgress(), calculatedTemplate.key());
+        extractBarAndText(guiGraphics, (float) valueOrError.getValue().getProgress(), calculatedTemplate.key());
     }
 
     @Override
@@ -106,14 +106,14 @@ public abstract class BarOverlay extends DynamicOverlay {
         }
     }
 
-    private void render(GuiGraphicsExtractor guiGraphics, float renderedProgress, StyledText textValue) {
+    private void extractBarAndText(GuiGraphicsExtractor guiGraphics, float renderedProgress, StyledText textValue) {
         float barHeight = getTextureHeight() * heightModifier.get();
         float renderY = getModifiedRenderY(barHeight + 10);
 
-        renderText(guiGraphics, renderY, textValue);
+        extractText(guiGraphics, renderY, textValue);
 
         float progress = (flip.get() ? -1 : 1) * renderedProgress;
-        renderBar(guiGraphics, renderY + 10, barHeight, progress);
+        extractBar(guiGraphics, renderY + 10, barHeight, progress);
     }
 
     @Override
@@ -146,7 +146,7 @@ public abstract class BarOverlay extends DynamicOverlay {
 
     protected abstract float getTextureHeight();
 
-    protected void renderBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
         Texture texture = getTexture();
 
         if (getRenderColor() == CommonColors.WHITE) {
@@ -179,7 +179,7 @@ public abstract class BarOverlay extends DynamicOverlay {
         }
     }
 
-    private void renderText(GuiGraphicsExtractor guiGraphics, float renderY, StyledText text) {
+    private void extractText(GuiGraphicsExtractor guiGraphics, float renderY, StyledText text) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
