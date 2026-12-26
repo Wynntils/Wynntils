@@ -10,13 +10,13 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.neoforged.bus.api.Event;
 
-public class PlayerRenderEvent extends Event {
+public class PlayerSubmitEvent extends Event {
     private final AvatarRenderState avatarRenderState;
     private final PoseStack poseStack;
     private final SubmitNodeCollector submitNodeCollector;
     private final CameraRenderState cameraRenderState;
 
-    public PlayerRenderEvent(
+    public PlayerSubmitEvent(
             AvatarRenderState avatarRenderState,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
