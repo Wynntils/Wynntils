@@ -100,7 +100,7 @@ public final class MapPathsService extends Service {
     }
 
     @SubscribeEvent
-    public void renderPaths(SubmitCustomGeometryEvent event) {
+    public void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         Set<MapPath> active = new HashSet<>();
         Services.MapData.getFeatures()
                 .filter(MapPath.class::isInstance)
