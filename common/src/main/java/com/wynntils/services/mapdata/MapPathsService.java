@@ -121,7 +121,7 @@ public final class MapPathsService extends Service {
                             ? null
                             : Services.MapData.getIconOrFallback(attrs.pathIconId())
                                     .getIdentifier();
-                    MapPathWorldRenderer.renderPath(
+                    MapPathWorldRenderer.submitPath(
                             event.getPoseStack(), event.getSubmitNodeCollector(), cached.compiled(), color, texture);
                 });
         compiled.keySet().retainAll(active);
