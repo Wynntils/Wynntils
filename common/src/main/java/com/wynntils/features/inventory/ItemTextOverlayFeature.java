@@ -167,17 +167,17 @@ public class ItemTextOverlayFeature extends Feature {
     public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post e) {
         if (!inventoryTextOverlayEnabled.get()) return;
 
-        drawTextOverlay(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY(), false);
+        extractTextOverlay(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY(), false);
     }
 
     @SubscribeEvent
     public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post e) {
         if (!hotbarTextOverlayEnabled.get()) return;
 
-        drawTextOverlay(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY(), true);
+        extractTextOverlay(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY(), true);
     }
 
-    private void drawTextOverlay(
+    private void extractTextOverlay(
             GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY, boolean hotbar) {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;

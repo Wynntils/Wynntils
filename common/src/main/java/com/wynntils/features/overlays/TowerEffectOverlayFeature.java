@@ -95,15 +95,15 @@ public class TowerEffectOverlayFeature extends Feature {
         if (event.getType() != RenderElementType.GUI_POST) return;
 
         if (vignetteOnAura.get()) {
-            renderAuraVignette(event.getGuiGraphics());
+            extractAuraVignette(event.getGuiGraphics());
         }
 
         if (vignetteOnVolley.get()) {
-            renderVolleyVignette(event.getGuiGraphics());
+            extractVolleyVignette(event.getGuiGraphics());
         }
     }
 
-    private void renderAuraVignette(GuiGraphicsExtractor guiGraphics) {
+    private void extractAuraVignette(GuiGraphicsExtractor guiGraphics) {
         long remainingTimeUntilAura = Models.GuildWarTower.getRemainingTimeUntilAura();
         if (remainingTimeUntilAura <= 0) return;
 
@@ -118,7 +118,7 @@ public class TowerEffectOverlayFeature extends Feature {
                         auraVignetteIntensity.get()));
     }
 
-    private void renderVolleyVignette(GuiGraphicsExtractor guiGraphics) {
+    private void extractVolleyVignette(GuiGraphicsExtractor guiGraphics) {
         long remainingTimeUntilVolley = Models.GuildWarTower.getRemainingTimeUntilVolley();
         if (remainingTimeUntilVolley <= 0) return;
 

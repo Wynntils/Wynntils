@@ -92,7 +92,7 @@ public class ItemLockFeature extends Feature {
                 continue;
             }
 
-            renderLockedSlot(event.getGuiGraphics(), abstractContainerScreen, lockedSlot.get());
+            extractLockedSlot(event.getGuiGraphics(), abstractContainerScreen, lockedSlot.get());
         }
     }
 
@@ -175,7 +175,7 @@ public class ItemLockFeature extends Feature {
         }
     }
 
-    private void renderLockedSlot(
+    private void extractLockedSlot(
             GuiGraphicsExtractor guiGraphics, AbstractContainerScreen<?> containerScreen, Slot lockedSlot) {
         RenderUtils.drawScalingTexturedRect(
                 guiGraphics,
