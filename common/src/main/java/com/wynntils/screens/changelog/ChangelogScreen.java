@@ -113,7 +113,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
         RenderUtils.disableScissor(guiGraphics);
 
         if (getMaxScrollOffset() != 0) {
-            renderScrollBar(guiGraphics);
+            extractScrollBar(guiGraphics);
         }
 
         renderPageInfo(guiGraphics, getCurrentPage() + 1, getMaxPage() + 1);
@@ -137,7 +137,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
                         TextShadow.OUTLINE);
     }
 
-    private void renderScrollBar(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,

@@ -76,7 +76,7 @@ public class LoadoutMenuScrollListAspectWidget extends AbstractWidget implements
 
     @Override
     public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.renderTooltip(guiGraphics, tooltipItem, guiGraphics.mouseX(), guiGraphics.mouseY());
+        RenderUtils.extractTooltip(guiGraphics, tooltipItem, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     @Override

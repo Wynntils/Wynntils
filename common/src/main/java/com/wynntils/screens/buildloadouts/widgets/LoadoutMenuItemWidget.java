@@ -152,7 +152,8 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
         parent.renderInRealSpace(
                 guiGraphics,
-                () -> RenderUtils.renderTooltip(guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY()));
+                () -> RenderUtils.extractTooltip(
+                        guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY()));
     }
 
     private int getHoveredBoxIndex(int mouseX, int mouseY) {

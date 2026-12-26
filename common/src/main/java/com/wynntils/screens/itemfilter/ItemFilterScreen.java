@@ -462,7 +462,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
     @Override
@@ -1081,7 +1081,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
                 && !itemSearchWidget.getTextBoxInput().isEmpty();
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // Preset and filter buttons have a small bit rendered underneath the background, that shouldn't show tooltip
         if (hovered instanceof PresetButton || hovered instanceof FilterOptionsButton) {
             if (MathUtils.isInside(

@@ -45,7 +45,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
         McUtils.playSoundUI(BOOK_OPEN_SOUND);
     }
 
-    protected void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+    protected void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
     }
 

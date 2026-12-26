@@ -240,7 +240,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             }
 
-            renderTooltips(guiGraphics);
+            extractTooltips(guiGraphics);
         } else {
             if (selectedOverlay == null) {
                 renderPreview = false;
@@ -999,7 +999,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // The option buttons have a slight bit rendered underneath the background, we don't want to render the tooltip
         // when hovering that bit.
         if (MathUtils.isInside(

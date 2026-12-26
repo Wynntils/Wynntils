@@ -160,7 +160,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
         contentBookWidgets.get(currentPage).forEach(renderable -> renderable.extractRenderState(guiGraphics));
         contentBookActionWidgets.values().forEach(renderable -> renderable.extractRenderState(guiGraphics));
@@ -247,7 +247,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
                             TextShadow.NORMAL);
         }
 
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
     @Override
@@ -449,11 +449,11 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
         scrollDownButton.setVisible(scrollDownActive || currentPage < contentBookWidgets.size() - 1);
     }
 
-    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+    private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.CUSTOM_CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : getWidgetsForIteration().toList()) {
             if (child instanceof TooltipProvider tooltipProvider
                     && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {

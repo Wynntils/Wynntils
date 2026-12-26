@@ -201,7 +201,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         return true;
     }
 
-    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         List<GuiEventListener> widgets =
                 Streams.concat(children.stream(), mapButtons.stream()).toList();
         for (GuiEventListener child : widgets) {

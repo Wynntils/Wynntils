@@ -494,7 +494,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
     @Override
@@ -1199,7 +1199,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                 RenderDirection.VERTICAL);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // The tags have a slight bit rendered underneath the book, we don't want to render the tooltip
         // when hovering that bit.
         if (guiGraphics.mouseX() >= offsetX && guiGraphics.mouseY() >= offsetY) return;

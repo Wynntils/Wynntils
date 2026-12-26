@@ -68,7 +68,7 @@ public class OptionsScrollBarWidget extends ScrollBarWidget {
     }
 
     @Override
-    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+    protected void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 

@@ -59,7 +59,7 @@ public class WynntilsCrowdSourcingSettingsScreen
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
         renderTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.name"));
 
@@ -71,7 +71,7 @@ public class WynntilsCrowdSourcingSettingsScreen
 
         renderPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override

@@ -150,7 +150,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
             renderArrow(guiGraphics, getArrowX());
         }
 
-        renderIcon(guiGraphics, getIconX(), node.isLeaf());
+        extractIcon(guiGraphics, getIconX(), node.isLeaf());
 
         FontRenderer.getInstance()
                 .renderText(
@@ -185,7 +185,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
         RenderUtils.drawPolygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
     }
 
-    private void renderIcon(GuiGraphicsExtractor guiGraphics, int iconX, boolean isLeaf) {
+    private void extractIcon(GuiGraphicsExtractor guiGraphics, int iconX, boolean isLeaf) {
         if (isLeaf) {
             RenderUtils.drawTexturedRect(
                     guiGraphics, Texture.CATEGORY_MANAGER_FILE_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);

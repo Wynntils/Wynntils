@@ -383,7 +383,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     private void renderTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {

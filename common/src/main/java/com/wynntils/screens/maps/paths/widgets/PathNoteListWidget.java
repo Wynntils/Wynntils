@@ -89,7 +89,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
     }
 
     @Override
-    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+    protected void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         if (entries.isEmpty()) {
             FontRenderer.getInstance()
                     .renderScrollingText(

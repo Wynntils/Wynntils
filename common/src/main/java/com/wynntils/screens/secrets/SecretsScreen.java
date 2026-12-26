@@ -82,7 +82,7 @@ public class SecretsScreen extends WynntilsScreen {
 
         renderSecrets(guiGraphics);
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -206,7 +206,7 @@ public class SecretsScreen extends WynntilsScreen {
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         scrollY = offsetY
                 + 7
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, 135 - Texture.SCROLL_BUTTON.height());

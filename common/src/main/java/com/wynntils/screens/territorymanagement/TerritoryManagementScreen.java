@@ -508,7 +508,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
 
         // Render widget tooltip
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     private void renderListScreen(GuiGraphicsExtractor guiGraphics) {
@@ -529,10 +529,10 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         TextShadow.NONE);
 
         // Render the widgets
-        renderWidgets(guiGraphics);
+        extractWidgets(guiGraphics);
 
         // Render scroll button
-        renderScrollButton(guiGraphics);
+        extractScrollButton(guiGraphics);
 
         // Render quick filters
         renderQuickFiltersAndSorts(guiGraphics);
@@ -771,7 +771,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 Services.MapData.getFeaturesForCategory("wynntils:personal:user-marker"));
     }
 
-    private void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+    private void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         // Render territory widgets in the render area
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -791,7 +791,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
-    private void renderScrollButton(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollButton(GuiGraphicsExtractor guiGraphics) {
         float renderY = MathUtils.map(
                 scrollOffset,
                 0,
@@ -878,7 +878,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     }
 
     @Override
-    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         AbstractWidget hoveredWidget = getHoveredWidget(guiGraphics.mouseX(), guiGraphics.mouseY());
         if (hoveredWidget == null) return;
         if (!(hoveredWidget instanceof TooltipProvider tooltipProvider)) return;

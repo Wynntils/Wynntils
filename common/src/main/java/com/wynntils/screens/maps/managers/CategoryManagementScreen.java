@@ -527,13 +527,13 @@ public final class CategoryManagementScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
-        renderTooltips(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
+        extractTooltips(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
-    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+    private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
     }
 
@@ -648,7 +648,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
         return lines;
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         for (GuiEventListener child : children()) {
             if (child instanceof TooltipProvider tooltipProvider && child.isMouseOver(mouseX, mouseY)) {
                 guiGraphics.setTooltipForNextFrame(

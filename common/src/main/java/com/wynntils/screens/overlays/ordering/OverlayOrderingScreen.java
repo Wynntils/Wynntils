@@ -92,7 +92,7 @@ public class OverlayOrderingScreen extends WynntilsScreen {
         super.doExtractRenderState(guiGraphics);
         RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         RenderUtils.enableScissor(guiGraphics, offsetX + 9, offsetY + 15, 200, 181);
         widgets.forEach(widget -> widget.extractRenderState(guiGraphics));
@@ -138,7 +138,7 @@ public class OverlayOrderingScreen extends WynntilsScreen {
         }
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         scrollY = 14
                 + offsetY
                 + MathUtils.map(

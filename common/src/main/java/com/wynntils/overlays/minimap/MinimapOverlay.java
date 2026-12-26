@@ -210,7 +210,7 @@ public class MinimapOverlay extends Overlay {
             mapGraphics.pose().popMatrix();
         }
 
-        renderMapFeatures(
+        extractMapFeatures(
                 mapGraphics,
                 centerX,
                 centerZ,
@@ -237,17 +237,17 @@ public class MinimapOverlay extends Overlay {
             RenderUtils.disableScissor(guiGraphics);
         }
 
-        renderMapBorder(guiGraphics, renderX, renderY, width, height);
+        extractMapBorder(guiGraphics, renderX, renderY, width, height);
 
         // render always shown players above the map border so they aren't cut off
-        renderAlwaysShownMiniPlayers(
+        extractAlwaysShownMiniPlayers(
                 guiGraphics, centerX, centerZ, width, height, playerX, playerZ, zoomRenderScale, zoomLevel.get());
 
         // Directional Text
-        renderCardinalDirections(guiGraphics, width, height, centerX, centerZ);
+        extractCardinalDirections(guiGraphics, width, height, centerX, centerZ);
     }
 
-    private void renderMapFeatures(
+    private void extractMapFeatures(
             GuiGraphicsExtractor guiGraphics,
             float centerX,
             float centerZ,
@@ -413,7 +413,7 @@ public class MinimapOverlay extends Overlay {
         }
     }
 
-    private void renderAlwaysShownMiniPlayers(
+    private void extractAlwaysShownMiniPlayers(
             GuiGraphicsExtractor guiGraphics,
             float centerX,
             float centerZ,
@@ -506,7 +506,7 @@ public class MinimapOverlay extends Overlay {
         return new float[] {renderX, renderZ};
     }
 
-    private void renderCardinalDirections(
+    private void extractCardinalDirections(
             GuiGraphicsExtractor guiGraphics, float width, float height, float centerX, float centerZ) {
         if (showCompass.get() == CompassRenderType.NONE) return;
 
@@ -587,7 +587,7 @@ public class MinimapOverlay extends Overlay {
                         new TextRenderTask("W", TextRenderSetting.CENTERED));
     }
 
-    private void renderMapBorder(
+    private void extractMapBorder(
             GuiGraphicsExtractor guiGraphics, float renderX, float renderY, float width, float height) {
         Texture texture = borderType.get().texture();
         int grooves = borderType.get().groovesSize();

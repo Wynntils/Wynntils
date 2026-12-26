@@ -678,7 +678,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
         }
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override

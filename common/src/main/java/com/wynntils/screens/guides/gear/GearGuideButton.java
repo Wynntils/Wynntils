@@ -144,11 +144,11 @@ public class GearGuideButton extends GuideButton {
     }
 
     @Override
-    protected void renderIcon(GuiGraphicsExtractor guiGraphics, int x, int y) {
+    protected void extractIcon(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (weaponIcon.isPresent()) {
             RenderUtils.drawScalingTexturedRect(guiGraphics, weaponIcon.get(), x, y, 16, 16);
         } else {
-            super.renderIcon(guiGraphics, x, y);
+            super.extractIcon(guiGraphics, x, y);
         }
     }
 

@@ -317,7 +317,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
         renderTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsMenu.userProfile"));
 
@@ -329,7 +329,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
 
         renderPlayer(guiGraphics);
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override
@@ -467,7 +467,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
         return true;
     }
 
-    private void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         if (this.hovered != null) {
             guiGraphics.setTooltipForNextFrame(
                     Lists.transform(

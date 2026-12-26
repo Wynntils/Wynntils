@@ -95,7 +95,7 @@ public class UnidentifiedItemIconFeature extends Feature {
 
         WynnItem wynnItem = wynnItemOpt.get();
         if (wynnItem instanceof GearBoxItem box) {
-            texture.get().getIconRenderer().renderIcon(guiGraphics, slotX, slotY, box.getGearType(), Optional.empty());
+            texture.get().getIconRenderer().extractIcon(guiGraphics, slotX, slotY, box.getGearType(), Optional.empty());
             return;
         }
 
@@ -106,7 +106,7 @@ public class UnidentifiedItemIconFeature extends Feature {
             markRevealedItemsLocation
                     .get()
                     .getIconRenderer()
-                    .renderIcon(
+                    .extractIcon(
                             guiGraphics,
                             slotX,
                             slotY,
@@ -117,7 +117,7 @@ public class UnidentifiedItemIconFeature extends Feature {
 
     @FunctionalInterface
     private interface IconRenderer {
-        void renderIcon(
+        void extractIcon(
                 GuiGraphicsExtractor guiGraphics, int x, int y, GearType gearType, Optional<CustomColor> textColor);
 
         static IconRenderer forSpriteSheet(Texture texture, int yOffset, int padding) {

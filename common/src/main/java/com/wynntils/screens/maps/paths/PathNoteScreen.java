@@ -166,7 +166,7 @@ public final class PathNoteScreen extends WynntilsScreen {
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
 
         if (editingNote) {
-            renderPreview(guiGraphics);
+            extractPreview(guiGraphics);
         }
 
         if (!error.getString().isEmpty()) {
@@ -362,7 +362,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
     }
 
-    private void renderPreview(GuiGraphicsExtractor graphics) {
+    private void extractPreview(GuiGraphicsExtractor graphics) {
         int previewTop = OPTIONS_BOTTOM + 5;
         int previewTextX = x + OPTIONS_X + PREVIEW_PADDING;
         int previewTextWidth = OPTIONS_WIDTH - 2 * PREVIEW_PADDING;

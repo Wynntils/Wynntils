@@ -158,7 +158,7 @@ public class WaypointManagerWidget extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderIcon(guiGraphics);
+        extractIcon(guiGraphics);
 
         FontRenderer.getInstance()
                 .renderScrollingText(
@@ -281,7 +281,7 @@ public class WaypointManagerWidget extends AbstractWidget {
         }
     }
 
-    private void renderIcon(GuiGraphicsExtractor guiGraphics) {
+    private void extractIcon(GuiGraphicsExtractor guiGraphics) {
         if (mapIcon == null) return;
 
         RenderUtils.drawScalingTexturedRect(

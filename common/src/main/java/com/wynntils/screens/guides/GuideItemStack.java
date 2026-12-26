@@ -23,7 +23,7 @@ public abstract class GuideItemStack extends ItemStack {
         Handlers.Item.updateItem(this, annotation, StyledText.fromString(baseName));
     }
 
-    public void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         List<Component> tooltipLines = new ArrayList<>(LoreUtils.getTooltipLines(this));
 
         guiGraphics.setTooltipForNextFrame(

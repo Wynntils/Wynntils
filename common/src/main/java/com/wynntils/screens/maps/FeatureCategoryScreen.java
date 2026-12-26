@@ -197,7 +197,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
         renderInfoPanel(guiGraphics);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
     @Override
@@ -316,7 +316,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : children()) {
             if (!(child instanceof TooltipProvider tooltipProvider)
                     || !child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) continue;

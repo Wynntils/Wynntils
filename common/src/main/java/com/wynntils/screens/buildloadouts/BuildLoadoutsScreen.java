@@ -330,7 +330,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
 
     @Override
     public void doBoundedExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
         // region Backgrounds
         // background for widgets 1
         RenderUtils.drawNineSliceScalingTexturedRect(
@@ -358,10 +358,10 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         }
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
-    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+    private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_BACKGROUND, offsetX, offsetY);
     }
 
@@ -418,7 +418,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                 78);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : children()) {
             if (child instanceof TooltipProvider tooltipProvider
                     && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {

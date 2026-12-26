@@ -346,7 +346,7 @@ public class ItemCompareFeature extends Feature {
             guiGraphics.pose().pushMatrix();
             float scaleFactor = tooltip.getScaleFactor();
             guiGraphics.pose().scale(scaleFactor, scaleFactor);
-            RenderUtils.renderTooltip(
+            RenderUtils.extractTooltip(
                     guiGraphics,
                     font,
                     tooltip.getLines(),

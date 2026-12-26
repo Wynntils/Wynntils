@@ -103,7 +103,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
         renderTitle(guiGraphics, I18n.get("screens.wynntils.statistics.name"));
 
@@ -119,7 +119,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
 
         renderPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     private void renderDescription(GuiGraphicsExtractor guiGraphics) {

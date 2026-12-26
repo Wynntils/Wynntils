@@ -35,7 +35,7 @@ public class DungeonKeyGuideButton extends GuideButton {
         renderFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics);
+            extractTooltip(guiGraphics);
         }
     }
 

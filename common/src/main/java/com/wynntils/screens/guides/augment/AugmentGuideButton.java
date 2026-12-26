@@ -40,7 +40,7 @@ public class AugmentGuideButton extends GuideButton {
         renderFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics);
+            extractTooltip(guiGraphics);
         }
     }
 

@@ -211,7 +211,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
                     1);
         }
 
-        renderScrollButton(guiGraphics);
+        extractScrollButton(guiGraphics);
     }
 
     @Override
@@ -367,7 +367,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
         populateItems();
     }
 
-    private void renderScrollButton(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollButton(GuiGraphicsExtractor guiGraphics) {
         float renderX = this.leftPos + 155;
         float renderY =
                 this.topPos + 18 + MathUtils.map(itemScrollOffset, 0, getMaxScrollOffset(), 0, SCROLL_AREA_HEIGHT);

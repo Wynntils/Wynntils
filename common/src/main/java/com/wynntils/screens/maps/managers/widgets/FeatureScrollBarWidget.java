@@ -110,7 +110,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
@@ -121,7 +121,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
     }
 
     @Override
-    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+    protected void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 

@@ -94,7 +94,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
             onScrollOffsetChanged();
         }
 
-        renderBackground(guiGraphics);
+        extractBackground(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -103,7 +103,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
                 getViewportWidth(),
                 getViewportHeight());
 
-        renderWidgets(guiGraphics);
+        extractWidgets(guiGraphics);
 
         RenderUtils.disableScissor(guiGraphics);
 
@@ -119,12 +119,12 @@ public abstract class ScrollBarWidget extends AbstractWidget {
         }
     }
 
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
     }
 
-    protected abstract void renderWidgets(GuiGraphicsExtractor guiGraphics);
+    protected abstract void extractWidgets(GuiGraphicsExtractor guiGraphics);
 
     private void renderVerticalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isVerticalScrollNeeded()) {

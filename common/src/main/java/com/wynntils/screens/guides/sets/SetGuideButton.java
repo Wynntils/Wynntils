@@ -94,7 +94,7 @@ public class SetGuideButton extends GuideButton {
                         TextShadow.NONE);
 
         if (isHovered) {
-            renderTooltip(guiGraphics);
+            extractTooltip(guiGraphics);
         }
     }
 
@@ -129,7 +129,7 @@ public class SetGuideButton extends GuideButton {
     }
 
     @Override
-    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         if (generatedTooltip == null) {
             generatedTooltip = buildTooltip();
         }
