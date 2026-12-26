@@ -15,11 +15,11 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.features.tooltips.ItemStatInfoFeature;
-import com.wynntils.mc.event.EntityNameTagRenderEvent;
+import com.wynntils.mc.event.EntityNameDisplaySubmitEvent;
 import com.wynntils.mc.event.GetCameraEntityEvent;
 import com.wynntils.mc.event.NametagBackgroundOpacityEvent;
 import com.wynntils.mc.event.NametagScaleEvent;
-import com.wynntils.mc.event.PlayerNametagRenderEvent;
+import com.wynntils.mc.event.PlayerNameDisplaySubmitEvent;
 import com.wynntils.mc.event.RenderLevelEvent;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
 import com.wynntils.models.inventory.type.InventoryAccessory;
@@ -105,7 +105,7 @@ public class CustomNametagRendererFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onPlayerNameTagRender(PlayerNametagRenderEvent event) {
+    public void onPlayerNameDisplaySubmit(PlayerNameDisplaySubmitEvent event) {
         if (event.getEntityRenderState().nameTagAttachment == null) return;
 
         Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).getEntity();
@@ -134,14 +134,14 @@ public class CustomNametagRendererFeature extends Feature {
         // need to handle the rendering ourselves
         if (!nametags.isEmpty()) {
             event.setCanceled(true);
-            drawNametags(event, nametags);
+            submitNameDisplays(event, nametags);
         } else {
-            drawBadges(event, 0);
+            submitBadges(event, 0);
         }
     }
 
     @SubscribeEvent
-    public void onEntityNameTagRender(EntityNameTagRenderEvent event) {
+    public void onEntityNameDisplaySubmit(EntityNameDisplaySubmitEvent event) {
         if (hideAllNametags.get()) {
             event.setCanceled(true);
         }
@@ -178,7 +178,7 @@ public class CustomNametagRendererFeature extends Feature {
         hitPlayerCache = hitPlayer.orElse(null);
     }
 
-    private void addGearNametags(PlayerNametagRenderEvent event, List<CustomNametag> nametags) {
+    private void addGearNametags(PlayerNameDisplaySubmitEvent event, List<CustomNametag> nametags) {
         Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         LocalPlayer localPlayer = McUtils.player();
@@ -245,7 +245,7 @@ public class CustomNametagRendererFeature extends Feature {
         return null;
     }
 
-    private void addAccountTypeNametag(PlayerNametagRenderEvent event, List<CustomNametag> nametags) {
+    private void addAccountTypeNametag(PlayerNameDisplaySubmitEvent event, List<CustomNametag> nametags) {
         Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
@@ -289,7 +289,7 @@ public class CustomNametagRendererFeature extends Feature {
         nametags.add(new CustomNametag(prefixedName, 1f));
     }
 
-    private void drawNametags(PlayerNametagRenderEvent event, List<CustomNametag> nametags) {
+    private void submitNameDisplays(PlayerNameDisplaySubmitEvent event, List<CustomNametag> nametags) {
         float yOffset = 0f;
         for (CustomNametag nametag : nametags) {
             // move rendering up to fit the next line, plus a small gap
@@ -297,7 +297,7 @@ public class CustomNametagRendererFeature extends Feature {
 
             nextNametagScale = nametag.nametagScale();
 
-            RenderUtils.renderCustomNametag(
+            RenderUtils.submitCustomNameTag(
                     event.getPoseStack(),
                     nametag.nametagComponent(),
                     yOffset,
@@ -306,10 +306,10 @@ public class CustomNametagRendererFeature extends Feature {
                     event.getSubmitNodeCollector());
         }
 
-        drawBadges(event, yOffset);
+        submitBadges(event, yOffset);
     }
 
-    private void drawBadges(PlayerNametagRenderEvent event, float height) {
+    private void submitBadges(PlayerNameDisplaySubmitEvent event, float height) {
         if (!showLeaderboardBadges.get()) return;
         if (badgeCount.get() <= 0) return;
         Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).getEntity();
@@ -319,26 +319,26 @@ public class CustomNametagRendererFeature extends Feature {
 
         if (allBadges.isEmpty()) return;
 
-        List<LeaderboardBadge> badgesToRender = new ArrayList<>();
+        List<LeaderboardBadge> badgesToSubmit = new ArrayList<>();
 
         if (badgeCount.get() >= allBadges.size()) {
-            badgesToRender = allBadges;
+            badgesToSubmit = allBadges;
         } else {
             int offset = (McUtils.player().tickCount / BADGE_SCROLL_SPEED) % allBadges.size();
             for (int i = 0; i < badgeCount.get(); i++) {
-                badgesToRender.add(allBadges.get((i + offset) % allBadges.size()));
+                badgesToSubmit.add(allBadges.get((i + offset) % allBadges.size()));
             }
         }
 
-        float totalWidth = LeaderboardBadge.WIDTH * badgesToRender.size() + BADGE_MARGIN * (badgesToRender.size() - 1);
+        float totalWidth = LeaderboardBadge.WIDTH * badgesToSubmit.size() + BADGE_MARGIN * (badgesToSubmit.size() - 1);
         float xOffset = -(totalWidth / 2) + LeaderboardBadge.WIDTH / 2F;
         float yOffset = 15F;
         if (height == 0) {
             yOffset += 10F;
         }
 
-        for (LeaderboardBadge badge : badgesToRender) {
-            RenderUtils.renderLeaderboardBadge(
+        for (LeaderboardBadge badge : badgesToSubmit) {
+            RenderUtils.submitLeaderboardBadge(
                     event.getPoseStack(),
                     event.getSubmitNodeCollector(),
                     event.getEntityRenderState(),

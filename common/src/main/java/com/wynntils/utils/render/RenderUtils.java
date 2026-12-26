@@ -1342,7 +1342,7 @@ public final class RenderUtils {
         guiGraphics.tooltip(font, list, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, background, 0);
     }
 
-    public static void renderCustomNametag(
+    public static void submitCustomNameTag(
             PoseStack poseStack,
             Component nametag,
             float customOffset,
@@ -1364,7 +1364,7 @@ public final class RenderUtils {
                 cameraRenderState);
     }
 
-    public static void renderLeaderboardBadge(
+    public static void submitLeaderboardBadge(
             PoseStack poseStack,
             OrderedSubmitNodeCollector collector,
             EntityRenderState entityState,
