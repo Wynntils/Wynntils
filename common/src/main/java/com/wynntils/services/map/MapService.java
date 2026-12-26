@@ -22,6 +22,8 @@ import java.lang.reflect.Type;
 import java.net.URI;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Stream;
+import net.minecraft.client.player.LocalPlayer;
 
 public final class MapService extends Service {
     private List<MapTexture> maps = new CopyOnWriteArrayList<>();
@@ -36,15 +38,22 @@ public final class MapService extends Service {
     }
 
     public List<MapTexture> getMapsForBoundingBox(BoundingBox box) {
-        return maps.stream()
+        return visibleMaps()
                 .filter(map -> BoundingShape.intersects(box, map.getBox()))
                 .toList();
     }
 
     public List<MapTexture> getMapsForBoundingCircle(BoundingCircle circle) {
-        return maps.stream()
+        return visibleMaps()
                 .filter(map -> BoundingShape.intersects(map.getBox(), circle))
                 .toList();
+    }
+
+    private Stream<MapTexture> visibleMaps() {
+        LocalPlayer player = McUtils.player();
+        return maps.stream()
+                .filter(map -> map.isMainArea()
+                        || (player != null && map.getBox().contains(player.getBlockX(), player.getBlockZ())));
     }
 
     public boolean isPlayerInMappedArea(float width, float height, float scale) {
@@ -78,8 +87,14 @@ public final class MapService extends Service {
                 inputStream -> {
                     try {
                         NativeImage nativeImage = NativeImage.read(inputStream);
-                        MapTexture mapPartImage =
-                                new MapTexture(fileName, nativeImage, mapPart.x1, mapPart.z1, mapPart.x2, mapPart.z2);
+                        MapTexture mapPartImage = new MapTexture(
+                                fileName,
+                                nativeImage,
+                                mapPart.mainArea,
+                                mapPart.x1,
+                                mapPart.z1,
+                                mapPart.x2,
+                                mapPart.z2);
                         newMaps.add(mapPartImage);
                     } catch (IOException e) {
                         WynntilsMod.warn("IOException occurred while loading map image of " + mapPart.name, e);
@@ -88,5 +103,6 @@ public final class MapService extends Service {
                 onError -> WynntilsMod.warn("Error occurred while downloading map image of " + mapPart.name, onError));
     }
 
-    private record MapPartProfile(String name, String url, String path, int x1, int z1, int x2, int z2, String md5) {}
+    private record MapPartProfile(
+            String name, String url, String path, boolean mainArea, int x1, int z1, int x2, int z2, String md5) {}
 }

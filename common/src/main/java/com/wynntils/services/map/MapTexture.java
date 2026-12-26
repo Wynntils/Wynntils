@@ -23,6 +23,7 @@ public class MapTexture {
     private boolean closed = false;
 
     private final String name;
+    private final boolean mainArea;
 
     private final int x1;
     private final int z1;
@@ -32,9 +33,10 @@ public class MapTexture {
     private final int textureWidth;
     private final int textureHeight;
 
-    public MapTexture(String name, NativeImage texture, int x1, int z1, int x2, int z2) {
+    public MapTexture(String name, NativeImage texture, boolean mainArea, int x1, int z1, int x2, int z2) {
         this.name = name;
         this.texture = texture;
+        this.mainArea = mainArea;
         this.x1 = x1;
         this.z1 = z1;
         this.x2 = x2;
@@ -77,6 +79,10 @@ public class MapTexture {
         } else {
             texture.close();
         }
+    }
+
+    public boolean isMainArea() {
+        return mainArea;
     }
 
     public float getTextureXPosition(double posX) {
