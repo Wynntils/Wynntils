@@ -10,7 +10,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.ItemCooldownRenderEvent;
+import com.wynntils.mc.event.ItemCooldownExtractEvent;
 import com.wynntils.mc.event.ItemCountOverlayExtractEvent;
 import com.wynntils.mc.extension.GuiGraphicsExtractorExtension;
 import net.minecraft.client.gui.Font;
@@ -66,7 +66,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                                     "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lnet/minecraft/client/gui/GuiPipeline;IIIII)V"),
             cancellable = true)
     private void itemCooldownPre(ItemStack stack, int x, int y, CallbackInfo ci) {
-        ItemCooldownRenderEvent event = new ItemCooldownRenderEvent(stack);
+        ItemCooldownExtractEvent event = new ItemCooldownExtractEvent(stack);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
