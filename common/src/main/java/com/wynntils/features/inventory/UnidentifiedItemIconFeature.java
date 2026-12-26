@@ -81,15 +81,15 @@ public class UnidentifiedItemIconFeature extends Feature {
 
     @SubscribeEvent
     public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post e) {
-        drawIcon(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY());
+        extractIcon(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY());
     }
 
     @SubscribeEvent
     public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post e) {
-        drawIcon(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
+        extractIcon(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
     }
 
-    private void drawIcon(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractIcon(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
 

@@ -124,12 +124,12 @@ public class ItemCompareFeature extends Feature {
 
     @SubscribeEvent
     public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre event) {
-        drawSelectionArc(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
+        extractSelectionArc(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
     }
 
     @SubscribeEvent
     public void onHotbarSlotExtractPre(HotbarSlotExtractEvent.Pre event) {
-        drawSelectionArc(event.getGuiGraphics(), event.getItemStack(), event.getX(), event.getY());
+        extractSelectionArc(event.getGuiGraphics(), event.getItemStack(), event.getX(), event.getY());
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
@@ -419,7 +419,7 @@ public class ItemCompareFeature extends Feature {
         return I18n.get(key);
     }
 
-    private void drawSelectionArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractSelectionArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
         if (isItemStackSelected(itemStack)) {

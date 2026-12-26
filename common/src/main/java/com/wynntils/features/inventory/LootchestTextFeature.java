@@ -55,13 +55,13 @@ public class LootchestTextFeature extends Feature {
         matrixStack.pushMatrix();
         matrixStack.translate(startX, startY);
 
-        renderTitleTemplate(event.getGuiGraphics(), width - titleLabelX, titleLabelY);
-        renderInventoryTemplate(event.getGuiGraphics(), width - inventoryLabelX, inventoryLabelY);
+        extractTitleTemplate(event.getGuiGraphics(), width - titleLabelX, titleLabelY);
+        extractInventoryTemplate(event.getGuiGraphics(), width - inventoryLabelX, inventoryLabelY);
 
         matrixStack.popMatrix();
     }
 
-    private void renderTitleTemplate(GuiGraphicsExtractor guiGraphics, int x, int y) {
+    private void extractTitleTemplate(GuiGraphicsExtractor guiGraphics, int x, int y) {
         String titleTemplateResult = Arrays.stream(Managers.Function.doFormatLines(titleTextTemplate.get()))
                 .map(StyledText::getString)
                 .collect(Collectors.joining(" "));
@@ -79,7 +79,7 @@ public class LootchestTextFeature extends Feature {
                         TextShadow.NONE);
     }
 
-    private void renderInventoryTemplate(GuiGraphicsExtractor guiGraphics, int x, int y) {
+    private void extractInventoryTemplate(GuiGraphicsExtractor guiGraphics, int x, int y) {
         String inventoryTemplateResult = Arrays.stream(Managers.Function.doFormatLines(inventoryTextTemplate.get()))
                 .map(StyledText::getString)
                 .collect(Collectors.joining(" "));

@@ -61,7 +61,7 @@ public class LoadoutMenuScrollListTomeWidget extends AbstractWidget implements I
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.extractTooltip(guiGraphics, tomeStack, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 

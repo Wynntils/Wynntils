@@ -139,7 +139,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         List<ItemStack> boxItemStacks = getBoxItemStacks();
 
         int hoveredIndex = getHoveredBoxIndex(guiGraphics.mouseX(), guiGraphics.mouseY());

@@ -430,7 +430,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
             }
             if (child instanceof ItemTooltipProvider itemTooltipProvider
                     && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-                itemTooltipProvider.renderHoveredItemTooltip(guiGraphics);
+                itemTooltipProvider.extractHoveredItemTooltip(guiGraphics);
                 break;
             }
         }
