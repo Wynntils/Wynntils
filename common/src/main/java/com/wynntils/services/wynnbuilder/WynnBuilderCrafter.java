@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.client.resources.language.I18n;
 
 // Links don't contain any rolls, so the highest possible values are used, just like in WynnBuilder
 public final class WynnBuilderCrafter {
@@ -48,20 +49,26 @@ public final class WynnBuilderCrafter {
     public static ErrorOr<CraftedItemRecipe> craft(WynnBuilderCraft craft, WynnBuilderData data) {
         Optional<WynnBuilderData.Recipe> recipe =
                 data.getRecipe(craft.recipeId()).filter(value -> value.type().isGear());
-        if (recipe.isEmpty()) return ErrorOr.error("Unknown recipe: #" + craft.recipeId());
+        if (recipe.isEmpty()) {
+            return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.unknownRecipe", "#" + craft.recipeId()));
+        }
 
         CraftedItemType type = recipe.get().type();
         int minLevel = recipe.get().minLevel();
         int maxLevel = recipe.get().maxLevel();
         Optional<RecipeInfo> recipeInfo = Models.Crafting.getRecipeInfo(type, minLevel, maxLevel);
         if (recipeInfo.isEmpty()) {
-            return ErrorOr.error("Unknown recipe: " + EnumUtils.toNiceString(type) + " " + minLevel + "-" + maxLevel);
+            return ErrorOr.error(I18n.get(
+                    "service.wynntils.wynnBuilder.unknownRecipe",
+                    EnumUtils.toNiceString(type) + " " + minLevel + "-" + maxLevel));
         }
 
         List<MaterialItem> materials = new ArrayList<>();
         for (String materialName : recipeInfo.get().recipe().keySet()) {
             Optional<MaterialInfo> materialInfo = Models.Profession.getMaterialInfoFromApiName(materialName);
-            if (materialInfo.isEmpty()) return ErrorOr.error("Unknown material: " + materialName);
+            if (materialInfo.isEmpty()) {
+                return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.unknownMaterial", materialName));
+            }
 
             materials.add(
                     new MaterialItem(materialInfo.get(), craft.materialTiers().get(materials.size())));
@@ -84,7 +91,9 @@ public final class WynnBuilderCrafter {
 
             Optional<String> name = data.getIngredientName(id);
             Optional<IngredientInfo> ingredientInfo = name.flatMap(WynnBuilderCrafter::findIngredient);
-            if (ingredientInfo.isEmpty()) return ErrorOr.error("Unknown ingredient: " + name.orElse("#" + id));
+            if (ingredientInfo.isEmpty()) {
+                return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.unknownIngredient", name.orElse("#" + id)));
+            }
 
             ingredients.put(slot, new IngredientItem(ingredientInfo.get()));
         }

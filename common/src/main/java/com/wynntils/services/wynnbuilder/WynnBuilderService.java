@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.client.resources.language.I18n;
 
 public final class WynnBuilderService extends Service {
     private static final Pattern LINK_PATTERN = Pattern.compile(
@@ -44,16 +45,16 @@ public final class WynnBuilderService extends Service {
 
     public ErrorOr<WynnBuilderResult<Loadout>> decodeLoadout(String link, String name) {
         Optional<String> hash = getHash(link);
-        if (hash.isEmpty()) return ErrorOr.error("Not a WynnBuilder link");
+        if (hash.isEmpty()) return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.notALink"));
         if (!WynnBuilderCodec.isBinaryFormat(hash.get())) {
-            return ErrorOr.error("This link is outdated, open it in WynnBuilder and copy the new link from there");
+            return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.outdatedLink"));
         }
-        if (versions.isEmpty()) return ErrorOr.error("The WynnBuilder data is not available");
+        if (versions.isEmpty()) return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.dataNotAvailable"));
 
         try {
             int version = WynnBuilderCodec.decodeVersion(hash.get());
             if (version >= versions.size()) {
-                return ErrorOr.error("This link is for a newer version of WynnBuilder, which is not supported yet");
+                return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.newerVersion"));
             }
 
             WynnBuilderData data = WynnBuilderData.fromJson(versions, version);
@@ -61,12 +62,12 @@ public final class WynnBuilderService extends Service {
             return ErrorOr.of(WynnBuilderConverter.toLoadout(name, build, data));
         } catch (RuntimeException e) {
             WynntilsMod.warn("Failed to import WynnBuilder link", e);
-            return ErrorOr.error("Failed to import WynnBuilder link: " + e.getMessage());
+            return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.importFailed", e.getMessage()));
         }
     }
 
     public ErrorOr<WynnBuilderResult<URI>> encodeLoadout(Loadout loadout) {
-        if (versions.isEmpty()) return ErrorOr.error("The WynnBuilder data is not available");
+        if (versions.isEmpty()) return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.dataNotAvailable"));
 
         try {
             WynnBuilderData data = WynnBuilderData.fromJson(versions, versions.size() - 1);
@@ -80,7 +81,7 @@ public final class WynnBuilderService extends Service {
             return ErrorOr.of(new WynnBuilderResult<>(link, result.warnings()));
         } catch (RuntimeException e) {
             WynntilsMod.warn("Failed to create WynnBuilder link", e);
-            return ErrorOr.error("Failed to create WynnBuilder link: " + e.getMessage());
+            return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.exportFailed", e.getMessage()));
         }
     }
 

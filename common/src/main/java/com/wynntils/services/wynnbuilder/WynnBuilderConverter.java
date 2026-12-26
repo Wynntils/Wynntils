@@ -57,6 +57,7 @@ import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import net.minecraft.client.resources.language.I18n;
 
 public final class WynnBuilderConverter {
     private static final EncodingSettings ENCODING_SETTINGS = new EncodingSettings(true, true);
@@ -122,7 +123,7 @@ public final class WynnBuilderConverter {
             if (abilityNames.size() > 1) {
                 abilityTree = new SavableAbilityTree(abilityNames, classType);
                 if (!Models.AbilityTree.isPossibleTree(abilityTree)) {
-                    warnings.add("The ability tree is not possible in game, so it can't be loaded");
+                    warnings.add(I18n.get("service.wynntils.wynnBuilder.impossibleAbilityTree"));
                 }
             }
 
@@ -132,12 +133,12 @@ public final class WynnBuilderConverter {
             }
         } else if (build.abilityTreeBits().contains(true)
                 || build.aspects().stream().anyMatch(Optional::isPresent)) {
-            warnings.add("The class is unknown without the weapon, so the ability tree and aspects were skipped");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.unknownClass"));
         }
 
         if (!data.isLatest() && build.skillPoints().stream().anyMatch(Optional::isPresent)) {
             // Links contain the total skill points, but only the current bonuses of items are known
-            warnings.add("This link is for an older version of WynnBuilder, so the skill points might be incorrect");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.olderVersionSkillPoints"));
         }
 
         Loadout loadout = new Loadout(
@@ -169,7 +170,7 @@ public final class WynnBuilderConverter {
             // Loadouts can contain items in the wrong slot, but WynnBuilder can't load them
             Optional<Integer> slot = getFreeSlot(item, equipment);
             if (slot.isEmpty()) {
-                warnings.add("There is no free slot for " + savedGear.itemName());
+                warnings.add(I18n.get("service.wynntils.wynnBuilder.noFreeSlot", savedGear.itemName()));
                 continue;
             }
 
@@ -190,18 +191,18 @@ public final class WynnBuilderConverter {
             classType = loadout.hasClassType() ? loadout.getClassType() : Models.Character.getClassType();
             Optional<String> placeholder = getPlaceholderWeapon(classType, data);
             if (placeholder.isEmpty()) {
-                return ErrorOr.error("WynnBuilder needs a weapon to select the class, but there is none");
+                return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.noWeapon"));
             }
 
             int id = data.getItemId(placeholder.get()).orElseThrow();
             equipment.set(WynnBuilderBuild.WEAPON_SLOT, WynnBuilderEquipment.normal(id));
-            warnings.add("WynnBuilder needs a weapon to select the class, so " + placeholder.get() + " was added");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.weaponAdded", placeholder.get()));
         }
 
         boolean treeMatches = loadout.hasAbilityTree() && loadout.abilityTree().classType() == classType;
         boolean aspectsMatch = loadout.hasAspects() && loadout.aspects().classType() == classType;
         if (treeMatches != loadout.hasAbilityTree() || aspectsMatch != loadout.hasAspects()) {
-            warnings.add("The abilities or aspects are for a different class than the weapon");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.differentClass"));
         }
 
         List<Optional<Integer>> tomes = getTomeIds(loadout, data, warnings);
@@ -252,13 +253,13 @@ public final class WynnBuilderConverter {
     private static SavableGear toCustomGear(
             Optional<WynnBuilderCustomItem> customItem, List<Pair<Powder, Integer>> powders, List<String> warnings) {
         if (customItem.isEmpty()) {
-            warnings.add("Unable to import a custom item, since its type is unknown");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.importUnknownType"));
             return new SavableGear();
         }
 
         CraftedGearItem item = customItem.get().item();
         if (!powders.isEmpty()) {
-            warnings.add("The powders on " + item.getName() + " were skipped, since it is a custom item");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.powdersSkipped", item.getName()));
         }
         return encodeItem(item, item.getName(), warnings)
                 .map(encoded -> new SavableGear(encoded, item.getName(), ItemType.CRAFTED_GEAR))
@@ -269,14 +270,13 @@ public final class WynnBuilderConverter {
             WynnBuilderCraft craft, List<Pair<Powder, Integer>> powders, WynnBuilderData data, List<String> warnings) {
         ErrorOr<CraftedItemRecipe> errorOrRecipe = WynnBuilderCrafter.craft(craft, data);
         if (errorOrRecipe.hasError()) {
-            warnings.add(errorOrRecipe.getError() + ", so the skill points might be incorrect");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.craftFailed", errorOrRecipe.getError()));
             return new SavableGear();
         }
 
         if (!data.isLatest()) {
             // Only the current stats of ingredients are known
-            warnings.add(
-                    "This link is for an older version of WynnBuilder, so the stats of crafted items might be different");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.olderVersionCraftedItems"));
         }
 
         CraftedGearItem craftedItem = WynnBuilderCrafter.toItem(errorOrRecipe.getValue(), powders);
@@ -290,11 +290,11 @@ public final class WynnBuilderConverter {
         String linkName = data.getItemName(id).orElse("#" + id);
         GearInfo gearInfo = data.getGearInfo(id).orElse(null);
         if (gearInfo == null) {
-            warnings.add("Unknown item: " + linkName + ", so the skill points might be incorrect");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.unknownItem", linkName));
             return new SavableGear();
         }
         if (!gearInfo.name().equals(linkName)) {
-            warnings.add(linkName + " does not exist anymore, so " + gearInfo.name() + " was used");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.itemReplaced", linkName, gearInfo.name()));
         }
 
         // WynnBuilder links don't contain any rolls
@@ -309,11 +309,11 @@ public final class WynnBuilderConverter {
         String linkName = data.getTomeName(id).orElse("#" + id);
         TomeInfo tomeInfo = data.getTomeInfo(id, type).orElse(null);
         if (tomeInfo == null) {
-            warnings.add("Unknown tome: " + linkName);
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.unknownTome", linkName));
             return Optional.empty();
         }
         if (!tomeInfo.name().equals(linkName)) {
-            warnings.add(linkName + " does not exist anymore, so " + tomeInfo.name() + " was used");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.itemReplaced", linkName, tomeInfo.name()));
         }
 
         TomeItem tomeItem = new TomeItem(tomeInfo, TomeInstance.create(0, tomeInfo, List.of()));
@@ -324,7 +324,7 @@ public final class WynnBuilderConverter {
     private static Optional<String> encodeItem(WynnItem item, String name, List<String> warnings) {
         ErrorOr<EncodedByteBuffer> errorOrEncoded = Models.ItemEncoding.encodeItem(item, ENCODING_SETTINGS);
         if (errorOrEncoded.hasError()) {
-            warnings.add("Unable to save " + name + ": " + errorOrEncoded.getError());
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.saveFailed", name, errorOrEncoded.getError()));
             return Optional.empty();
         }
         return Optional.of(errorOrEncoded.getValue().toBase64String());
@@ -338,7 +338,7 @@ public final class WynnBuilderConverter {
             Optional<Integer> id = data.getItemId(gearItem.getName());
             if (id.isPresent()) return WynnBuilderEquipment.normal(id.get());
 
-            warnings.add(gearItem.getName() + " does not exist in WynnBuilder");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.doesNotExist", gearItem.getName()));
             return WynnBuilderEquipment.EMPTY;
         }
 
@@ -353,17 +353,16 @@ public final class WynnBuilderConverter {
 
     private static WynnBuilderEquipment toCustomEquipment(CraftedGearItem item, List<String> warnings) {
         if (!WynnBuilderCustomItemCodec.isSupported(item.getGearType())) {
-            warnings.add("Unable to export " + item.getName() + ", since its type is unknown");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.exportUnknownType", item.getName()));
             return WynnBuilderEquipment.EMPTY;
         }
         // Only the shown page of the tooltip is parsed, and just the first one contains the level and all stats
         if (item.getLevel() == 0 && item.getIdentifications().isEmpty()) {
-            warnings.add("Unable to export " + item.getName()
-                    + ", since its stats are unknown. Switch to the first page of its tooltip and save it again");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.exportUnknownStats", item.getName()));
             return WynnBuilderEquipment.EMPTY;
         }
 
-        warnings.add(item.getName() + " was exported as a custom item, since no ingredients are known for it");
+        warnings.add(I18n.get("service.wynntils.wynnBuilder.exportedAsCustom", item.getName()));
         // WynnBuilder calculates the wrong damage for custom weapons with the crafted tier
         boolean craftedTier = !item.getGearType().isWeapon();
         return WynnBuilderEquipment.custom(Optional.of(new WynnBuilderCustomItem(item, craftedTier)));
@@ -394,7 +393,7 @@ public final class WynnBuilderConverter {
             return Optional.of(errorOrItem.getValue());
         }
 
-        warnings.add("Unable to export " + gear.itemName());
+        warnings.add(I18n.get("service.wynntils.wynnBuilder.exportItemFailed", gear.itemName()));
         return Optional.empty();
     }
 
@@ -422,7 +421,7 @@ public final class WynnBuilderConverter {
 
         // WynnBuilder allows any value, but it is not possible to assign less than zero points
         if (Arrays.stream(assigned).anyMatch(points -> points < 0)) {
-            warnings.add("Less than 0 skill points were assigned to a skill, so 0 was used instead");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.negativeSkillPoints"));
         }
         return Arrays.stream(assigned).map(points -> Math.max(0, points)).toArray();
     }
@@ -492,7 +491,7 @@ public final class WynnBuilderConverter {
             String name = WynnUtils.normalizeBadString(savableTome.itemName());
             Optional<Integer> id = data.getTomeId(name);
             if (id.isEmpty()) {
-                warnings.add(name + " does not exist in WynnBuilder");
+                warnings.add(I18n.get("service.wynntils.wynnBuilder.doesNotExist", name));
                 continue;
             }
 
@@ -514,7 +513,10 @@ public final class WynnBuilderConverter {
         List<String> names = new ArrayList<>();
         for (WynnBuilderAbility ability : data.getAbilityTree(classType).decode(build.abilityTreeBits())) {
             findAbilityName(ability.name(), knownNames)
-                    .ifPresentOrElse(names::add, () -> warnings.add("Unknown ability: " + ability.name()));
+                    .ifPresentOrElse(
+                            names::add,
+                            () -> warnings.add(
+                                    I18n.get("service.wynntils.wynnBuilder.unknownAbility", ability.name())));
         }
         return names;
     }
@@ -529,7 +531,7 @@ public final class WynnBuilderConverter {
                 .map(name -> {
                     Optional<String> knownName = findAbilityName(name, idsByName.keySet());
                     if (knownName.isEmpty()) {
-                        warnings.add(name + " does not exist in WynnBuilder");
+                        warnings.add(I18n.get("service.wynntils.wynnBuilder.doesNotExist", name));
                     }
                     return knownName;
                 })
@@ -540,7 +542,7 @@ public final class WynnBuilderConverter {
 
         // Only abilities that are connected to the first one can be stored
         if (tree.decode(bits).size() < unlockedIds.size()) {
-            warnings.add("Some abilities are not connected to the ability tree, and were skipped");
+            warnings.add(I18n.get("service.wynntils.wynnBuilder.disconnectedAbilities"));
         }
         return bits;
     }
@@ -554,7 +556,8 @@ public final class WynnBuilderConverter {
             if (name.isPresent() && Models.Aspect.getAspectInfo(name.get()) != null) {
                 names.add(name.get());
             } else {
-                warnings.add("Unknown aspect: " + name.orElse("#" + buildAspect.id()));
+                warnings.add(
+                        I18n.get("service.wynntils.wynnBuilder.unknownAspect", name.orElse("#" + buildAspect.id())));
             }
         }
         return names;
@@ -571,7 +574,7 @@ public final class WynnBuilderConverter {
             Optional<Integer> id = data.getAspectId(classType, aspectName);
             AspectInfo aspectInfo = Models.Aspect.getAspectInfo(aspectName);
             if (id.isEmpty() || aspectInfo == null) {
-                warnings.add(name + " does not exist in WynnBuilder");
+                warnings.add(I18n.get("service.wynntils.wynnBuilder.doesNotExist", name));
                 continue;
             }
 

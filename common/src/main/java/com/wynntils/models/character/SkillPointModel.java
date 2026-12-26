@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -131,7 +132,9 @@ public final class SkillPointModel extends Model {
 
         SavableSkillPointSet target = Services.loadout.getSkillPointLoadout(name);
         if (target == null) {
-            if (onError != null) onError.accept("Loadout not found: " + name);
+            if (onError != null) {
+                onError.accept(I18n.get("model.wynntils.skillPoint.loadoutNotFound", name));
+            }
             return;
         }
 

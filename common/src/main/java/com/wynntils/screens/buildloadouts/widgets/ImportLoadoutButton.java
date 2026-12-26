@@ -31,6 +31,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -116,7 +117,8 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
         parent.setCurrentCategory(loadout.getMenuCategory());
         parent.setSelectedLoadout(loadout);
         parent.statusWidget.completed(
-                "Loadout imported successfully!", errorOrResult.getValue().warnings());
+                I18n.get("screens.wynntils.buildLoadouts.statusWidget.loadoutImported"),
+                errorOrResult.getValue().warnings());
 
         return true;
     }

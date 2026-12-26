@@ -21,6 +21,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 public class LoadoutMenuWynnBuilderButton extends AbstractWidget implements TooltipProvider {
@@ -63,7 +64,8 @@ public class LoadoutMenuWynnBuilderButton extends AbstractWidget implements Tool
 
         Managers.Net.openLink(errorOrResult.getValue().value());
         parent.statusWidget.completed(
-                "Opened in WynnBuilder!", errorOrResult.getValue().warnings());
+                I18n.get("screens.wynntils.buildLoadouts.statusWidget.openedInWynnBuilder"),
+                errorOrResult.getValue().warnings());
 
         return true;
     }
