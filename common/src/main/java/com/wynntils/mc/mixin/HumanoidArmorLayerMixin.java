@@ -6,7 +6,7 @@ package com.wynntils.mc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -37,7 +37,7 @@ public abstract class HumanoidArmorLayerMixin<T extends HumanoidRenderState, A e
         // We only want to trigger this for players, not entities like armor stands which also use HumanoidRenderState
         if (!(renderState instanceof AvatarRenderState)) return;
 
-        PlayerRenderLayerEvent.Armor event = new PlayerRenderLayerEvent.Armor(renderState, slot);
+        PlayerLayerSubmitEvent.Armor event = new PlayerLayerSubmitEvent.Armor(renderState, slot);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();
