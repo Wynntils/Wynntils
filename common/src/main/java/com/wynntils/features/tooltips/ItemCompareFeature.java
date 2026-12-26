@@ -22,7 +22,7 @@ import com.wynntils.mc.event.ContainerCloseEvent;
 import com.wynntils.mc.event.ContainerRenderEvent;
 import com.wynntils.mc.event.HotbarSlotRenderEvent;
 import com.wynntils.mc.event.ItemTooltipExtractEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.mc.event.TooltipRenderEvent;
 import com.wynntils.models.inventory.type.InventoryAccessory;
 import com.wynntils.models.inventory.type.InventoryArmor;
@@ -123,7 +123,7 @@ public class ItemCompareFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onSlotRenderEvent(SlotRenderEvent.Pre event) {
+    public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre event) {
         drawSelectionArc(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
     }
 

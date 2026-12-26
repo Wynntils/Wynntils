@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.activities.type.Dungeon;
 import com.wynntils.models.elements.type.Skill;
 import com.wynntils.models.items.WynnItem;
@@ -164,7 +164,7 @@ public class ItemTextOverlayFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderSlot(SlotRenderEvent.Post e) {
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post e) {
         if (!inventoryTextOverlayEnabled.get()) return;
 
         drawTextOverlay(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY(), false);

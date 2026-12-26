@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.storage.Storage;
 import com.wynntils.mc.event.ScreenInitEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.containers.Container;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
 import com.wynntils.models.containers.containers.personal.PersonalStorageContainer;
@@ -83,7 +83,7 @@ public class ProfessionHighlightFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onRenderSlot(SlotRenderEvent.Post event) {
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post event) {
         if (!(Models.Container.getCurrentContainer()
                 instanceof HighlightableProfessionProperty highlightableProfessionProperty)) {
             return;
