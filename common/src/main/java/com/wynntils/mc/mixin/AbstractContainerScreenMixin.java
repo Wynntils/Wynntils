@@ -8,7 +8,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ContainerCloseEvent;
-import com.wynntils.mc.event.ContainerLabelRenderEvent;
+import com.wynntils.mc.event.ContainerLabelExtractEvent;
 import com.wynntils.mc.event.ContainerRenderEvent;
 import com.wynntils.mc.event.InventoryKeyPressEvent;
 import com.wynntils.mc.event.InventoryMouseClickedEvent;
@@ -55,7 +55,7 @@ public abstract class AbstractContainerScreenMixin {
             int color,
             boolean dropShadow,
             Operation<Void> original) {
-        ContainerLabelRenderEvent.ContainerLabel event = new ContainerLabelRenderEvent.ContainerLabel(
+        ContainerLabelExtractEvent.ContainerLabel event = new ContainerLabelExtractEvent.ContainerLabel(
                 (AbstractContainerScreen<?>) (Object) this, instance, color, x, y, text);
         MixinHelper.post(event);
 
@@ -81,7 +81,7 @@ public abstract class AbstractContainerScreenMixin {
             int color,
             boolean dropShadow,
             Operation<Void> original) {
-        ContainerLabelRenderEvent.InventoryLabel event = new ContainerLabelRenderEvent.InventoryLabel(
+        ContainerLabelExtractEvent.InventoryLabel event = new ContainerLabelExtractEvent.InventoryLabel(
                 (AbstractContainerScreen<?>) (Object) this, instance, color, x, y, text);
         MixinHelper.post(event);
 
