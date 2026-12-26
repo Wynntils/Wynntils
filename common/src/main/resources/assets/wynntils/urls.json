@@ -259,6 +259,12 @@
     "url": "https://cdn.wynntils.com/static/Data-Storage/major_ids.json"
   },
   {
+    "id": "dataStaticMapRegions",
+    "md5": "0a9f3e806ba4d2c26a280a3b1228a818",
+    "path": "Data-Storage/map_regions.json",
+    "url": "https://cdn.wynntils.com/static/Data-Storage/map_regions.json"
+  },
+  {
     "id": "dataStaticMaps",
     "md5": "e6c1e91b2611f2c956bd1225076967e2",
     "path": "Reference/maps.json",
