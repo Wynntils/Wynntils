@@ -50,6 +50,7 @@ public class TerritoryInfo {
 
     private final HashMap<GuildResource, CappedValue> storage = new HashMap<>();
     private final HashMap<GuildResource, Integer> generators = new HashMap<>();
+    private final HashMap<GuildResource, Integer> baseGenerators = new HashMap<>();
     private final List<String> tradingRoutes = new ArrayList<>();
 
     private GuildResourceValues treasury;
@@ -168,7 +169,8 @@ public class TerritoryInfo {
             GuildResourceValues treasury,
             List<String> tradingRoutes,
             Map<GuildResource, CappedValue> storage,
-            Map<GuildResource, Integer> generators) {
+            Map<GuildResource, Integer> generators,
+            Map<GuildResource, Integer> baseGenerators) {
         this.name = name;
         this.location = location;
         this.guildInfo = guildInfo;
@@ -180,6 +182,7 @@ public class TerritoryInfo {
         this.tradingRoutes.addAll(tradingRoutes);
         this.storage.putAll(storage);
         this.generators.putAll(generators);
+        this.baseGenerators.putAll(baseGenerators);
 
         generateResourceColors(this.generators);
     }
@@ -259,6 +262,10 @@ public class TerritoryInfo {
 
     public Integer getGeneration(GuildResource resource) {
         return generators.getOrDefault(resource, 0);
+    }
+
+    public int getBaseGeneration(GuildResource resource) {
+        return baseGenerators.getOrDefault(resource, 0);
     }
 
     public CappedValue getStorage(GuildResource resource) {
@@ -425,6 +432,7 @@ public class TerritoryInfo {
 
             Map<GuildResource, CappedValue> storage = new HashMap<>();
             Map<GuildResource, Integer> generators = new HashMap<>();
+            Map<GuildResource, Integer> baseGenerators = new HashMap<>();
 
             for (JsonElement resourceElement : resourcesArray) {
                 JsonObject resourceObject = resourceElement.getAsJsonObject();
@@ -445,6 +453,7 @@ public class TerritoryInfo {
 
                 if (generation > 0) {
                     generators.put(resourceType, generation);
+                    baseGenerators.put(resourceType, JsonUtils.getNullableJsonInt(resourceObject, "baseGeneration"));
                 }
                 storage.put(resourceType, new CappedValue(stored, limit));
             }
@@ -460,7 +469,8 @@ public class TerritoryInfo {
                     treasury,
                     routes,
                     storage,
-                    generators);
+                    generators,
+                    baseGenerators);
         }
     }
 

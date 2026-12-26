@@ -10,10 +10,13 @@ import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.attributes.type.MapDecoration;
 import com.wynntils.services.mapdata.attributes.type.MapMarkerOptions;
 import com.wynntils.services.mapdata.attributes.type.MapVisibility;
+import com.wynntils.services.mapdata.paths.PathCategoriesProvider;
+import com.wynntils.services.mapdata.type.MapAreaBorderStyle;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.type.TextShadow;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -27,11 +30,20 @@ public final class DefaultMapAttributes implements MapAttributes {
     public static final MapVisibilityImpl LABEL_NEVER = new MapVisibilityImpl(100f, 0f, 3f);
 
     public static final MapMarkerOptionsImpl DEFAULT_MARKER_OPTIONS =
-            new MapMarkerOptionsImpl(0f, 15000f, 3f, CommonColors.RED, true, true, true);
+            new MapMarkerOptionsImpl(0f, 15000f, 3f, CommonColors.RED, true, true, true, MapAreaBorderStyle.LAYERS, 2f);
 
-    public static final DefaultMapAttributes INSTANCE = new DefaultMapAttributes();
+    // Areas can be large and numerous, so their borders are only drawn nearby by default
+    public static final MapMarkerOptionsImpl DEFAULT_AREA_MARKER_OPTIONS =
+            new MapMarkerOptionsImpl(0f, 500f, 3f, CommonColors.RED, true, true, true, MapAreaBorderStyle.LAYERS, 2f);
 
-    private DefaultMapAttributes() {}
+    public static final DefaultMapAttributes INSTANCE = new DefaultMapAttributes(DEFAULT_MARKER_OPTIONS);
+    public static final DefaultMapAttributes AREA_INSTANCE = new DefaultMapAttributes(DEFAULT_AREA_MARKER_OPTIONS);
+
+    private final MapMarkerOptions markerOptions;
+
+    private DefaultMapAttributes(MapMarkerOptions markerOptions) {
+        this.markerOptions = markerOptions;
+    }
 
     @Override
     public Optional<Integer> getPriority() {
@@ -95,21 +107,56 @@ public final class DefaultMapAttributes implements MapAttributes {
 
     @Override
     public Optional<MapMarkerOptions> getMarkerOptions() {
-        return Optional.of(DEFAULT_MARKER_OPTIONS);
+        return Optional.of(markerOptions);
     }
 
     @Override
-    public Optional<CustomColor> getFillColor() {
-        return Optional.of(CommonColors.WHITE);
+    public Optional<List<CustomColor>> getFillColors() {
+        return Optional.of(List.of(CommonColors.WHITE));
     }
 
     @Override
-    public Optional<CustomColor> getBorderColor() {
-        return Optional.of(CommonColors.WHITE);
+    public Optional<List<CustomColor>> getBorderColors() {
+        return Optional.of(List.of(CommonColors.WHITE));
     }
 
     @Override
     public Optional<Float> getBorderWidth() {
         return Optional.of(1.0f);
+    }
+
+    @Override
+    public Optional<String> getPathIconId() {
+        return Optional.of(PathCategoriesProvider.ARROW_ICON);
+    }
+
+    @Override
+    public Optional<CustomColor> getPathFillColor() {
+        return Optional.of(CommonColors.LIGHT_BLUE);
+    }
+
+    @Override
+    public Optional<CustomColor> getPathBorderColor() {
+        return Optional.of(CommonColors.BLACK);
+    }
+
+    @Override
+    public Optional<Float> getPathBorderWidth() {
+        return Optional.of(1f);
+    }
+
+    @Override
+    public Optional<Float> getPathWidth() {
+        return Optional.of(4f);
+    }
+
+    @Override
+    public Optional<CustomColor> getPathColor() {
+        return Optional.of(CommonColors.LIGHT_BLUE);
+    }
+
+    @Override
+    public Optional<Boolean> getHasPath() {
+        return Optional.of(true);
     }
 }

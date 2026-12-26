@@ -7,6 +7,8 @@ package com.wynntils.services.mapdata.providers.builtin;
 import com.google.common.base.CaseFormat;
 import com.wynntils.models.activities.type.ActivityType;
 import com.wynntils.models.containers.type.LootChestTier;
+import com.wynntils.models.profession.providers.GatheringNodeProvider;
+import com.wynntils.models.profession.type.MaterialType;
 import com.wynntils.services.hades.type.PlayerRelation;
 import com.wynntils.services.mapdata.attributes.DefaultMapAttributes;
 import com.wynntils.services.mapdata.attributes.MapMarkerOptionsBuilder;
@@ -43,6 +45,10 @@ public class CategoriesProvider extends BuiltInProvider {
         for (PlaceLocation.PlaceType layer : PlaceLocation.PlaceType.values()) {
             PROVIDED_CATEGORIES.add(new PlaceCategory(layer));
         }
+        PROVIDED_CATEGORIES.add(new GatheringCategory());
+        for (MaterialType materialType : MaterialType.values()) {
+            PROVIDED_CATEGORIES.add(new GatheringProfessionCategory(materialType));
+        }
         for (int tier = 1; tier <= LootChestTier.values().length; tier++) {
             PROVIDED_CATEGORIES.add(new FoundChestCategory(tier));
         }
@@ -59,6 +65,7 @@ public class CategoriesProvider extends BuiltInProvider {
         PROVIDED_CATEGORIES.add(new SeaskipperDestinationCategory());
         PROVIDED_CATEGORIES.add(new LootrunCategory());
         PROVIDED_CATEGORIES.add(new GuildAttackCategory());
+        PROVIDED_CATEGORIES.add(new GuildAttackAreaCategory());
         PROVIDED_CATEGORIES.add(new UserMarkerCategory());
     }
 
@@ -333,6 +340,72 @@ public class CategoriesProvider extends BuiltInProvider {
         }
     }
 
+    private static final class GatheringCategory implements MapCategory {
+        @Override
+        public String getCategoryId() {
+            return GatheringNodeProvider.GATHERING_CATEGORY_ID;
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of("Gathering Nodes");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<Integer> getPriority() {
+                    return Optional.of(100);
+                }
+
+                @Override
+                public Optional<MapVisibility> getLabelVisibility() {
+                    return Optional.of(DefaultMapAttributes.LABEL_NEVER);
+                }
+            });
+        }
+    }
+
+    private static final class GatheringProfessionCategory implements MapCategory {
+        private final MaterialType materialType;
+
+        private GatheringProfessionCategory(MaterialType materialType) {
+            this.materialType = materialType;
+        }
+
+        @Override
+        public String getCategoryId() {
+            return GatheringNodeProvider.getProfessionCategoryId(materialType);
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of(materialType.getProfessionType().getDisplayName() + " Nodes");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<String> getIconId() {
+                    return Optional.of("wynntils:icon:gathering:"
+                            + materialType.getProfessionType().name().toLowerCase(Locale.ROOT));
+                }
+
+                @Override
+                public Optional<CustomColor> getLabelColor() {
+                    return Optional.of(CustomColor.fromChatFormatting(materialType.getLabelColor()));
+                }
+
+                @Override
+                public Optional<MapVisibility> getIconVisibility() {
+                    return Optional.of(DefaultMapAttributes.ICON_ALWAYS);
+                }
+            });
+        }
+    }
+
     private static final class PlaceCategory implements MapCategory {
         private static final MapVisibility PROVINCE_VISIBILITY =
                 MapVisibility.builder().withMax(32f);
@@ -485,7 +558,8 @@ public class CategoriesProvider extends BuiltInProvider {
 
                 @Override
                 public Optional<MapMarkerOptions> getMarkerOptions() {
-                    return Optional.of(new MapMarkerOptionsBuilder().withHasDistance(true));
+                    return Optional.of(
+                            new MapMarkerOptionsBuilder().withHasDistance(true).withHasLabel(true));
                 }
 
                 @Override
@@ -534,7 +608,7 @@ public class CategoriesProvider extends BuiltInProvider {
 
                 @Override
                 public Optional<CustomColor> getLabelColor() {
-                    return Optional.of(activityType.getColor());
+                    return Optional.ofNullable(activityType.getColor());
                 }
 
                 @Override
@@ -603,6 +677,28 @@ public class CategoriesProvider extends BuiltInProvider {
                             .withHasIcon(true)
                             .withHasLabel(true)
                             .withHasDistance(true));
+                }
+            });
+        }
+    }
+
+    private static final class GuildAttackAreaCategory implements MapCategory {
+        @Override
+        public String getCategoryId() {
+            return "wynntils:territory:attack:area";
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of("Guild Attack Areas");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<Boolean> getHasMarker() {
+                    return Optional.of(true);
                 }
             });
         }
