@@ -89,7 +89,9 @@ public final class WynnBuilderBootstring {
             int delta = 0;
             int weight = 1;
             for (int i = 0; ; i++) {
-                if (position >= encoded.length()) throw new IllegalArgumentException("Malformed text in link");
+                if (position >= encoded.length()) {
+                    throw new IllegalArgumentException("Malformed text in link");
+                }
 
                 int digit = WynnBuilderBitReader.DIGITS.indexOf(encoded.charAt(position++));
                 int threshold = getThreshold(i, bias);

@@ -287,7 +287,9 @@ public final class WynnBuilderCodec {
     private static Pair<Powder, Integer> decodePowder(WynnBuilderBitReader reader, WynnBuilderConstants constants) {
         int id = reader.read(constants.powderIdBits());
         int element = id / constants.powderTiers();
-        if (element >= POWDERS.length) throw new IllegalArgumentException("Unknown powder: " + id);
+        if (element >= POWDERS.length) {
+            throw new IllegalArgumentException("Unknown powder: " + id);
+        }
 
         return Pair.of(POWDERS[element], id % constants.powderTiers() + 1);
     }

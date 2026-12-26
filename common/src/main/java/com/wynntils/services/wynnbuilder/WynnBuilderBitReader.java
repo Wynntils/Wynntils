@@ -21,7 +21,9 @@ public final class WynnBuilderBitReader {
 
         for (char character : hash.toCharArray()) {
             int value = DIGITS.indexOf(character);
-            if (value == -1) throw new IllegalArgumentException("Invalid character in link: " + character);
+            if (value == -1) {
+                throw new IllegalArgumentException("Invalid character in link: " + character);
+            }
 
             // The lowest bit comes first
             for (int i = 0; i < BITS_PER_CHARACTER; i++) {
@@ -67,6 +69,8 @@ public final class WynnBuilderBitReader {
     }
 
     private void requireBits(int bitCount) {
-        if (bitCount > bits.size() - position) throw new IllegalArgumentException("Link is incomplete");
+        if (bitCount > bits.size() - position) {
+            throw new IllegalArgumentException("Link is incomplete");
+        }
     }
 }

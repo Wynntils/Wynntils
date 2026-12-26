@@ -32,7 +32,9 @@ public final class WynnBuilderAbilityTree {
             }
         }
 
-        if (foundRoot == null) throw new IllegalArgumentException("Ability tree has no root");
+        if (foundRoot == null) {
+            throw new IllegalArgumentException("Ability tree has no root");
+        }
         this.root = foundRoot;
     }
 

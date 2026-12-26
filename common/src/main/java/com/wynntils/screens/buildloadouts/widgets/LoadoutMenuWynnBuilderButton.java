@@ -10,13 +10,13 @@ import com.wynntils.core.components.Services;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderResult;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.type.ErrorOr;
 import java.net.URI;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -53,7 +53,7 @@ public class LoadoutMenuWynnBuilderButton extends AbstractWidget implements Tool
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
-        this.playDownSound(Minecraft.getInstance().getSoundManager());
+        this.playDownSound(McUtils.mc().getSoundManager());
 
         ErrorOr<WynnBuilderResult<URI>> errorOrResult = Services.WynnBuilder.encodeLoadout(parent.getSelectedLoadout());
         if (errorOrResult.hasError()) {
