@@ -174,7 +174,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -183,13 +183,13 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
         if (renderRoutes) {
             renderSeaskipperPaths(guiGraphics);
         }
 
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 1.5f,
                 Managers.Feature.getFeatureInstance(CustomSeaskipperScreenFeature.class)
@@ -201,13 +201,13 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics);
+        extractCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics);
+        extractMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics);
+        extractZoomWidgets(guiGraphics);
 
         renderHoveredSeaskipperDestination(guiGraphics);
 

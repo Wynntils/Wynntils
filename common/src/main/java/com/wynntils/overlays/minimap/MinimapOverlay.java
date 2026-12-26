@@ -194,7 +194,7 @@ public class MinimapOverlay extends Overlay {
         }
 
         for (MapTexture map : maps) {
-            MapRenderer.renderMapTile(
+            MapRenderer.extractMapTile(
                     mapGraphics,
                     map,
                     (float) playerX,
@@ -223,7 +223,7 @@ public class MinimapOverlay extends Overlay {
                 visibleWorldBox);
 
         // cursor
-        MapRenderer.renderCursor(
+        MapRenderer.extractCursor(
                 mapGraphics,
                 centerX,
                 centerZ,
@@ -291,7 +291,7 @@ public class MinimapOverlay extends Overlay {
             MapFeature feature = featurePair.a();
             ResolvedMapAttributes attributes = featurePair.b();
 
-            MapFeatureRenderer.renderMapFeature(
+            MapFeatureRenderer.extractMapFeature(
                     guiGraphics,
                     feature,
                     attributes,
@@ -465,7 +465,7 @@ public class MinimapOverlay extends Overlay {
             remotePlayerLocation
                     .getAttributes()
                     .flatMap(MapAttributes::getIconDecoration)
-                    .ifPresent(decoration -> decoration.render(guiGraphics, false, false, zoomLevel));
+                    .ifPresent(decoration -> decoration.extractRenderState(guiGraphics, false, false, zoomLevel));
 
             guiGraphics.pose().popMatrix();
         }

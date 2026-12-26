@@ -216,12 +216,12 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         }
     }
 
-    protected void renderMapBorder(GuiGraphicsExtractor guiGraphics) {
+    protected void extractMapBorder(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawScalingTexturedRect(
                 guiGraphics, Texture.FULLSCREEN_MAP_BORDER, renderX, renderY, renderWidth, renderHeight);
     }
 
-    protected void renderMapFeatures(GuiGraphicsExtractor guiGraphics) {
+    protected void extractMapFeatures(GuiGraphicsExtractor guiGraphics) {
         hoveredFeature = null;
 
         final float featureScale = Managers.Feature.getFeatureInstance(MainMapFeature.class)
@@ -274,7 +274,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
             MapFeature feature = renderedFeature.a();
             ResolvedMapAttributes attributes = renderedFeature.b();
 
-            MapFeatureRenderer.renderMapFeature(
+            MapFeatureRenderer.extractMapFeature(
                     guiGraphics,
                     feature,
                     attributes,
@@ -401,7 +401,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         return super.keyPressed(event);
     }
 
-    protected void renderCoordinates(GuiGraphicsExtractor guiGraphics) {
+    protected void extractCoordinates(GuiGraphicsExtractor guiGraphics) {
         int gameX = (int) ((guiGraphics.mouseX() - centerX) / zoomRenderScale + mapCenterX);
         int gameZ = (int) ((guiGraphics.mouseY() - centerZ) / zoomRenderScale + mapCenterZ);
 
@@ -417,7 +417,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                         TextShadow.OUTLINE);
     }
 
-    protected void renderZoomText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractZoomText(GuiGraphicsExtractor guiGraphics) {
         if (!KeyboardUtils.isShiftDown()) return;
 
         FontRenderer.getInstance()
@@ -432,7 +432,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                         TextShadow.OUTLINE);
     }
 
-    protected void renderZoomWidgets(GuiGraphicsExtractor guiGraphics) {
+    protected void extractZoomWidgets(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawScalingTexturedRect(
                 guiGraphics,
                 Texture.ZOOM_BAR,
@@ -474,7 +474,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         }
     }
 
-    protected void renderMapButtons(GuiGraphicsExtractor guiGraphics) {
+    protected void extractMapButtons(GuiGraphicsExtractor guiGraphics) {
         int buttonBackgroundX;
         int buttonBackgroundY =
                 (int) (this.renderHeight - this.renderedBorderYOffset - Texture.MAP_BUTTONS_BACKGROUND_MIDDLE.height());
@@ -511,7 +511,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         }
     }
 
-    protected void renderCursor(
+    protected void extractCursor(
             GuiGraphicsExtractor guiGraphics, float pointerScale, CustomColor pointerColor, PointerType pointerType) {
         if (McUtils.player() == null) return;
 
@@ -524,10 +524,10 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         float cursorX = (float) (centerX + distanceX * zoomRenderScale);
         float cursorZ = (float) (centerZ + distanceZ * zoomRenderScale);
 
-        MapRenderer.renderCursor(guiGraphics, cursorX, cursorZ, pointerScale, pointerColor, pointerType, false);
+        MapRenderer.extractCursor(guiGraphics, cursorX, cursorZ, pointerScale, pointerColor, pointerType, false);
     }
 
-    protected void renderMap(GuiGraphicsExtractor guiGraphics) {
+    protected void extractMap(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.enableScissor(
                 guiGraphics,
                 (int) (renderX + renderedBorderXOffset),
@@ -548,14 +548,14 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 BoundingBox.centered(mapCenterX, mapCenterZ, mapWidth / zoomRenderScale, mapHeight / zoomRenderScale);
 
         for (MapTexture map : Services.Map.getMapsForBoundingBox(view)) {
-            MapRenderer.renderMapTile(
+            MapRenderer.extractMapTile(
                     guiGraphics, map, mapCenterX, mapCenterZ, centerX, centerZ, zoomRenderScale, view);
         }
 
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    protected void renderChunkBorders(GuiGraphicsExtractor guiGraphics) {
+    protected void extractChunkBorders(GuiGraphicsExtractor guiGraphics) {
         BoundingBox textureBoundingBox =
                 BoundingBox.centered(mapCenterX, mapCenterZ, width / zoomRenderScale, height / zoomRenderScale);
 
@@ -574,7 +574,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         Set<Long> mappedChunks = Managers.Feature.getFeatureInstance(MappingProgressFeature.class)
                 .getMappedChunks();
 
-        MapRenderer.renderChunks(
+        MapRenderer.extractChunks(
                 guiGraphics, chunkBoundingBox, mappedChunks, mapCenterX, centerX, mapCenterZ, centerZ, zoomRenderScale);
     }
 

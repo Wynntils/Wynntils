@@ -539,7 +539,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     }
 
     private void renderMapScreen(GuiGraphicsExtractor guiGraphics) {
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -550,11 +550,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         renderTerritoryAreaPaths(guiGraphics);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
         renderTerritoryDecorations(guiGraphics);
 
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 1.5f,
                 Managers.Feature.getFeatureInstance(GuildMapFeature.class)
@@ -566,13 +566,13 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics);
+        extractCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics);
+        extractMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics);
+        extractZoomWidgets(guiGraphics);
 
         renderHoveredTerritoryInfo(guiGraphics);
 

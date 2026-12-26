@@ -335,7 +335,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
             return;
         }
 
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -346,13 +346,13 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         renderTerritoryAreaPaths(guiGraphics);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
         renderHeadquarterIcons(guiGraphics);
 
         renderAttackTimers(guiGraphics);
 
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 1.5f,
                 Managers.Feature.getFeatureInstance(GuildMapFeature.class)
@@ -364,13 +364,13 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics);
+        extractCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics);
+        extractMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics);
+        extractZoomWidgets(guiGraphics);
 
         renderHoveredTerritoryInfo(guiGraphics);
 
