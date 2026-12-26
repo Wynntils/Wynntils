@@ -105,19 +105,19 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         extractBackgroundTexture(guiGraphics);
 
-        renderTitle(guiGraphics, I18n.get("screens.wynntils.statistics.name"));
+        extractTitle(guiGraphics, I18n.get("screens.wynntils.statistics.name"));
 
-        renderVersion(guiGraphics);
+        extractVersion(guiGraphics);
 
         extractWidgetRenderStates(guiGraphics);
 
         if (elements.isEmpty()) {
-            renderNoElementsHelper(guiGraphics, I18n.get("screens.wynntils.statistics.noStatistics"));
+            extractNoElementsHelper(guiGraphics, I18n.get("screens.wynntils.statistics.noStatistics"));
         }
 
         renderDescription(guiGraphics);
 
-        renderPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
+        extractPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
 
         extractTooltip(guiGraphics);
     }

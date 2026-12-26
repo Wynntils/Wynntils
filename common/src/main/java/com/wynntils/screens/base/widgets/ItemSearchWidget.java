@@ -75,7 +75,7 @@ public class ItemSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderText(
+    protected void extractText(
             GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
@@ -88,7 +88,7 @@ public class ItemSearchWidget extends SearchWidget {
             int lastWidth,
             boolean defaultText) {
         if (defaultText || !getTextBoxInput().equals(searchQuery.queryString())) {
-            super.renderText(
+            super.extractText(
                     guiGraphics,
                     renderedText,
                     renderedTextStart,

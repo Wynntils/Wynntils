@@ -55,7 +55,7 @@ public class SearchWidget extends TextInputBoxWidget {
 
         extractBackground(guiGraphics);
 
-        renderText(
+        extractText(
                 guiGraphics,
                 renderedText,
                 renderedTextStart,
@@ -69,7 +69,7 @@ public class SearchWidget extends TextInputBoxWidget {
                 defaultText);
     }
 
-    protected void renderText(
+    protected void extractText(
             GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,

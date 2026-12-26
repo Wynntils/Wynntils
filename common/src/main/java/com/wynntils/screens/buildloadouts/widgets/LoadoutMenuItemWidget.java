@@ -150,7 +150,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
         handleCursor(guiGraphics);
 
-        parent.renderInRealSpace(
+        parent.extractInRealSpace(
                 guiGraphics,
                 () -> RenderUtils.extractTooltip(
                         guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY()));

@@ -278,12 +278,12 @@ public final class OverlayManagementScreen extends WynntilsScreen {
             }
         }
         if (positionPanel != null) {
-            positionPanel.render(guiGraphics);
+            positionPanel.extractRenderState(guiGraphics);
             positionPanel.getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
         }
 
         if (helpPanel != null) {
-            helpPanel.render(guiGraphics);
+            helpPanel.extractRenderState(guiGraphics);
         }
     }
 

@@ -319,9 +319,9 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         extractBackgroundTexture(guiGraphics);
 
-        renderTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsMenu.userProfile"));
+        extractTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsMenu.userProfile"));
 
-        renderVersion(guiGraphics);
+        extractVersion(guiGraphics);
 
         extractWidgetRenderStates(guiGraphics);
 
@@ -333,7 +333,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
     }
 
     @Override
-    protected void renderTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
+    protected void extractTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 15 + offsetY);
 
         FontRenderer.getInstance()

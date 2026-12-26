@@ -45,7 +45,7 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
 
             for (int i = 0; i < 5; i++) {
                 int points = selectedLoadout.skillPoints().getSkillPointsAsArray()[i];
-                renderSkillIcon(guiGraphics, this.x + 10, this.y - 6 + startY, i);
+                extractSkillIcon(guiGraphics, this.x + 10, this.y - 6 + startY, i);
 
                 FontRenderer.getInstance()
                         .renderText(
