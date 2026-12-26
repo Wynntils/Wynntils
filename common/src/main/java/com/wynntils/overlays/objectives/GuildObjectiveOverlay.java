@@ -63,7 +63,7 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         WynnObjective guildObjective = Models.Objectives.getGuildObjective();
         if (guildObjective == null) return;
-        renderObjective(guiGraphics, guildObjective);
+        extractObjective(guiGraphics, guildObjective);
     }
 
     @Override
@@ -72,10 +72,10 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
         if (guildObjective == null) {
             guildObjective = WynnObjective.DEMO_GUILD;
         }
-        renderObjective(guiGraphics, guildObjective);
+        extractObjective(guiGraphics, guildObjective);
     }
 
-    private void renderObjective(GuiGraphicsExtractor guiGraphics, WynnObjective guildObjective) {
+    private void extractObjective(GuiGraphicsExtractor guiGraphics, WynnObjective guildObjective) {
         if (this.hideOnInactivity.get()) {
             final int maxInactivityMs = 3000;
             if (guildObjective.getUpdatedAt() + maxInactivityMs < System.currentTimeMillis()) {

@@ -66,15 +66,15 @@ public class MountTraitsOverlay extends Overlay {
 
     @Override
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderTraits(guiGraphics, energyFrame, toughnessFrame);
+        extractTraits(guiGraphics, energyFrame, toughnessFrame);
     }
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderTraits(guiGraphics, 16, 31);
+        extractTraits(guiGraphics, 16, 31);
     }
 
-    private void renderTraits(GuiGraphicsExtractor guiGraphics, int energyFrame, int toughnessFrame) {
+    private void extractTraits(GuiGraphicsExtractor guiGraphics, int energyFrame, int toughnessFrame) {
         float renderX = this.getRenderX();
         extractBar(guiGraphics, ENERGY_TEXTURE_IDENTIFIER, renderX, energyFrame);
         extractBar(guiGraphics, TOUGHNESS_TEXTURE_IDENTIFIER, renderX + FRAME_WIDTH + BAR_GAP, toughnessFrame);
