@@ -38,6 +38,7 @@ import com.wynntils.services.wynnbuilder.type.WynnBuilderBuild;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCraft;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItem;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderEquipment;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderItemKind;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderResult;
 import com.wynntils.utils.EncodedByteBuffer;
@@ -165,7 +166,7 @@ public final class WynnBuilderConverter {
         for (SavableGear savedGear : gear) {
             WynnItem item = decodeGear(savedGear, warnings).orElse(null);
             WynnBuilderEquipment itemEquipment = toEquipment(item, savedGear.craft(), data, warnings);
-            if (itemEquipment.kind() == WynnBuilderEquipment.Kind.EMPTY) continue;
+            if (itemEquipment.kind() == WynnBuilderItemKind.EMPTY) continue;
 
             // Loadouts can contain items in the wrong slot, but WynnBuilder can't load them
             Optional<Integer> slot = getFreeSlot(item, equipment);
@@ -179,7 +180,7 @@ public final class WynnBuilderConverter {
             int powderIndex = WynnBuilderBuild.POWDERABLE_SLOTS.indexOf(slot.get());
             if (powderIndex != -1
                     && item instanceof PowderedItemProperty powderedItem
-                    && itemEquipment.kind() != WynnBuilderEquipment.Kind.CUSTOM) {
+                    && itemEquipment.kind() != WynnBuilderItemKind.CUSTOM) {
                 powders.set(powderIndex, powderedItem.getPowders());
             }
         }
@@ -403,7 +404,7 @@ public final class WynnBuilderConverter {
         GearType type = gearItem.getGearType();
         return IntStream.range(0, WynnBuilderBuild.EQUIPMENT_SLOTS)
                 .filter(slot -> slot == WynnBuilderBuild.WEAPON_SLOT ? type.isWeapon() : GEAR_SLOTS.get(slot) == type)
-                .filter(slot -> equipment.get(slot).kind() == WynnBuilderEquipment.Kind.EMPTY)
+                .filter(slot -> equipment.get(slot).kind() == WynnBuilderItemKind.EMPTY)
                 .boxed()
                 .findFirst();
     }

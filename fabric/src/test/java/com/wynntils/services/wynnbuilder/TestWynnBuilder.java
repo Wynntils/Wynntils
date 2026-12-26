@@ -37,6 +37,7 @@ import com.wynntils.services.wynnbuilder.type.WynnBuilderConstants;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCraft;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItem;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderEquipment;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderItemKind;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
@@ -83,8 +84,8 @@ public class TestWynnBuilder {
         Assertions.assertEquals(37, WynnBuilderCodec.decodeVersion(hash)); // 2.2.7.0
         // The second ring
         Assertions.assertEquals(
-                WynnBuilderEquipment.Kind.NORMAL, build.equipment().get(5).kind());
-        Assertions.assertEquals(WynnBuilderEquipment.Kind.NORMAL, build.weapon().kind());
+                WynnBuilderItemKind.NORMAL, build.equipment().get(5).kind());
+        Assertions.assertEquals(WynnBuilderItemKind.NORMAL, build.weapon().kind());
         Assertions.assertEquals(
                 7, // All slots except the second ring and the weapon
                 build.equipment().stream()
@@ -166,15 +167,15 @@ public class TestWynnBuilder {
 
         Assertions.assertEquals(
                 List.of(
-                        WynnBuilderEquipment.Kind.CRAFTED, // Helmet
-                        WynnBuilderEquipment.Kind.CRAFTED, // Chestplate
-                        WynnBuilderEquipment.Kind.NORMAL, // Leggings
-                        WynnBuilderEquipment.Kind.NORMAL, // Boots
-                        WynnBuilderEquipment.Kind.CRAFTED, // First ring
-                        WynnBuilderEquipment.Kind.CRAFTED, // Second ring
-                        WynnBuilderEquipment.Kind.NORMAL, // Bracelet
-                        WynnBuilderEquipment.Kind.CRAFTED, // Necklace
-                        WynnBuilderEquipment.Kind.NORMAL), // Weapon
+                        WynnBuilderItemKind.CRAFTED, // Helmet
+                        WynnBuilderItemKind.CRAFTED, // Chestplate
+                        WynnBuilderItemKind.NORMAL, // Leggings
+                        WynnBuilderItemKind.NORMAL, // Boots
+                        WynnBuilderItemKind.CRAFTED, // First ring
+                        WynnBuilderItemKind.CRAFTED, // Second ring
+                        WynnBuilderItemKind.NORMAL, // Bracelet
+                        WynnBuilderItemKind.CRAFTED, // Necklace
+                        WynnBuilderItemKind.NORMAL), // Weapon
                 build.equipment().stream().map(WynnBuilderEquipment::kind).toList());
         Assertions.assertEquals(
                 new WynnBuilderCraft(
@@ -354,7 +355,7 @@ public class TestWynnBuilder {
 
         // The first ring, which is where the wand was saved
         Assertions.assertEquals(WynnBuilderEquipment.EMPTY, build.equipment().get(4));
-        Assertions.assertEquals(WynnBuilderEquipment.Kind.CUSTOM, build.weapon().kind());
+        Assertions.assertEquals(WynnBuilderItemKind.CUSTOM, build.weapon().kind());
         Assertions.assertEquals(105, build.level()); // The level of the wand
     }
 
