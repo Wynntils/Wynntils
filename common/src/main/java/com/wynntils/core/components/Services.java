@@ -21,6 +21,7 @@ import com.wynntils.services.itemweight.ItemWeightService;
 import com.wynntils.services.leaderboard.LeaderboardService;
 import com.wynntils.services.loadout.LoadoutService;
 import com.wynntils.services.map.MapService;
+import com.wynntils.services.mapdata.FogOfWarService;
 import com.wynntils.services.mapdata.MapDataService;
 import com.wynntils.services.mapdata.MapPathsService;
 import com.wynntils.services.mapdata.WaypointsService;
@@ -41,6 +42,7 @@ public final class Services {
     public static final DestinationService Destination = new DestinationService();
     public static final DiscordService Discord = new DiscordService();
     public static final FavoritesService Favorites = new FavoritesService();
+    public static final FogOfWarService FogOfWar = new FogOfWarService();
     public static final HadesService Hades = new HadesService();
     public static final HintService Hint = new HintService();
     public static final ItemFilterService ItemFilter = new ItemFilterService();

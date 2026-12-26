@@ -5,9 +5,11 @@
 package com.wynntils.utils.render;
 
 import com.wynntils.services.map.MapTexture;
+import com.wynntils.services.mapdata.fog.FogOverlay;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
+import com.wynntils.utils.render.pipelines.CustomGuiPipelines;
 import com.wynntils.utils.render.state.ColoredLineBatchRenderState;
 import com.wynntils.utils.render.type.PointerType;
 import com.wynntils.utils.type.BoundingBox;
@@ -17,6 +19,7 @@ import java.util.Set;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ChunkPos;
 import org.joml.Matrix3x2f;
@@ -73,6 +76,76 @@ public final class MapRenderer {
             float centerZ,
             float zoomRenderScale,
             BoundingBox view) {
+        TextureHandle tile = McUtils.mc().getTextureManager().getTexture(map.identifier());
+        renderTileQuad(
+                guiGraphics,
+                map,
+                GuiPipeline.TEXTURED,
+                TextureSetup.singleTexture(tile.textureView(), tile.sampler()),
+                CommonColors.WHITE,
+                0,
+                mapCenterX,
+                mapCenterZ,
+                centerX,
+                centerZ,
+                zoomRenderScale,
+                view);
+    }
+
+    public static void renderFogOverlay(
+            GuiGraphicsExtractor guiGraphics,
+            MapTexture map,
+            FogOverlay fog,
+            float mapCenterX,
+            float mapCenterZ,
+            float centerX,
+            float centerZ,
+            float zoomRenderScale,
+            BoundingBox view) {
+        renderTileQuad(
+                guiGraphics,
+                map,
+                fogPipeline(fog),
+                fogTextureSetup(fog, map),
+                fog.color(),
+                fog.paddingBlocks(),
+                mapCenterX,
+                mapCenterZ,
+                centerX,
+                centerZ,
+                zoomRenderScale,
+                view);
+    }
+
+    private static GuiPipeline fogPipeline(FogOverlay fog) {
+        return fog.style().isParchment()
+                ? CustomGuiPipelines.FOG_PARCHMENT_PIPELINE
+                : CustomGuiPipelines.FOG_MASK_PIPELINE;
+    }
+
+    private static TextureSetup fogTextureSetup(FogOverlay fog, MapTexture map) {
+        TextureHandle mask = McUtils.mc().getTextureManager().getTexture(fog.mask());
+        if (!fog.style().isParchment()) {
+            return TextureSetup.singleTexture(mask.textureView(), mask.sampler());
+        }
+
+        TextureHandle tile = McUtils.mc().getTextureManager().getTexture(map.identifier());
+        return TextureSetup.doubleTexture(mask.textureView(), mask.sampler(), tile.textureView(), tile.sampler());
+    }
+
+    private static void renderTileQuad(
+            GuiGraphicsExtractor guiGraphics,
+            MapTexture map,
+            GuiPipeline pipeline,
+            TextureSetup textureSetup,
+            CustomColor color,
+            int texturePadding,
+            float mapCenterX,
+            float mapCenterZ,
+            float centerX,
+            float centerZ,
+            float zoomRenderScale,
+            BoundingBox view) {
         float x1 = map.getX1();
         float z1 = map.getZ1();
         float x2 = map.getX2() + 1f;
@@ -90,15 +163,16 @@ public final class MapRenderer {
         float sx2 = centerX + (vx2 - mapCenterX) * zoomRenderScale;
         float sy2 = centerZ + (vz2 - mapCenterZ) * zoomRenderScale;
 
-        float u1 = (vx1 - x1);
-        float v1 = (vz1 - z1);
-        float u2 = (vx2 - x1);
-        float v2 = (vz2 - z1);
+        float u1 = (vx1 - x1) + texturePadding;
+        float v1 = (vz1 - z1) + texturePadding;
+        float u2 = (vx2 - x1) + texturePadding;
+        float v2 = (vz2 - z1) + texturePadding;
 
         RenderUtils.drawTexturedRect(
                 guiGraphics,
-                map.identifier(),
-                CommonColors.WHITE,
+                pipeline,
+                textureSetup,
+                color,
                 sx1,
                 sy1,
                 sx2 - sx1,
@@ -107,8 +181,8 @@ public final class MapRenderer {
                 v1,
                 u2 - u1,
                 v2 - v1,
-                map.getTextureWidth(),
-                map.getTextureHeight());
+                map.getTextureWidth() + 2 * texturePadding,
+                map.getTextureHeight() + 2 * texturePadding);
     }
 
     public static void renderCursor(
