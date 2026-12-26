@@ -10,7 +10,7 @@ import com.wynntils.core.consumers.overlays.OverlayPosition;
 import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
@@ -67,7 +67,7 @@ public class CustomPlayerListOverlay extends Overlay {
     }
 
     @SubscribeEvent
-    public void onRender(RenderEvent.Pre event) {
+    public void onExtractPlayerListRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (event.getType() == RenderElementType.PLAYER_TAB_LIST) {
             event.setCanceled(true);
         }

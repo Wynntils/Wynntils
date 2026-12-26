@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.mc.event.RenderLevelEvent;
 import com.wynntils.mc.event.SubmitCustomGeometryEvent;
 import com.wynntils.mc.event.TickEvent;
@@ -267,7 +267,7 @@ public class WorldMarkersFeature extends Feature {
 
     // Rendering the icons and labels/distance happens here (screen-space rendering)
     @SubscribeEvent
-    public void onRenderGuiPost(RenderEvent.Pre event) {
+    public void onExtractHotbarRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (Models.Cutscene.isCutsceneActive()) return;
         if (event.getType() != RenderElementType.HOTBAR) return;
 

@@ -16,8 +16,8 @@ import com.wynntils.core.mod.type.CrashType;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.OverlayGroupHolder;
 import com.wynntils.mc.event.DisplayResizeEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.mc.event.RegisterPictureInPictureRenderersEvent;
-import com.wynntils.mc.event.RenderEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.event.TitleScreenInitEvent;
 import com.wynntils.screens.overlays.placement.OverlayManagementScreen;
@@ -352,7 +352,7 @@ public final class OverlayManager extends Manager {
 
     // We need to receive canceled events as some features cancel certain element types if they are replacing it
     @SubscribeEvent(receiveCanceled = true)
-    public void onRenderPre(RenderEvent.Pre event) {
+    public void onExtractRenderStatePre(ExtractRenderStateEvent.Pre event) {
         // Overlays can only use root render events
         if (!event.getType().isRootRender()) return;
         // We don't use GUI_PRE for rendering overlays
@@ -364,7 +364,7 @@ public final class OverlayManager extends Manager {
     }
 
     @SubscribeEvent(receiveCanceled = true)
-    public void onRenderPost(RenderEvent.Post event) {
+    public void onExtractRenderStatePost(ExtractRenderStateEvent.Post event) {
         // Only GUI_POST is used for rendering overlays
         if (event.getType() != RenderElementType.GUI_POST) return;
 
@@ -373,7 +373,7 @@ public final class OverlayManager extends Manager {
         Profiler.get().pop();
     }
 
-    private void renderOverlays(RenderEvent event) {
+    private void renderOverlays(ExtractRenderStateEvent event) {
         boolean showPreview = false;
         boolean renderNonSelected = true;
         boolean shouldRender = true;

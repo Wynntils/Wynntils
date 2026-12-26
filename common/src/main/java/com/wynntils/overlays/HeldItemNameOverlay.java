@@ -13,7 +13,7 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.item.event.ItemRenamedEvent;
 import com.wynntils.mc.event.ChangeCarriedItemEvent;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
@@ -58,7 +58,7 @@ public class HeldItemNameOverlay extends Overlay {
     }
 
     @SubscribeEvent
-    public void onRenderSelectedItemName(RenderEvent.Pre event) {
+    public void onExtractSelectedItemRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (shouldDisplayOriginal.get()) return;
 
         if (event.getType() == RenderElementType.SELECTED_ITEM) {
