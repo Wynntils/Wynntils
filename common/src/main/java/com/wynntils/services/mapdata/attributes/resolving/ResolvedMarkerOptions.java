@@ -4,6 +4,7 @@
  */
 package com.wynntils.services.mapdata.attributes.resolving;
 
+import com.wynntils.services.mapdata.type.MapAreaBorderStyle;
 import com.wynntils.utils.colors.CustomColor;
 
 public record ResolvedMarkerOptions(
@@ -13,4 +14,6 @@ public record ResolvedMarkerOptions(
         CustomColor beaconColor,
         boolean hasLabel,
         boolean hasDistance,
-        boolean hasIcon) {}
+        boolean hasIcon,
+        MapAreaBorderStyle borderStyle,
+        float lineWidth) {}
