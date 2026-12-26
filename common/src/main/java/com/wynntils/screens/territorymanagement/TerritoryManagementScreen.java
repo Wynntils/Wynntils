@@ -771,6 +771,11 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 Services.MapData.getFeaturesForCategory("wynntils:personal:user-marker"));
     }
 
+    @Override
+    protected boolean hasFogOfWar() {
+        return false;
+    }
+
     private void renderWidgets(GuiGraphicsExtractor guiGraphics) {
         // Render territory widgets in the render area
         RenderUtils.enableScissor(

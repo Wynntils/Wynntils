@@ -231,6 +231,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         Stream<Pair<MapFeature, ResolvedMapAttributes>> mapFeatures = getRenderedMapFeatures()
                 .filter(feature -> feature.isVisible(mapBoundingBox))
                 .map(feature -> Pair.of(feature, Services.MapData.resolveMapAttributes(feature)))
+                .filter(pair -> !hasFogOfWar() || !Services.FogOfWar.isHidden(pair.a(), pair.b()))
                 .sorted(Comparator.comparing(pair -> pair.b().priority()));
 
         Vector2f mapCenter = new Vector2f(mapCenterX, mapCenterZ);
@@ -290,6 +291,10 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     }
 
     protected abstract Stream<MapFeature> getRenderedMapFeatures();
+
+    protected boolean hasFogOfWar() {
+        return true;
+    }
 
     protected void setCompassToMouseCoords(double mouseX, double mouseY, boolean removeAll) {
         if (removeAll) {
@@ -550,6 +555,11 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         for (MapTexture map : Services.Map.getMapsForBoundingBox(view)) {
             MapRenderer.renderMapTile(
                     guiGraphics, map, mapCenterX, mapCenterZ, centerX, centerZ, zoomRenderScale, view);
+            if (!hasFogOfWar()) continue;
+
+            Services.FogOfWar.fogOverlay(map)
+                    .ifPresent(fog -> MapRenderer.renderFogOverlay(
+                            guiGraphics, map, fog, mapCenterX, mapCenterZ, centerX, centerZ, zoomRenderScale, view));
         }
 
         RenderUtils.disableScissor(guiGraphics);
