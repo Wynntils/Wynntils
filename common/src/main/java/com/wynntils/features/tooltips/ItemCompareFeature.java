@@ -23,7 +23,7 @@ import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.mc.event.HotbarSlotRenderEvent;
 import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.mc.event.SlotWidgetExtractEvent;
-import com.wynntils.mc.event.TooltipRenderEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.models.inventory.type.InventoryAccessory;
 import com.wynntils.models.inventory.type.InventoryArmor;
 import com.wynntils.models.items.WynnItem;
@@ -116,7 +116,7 @@ public class ItemCompareFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onTooltipRenderEvent(TooltipRenderEvent.Position event) {
+    public void onTooltipExtractPosition(TooltipExtractEvent.Position event) {
         if (!changePositioner) return;
 
         event.setPositioner(PassiveTooltipPositioner.INSTANCE);

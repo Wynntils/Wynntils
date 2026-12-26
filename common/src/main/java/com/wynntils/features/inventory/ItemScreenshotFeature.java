@@ -25,7 +25,7 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.type.StyleType;
 import com.wynntils.mc.event.ItemTooltipExtractEvent;
-import com.wynntils.mc.event.TooltipRenderEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.mc.extension.GameRendererExtension;
 import com.wynntils.utils.SystemUtils;
 import com.wynntils.utils.mc.McUtils;
@@ -110,7 +110,7 @@ public class ItemScreenshotFeature extends Feature {
 
     // Even though we render with this positioner we need to set it here so tooltip fitting doesn't replace it
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onTooltipRenderEvent(TooltipRenderEvent.Position event) {
+    public void onTooltipExtractPosition(TooltipExtractEvent.Position event) {
         if (!changePositioner) return;
 
         event.setPositioner(NO_POSITIONER);

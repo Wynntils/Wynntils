@@ -14,10 +14,10 @@ import net.neoforged.bus.api.Event;
  * This event is fired when a tooltip is about to be rendered, when calculating the position of the tooltip.
  * You can use this event to change the positioner of the tooltip.
  */
-public abstract class TooltipRenderEvent extends Event {
+public abstract class TooltipExtractEvent extends Event {
     private final GuiGraphicsExtractor guiGraphics;
 
-    protected TooltipRenderEvent(GuiGraphicsExtractor guiGraphics) {
+    protected TooltipExtractEvent(GuiGraphicsExtractor guiGraphics) {
         this.guiGraphics = guiGraphics;
     }
 
@@ -25,7 +25,7 @@ public abstract class TooltipRenderEvent extends Event {
         return guiGraphics;
     }
 
-    public static class Pre extends TooltipRenderEvent {
+    public static class Pre extends TooltipExtractEvent {
         private final List<ClientTooltipComponent> tooltips;
         private final int linesBeforeExtraSpace;
 
@@ -44,7 +44,7 @@ public abstract class TooltipRenderEvent extends Event {
         }
     }
 
-    public static class Position extends TooltipRenderEvent {
+    public static class Position extends TooltipExtractEvent {
         private ClientTooltipPositioner positioner;
 
         public Position(GuiGraphicsExtractor guiGraphics) {
@@ -60,7 +60,7 @@ public abstract class TooltipRenderEvent extends Event {
         }
     }
 
-    public static class Post extends TooltipRenderEvent {
+    public static class Post extends TooltipExtractEvent {
         public Post(GuiGraphicsExtractor guiGraphics) {
             super(guiGraphics);
         }
