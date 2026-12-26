@@ -8,8 +8,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ContainerCloseEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.mc.event.ContainerLabelExtractEvent;
-import com.wynntils.mc.event.ContainerRenderEvent;
 import com.wynntils.mc.event.InventoryKeyPressEvent;
 import com.wynntils.mc.event.InventoryMouseClickedEvent;
 import com.wynntils.screens.base.TextboxScreen;
@@ -35,7 +35,7 @@ public abstract class AbstractContainerScreenMixin {
 
     @Inject(method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
     private void extractContentsPost(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
-        MixinHelper.post(new ContainerRenderEvent((AbstractContainerScreen<?>) (Object) this, guiGraphics));
+        MixinHelper.post(new ContainerContentsExtractEvent((AbstractContainerScreen<?>) (Object) this, guiGraphics));
     }
 
     @WrapOperation(

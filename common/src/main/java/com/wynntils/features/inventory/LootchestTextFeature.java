@@ -13,7 +13,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.ContainerRenderEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.models.containers.containers.reward.LootChestContainer;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.render.FontRenderer;
@@ -39,7 +39,7 @@ public class LootchestTextFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderLootChest(ContainerRenderEvent event) {
+    public void onContainerContentsExtract(ContainerContentsExtractEvent event) {
         if (!(Models.Container.getCurrentContainer() instanceof LootChestContainer)) return;
 
         int startX = event.getScreen().leftPos;

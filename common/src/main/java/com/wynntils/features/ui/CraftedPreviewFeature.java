@@ -18,7 +18,7 @@ import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.handlers.tooltip.builders.CraftedItemRecipeTooltipBuilder;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.mc.event.ContainerClickEvent;
-import com.wynntils.mc.event.ContainerRenderEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.mc.event.MouseScrollEvent;
 import com.wynntils.mc.event.TooltipRenderEvent;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
@@ -69,7 +69,7 @@ public class CraftedPreviewFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onContainerRender(ContainerRenderEvent event) {
+    public void onContainerContentsExtract(ContainerContentsExtractEvent event) {
         if (!(event.getScreen() instanceof ContainerScreen screen)) return;
         if (!(Models.Container.getCurrentContainer() instanceof CraftingStationContainer)) return;
 
