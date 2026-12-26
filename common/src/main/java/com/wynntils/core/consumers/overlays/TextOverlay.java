@@ -68,12 +68,12 @@ public abstract class TextOverlay extends DynamicOverlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         renderTemplate(guiGraphics, cachedLines, getTextScale());
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         renderTemplate(guiGraphics, calculateTemplateValue(getPreviewTemplate()), getTextScale());
     }
 

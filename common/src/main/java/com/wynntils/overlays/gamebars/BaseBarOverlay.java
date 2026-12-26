@@ -85,13 +85,13 @@ public abstract class BaseBarOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderedProgress = Math.round((flip.get() ? -1 : 1) * currentProgress * 100) / 100f;
         renderAll(guiGraphics, renderedProgress);
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         if (progress() == null) {
             renderAll(guiGraphics, 50);
             return;

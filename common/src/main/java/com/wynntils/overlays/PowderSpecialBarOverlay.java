@@ -48,7 +48,7 @@ public class PowderSpecialBarOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         Optional<PowderSpecialInfo> powderSpecialInfoOpt = Models.CharacterStats.getPowderSpecialInfo();
         if (powderSpecialInfoOpt.isEmpty()) return;
 
@@ -59,7 +59,7 @@ public class PowderSpecialBarOverlay extends Overlay {
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         renderWithSpecificSpecial(guiGraphics, 4, Powder.THUNDER);
     }
 

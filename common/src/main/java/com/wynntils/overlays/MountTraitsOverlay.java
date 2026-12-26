@@ -65,12 +65,12 @@ public class MountTraitsOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         renderTraits(guiGraphics, energyFrame, toughnessFrame);
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         renderTraits(guiGraphics, 16, 31);
     }
 

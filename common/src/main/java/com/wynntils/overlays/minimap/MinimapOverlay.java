@@ -126,7 +126,7 @@ public class MinimapOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float width = getWidth();
         float height = getHeight();
         float renderX = getRenderX();

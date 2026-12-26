@@ -61,7 +61,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         List<WynnObjective> objectives = Models.Objectives.getPersonalObjectives();
 
         final int barHeight = this.enableProgressBar.get() ? 5 : 0;

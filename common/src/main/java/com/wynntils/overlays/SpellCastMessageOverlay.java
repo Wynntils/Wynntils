@@ -156,7 +156,7 @@ public class SpellCastMessageOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (spellMessage.isEmpty()) return;
 
         FontRenderer.getInstance()

@@ -359,7 +359,7 @@ public final class OverlayManager extends Manager {
         if (event.getType() == RenderElementType.GUI_PRE) return;
 
         Profiler.get().push("preRenOverlay" + event.getType().name());
-        renderOverlays(event);
+        extractOverlays(event);
         Profiler.get().pop();
     }
 
@@ -369,11 +369,11 @@ public final class OverlayManager extends Manager {
         if (event.getType() != RenderElementType.GUI_POST) return;
 
         Profiler.get().push("postRenOverlay");
-        renderOverlays(event);
+        extractOverlays(event);
         Profiler.get().pop();
     }
 
-    private void renderOverlays(ExtractRenderStateEvent event) {
+    private void extractOverlays(ExtractRenderStateEvent event) {
         boolean showPreview = false;
         boolean renderNonSelected = true;
         boolean shouldRender = true;
@@ -398,10 +398,10 @@ public final class OverlayManager extends Manager {
                 if (showPreview) {
                     if (selectedOverlay != null && overlay != selectedOverlay && !renderNonSelected) continue;
 
-                    overlay.renderPreview(event.getGuiGraphics(), event.getWindow());
+                    overlay.extractOverlayPreview(event.getGuiGraphics(), event.getWindow());
                 } else if (shouldRender && overlay.isRendered()) {
                     long startTime = System.currentTimeMillis();
-                    overlay.renderOrErrorMessage(event.getGuiGraphics(), event.getWindow());
+                    overlay.extractOverlayOrErrorMessage(event.getGuiGraphics(), event.getWindow());
                     logProfilingData(startTime, overlay);
                 }
             } catch (Throwable t) {

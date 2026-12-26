@@ -51,7 +51,7 @@ public abstract class BarOverlay extends DynamicOverlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         BarOverlayTemplatePair template = getTemplate();
 
         if (templateCache == null) {
@@ -61,7 +61,7 @@ public abstract class BarOverlay extends DynamicOverlay {
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         BarOverlayTemplatePair previewTemplate = getPreviewTemplate();
         Pair<StyledText, ErrorOr<CappedValue>> calculatedTemplate = calculateTemplate(previewTemplate);
 
@@ -78,7 +78,7 @@ public abstract class BarOverlay extends DynamicOverlay {
     }
 
     @Override
-    protected void renderOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
+    protected void extractOverlayOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
         if (templateCache == null) return;
         if (templateCache.b().hasError()) {
             StyledText[] errorMessage = {
@@ -102,7 +102,7 @@ public abstract class BarOverlay extends DynamicOverlay {
                             1);
 
         } else {
-            super.renderOrErrorMessage(guiGraphics, window);
+            super.extractOverlayOrErrorMessage(guiGraphics, window);
         }
     }
 

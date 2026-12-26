@@ -75,7 +75,7 @@ public class ScoreboardOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (linesToRender.isEmpty()) return;
 
         FontRenderer fontRenderer = FontRenderer.getInstance();

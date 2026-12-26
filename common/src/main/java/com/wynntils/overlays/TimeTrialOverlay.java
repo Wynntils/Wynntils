@@ -65,7 +65,7 @@ public class TimeTrialOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (lines.isEmpty()) return;
 
         float scale = fontScale.get();
@@ -103,7 +103,7 @@ public class TimeTrialOverlay extends Overlay {
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         List<StyledText> previewLines = new ArrayList<>();
 
         MutableComponent elapsedTimeLine = Component.empty()

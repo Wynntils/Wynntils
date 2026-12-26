@@ -52,7 +52,7 @@ public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
     }
 
     @Override
-    protected void renderOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
+    protected void extractOverlayOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
         if (colorCache.hasError()) {
             StyledText[] errorMessage = {
                 StyledText.fromString("§c§l"
@@ -77,7 +77,7 @@ public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
                             1);
 
         } else {
-            super.renderOrErrorMessage(guiGraphics, window);
+            super.extractOverlayOrErrorMessage(guiGraphics, window);
         }
     }
 

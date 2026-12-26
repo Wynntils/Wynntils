@@ -91,7 +91,7 @@ public class HeldItemNameOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (messageTimer <= 0 || itemText.isEmpty()) return;
 
         int alpha = (int) Math.min((float) messageTimer * 256.0F / 10.0F, 255.0F);
@@ -114,7 +114,7 @@ public class HeldItemNameOverlay extends Overlay {
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
