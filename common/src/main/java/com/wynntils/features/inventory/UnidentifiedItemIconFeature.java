@@ -13,7 +13,7 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
 import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.gear.type.GearType;
 import com.wynntils.models.items.WynnItem;
@@ -85,7 +85,7 @@ public class UnidentifiedItemIconFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onHotbarSlotRender(HotbarSlotRenderEvent.Post e) {
+    public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post e) {
         drawIcon(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
     }
 

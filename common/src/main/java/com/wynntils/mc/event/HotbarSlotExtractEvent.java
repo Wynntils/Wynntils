@@ -9,13 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
-public abstract class HotbarSlotRenderEvent extends Event {
+public abstract class HotbarSlotExtractEvent extends Event {
     private final GuiGraphicsExtractor guiGraphics;
     private final ItemStack itemStack;
     private final int x;
     private final int y;
 
-    protected HotbarSlotRenderEvent(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int x, int y) {
+    protected HotbarSlotExtractEvent(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int x, int y) {
         this.guiGraphics = guiGraphics;
         this.itemStack = itemStack;
         this.x = x;
@@ -38,19 +38,19 @@ public abstract class HotbarSlotRenderEvent extends Event {
         return y;
     }
 
-    public static class Pre extends HotbarSlotRenderEvent implements ICancellableEvent {
+    public static class Pre extends HotbarSlotExtractEvent implements ICancellableEvent {
         public Pre(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int x, int y) {
             super(guiGraphics, itemStack, x, y);
         }
     }
 
-    public static class CountPre extends HotbarSlotRenderEvent {
+    public static class CountPre extends HotbarSlotExtractEvent {
         public CountPre(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int x, int y) {
             super(guiGraphics, itemStack, x, y);
         }
     }
 
-    public static class Post extends HotbarSlotRenderEvent {
+    public static class Post extends HotbarSlotExtractEvent {
         public Post(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int x, int y) {
             super(guiGraphics, itemStack, x, y);
         }

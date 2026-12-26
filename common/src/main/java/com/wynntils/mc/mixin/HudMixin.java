@@ -6,7 +6,7 @@ package com.wynntils.mc.mixin;
 
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ExtractRenderStateEvent;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.RenderElementType;
 import net.minecraft.client.Minecraft;
@@ -41,7 +41,7 @@ public abstract class HudMixin {
             ItemStack itemStack,
             int i,
             CallbackInfo info) {
-        HotbarSlotRenderEvent.Pre event = new HotbarSlotRenderEvent.Pre(guiGraphics, itemStack, x, y);
+        HotbarSlotExtractEvent.Pre event = new HotbarSlotExtractEvent.Pre(guiGraphics, itemStack, x, y);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -65,7 +65,7 @@ public abstract class HudMixin {
             ItemStack itemStack,
             int i,
             CallbackInfo info) {
-        MixinHelper.post(new HotbarSlotRenderEvent.CountPre(guiGraphics, itemStack, x, y));
+        MixinHelper.post(new HotbarSlotExtractEvent.CountPre(guiGraphics, itemStack, x, y));
     }
 
     @Inject(
@@ -80,7 +80,7 @@ public abstract class HudMixin {
             ItemStack itemStack,
             int i,
             CallbackInfo info) {
-        MixinHelper.post(new HotbarSlotRenderEvent.Post(guiGraphics, itemStack, x, y));
+        MixinHelper.post(new HotbarSlotExtractEvent.Post(guiGraphics, itemStack, x, y));
     }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))

@@ -12,7 +12,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
 import com.wynntils.mc.event.ItemCountOverlayExtractEvent;
 import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.WynnItem;
@@ -46,7 +46,7 @@ public class ExtendedItemCountFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlotPre(HotbarSlotRenderEvent.Pre e) {
+    public void onHotbarSlotExtractPre(HotbarSlotExtractEvent.Pre e) {
         isInventory = false;
     }
 

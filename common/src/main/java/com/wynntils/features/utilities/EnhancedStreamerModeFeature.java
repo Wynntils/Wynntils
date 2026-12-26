@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
 import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.properties.GearTypeItemProperty;
@@ -61,7 +61,7 @@ public class EnhancedStreamerModeFeature extends Feature {
 
     // Needs to run before item highlights
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void onRenderHotbarSlot(HotbarSlotRenderEvent.Pre event) {
+    public void onHotbarSlotExtractPre(HotbarSlotExtractEvent.Pre event) {
         if (!Models.StreamerMode.isInStream()) return;
         if (!hideHotbarWeapons.get()) return;
 

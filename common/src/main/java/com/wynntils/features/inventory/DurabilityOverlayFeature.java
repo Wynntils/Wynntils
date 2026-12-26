@@ -14,7 +14,7 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.mc.event.DataComponentGetEvent;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
 import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.properties.DurableItemProperty;
 import com.wynntils.utils.colors.CommonColors;
@@ -78,7 +78,7 @@ public class DurabilityOverlayFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlot(HotbarSlotRenderEvent.Post event) {
+    public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post event) {
         if (!renderDurabilityOverlayHotbar.get()) return;
         drawDurability(event.getGuiGraphics(), event.getItemStack(), event.getX(), event.getY());
     }

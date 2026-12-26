@@ -20,7 +20,7 @@ import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerCloseEvent;
 import com.wynntils.mc.event.ContainerContentsExtractEvent;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
 import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.mc.event.TooltipExtractEvent;
@@ -128,7 +128,7 @@ public class ItemCompareFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onHotbarSlotRenderEvent(HotbarSlotRenderEvent.Pre event) {
+    public void onHotbarSlotExtractPre(HotbarSlotExtractEvent.Pre event) {
         drawSelectionArc(event.getGuiGraphics(), event.getItemStack(), event.getX(), event.getY());
     }
 

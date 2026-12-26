@@ -12,7 +12,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
 import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.items.game.EmeraldPouchItem;
 import com.wynntils.utils.colors.CustomColor;
@@ -39,7 +39,7 @@ public class EmeraldPouchFillArcFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlot(HotbarSlotRenderEvent.Post e) {
+    public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post e) {
         if (!renderFillArcHotbar.get()) return;
         drawFilledArc(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
     }
