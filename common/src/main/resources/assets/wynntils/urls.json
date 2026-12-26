@@ -396,6 +396,12 @@
     "url": "https://cdn.wynntils.com/static/Data-Storage/urls.json"
   },
   {
+    "id": "dataStaticWynnbuilder",
+    "md5": "9c3a7b760645915c3cc32fbf74842620",
+    "path": "Reference/wynnbuilder.json",
+    "url": "https://cdn.wynntils.com/static/Reference/wynnbuilder.json"
+  },
+  {
     "arguments": [
       "name"
     ],
@@ -434,6 +440,10 @@
     "encoding": "wiki",
     "id": "linkWikiLookup",
     "url": "https://wynncraft.wiki.gg/wiki/%{title}"
+  },
+  {
+    "id": "linkWynnbuilder",
+    "url": "https://wynnbuilder.github.io/builder/#"
   },
   {
     "arguments": [
