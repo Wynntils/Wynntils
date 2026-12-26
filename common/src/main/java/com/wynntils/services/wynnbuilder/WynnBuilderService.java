@@ -12,6 +12,7 @@ import com.wynntils.core.net.DownloadRegistry;
 import com.wynntils.core.net.UrlId;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderBuild;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItemField;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderResult;
 import com.wynntils.utils.type.ErrorOr;
 import java.net.URI;
@@ -29,6 +30,7 @@ public final class WynnBuilderService extends Service {
     // The index is the version number used in links, see
     // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/load_item.js#L208
     private JsonArray versions = new JsonArray();
+    private List<WynnBuilderCustomItemField> customItemFields = List.of();
 
     public WynnBuilderService() {
         super(List.of());
@@ -37,10 +39,12 @@ public final class WynnBuilderService extends Service {
     @Override
     public void registerDownloads(DownloadRegistry registry) {
         registry.registerDownload(UrlId.DATA_STATIC_WYNNBUILDER).handleJsonArray(this::handleVersions);
+        registry.registerDownload(UrlId.DATA_STATIC_WYNNBUILDER_CUSTOM_ITEM_FIELDS)
+                .handleJsonArray(this::handleCustomItemFields);
     }
 
     public boolean hasData() {
-        return !versions.isEmpty();
+        return !versions.isEmpty() && !customItemFields.isEmpty();
     }
 
     public ErrorOr<WynnBuilderResult<Loadout>> decodeLoadout(String link, String name) {
@@ -49,7 +53,7 @@ public final class WynnBuilderService extends Service {
         if (!WynnBuilderCodec.isBinaryFormat(hash.get())) {
             return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.outdatedLink"));
         }
-        if (versions.isEmpty()) return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.dataNotAvailable"));
+        if (!hasData()) return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.dataNotAvailable"));
 
         try {
             int version = WynnBuilderCodec.decodeVersion(hash.get());
@@ -58,16 +62,17 @@ public final class WynnBuilderService extends Service {
             }
 
             WynnBuilderData data = WynnBuilderData.fromJson(versions, version);
-            WynnBuilderBuild build = WynnBuilderCodec.decode(hash.get(), data.getConstants());
+            WynnBuilderBuild build = WynnBuilderCodec.decode(hash.get(), data.getConstants(), customItemFields);
+
             return ErrorOr.of(WynnBuilderConverter.toLoadout(name, build, data));
         } catch (RuntimeException e) {
             WynntilsMod.warn("Failed to import WynnBuilder link", e);
-            return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.importFailed", e.getMessage()));
+            return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.importFailed"));
         }
     }
 
     public ErrorOr<WynnBuilderResult<URI>> encodeLoadout(Loadout loadout) {
-        if (versions.isEmpty()) return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.dataNotAvailable"));
+        if (!hasData()) return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.dataNotAvailable"));
 
         try {
             WynnBuilderData data = WynnBuilderData.fromJson(versions, versions.size() - 1);
@@ -76,12 +81,13 @@ public final class WynnBuilderService extends Service {
             if (errorOrResult.hasError()) return ErrorOr.error(errorOrResult.getError());
 
             WynnBuilderResult<WynnBuilderBuild> result = errorOrResult.getValue();
-            String hash = WynnBuilderCodec.encode(result.value(), data.getConstants());
+            String hash = WynnBuilderCodec.encode(result.value(), data.getConstants(), customItemFields);
             URI link = URI.create(Managers.Url.getUrl(UrlId.LINK_WYNNBUILDER) + hash);
+
             return ErrorOr.of(new WynnBuilderResult<>(link, result.warnings()));
         } catch (RuntimeException e) {
             WynntilsMod.warn("Failed to create WynnBuilder link", e);
-            return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.exportFailed", e.getMessage()));
+            return ErrorOr.error(I18n.get("service.wynntils.wynnBuilder.exportFailed"));
         }
     }
 
@@ -92,5 +98,11 @@ public final class WynnBuilderService extends Service {
 
     private void handleVersions(JsonArray json) {
         versions = json;
+    }
+
+    private void handleCustomItemFields(JsonArray json) {
+        customItemFields = json.asList().stream()
+                .map(field -> Managers.Json.GSON.fromJson(field, WynnBuilderCustomItemField.class))
+                .toList();
     }
 }

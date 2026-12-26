@@ -11,6 +11,7 @@ import com.wynntils.services.wynnbuilder.type.WynnBuilderBuild;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderConstants;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCraft;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItem;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItemField;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderEquipment;
 import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
@@ -58,14 +59,15 @@ public final class WynnBuilderCodec {
         return readVersion(new WynnBuilderBitReader(hash));
     }
 
-    public static WynnBuilderBuild decode(String hash, WynnBuilderConstants constants) {
+    public static WynnBuilderBuild decode(
+            String hash, WynnBuilderConstants constants, List<WynnBuilderCustomItemField> customItemFields) {
         WynnBuilderBitReader reader = new WynnBuilderBitReader(hash);
         int version = readVersion(reader);
 
         List<WynnBuilderEquipment> equipment = new ArrayList<>();
         List<List<Pair<Powder, Integer>>> powders = new ArrayList<>();
         for (int slot = 0; slot < WynnBuilderBuild.EQUIPMENT_SLOTS; slot++) {
-            equipment.add(decodeEquipment(reader, constants, slot == WynnBuilderBuild.WEAPON_SLOT));
+            equipment.add(decodeEquipment(reader, constants, customItemFields, slot == WynnBuilderBuild.WEAPON_SLOT));
             if (WynnBuilderBuild.POWDERABLE_SLOTS.contains(slot)) {
                 powders.add(reader.readFlag() ? decodePowders(reader, constants) : List.of());
             }
@@ -105,7 +107,8 @@ public final class WynnBuilderCodec {
                 version, equipment, powders, tomes, skillPoints, level, aspects, reader.readRemaining());
     }
 
-    public static String encode(WynnBuilderBuild build, WynnBuilderConstants constants) {
+    public static String encode(
+            WynnBuilderBuild build, WynnBuilderConstants constants, List<WynnBuilderCustomItemField> customItemFields) {
         WynnBuilderBitWriter writer = new WynnBuilderBitWriter();
         writer.write(BINARY_FORMAT, FORMAT_BITS);
         writer.write(build.version(), VERSION_BITS);
@@ -118,7 +121,7 @@ public final class WynnBuilderCodec {
                 case EMPTY -> encodeNormal(writer, 0, constants);
                 case NORMAL -> encodeNormal(writer, equipment.id() + 1, constants);
                 case CRAFTED -> encodeCrafted(writer, equipment.craft(), slot == WynnBuilderBuild.WEAPON_SLOT);
-                case CUSTOM -> encodeCustom(writer, equipment.customItem().orElseThrow());
+                case CUSTOM -> encodeCustom(writer, equipment.customItem().orElseThrow(), customItemFields);
             }
 
             int powderIndex = WynnBuilderBuild.POWDERABLE_SLOTS.indexOf(slot);
@@ -175,7 +178,10 @@ public final class WynnBuilderCodec {
     }
 
     private static WynnBuilderEquipment decodeEquipment(
-            WynnBuilderBitReader reader, WynnBuilderConstants constants, boolean isWeapon) {
+            WynnBuilderBitReader reader,
+            WynnBuilderConstants constants,
+            List<WynnBuilderCustomItemField> customItemFields,
+            boolean isWeapon) {
         int kind = reader.read(KIND_BITS);
         return switch (kind) {
             case KIND_NORMAL -> {
@@ -183,7 +189,7 @@ public final class WynnBuilderCodec {
                 yield id == 0 ? WynnBuilderEquipment.EMPTY : WynnBuilderEquipment.normal(id - 1);
             }
             case KIND_CRAFTED -> decodeCrafted(reader, isWeapon);
-            case KIND_CUSTOM -> decodeCustom(reader);
+            case KIND_CUSTOM -> decodeCustom(reader, customItemFields);
             default -> throw new IllegalArgumentException("Unknown equipment kind: " + kind);
         };
     }
@@ -247,16 +253,20 @@ public final class WynnBuilderCodec {
         return WynnBuilderEquipment.crafted(new WynnBuilderCraft(recipeId, ingredientIds, materialTiers, attackSpeed));
     }
 
-    private static void encodeCustom(WynnBuilderBitWriter writer, WynnBuilderCustomItem customItem) {
-        List<Boolean> bits = WynnBuilderCustomItemCodec.encode(customItem);
+    private static void encodeCustom(
+            WynnBuilderBitWriter writer,
+            WynnBuilderCustomItem customItem,
+            List<WynnBuilderCustomItemField> customItemFields) {
+        List<Boolean> bits = WynnBuilderCustomItemCodec.encode(customItem, customItemFields);
         writer.write(KIND_CUSTOM, KIND_BITS);
         writer.write(bits.size() / WynnBuilderBitReader.BITS_PER_CHARACTER, CUSTOM_LENGTH_BITS);
         writer.writeAll(bits);
     }
 
-    private static WynnBuilderEquipment decodeCustom(WynnBuilderBitReader reader) {
+    private static WynnBuilderEquipment decodeCustom(
+            WynnBuilderBitReader reader, List<WynnBuilderCustomItemField> customItemFields) {
         int length = reader.read(CUSTOM_LENGTH_BITS) * WynnBuilderBitReader.BITS_PER_CHARACTER;
-        return WynnBuilderEquipment.custom(WynnBuilderCustomItemCodec.decode(reader, length));
+        return WynnBuilderEquipment.custom(WynnBuilderCustomItemCodec.decode(reader, length, customItemFields));
     }
 
     private static List<Pair<Powder, Integer>> decodePowders(

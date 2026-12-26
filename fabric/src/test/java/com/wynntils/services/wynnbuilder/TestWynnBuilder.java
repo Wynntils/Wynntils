@@ -36,6 +36,8 @@ import com.wynntils.services.wynnbuilder.type.WynnBuilderBuild;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderConstants;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCraft;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItem;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItemField;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItemFieldType;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderEquipment;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderItemKind;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
@@ -43,11 +45,13 @@ import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -57,6 +61,39 @@ public class TestWynnBuilder {
     // The constants of WynnBuilder version 2.2.7.0
     private static final WynnBuilderConstants CONSTANTS =
             new WynnBuilderConstants(13, 14, 8, 12, 7, 121, 5, 5, 2, 7, 6, 2);
+    private static final List<WynnBuilderCustomItemField> CUSTOM_ITEM_FIELDS = Stream.of(
+                    customItemFields(
+                            WynnBuilderCustomItemFieldType.TEXT, List.of("name", "nDam", "eDam", "durability")),
+                    customItemFields(
+                            WynnBuilderCustomItemFieldType.NUMBER,
+                            List.of(
+                                    "slots",
+                                    "hp",
+                                    "aDef",
+                                    "eDef",
+                                    "lvl",
+                                    "strReq",
+                                    "dexReq",
+                                    "intReq",
+                                    "defReq",
+                                    "agiReq",
+                                    "rawDefence")),
+                    customItemFields(
+                            WynnBuilderCustomItemFieldType.RANGE,
+                            List.of("rawHealth", "fireDamage", "thunderDamage", "2ndSpellCost", "elementalDefence")),
+                    List.of(
+                            new WynnBuilderCustomItemField(
+                                    "tier", WynnBuilderCustomItemFieldType.ENUM, List.of("Normal", "Crafted")),
+                            new WynnBuilderCustomItemField(
+                                    "type", WynnBuilderCustomItemFieldType.ENUM, List.of("Helmet", "Wand", "Potion")),
+                            new WynnBuilderCustomItemField(
+                                    "atkSpd",
+                                    WynnBuilderCustomItemFieldType.ENUM,
+                                    Arrays.stream(GearAttackSpeed.values())
+                                            .map(Enum::name)
+                                            .toList())))
+            .flatMap(List::stream)
+            .toList();
 
     private static final WynnBuilderCraft CRAFTED_WAND = new WynnBuilderCraft(
             713, // Wand-117-119
@@ -79,7 +116,7 @@ public class TestWynnBuilder {
     public void realLink_roundTrips() {
         String hash = "Cb000000000000006e00000WS1m010";
 
-        WynnBuilderBuild build = WynnBuilderCodec.decode(hash, CONSTANTS);
+        WynnBuilderBuild build = WynnBuilderCodec.decode(hash, CONSTANTS, CUSTOM_ITEM_FIELDS);
 
         Assertions.assertEquals(37, WynnBuilderCodec.decodeVersion(hash)); // 2.2.7.0
         // The second ring
@@ -92,7 +129,7 @@ public class TestWynnBuilder {
                         .filter(WynnBuilderEquipment.EMPTY::equals)
                         .count());
         Assertions.assertEquals(121, build.level()); // The max level
-        Assertions.assertEquals(hash, WynnBuilderCodec.encode(build, CONSTANTS));
+        Assertions.assertEquals(hash, WynnBuilderCodec.encode(build, CONSTANTS, CUSTOM_ITEM_FIELDS));
     }
 
     @Test
@@ -147,7 +184,8 @@ public class TestWynnBuilder {
                         Optional.empty()),
                 List.of());
 
-        WynnBuilderBuild decoded = WynnBuilderCodec.decode(WynnBuilderCodec.encode(build, CONSTANTS), CONSTANTS);
+        WynnBuilderBuild decoded = WynnBuilderCodec.decode(
+                WynnBuilderCodec.encode(build, CONSTANTS, CUSTOM_ITEM_FIELDS), CONSTANTS, CUSTOM_ITEM_FIELDS);
 
         Assertions.assertEquals(build.equipment(), decoded.equipment());
         Assertions.assertEquals(build.powders(), decoded.powders());
@@ -163,7 +201,7 @@ public class TestWynnBuilder {
         String hash =
                 "CUG4OaSOWnGpuR8Qid81Y0Za33C6Q6V3HZ0590S2mQ5H0+2+YWYWYWYWoaY441uBuB2A2A2A2AJAI0OOY0y5y51515151bF59WDDRu1Y20X10lTwNpkm-vEJPynNQYY0";
 
-        WynnBuilderBuild build = WynnBuilderCodec.decode(hash, CONSTANTS);
+        WynnBuilderBuild build = WynnBuilderCodec.decode(hash, CONSTANTS, CUSTOM_ITEM_FIELDS);
 
         Assertions.assertEquals(
                 List.of(
@@ -190,11 +228,13 @@ public class TestWynnBuilder {
                         List.of(3, 3), // Material tiers
                         GearAttackSpeed.NORMAL),
                 build.equipment().getFirst().craft());
-        Assertions.assertEquals(hash, WynnBuilderCodec.encode(build, CONSTANTS));
+        Assertions.assertEquals(hash, WynnBuilderCodec.encode(build, CONSTANTS, CUSTOM_ITEM_FIELDS));
 
         // The same link, but with crafted item version 3 instead of 2 for the helmet
         String newerHash = hash.replaceFirst("CUG4", "CUG6");
-        Assertions.assertThrows(IllegalArgumentException.class, () -> WynnBuilderCodec.decode(newerHash, CONSTANTS));
+        Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> WynnBuilderCodec.decode(newerHash, CONSTANTS, CUSTOM_ITEM_FIELDS));
     }
 
     @Test
@@ -216,7 +256,8 @@ public class TestWynnBuilder {
                 Collections.nCopies(5, Optional.empty()), // Aspects
                 List.of());
 
-        WynnBuilderBuild decoded = WynnBuilderCodec.decode(WynnBuilderCodec.encode(build, CONSTANTS), CONSTANTS);
+        WynnBuilderBuild decoded = WynnBuilderCodec.decode(
+                WynnBuilderCodec.encode(build, CONSTANTS, CUSTOM_ITEM_FIELDS), CONSTANTS, CUSTOM_ITEM_FIELDS);
 
         Assertions.assertEquals(equipment, decoded.equipment());
         Assertions.assertEquals(powders, decoded.powders());
@@ -242,10 +283,13 @@ public class TestWynnBuilder {
         // Ends before the version
         Assertions.assertThrows(IllegalArgumentException.class, () -> WynnBuilderCodec.decodeVersion("C"));
         // Ends in the middle of the leggings
-        Assertions.assertThrows(IllegalArgumentException.class, () -> WynnBuilderCodec.decode("Cb0000000", CONSTANTS));
+        Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> WynnBuilderCodec.decode("Cb0000000", CONSTANTS, CUSTOM_ITEM_FIELDS));
         // Contains a character that isn't used by the format
         Assertions.assertThrows(
-                IllegalArgumentException.class, () -> WynnBuilderCodec.decode("Cb00000_0000", CONSTANTS));
+                IllegalArgumentException.class,
+                () -> WynnBuilderCodec.decode("Cb00000_0000", CONSTANTS, CUSTOM_ITEM_FIELDS));
     }
 
     @Test
@@ -362,7 +406,8 @@ public class TestWynnBuilder {
     @Test
     public void customItem_roundTrips() {
         for (CraftedGearItem item : List.of(customWand("Mage's Wänd \u2764"), customHelmet())) {
-            List<Boolean> bits = WynnBuilderCustomItemCodec.encode(new WynnBuilderCustomItem(item, false));
+            List<Boolean> bits =
+                    WynnBuilderCustomItemCodec.encode(new WynnBuilderCustomItem(item, false), CUSTOM_ITEM_FIELDS);
             WynnBuilderCustomItem decoded = decodeCustomItem(bits).orElseThrow();
 
             Assertions.assertFalse(decoded.craftedTier());
@@ -383,8 +428,28 @@ public class TestWynnBuilder {
 
     @Test
     public void customItem_withoutType_isNotDecoded() {
-        // Two characters, which is enough for the 9 bits before the first field, but not for any field
-        Assertions.assertEquals(Optional.empty(), decodeCustomItem(Collections.nCopies(12, false)));
+        WynnBuilderBitWriter writer = new WynnBuilderBitWriter();
+        writer.writeFlag(false);
+        writer.write(2, 7); // Version
+        writer.write(0, 4); // Fills the second character, which isn't enough for any field
+
+        Assertions.assertEquals(Optional.empty(), decodeCustomItem(writer.getBits()));
+    }
+
+    @Test
+    public void customItem_withUnknownVersion_isSkipped() {
+        List<Boolean> bits = new ArrayList<>(WynnBuilderCustomItemCodec.encode(
+                new WynnBuilderCustomItem(customHelmet(), false), CUSTOM_ITEM_FIELDS));
+        bits.set(1, true); // Version 3 instead of 2
+        WynnBuilderBitWriter writer = new WynnBuilderBitWriter();
+        writer.writeAll(bits);
+        writer.write(42, 6);
+        WynnBuilderBitReader reader = new WynnBuilderBitReader(writer.toHash());
+
+        Assertions.assertEquals(
+                Optional.empty(), WynnBuilderCustomItemCodec.decode(reader, bits.size(), CUSTOM_ITEM_FIELDS));
+        // Everything after the item can still be read
+        Assertions.assertEquals(42, reader.read(6));
     }
 
     @Test
@@ -589,10 +654,18 @@ public class TestWynnBuilder {
         return new StatActualValue(Models.Stat.fromApiName(apiName), value, RangedValue.NONE, false);
     }
 
+    private static List<WynnBuilderCustomItemField> customItemFields(
+            WynnBuilderCustomItemFieldType type, List<String> names) {
+        return names.stream()
+                .map(name -> new WynnBuilderCustomItemField(name, type, List.of()))
+                .toList();
+    }
+
     private static Optional<WynnBuilderCustomItem> decodeCustomItem(List<Boolean> bits) {
         WynnBuilderBitWriter writer = new WynnBuilderBitWriter();
         writer.writeAll(bits);
-        return WynnBuilderCustomItemCodec.decode(new WynnBuilderBitReader(writer.toHash()), bits.size());
+        return WynnBuilderCustomItemCodec.decode(
+                new WynnBuilderBitReader(writer.toHash()), bits.size(), CUSTOM_ITEM_FIELDS);
     }
 
     private static WynnBuilderItemSkillPoints item(List<Integer> requirements, List<Integer> bonuses, SetInfo setInfo) {

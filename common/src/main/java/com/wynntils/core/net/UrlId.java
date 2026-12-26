@@ -66,6 +66,7 @@ public enum UrlId {
     DATA_STATIC_TOOLS("dataStaticTools"),
     DATA_STATIC_URLS("dataStaticUrls"),
     DATA_STATIC_WYNNBUILDER("dataStaticWynnbuilder"),
+    DATA_STATIC_WYNNBUILDER_CUSTOM_ITEM_FIELDS("dataStaticWynnbuilderCustomItemFields"),
     DATA_WYNNCRAFT_GUILD("dataWynncraftGuild"),
     DATA_WYNNCRAFT_LEADERBOARD("dataWynncraftLeaderboard"),
     DATA_WYNNCRAFT_PLAYER("dataWynncraftPlayer"),

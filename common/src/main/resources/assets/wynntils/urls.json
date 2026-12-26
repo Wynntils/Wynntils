@@ -402,6 +402,12 @@
     "url": "https://cdn.wynntils.com/static/Reference/wynnbuilder.json"
   },
   {
+    "id": "dataStaticWynnbuilderCustomItemFields",
+    "md5": "70ec523a90d71eb03312167e796d9756",
+    "path": "Reference/wynnbuilder_custom_item_fields.json",
+    "url": "https://cdn.wynntils.com/static/Reference/wynnbuilder_custom_item_fields.json"
+  },
+  {
     "arguments": [
       "name"
     ],

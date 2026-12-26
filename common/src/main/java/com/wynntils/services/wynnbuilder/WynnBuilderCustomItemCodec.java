@@ -4,6 +4,7 @@
  */
 package com.wynntils.services.wynnbuilder;
 
+import com.google.common.collect.ImmutableMap;
 import com.wynntils.core.components.Models;
 import com.wynntils.models.elements.type.Element;
 import com.wynntils.models.elements.type.Skill;
@@ -15,16 +16,18 @@ import com.wynntils.models.stats.type.DamageType;
 import com.wynntils.models.stats.type.StatActualValue;
 import com.wynntils.models.stats.type.StatType;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItem;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItemField;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItemFieldType;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.type.CappedValue;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.type.RangedValue;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
@@ -40,177 +43,47 @@ public final class WynnBuilderCustomItemCodec {
     private static final int TEXT_LENGTH_BITS = 16;
     private static final int ENUM_BITS = 4;
 
-    private static final int NAME = 0;
-    private static final int TIER = 2;
-    private static final int POWDER_SLOTS = 4;
-    private static final int TYPE = 5;
-    private static final int FIRST_DAMAGE = 9;
-    private static final int ATTACK_SPEED = 15;
-    private static final int HEALTH = 16;
-    private static final int FIRST_DEFENCE = 17;
-    private static final int LEVEL = 22;
-    private static final int CLASS = 23;
-    private static final int FIRST_REQUIREMENT = 24;
-    private static final int FIRST_SKILL_BONUS = 29;
-    private static final int FIRST_STAT = 44;
-    private static final int DURABILITY = 89;
-    private static final int CHARGES = 91;
+    private static final String NAME = "name";
+    private static final String TIER = "tier";
+    private static final String POWDER_SLOTS = "slots";
+    private static final String TYPE = "type";
+    private static final String ATTACK_SPEED = "atkSpd";
+    private static final String HEALTH = "hp";
+    private static final String LEVEL = "lvl";
+    private static final String DURABILITY = "durability";
 
-    private static final Set<Integer> ENUM_FIELDS = Set.of(TIER, TYPE, ATTACK_SPEED, CLASS);
-    // These are the fields that aren't enums from
-    // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/custom.js#L34
-    // The numbers are lore, set, material, drop, quest, all damages, and major ids. The last one is the duration.
-    private static final Set<Integer> TEXT_FIELDS =
-            Set.of(NAME, 1, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 37, 38, 39, 40, 41, 42, 43, DURABILITY, 90);
+    private static final String NORMAL_TIER = "Normal";
+    private static final String CRAFTED_TIER = "Crafted";
 
-    // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/build_utils.js#L78
-    private static final int NORMAL_TIER = 0;
-    private static final int CRAFTED_TIER = 7;
+    private static final Map<DamageType, String> DAMAGES = ImmutableMap.of(
+            DamageType.NEUTRAL, "nDam",
+            DamageType.FIRE, "fDam",
+            DamageType.WATER, "wDam",
+            DamageType.AIR, "aDam",
+            DamageType.THUNDER, "tDam",
+            DamageType.EARTH, "eDam");
 
-    // The first types of
-    // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/build_utils.js#L79
-    // which come from
-    // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/build_utils.js#L59-L61
-    private static final List<GearType> TYPES = List.of(
-            GearType.HELMET,
-            GearType.CHESTPLATE,
-            GearType.LEGGINGS,
-            GearType.BOOTS,
-            GearType.RING,
-            GearType.BRACELET,
-            GearType.NECKLACE,
-            GearType.WAND,
-            GearType.SPEAR,
-            GearType.BOW,
-            GearType.DAGGER,
-            GearType.RELIK);
-    // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/build_utils.js#L72
-    private static final List<GearAttackSpeed> ATTACK_SPEEDS = List.of(
-            GearAttackSpeed.SUPER_SLOW,
-            GearAttackSpeed.VERY_SLOW,
-            GearAttackSpeed.SLOW,
-            GearAttackSpeed.NORMAL,
-            GearAttackSpeed.FAST,
-            GearAttackSpeed.VERY_FAST,
-            GearAttackSpeed.SUPER_FAST);
-    private static final List<DamageType> DAMAGES = List.of(
-            DamageType.NEUTRAL,
-            DamageType.FIRE,
-            DamageType.WATER,
-            DamageType.AIR,
-            DamageType.THUNDER,
-            DamageType.EARTH);
-    private static final List<Element> DEFENCES =
-            List.of(Element.FIRE, Element.WATER, Element.AIR, Element.THUNDER, Element.EARTH);
-    private static final List<Skill> REQUIREMENTS =
-            List.of(Skill.STRENGTH, Skill.DEXTERITY, Skill.INTELLIGENCE, Skill.DEFENCE, Skill.AGILITY);
-    private static final List<String> SKILL_BONUSES =
-            List.of("rawStrength", "rawDexterity", "rawIntelligence", "rawAgility", "rawDefence");
+    private static final Map<Element, String> DEFENCES = ImmutableMap.of(
+            Element.FIRE, "fDef",
+            Element.WATER, "wDef",
+            Element.AIR, "aDef",
+            Element.THUNDER, "tDef",
+            Element.EARTH, "eDef");
 
-    // The api names of the stats. Fields that aren't a stat, or don't exist in the game anymore, are empty.
-    private static final List<String> STATS = List.of(
-            "healthRegen",
-            "manaRegen",
-            "spellDamage",
-            "mainAttackDamage",
-            "lifeSteal",
-            "manaSteal",
-            "combatExperience",
-            "lootBonus",
-            "reflection",
-            "thorns",
-            "exploding",
-            "walkSpeed",
-            "rawAttackSpeed",
-            "poison",
-            "rawHealth",
-            "",
-            "stealing",
-            "healthRegenRaw",
-            "rawSpellDamage",
-            "rawMainAttackDamage",
-            "fireDamage",
-            "waterDamage",
-            "airDamage",
-            "thunderDamage",
-            "earthDamage",
-            "fireDefence",
-            "waterDefence",
-            "airDefence",
-            "thunderDefence",
-            "earthDefence",
-            "1stSpellCost",
-            "raw1stSpellCost",
-            "2ndSpellCost",
-            "raw2ndSpellCost",
-            "3rdSpellCost",
-            "raw3rdSpellCost",
-            "4thSpellCost",
-            "raw4thSpellCost",
-            "rawElementalSpellDamage",
-            "sprint",
-            "sprintRegen",
-            "jumpHeight",
-            "lootQuality",
-            "gatherXpBonus",
-            "gatherSpeed",
-            "",
-            "",
-            "",
-            "rawMaxMana",
-            "criticalDamageBonus",
-            "rawNeutralSpellDamage",
-            "rawEarthSpellDamage",
-            "rawThunderSpellDamage",
-            "rawWaterSpellDamage",
-            "rawFireSpellDamage",
-            "rawAirSpellDamage",
-            "elementalSpellDamage",
-            "neutralSpellDamage",
-            "earthSpellDamage",
-            "thunderSpellDamage",
-            "waterSpellDamage",
-            "fireSpellDamage",
-            "airSpellDamage",
-            "rawElementalMainAttackDamage",
-            "rawNeutralMainAttackDamage",
-            "rawEarthMainAttackDamage",
-            "rawThunderMainAttackDamage",
-            "rawWaterMainAttackDamage",
-            "rawFireMainAttackDamage",
-            "rawAirMainAttackDamage",
-            "elementalMainAttackDamage",
-            "neutralMainAttackDamage",
-            "earthMainAttackDamage",
-            "thunderMainAttackDamage",
-            "waterMainAttackDamage",
-            "fireMainAttackDamage",
-            "airMainAttackDamage",
-            "rawDamage",
-            "rawElementalDamage",
-            "rawNeutralDamage",
-            "rawEarthDamage",
-            "rawThunderDamage",
-            "rawWaterDamage",
-            "rawFireDamage",
-            "rawAirDamage",
-            "damage",
-            "elementalDamage",
-            "neutralDamage",
-            "healingEfficiency",
-            "mainAttackRange",
-            "knockback",
-            "weakenEnemy",
-            "slowEnemy",
-            "elementalDefence");
+    private static final Map<Skill, String> REQUIREMENTS = ImmutableMap.of(
+            Skill.STRENGTH, "strReq",
+            Skill.DEXTERITY, "dexReq",
+            Skill.INTELLIGENCE, "intReq",
+            Skill.DEFENCE, "defReq",
+            Skill.AGILITY, "agiReq");
 
     private static final Pattern NUMBER_PATTERN = Pattern.compile("\\d{1,9}");
 
     public static boolean isSupported(GearType gearType) {
-        return TYPES.contains(gearType);
+        return gearType.isArmor() || gearType.isAccessory() || gearType.getClassReq() != null;
     }
 
-    public static List<Boolean> encode(WynnBuilderCustomItem customItem) {
+    public static List<Boolean> encode(WynnBuilderCustomItem customItem, List<WynnBuilderCustomItemField> fields) {
         CraftedGearItem item = customItem.item();
         WynnBuilderBitWriter writer = new WynnBuilderBitWriter();
         // Set for the older, text based format
@@ -219,101 +92,131 @@ public final class WynnBuilderCustomItemCodec {
         // Set if the stats have a minimum and maximum value
         writer.writeFlag(false);
 
-        writeText(writer, NAME, item.getName());
-        writeEnum(writer, TIER, customItem.craftedTier() ? CRAFTED_TIER : NORMAL_TIER);
+        writeText(writer, fields, NAME, item.getName());
+        writeEnum(writer, fields, TIER, customItem.craftedTier() ? CRAFTED_TIER : NORMAL_TIER);
         // The stats already include the powders, so only the slots that are still empty can be used
         int emptyPowderSlots = item.getPowderSlots() - item.getPowders().size();
-        writeNumber(writer, POWDER_SLOTS, Math.max(0, emptyPowderSlots));
-        writeEnum(writer, TYPE, TYPES.indexOf(item.getGearType()));
+        writeNumber(writer, fields, POWDER_SLOTS, Math.max(0, emptyPowderSlots));
+        writeEnum(writer, fields, TYPE, item.getGearType().name());
 
         if (item.getGearType().isWeapon()) {
             for (Pair<DamageType, RangedValue> damage : item.getDamages()) {
                 String range = damage.b().low() + "-" + damage.b().high();
-                writeText(writer, FIRST_DAMAGE + DAMAGES.indexOf(damage.a()), range);
+                writeText(writer, fields, DAMAGES.get(damage.a()), range);
             }
             GearAttackSpeed attackSpeed = item.getAttackSpeed().orElse(GearAttackSpeed.NORMAL);
-            writeEnum(writer, ATTACK_SPEED, ATTACK_SPEEDS.indexOf(attackSpeed));
+            writeEnum(writer, fields, ATTACK_SPEED, attackSpeed.name());
         }
 
-        writeNumber(writer, HEALTH, item.getHealth());
+        writeNumber(writer, fields, HEALTH, item.getHealth());
         for (Pair<Element, Integer> defence : item.getDefences()) {
-            writeNumber(writer, FIRST_DEFENCE + DEFENCES.indexOf(defence.a()), defence.b());
+            writeNumber(writer, fields, DEFENCES.get(defence.a()), defence.b());
         }
 
-        writeNumber(writer, LEVEL, item.getLevel());
+        writeNumber(writer, fields, LEVEL, item.getLevel());
         for (Pair<Skill, Integer> requirement : item.getRequirements().skills()) {
-            writeNumber(writer, FIRST_REQUIREMENT + REQUIREMENTS.indexOf(requirement.a()), requirement.b());
+            writeNumber(writer, fields, REQUIREMENTS.get(requirement.a()), requirement.b());
         }
 
         for (StatActualValue stat : item.getIdentifications()) {
-            getStatField(stat.statType())
-                    .ifPresent(field -> writeNumber(writer, field, convertValue(stat.statType(), stat.value())));
+            String apiName = stat.statType().getApiName();
+            if (fields.stream().noneMatch(field -> field.name().equals(apiName))) continue;
+
+            writeNumber(writer, fields, apiName, convertValue(stat.statType(), stat.value()));
         }
-        writeText(writer, DURABILITY, String.valueOf(item.getDurability().max()));
+
+        writeText(
+                writer, fields, DURABILITY, String.valueOf(item.getDurability().max()));
 
         writer.write(0, Math.floorMod(-writer.getPosition(), WynnBuilderBitReader.BITS_PER_CHARACTER));
         return writer.getBits();
     }
 
-    public static Optional<WynnBuilderCustomItem> decode(WynnBuilderBitReader reader, int length) {
+    public static Optional<WynnBuilderCustomItem> decode(
+            WynnBuilderBitReader reader, int length, List<WynnBuilderCustomItemField> fields) {
         int end = reader.getPosition() + length;
-        Map<Integer, Integer> numbers = new HashMap<>();
-        Map<Integer, String> texts = new HashMap<>();
+        Map<String, Integer> numbers = new HashMap<>();
+        Map<String, String> texts = new HashMap<>();
 
         if (length > 0) {
-            reader.skip(1 + VERSION_BITS);
+            boolean isLegacy = reader.readFlag();
+            int version = reader.read(VERSION_BITS);
+            if (isLegacy || version != VERSION) {
+                reader.skip(end - reader.getPosition());
+                return Optional.empty();
+            }
+
             boolean hasRanges = reader.readFlag();
-            readFields(reader, end, hasRanges, numbers, texts);
+            readFields(reader, end, hasRanges, fields, numbers, texts);
         }
+
         if (reader.getPosition() > end) throw new IllegalArgumentException("Malformed custom item");
         reader.skip(end - reader.getPosition());
 
-        int type = numbers.getOrDefault(TYPE, -1);
-        // The types after these are consumables and tomes
-        if (type < 0 || type >= TYPES.size()) return Optional.empty();
+        // The type can also be a consumable or tome
+        String type = texts.getOrDefault(TYPE, "");
+        Optional<GearType> gearType = Arrays.stream(GearType.values())
+                .filter(WynnBuilderCustomItemCodec::isSupported)
+                .filter(value -> value.name().equalsIgnoreCase(type))
+                .findFirst();
+        if (gearType.isEmpty()) return Optional.empty();
 
-        boolean craftedTier = numbers.getOrDefault(TIER, NORMAL_TIER) == CRAFTED_TIER;
-        return Optional.of(new WynnBuilderCustomItem(createItem(TYPES.get(type), numbers, texts), craftedTier));
+        boolean craftedTier = texts.getOrDefault(TIER, NORMAL_TIER).equals(CRAFTED_TIER);
+        return Optional.of(new WynnBuilderCustomItem(createItem(gearType.get(), fields, numbers, texts), craftedTier));
     }
 
     private static void readFields(
             WynnBuilderBitReader reader,
             int end,
             boolean hasRanges,
-            Map<Integer, Integer> numbers,
-            Map<Integer, String> texts) {
+            List<WynnBuilderCustomItemField> fields,
+            Map<String, Integer> numbers,
+            Map<String, String> texts) {
         while (reader.getPosition() + FIELD_BITS <= end) {
-            int field = reader.read(FIELD_BITS);
-            // The length of unknown fields can't be determined, so everything after them has to be skipped
-            if (field >= FIRST_STAT + STATS.size()) return;
+            int index = reader.read(FIELD_BITS);
 
-            if (TEXT_FIELDS.contains(field)) {
-                texts.put(field, readText(reader));
-            } else if (ENUM_FIELDS.contains(field)) {
-                numbers.put(field, reader.read(ENUM_BITS));
-            } else {
-                int bitCount = reader.read(NUMBER_LENGTH_BITS) + 1;
-                int value = reader.readSigned(bitCount);
-                if (hasRanges && field >= FIRST_STAT && field != CHARGES) {
-                    // WynnBuilder uses the maximum values for builds
-                    value = reader.readSigned(bitCount);
+            // The length of unknown fields can't be determined, so everything after them has to be skipped
+            if (index >= fields.size()) return;
+
+            WynnBuilderCustomItemField field = fields.get(index);
+            switch (field.type()) {
+                case TEXT -> texts.put(field.name(), readText(reader));
+                case ENUM -> {
+                    int value = reader.read(ENUM_BITS);
+                    if (value < field.values().size()) {
+                        texts.put(field.name(), field.values().get(value));
+                    }
                 }
-                numbers.put(field, value);
+                case NUMBER, RANGE -> {
+                    int bitCount = reader.read(NUMBER_LENGTH_BITS) + 1;
+                    int value = reader.readSigned(bitCount);
+                    if (hasRanges && field.type() == WynnBuilderCustomItemFieldType.RANGE) {
+                        // WynnBuilder uses the maximum values for builds
+                        value = reader.readSigned(bitCount);
+                    }
+                    numbers.put(field.name(), value);
+                }
             }
         }
     }
 
     private static CraftedGearItem createItem(
-            GearType gearType, Map<Integer, Integer> numbers, Map<Integer, String> texts) {
+            GearType gearType,
+            List<WynnBuilderCustomItemField> fields,
+            Map<String, Integer> numbers,
+            Map<String, String> texts) {
         String name = ChatFormatting.stripFormatting(texts.getOrDefault(NAME, ""));
         int durability = getLastNumber(texts.getOrDefault(DURABILITY, ""));
-
         GearAttackSpeed attackSpeed = null;
         List<Pair<DamageType, RangedValue>> damages = List.of();
         int dps = 0;
+
         if (gearType.isWeapon()) {
-            int speedIndex = numbers.getOrDefault(ATTACK_SPEED, ATTACK_SPEEDS.size());
-            attackSpeed = speedIndex < ATTACK_SPEEDS.size() ? ATTACK_SPEEDS.get(speedIndex) : GearAttackSpeed.NORMAL;
+            String speedName = texts.getOrDefault(ATTACK_SPEED, "");
+            attackSpeed = Arrays.stream(GearAttackSpeed.values())
+                    .filter(value -> value.name().equals(speedName))
+                    .findFirst()
+                    .orElse(GearAttackSpeed.NORMAL);
             damages = getDamages(texts);
             dps = getDps(damages, attackSpeed);
         }
@@ -326,30 +229,32 @@ public final class WynnBuilderCustomItemCodec {
                 new CappedValue(durability, durability),
                 attackSpeed,
                 damages,
-                getValues(numbers, FIRST_DEFENCE, DEFENCES),
+                getValues(numbers, DEFENCES),
                 new GearRequirements(
                         numbers.getOrDefault(LEVEL, 0),
                         Optional.ofNullable(gearType.getClassReq()),
-                        getValues(numbers, FIRST_REQUIREMENT, REQUIREMENTS),
+                        getValues(numbers, REQUIREMENTS),
                         Optional.empty()),
                 null,
-                getIdentifications(numbers),
+                getIdentifications(numbers, fields),
                 numbers.getOrDefault(POWDER_SLOTS, 0),
                 List.of(),
                 0);
     }
 
-    private static List<Pair<DamageType, RangedValue>> getDamages(Map<Integer, String> texts) {
+    private static List<Pair<DamageType, RangedValue>> getDamages(Map<String, String> texts) {
         List<Pair<DamageType, RangedValue>> damages = new ArrayList<>();
-        for (int i = 0; i < DAMAGES.size(); i++) {
-            String range = texts.getOrDefault(FIRST_DAMAGE + i, "");
+
+        for (Map.Entry<DamageType, String> entry : DAMAGES.entrySet()) {
+            String range = texts.getOrDefault(entry.getValue(), "");
             int high = getLastNumber(range);
             if (high == 0) continue;
 
             int separator = range.indexOf('-');
             int low = separator == -1 ? high : getLastNumber(range.substring(0, separator));
-            damages.add(Pair.of(DAMAGES.get(i), RangedValue.of(low, high)));
+            damages.add(Pair.of(entry.getKey(), RangedValue.of(low, high)));
         }
+
         return damages;
     }
 
@@ -360,38 +265,34 @@ public final class WynnBuilderCustomItemCodec {
         return (int) Math.round(averageDamage * attackSpeed.getHitsPerSecond());
     }
 
-    private static <T> List<Pair<T, Integer>> getValues(Map<Integer, Integer> numbers, int firstField, List<T> keys) {
+    private static <T> List<Pair<T, Integer>> getValues(Map<String, Integer> numbers, Map<T, String> fields) {
         List<Pair<T, Integer>> values = new ArrayList<>();
-        for (int i = 0; i < keys.size(); i++) {
-            int value = numbers.getOrDefault(firstField + i, 0);
+
+        fields.forEach((key, field) -> {
+            int value = numbers.getOrDefault(field, 0);
             if (value != 0) {
-                values.add(Pair.of(keys.get(i), value));
+                values.add(Pair.of(key, value));
             }
-        }
+        });
+
         return values;
     }
 
-    private static List<StatActualValue> getIdentifications(Map<Integer, Integer> numbers) {
-        List<Pair<String, Integer>> values = new ArrayList<>(getValues(numbers, FIRST_SKILL_BONUS, SKILL_BONUSES));
-        values.addAll(getValues(numbers, FIRST_STAT, STATS));
-
+    private static List<StatActualValue> getIdentifications(
+            Map<String, Integer> numbers, List<WynnBuilderCustomItemField> fields) {
         List<StatActualValue> identifications = new ArrayList<>();
-        for (Pair<String, Integer> value : values) {
-            StatType statType = Models.Stat.fromApiName(value.a());
+
+        for (WynnBuilderCustomItemField field : fields) {
+            int value = numbers.getOrDefault(field.name(), 0);
+            if (value == 0) continue;
+
+            StatType statType = Models.Stat.fromApiName(field.name());
             if (statType == null) continue;
 
-            identifications.add(
-                    new StatActualValue(statType, convertValue(statType, value.b()), RangedValue.NONE, false));
+            identifications.add(new StatActualValue(statType, convertValue(statType, value), RangedValue.NONE, false));
         }
+
         return identifications;
-    }
-
-    private static Optional<Integer> getStatField(StatType statType) {
-        int skillIndex = SKILL_BONUSES.indexOf(statType.getApiName());
-        if (skillIndex != -1) return Optional.of(FIRST_SKILL_BONUS + skillIndex);
-
-        int statIndex = STATS.indexOf(statType.getApiName());
-        return statIndex == -1 ? Optional.empty() : Optional.of(FIRST_STAT + statIndex);
     }
 
     private static int convertValue(StatType statType, int value) {
@@ -402,31 +303,56 @@ public final class WynnBuilderCustomItemCodec {
     private static int getLastNumber(String text) {
         int number = 0;
         Matcher matcher = NUMBER_PATTERN.matcher(text);
+
         while (matcher.find()) {
             number = Integer.parseInt(matcher.group());
         }
+
         return number;
     }
 
-    private static void writeEnum(WynnBuilderBitWriter writer, int field, int value) {
-        writer.write(field, FIELD_BITS);
-        writer.write(value, ENUM_BITS);
+    private static WynnBuilderCustomItemField writeField(
+            WynnBuilderBitWriter writer, List<WynnBuilderCustomItemField> fields, String name) {
+        for (int i = 0; i < fields.size(); i++) {
+            if (fields.get(i).name().equals(name)) {
+                writer.write(i, FIELD_BITS);
+                return fields.get(i);
+            }
+        }
+
+        throw new IllegalArgumentException("Unknown custom item field: " + name);
     }
 
-    private static void writeNumber(WynnBuilderBitWriter writer, int field, int value) {
+    private static void writeEnum(
+            WynnBuilderBitWriter writer, List<WynnBuilderCustomItemField> fields, String name, String value) {
+        List<String> values = writeField(writer, fields, name).values();
+        for (int i = 0; i < values.size(); i++) {
+            if (values.get(i).equalsIgnoreCase(value)) {
+                writer.write(i, ENUM_BITS);
+                return;
+            }
+        }
+
+        throw new IllegalArgumentException("Unknown value for " + name + ": " + value);
+    }
+
+    private static void writeNumber(
+            WynnBuilderBitWriter writer, List<WynnBuilderCustomItemField> fields, String name, int value) {
         if (value == 0) return;
 
         // One more bit is needed for the sign
         int bitCount = Integer.SIZE - Integer.numberOfLeadingZeros(Math.abs(value)) + 1;
-        writer.write(field, FIELD_BITS);
+        writeField(writer, fields, name);
         writer.write(bitCount - 1, NUMBER_LENGTH_BITS);
         writer.writeSigned(value, bitCount);
     }
 
-    private static void writeText(WynnBuilderBitWriter writer, int field, String text) {
+    private static void writeText(
+            WynnBuilderBitWriter writer, List<WynnBuilderCustomItemField> fields, String name, String text) {
         String encoded = WynnBuilderBootstring.encode(text);
-        writer.write(field, FIELD_BITS);
+        writeField(writer, fields, name);
         writer.write(encoded.length(), TEXT_LENGTH_BITS);
+
         for (char character : encoded.toCharArray()) {
             writer.write(WynnBuilderBitReader.DIGITS.indexOf(character), WynnBuilderBitReader.BITS_PER_CHARACTER);
         }
@@ -435,10 +361,12 @@ public final class WynnBuilderCustomItemCodec {
     private static String readText(WynnBuilderBitReader reader) {
         int length = reader.read(TEXT_LENGTH_BITS);
         StringBuilder encoded = new StringBuilder();
+
         for (int i = 0; i < length; i++) {
             int digit = reader.read(WynnBuilderBitReader.BITS_PER_CHARACTER);
             encoded.append(WynnBuilderBitReader.DIGITS.charAt(digit));
         }
+
         return WynnBuilderBootstring.decode(encoded.toString());
     }
 }
