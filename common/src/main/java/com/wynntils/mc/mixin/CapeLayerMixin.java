@@ -39,7 +39,7 @@ public abstract class CapeLayerMixin {
                     "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void render(
+    private void onSubmitPre(
             PoseStack poseStack,
             SubmitNodeCollector nodeCollector,
             int packedLight,

@@ -24,7 +24,7 @@ public abstract class CustomHeadLayerMixin<T extends LivingEntityRenderState> {
                     "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;FF)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void render(
+    private void onSubmitPre(
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
             int packedLight,

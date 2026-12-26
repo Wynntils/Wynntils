@@ -24,7 +24,7 @@ public abstract class WingsLayerMixin<T extends HumanoidRenderState, M extends E
                     "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void render(
+    private void onSubmitPre(
             PoseStack poseStack,
             SubmitNodeCollector nodeCollector,
             int packedLight,
