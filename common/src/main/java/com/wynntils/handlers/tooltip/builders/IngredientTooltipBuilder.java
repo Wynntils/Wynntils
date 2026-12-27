@@ -148,10 +148,8 @@ public final class IngredientTooltipBuilder extends TooltipBuilder {
     }
 
     private List<TooltipElement> buildStatLines() {
-        List<TooltipElement> lines = new ArrayList<>();
-
         List<TooltipElement> effectLines = buildEffectsAndRequirements();
-        lines.addAll(effectLines);
+        List<TooltipElement> lines = new ArrayList<>(effectLines);
 
         if (!effectLines.isEmpty()) {
             lines.add(TooltipLine.empty());
@@ -283,9 +281,7 @@ public final class IngredientTooltipBuilder extends TooltipBuilder {
 
     @Override
     protected void buildTooltip() {
-        List<TooltipElement> lines = new ArrayList<>();
-
-        lines.addAll(buildHeaderLines());
+        List<TooltipElement> lines = new ArrayList<>(buildHeaderLines());
         lines.add(TooltipLine.empty());
 
         if (sourceType != ItemSourceType.GUIDE || currentPage == 0) {
