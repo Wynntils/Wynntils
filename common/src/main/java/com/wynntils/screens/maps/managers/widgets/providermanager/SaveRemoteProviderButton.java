@@ -69,8 +69,7 @@ public class SaveRemoteProviderButton extends AbstractWidget implements TooltipP
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.map.managers.providerManager.saveRemoteProviderButton.text")),
+                        StyledText.fromComponent(Component.translatable("common.wynntils.save")),
                         getX() + getWidth() / 2f,
                         getY() + getHeight() / 2f,
                         CommonColors.WHITE,
