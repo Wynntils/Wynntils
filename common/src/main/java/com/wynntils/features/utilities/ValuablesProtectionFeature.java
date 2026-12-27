@@ -400,7 +400,7 @@ public class ValuablesProtectionFeature extends Feature {
         @Override
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
 
-        protected void setTextColor(CustomColor textColor) {
+        private void setTextColor(CustomColor textColor) {
             this.textColor = textColor;
         }
     }
