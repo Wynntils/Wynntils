@@ -3396,7 +3396,6 @@
   "screens.wynntils.downloads.timeoutDecrease": "Decrease the time before downloads fail",
   "screens.wynntils.downloads.timeoutIncrease": "Increase the time before downloads fail",
   "screens.wynntils.downloads.tryRedownload": "Click to try and redownload data",
-  "screens.wynntils.emoteWheelConfig.close": "Close",
   "screens.wynntils.emoteWheelConfig.closeTooltip": "Save and close",
   "screens.wynntils.emoteWheelConfig.refresh": "Refresh",
   "screens.wynntils.emoteWheelConfig.refreshTooltip": "Refresh available emotes",
