@@ -369,7 +369,9 @@ public class ItemCompareFeature extends Feature {
 
     private boolean isMatchingType(ItemStack itemStack, GearTypeItemProperty gearItemReference) {
         Optional<GearTypeItemProperty> gearOpt = Models.Item.asWynnItemProperty(itemStack, GearTypeItemProperty.class);
-        return gearOpt.isEmpty() ? false : gearOpt.get().getGearType() == gearItemReference.getGearType();
+        return gearOpt.filter(
+                        gearTypeItemProperty -> gearTypeItemProperty.getGearType() == gearItemReference.getGearType())
+                .isPresent();
     }
 
     private void onSelectKeyPress(SlotWidget hoveredSlot) {
