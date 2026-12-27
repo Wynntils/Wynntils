@@ -186,7 +186,7 @@ public final class BombModel extends Model {
                         }
 
                         // Keep per-group size fixed: replace the lowest-priority selected bomb with current-world bomb.
-                        selected.remove(selected.size() - 1);
+                        selected.removeLast();
                         selected.add(currentWorldBomb);
                         return selected.stream().sorted(comparator);
                     });
