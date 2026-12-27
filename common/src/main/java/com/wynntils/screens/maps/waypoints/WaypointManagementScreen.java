@@ -130,8 +130,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
                 (int) (getTranslationX() - 30),
                 (int) (getTranslationY() - 25),
                 Component.literal("")
-                        .append(Component.translatable("screens.wynntils.waypointManagementGui.help")
-                                .withStyle(ChatFormatting.UNDERLINE))
+                        .append(Component.translatable("common.wynntils.help").withStyle(ChatFormatting.UNDERLINE))
                         .append(Component.literal("\n"))
                         .append(Component.translatable("screens.wynntils.waypointManagementGui.help1")
                                 .withStyle(ChatFormatting.GRAY))

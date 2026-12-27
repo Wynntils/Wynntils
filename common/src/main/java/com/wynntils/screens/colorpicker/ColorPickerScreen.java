@@ -117,22 +117,20 @@ public final class ColorPickerScreen extends WynntilsScreen {
         alphaSlider = new AlphaSlider(offsetX + 11, offsetY + 133, 420, 20, color.a() / 255.0, this);
         this.addRenderableWidget(alphaSlider);
 
-        this.addRenderableWidget(
-                Button.builder(Component.translatable("screens.wynntils.colorPicker.cancel"), (button) -> onClose())
-                        .pos(offsetX + 40, offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
-                        .size(150, 20)
-                        .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("common.wynntils.cancel"), (button) -> onClose())
+                .pos(offsetX + 40, offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
+                .size(150, 20)
+                .build());
 
-        this.addRenderableWidget(
-                Button.builder(Component.translatable("screens.wynntils.colorPicker.save"), (button) -> {
-                            inputWidget.setTextBoxInput(color.toHexString());
-                            onClose();
-                        })
-                        .pos(
-                                offsetX + Texture.COLOR_PICKER_BACKGROUND.width() - 190,
-                                offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
-                        .size(150, 20)
-                        .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("common.wynntils.save"), (button) -> {
+                    inputWidget.setTextBoxInput(color.toHexString());
+                    onClose();
+                })
+                .pos(
+                        offsetX + Texture.COLOR_PICKER_BACKGROUND.width() - 190,
+                        offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
+                .size(150, 20)
+                .build());
 
         colorInput = new TextInputBoxWidget(offsetX + 11, offsetY + 84, 60, 18, null, this);
         colorInput.setTextBoxInput(color.toHexString());

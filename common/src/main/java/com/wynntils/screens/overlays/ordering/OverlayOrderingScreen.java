@@ -70,7 +70,7 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
         offsetX = (int) ((this.width - Texture.OVERLAY_ORDERING_BACKGROUND.width()) / 2f);
         offsetY = (int) ((this.height - Texture.OVERLAY_ORDERING_BACKGROUND.height()) / 2f);
 
-        saveButton = Button.builder(Component.translatable("screens.wynntils.overlayOrdering.save"), (b) -> onClose())
+        saveButton = Button.builder(Component.translatable("common.wynntils.save"), (b) -> onClose())
                 .size(80, 20)
                 .pos(
                         offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() / 2 - 40,

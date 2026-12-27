@@ -891,7 +891,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 Texture.OVERLAY_SELECTION_GUI.height() - 4 + offsetY,
                 Texture.BUTTON_BOTTOM.width(),
                 Texture.BUTTON_BOTTOM.height() / 2,
-                StyledText.fromComponent(Component.translatable("screens.wynntils.overlaySettings.close")),
+                StyledText.fromComponent(Component.translatable("common.wynntils.close")),
                 (button) -> onClose(),
                 List.of(Component.translatable("screens.wynntils.overlaySettings.closeTooltip")),
                 Texture.BUTTON_BOTTOM,
@@ -905,7 +905,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 Texture.OVERLAY_SELECTION_GUI.height() - 4 + offsetY,
                 Texture.BUTTON_BOTTOM.width(),
                 Texture.BUTTON_BOTTOM.height() / 2,
-                StyledText.fromComponent(Component.translatable("screens.wynntils.overlaySettings.save")),
+                StyledText.fromComponent(Component.translatable("common.wynntils.save")),
                 (button) -> {
                     Managers.Config.saveConfig();
                     onClose();

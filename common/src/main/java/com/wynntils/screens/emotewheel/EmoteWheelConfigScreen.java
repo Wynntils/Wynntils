@@ -359,7 +359,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
                 Texture.EMOTE_CONFIG_GUI.height() - 4 + offsetY,
                 Texture.EMOTE_CONFIG_BUTTON.width(),
                 Texture.EMOTE_CONFIG_BUTTON.height() / 2,
-                StyledText.fromComponent(Component.translatable("screens.wynntils.emoteWheelConfig.close")),
+                StyledText.fromComponent(Component.translatable("common.wynntils.close")),
                 (button) -> {
                     onClose();
                     McUtils.setScreen(previousScreen);

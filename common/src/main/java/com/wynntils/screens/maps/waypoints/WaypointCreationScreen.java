@@ -452,13 +452,13 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Screen Interactions
-        this.addRenderableWidget(Button.builder(
-                        Component.translatable("screens.wynntils.waypointCreation.cancel"), (button) -> this.onClose())
-                .pos((int) (dividedWidth * 4), (int) (dividedHeight * 56))
-                .size((int) (dividedWidth * 9), 20)
-                .build());
+        this.addRenderableWidget(
+                Button.builder(Component.translatable("common.wynntils.cancel"), (button) -> this.onClose())
+                        .pos((int) (dividedWidth * 4), (int) (dividedHeight * 56))
+                        .size((int) (dividedWidth * 9), 20)
+                        .build());
 
-        saveButton = Button.builder(Component.translatable("screens.wynntils.waypointCreation.save"), (button) -> {
+        saveButton = Button.builder(Component.translatable("common.wynntils.save"), (button) -> {
                     saveWaypoint();
                     this.onClose();
                 })

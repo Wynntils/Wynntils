@@ -1061,15 +1061,14 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 .build());
         updateHistoryButtons();
 
-        helpButton = this.addRenderableWidget(Button.builder(
-                        Component.translatable("screens.wynntils.overlayManagement.help"), button -> {
-                            if (helpPinned) {
-                                closeHelpPanel();
-                                return;
-                            }
-                            openHelpPanel();
-                            helpPinned = true;
-                        })
+        helpButton = this.addRenderableWidget(Button.builder(Component.translatable("common.wynntils.help"), button -> {
+                    if (helpPinned) {
+                        closeHelpPanel();
+                        return;
+                    }
+                    openHelpPanel();
+                    helpPinned = true;
+                })
                 .bounds(historyStartX + 2 * (BUTTON_WIDTH + historyButtonGap), historyY, BUTTON_WIDTH, BUTTON_HEIGHT)
                 .build());
 
@@ -1085,11 +1084,10 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                         List.of(Component.translatable("screens.wynntils.overlayManagement.showPreviewTooltip")),
                         150)));
 
-        this.addRenderableWidget(Button.builder(
-                        Component.translatable("screens.wynntils.overlayManagement.close"), button -> {
-                            onClose();
-                            McUtils.setScreen(previousScreen);
-                        })
+        this.addRenderableWidget(Button.builder(Component.translatable("common.wynntils.close"), button -> {
+                    onClose();
+                    McUtils.setScreen(previousScreen);
+                })
                 .pos(this.width / 2 - BUTTON_WIDTH - 23, yPos)
                 .size(BUTTON_WIDTH, BUTTON_HEIGHT)
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.overlayManagement.closeTooltip")))

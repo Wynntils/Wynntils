@@ -69,8 +69,7 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.map.managers.categoryManager.saveButton.label")),
+                        StyledText.fromComponent(Component.translatable("common.wynntils.save")),
                         x + this.width / 2f,
                         y + this.height / 2f,
                         CommonColors.WHITE,
@@ -219,9 +218,7 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
     public void generateTooltip() {
         this.generatedTooltip = new ArrayList<>();
 
-        this.generatedTooltip.add(
-                Component.translatable("screens.wynntils.map.managers.categoryManager.saveButton.label")
-                        .withStyle(ChatFormatting.GOLD));
+        this.generatedTooltip.add(Component.translatable("common.wynntils.save").withStyle(ChatFormatting.GOLD));
 
         Component typeLabel = Component.literal(formatOverrideType(parent.getSelectedOverrideType()))
                 .withStyle(ChatFormatting.YELLOW);
