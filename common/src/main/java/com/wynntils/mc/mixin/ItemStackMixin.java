@@ -38,9 +38,9 @@ public abstract class ItemStackMixin implements ItemStackExtension {
             at = @At("HEAD"),
             ordinal = 0,
             argsOnly = true)
-    private TooltipFlag onGetTooltipLines(TooltipFlag flags) {
+    private TooltipFlag onGetTooltipLines(TooltipFlag tooltipFlag) {
         ItemStack itemStack = (ItemStack) (Object) this;
-        ItemTooltipFlagsEvent event = new ItemTooltipFlagsEvent(itemStack, flags);
+        ItemTooltipFlagsEvent event = new ItemTooltipFlagsEvent(itemStack, tooltipFlag);
         MixinHelper.post(event);
 
         return event.getFlags();

@@ -35,7 +35,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
             ordinal = 0,
             argsOnly = true)
     private String itemCountPre(
-            String text,
+            String overrideItemCount,
             Font font,
             ItemStack itemStack,
             int x,
@@ -44,11 +44,11 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
             @Share("wynntilsCountOverlayColor") LocalIntRef wynntilsCountOverlayColor) {
         if (!MixinHelper.onWynncraft()) {
             wynntilsCountOverlayColor.set(0xFFFFFFFF);
-            return text;
+            return overrideItemCount;
         }
 
         String count = (itemStack.getCount() == 1) ? null : String.valueOf(itemStack.getCount());
-        String countString = (text == null) ? count : text;
+        String countString = (overrideItemCount == null) ? count : overrideItemCount;
 
         ItemCountOverlayRenderEvent event = new ItemCountOverlayRenderEvent(itemStack, countString, 0xFFFFFFFF);
         MixinHelper.post(event);
@@ -65,8 +65,8 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                             target =
                                     "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lnet/minecraft/client/gui/GuiPipeline;IIIII)V"),
             cancellable = true)
-    private void itemCooldownPre(ItemStack stack, int x, int y, CallbackInfo ci) {
-        ItemCooldownRenderEvent event = new ItemCooldownRenderEvent(stack);
+    private void itemCooldownPre(ItemStack itemStack, int x, int y, CallbackInfo ci) {
+        ItemCooldownRenderEvent event = new ItemCooldownRenderEvent(itemStack);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -85,14 +85,14 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
     private void changeCountOverlayColor(
             GuiGraphicsExtractor guiGraphics,
             Font font,
-            String text,
+            String str,
             int x,
             int y,
             int color,
             boolean dropShadow,
             Operation<Void> original,
             @Share("wynntilsCountOverlayColor") LocalIntRef wynntilsCountOverlayColor) {
-        original.call(guiGraphics, font, text, x, y, wynntilsCountOverlayColor.get(), dropShadow);
+        original.call(guiGraphics, font, str, x, y, wynntilsCountOverlayColor.get(), dropShadow);
     }
 
     @Override
@@ -127,8 +127,8 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
             at = @At("HEAD"),
             argsOnly = true,
             ordinal = 0)
-    private int deferredTooltipXToRealSpace(int x) {
-        return contentToRealSpace(x);
+    private int deferredTooltipXToRealSpace(int xo) {
+        return contentToRealSpace(xo);
     }
 
     @ModifyVariable(
@@ -137,8 +137,8 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
             at = @At("HEAD"),
             argsOnly = true,
             ordinal = 1)
-    private int deferredTooltipYToRealSpace(int y) {
-        return contentToRealSpace(y);
+    private int deferredTooltipYToRealSpace(int yo) {
+        return contentToRealSpace(yo);
     }
 
     @Unique

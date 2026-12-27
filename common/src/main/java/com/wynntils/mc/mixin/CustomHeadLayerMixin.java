@@ -27,12 +27,12 @@ public abstract class CustomHeadLayerMixin<T extends LivingEntityRenderState> {
     private void render(
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
-            int packedLight,
-            T renderState,
+            int lightCoords,
+            T state,
             float yRot,
             float xRot,
             CallbackInfo ci) {
-        if (!(renderState instanceof AvatarRenderState avatarRenderState)) return;
+        if (!(state instanceof AvatarRenderState avatarRenderState)) return;
 
         PlayerRenderLayerEvent.Armor event = new PlayerRenderLayerEvent.Armor(avatarRenderState, EquipmentSlot.HEAD);
         MixinHelper.post(event);

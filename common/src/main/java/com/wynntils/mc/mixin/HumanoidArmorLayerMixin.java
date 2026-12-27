@@ -28,16 +28,16 @@ public abstract class HumanoidArmorLayerMixin<T extends HumanoidRenderState, A e
             cancellable = true)
     private void renderArmorPiece(
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector,
-            ItemStack item,
+            SubmitNodeCollector submitNodeCollector,
+            ItemStack itemStack,
             EquipmentSlot slot,
-            int packedLight,
-            T renderState,
+            int lightCoords,
+            T state,
             CallbackInfo ci) {
         // We only want to trigger this for players, not entities like armor stands which also use HumanoidRenderState
-        if (!(renderState instanceof AvatarRenderState)) return;
+        if (!(state instanceof AvatarRenderState)) return;
 
-        PlayerRenderLayerEvent.Armor event = new PlayerRenderLayerEvent.Armor(renderState, slot);
+        PlayerRenderLayerEvent.Armor event = new PlayerRenderLayerEvent.Armor(state, slot);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

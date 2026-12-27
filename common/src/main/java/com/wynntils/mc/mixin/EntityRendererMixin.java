@@ -26,9 +26,9 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             method =
                     "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
             at = @At("RETURN"))
-    private void onExtractRenderState(T entity, S entityRenderState, float f, CallbackInfo ci) {
-        if (entityRenderState instanceof EntityRenderStateExtension) {
-            ((EntityRenderStateExtension) entityRenderState).setEntity(entity);
+    private void onExtractRenderState(T entity, S state, float partialTicks, CallbackInfo ci) {
+        if (state instanceof EntityRenderStateExtension) {
+            ((EntityRenderStateExtension) state).setEntity(entity);
         }
     }
 
@@ -36,7 +36,7 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             method =
                     "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
             at = @At("TAIL"))
-    private void onExtractRenderStatePost(Entity entity, EntityRenderState state, float partialTick, CallbackInfo ci) {
+    private void onExtractRenderStatePost(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
         EntityExtension entityExt = (EntityExtension) entity;
 
         if (entityExt.getGlowColor() != CustomColor.NONE) {
@@ -50,14 +50,13 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             at = @At("HEAD"),
             cancellable = true)
     private void onSubmitNameDisplayPre(
-            S renderState,
+            S state,
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector,
-            CameraRenderState cameraRenderState,
+            SubmitNodeCollector submitNodeCollector,
+            CameraRenderState camera,
             int offset,
             CallbackInfo ci) {
-        EntityNameTagRenderEvent event =
-                new EntityNameTagRenderEvent(renderState, poseStack, nodeCollector, cameraRenderState);
+        EntityNameTagRenderEvent event = new EntityNameTagRenderEvent(state, poseStack, submitNodeCollector, camera);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

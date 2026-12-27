@@ -104,8 +104,8 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
     }
 
     @Inject(method = "sendChat(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true)
-    private void onChatPre(String string, CallbackInfo ci) {
-        ChatSentEvent event = new ChatSentEvent(string);
+    private void onChatPre(String content, CallbackInfo ci) {
+        ChatSentEvent event = new ChatSentEvent(content);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();
@@ -113,8 +113,8 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
     }
 
     @Inject(method = "sendCommand(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true)
-    private void onSignedCommandPre(String string, CallbackInfo ci) {
-        CommandSentEvent event = new CommandSentEvent(string, true);
+    private void onSignedCommandPre(String command, CallbackInfo ci) {
+        CommandSentEvent event = new CommandSentEvent(command, true);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();
@@ -129,7 +129,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                             target =
                                     "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"),
             cancellable = true)
-    private void onSendUnattendedCommand(String command, Screen previousScreen, CallbackInfo ci) {
+    private void onSendUnattendedCommand(String command, Screen screenAfterCommand, CallbackInfo ci) {
         CommandSentEvent event = new CommandSentEvent(command, false);
         MixinHelper.post(event);
         if (event.isCanceled()) {

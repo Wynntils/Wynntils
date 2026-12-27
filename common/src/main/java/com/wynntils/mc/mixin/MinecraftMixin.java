@@ -73,8 +73,8 @@ public abstract class MinecraftMixin {
     }
 
     @Inject(method = "setCameraEntity(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))
-    private void setCameraEntityPre(Entity viewingEntity, CallbackInfo ci) {
-        SetCameraEntityEvent event = new SetCameraEntityEvent(viewingEntity);
+    private void setCameraEntityPre(Entity cameraEntity, CallbackInfo ci) {
+        SetCameraEntityEvent event = new SetCameraEntityEvent(cameraEntity);
         MixinHelper.post(event);
     }
 

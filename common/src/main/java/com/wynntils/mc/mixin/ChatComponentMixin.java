@@ -43,12 +43,12 @@ public abstract class ChatComponentMixin {
             at = @At(value = "INVOKE", target = "Ljava/util/List;addFirst(Ljava/lang/Object;)V"))
     private void addMessageToDisplayQueue(
             List<GuiMessage.Line> instance,
-            Object line,
+            Object e,
             Operation<Void> original,
             @Local(argsOnly = true, name = "message") GuiMessage message) {
-        MixinHelper.post(new AddGuiMessageLineEvent(message, (GuiMessage.Line) line));
+        MixinHelper.post(new AddGuiMessageLineEvent(message, (GuiMessage.Line) e));
 
-        original.call(trimmedMessages, line);
+        original.call(trimmedMessages, e);
     }
 
     @Inject(

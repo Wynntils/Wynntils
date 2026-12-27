@@ -27,7 +27,7 @@ public abstract class ChatComponentTextMixin {
     private GuiMessage.Line currentLine;
 
     @Inject(method = "accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V", at = @At("HEAD"))
-    private void captureLine(GuiMessage.Line line, int ix, float fx, CallbackInfo ci) {
+    private void captureLine(GuiMessage.Line line, int lineIndex, float alpha, CallbackInfo ci) {
         this.currentLine = line;
     }
 

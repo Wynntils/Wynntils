@@ -66,12 +66,12 @@ public abstract class LevelRendererMixin {
                             target = "Lnet/minecraft/client/renderer/LevelRenderer;finalizeGizmoCollection()V"))
     private void submitCustomGeometry(
             LevelRenderState levelRenderState,
-            SubmitNodeCollector collector,
+            SubmitNodeCollector submitNodeCollector,
             boolean renderOutline,
             CallbackInfo ci,
             @Local(name = "poseStack") PoseStack poseStack) {
         MixinHelper.post(new SubmitCustomGeometryEvent(
-                levelRenderState, poseStack, collector, levelRenderState.cameraRenderState));
+                levelRenderState, poseStack, submitNodeCollector, levelRenderState.cameraRenderState));
     }
 
     @WrapWithCondition(
@@ -85,12 +85,12 @@ public abstract class LevelRendererMixin {
     private boolean onSubmitEntity(
             EntityRenderDispatcher entityRenderDispatcher,
             EntityRenderState renderState,
-            CameraRenderState cameraRenderState,
-            double camX,
-            double camY,
-            double camZ,
+            CameraRenderState camera,
+            double x,
+            double y,
+            double z,
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector) {
+            SubmitNodeCollector submitNodeCollector) {
         Entity entity = ((EntityRenderStateExtension) renderState).getEntity();
 
         // Mods that inject into renderstate extraction may mean our entity is null

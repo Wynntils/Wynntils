@@ -34,9 +34,9 @@ public abstract class ItemStackLayerRenderStateMixin {
                             value = "INVOKE"))
     private void onSubmitItem(
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector,
-            int packedLight,
-            int packedOverlay,
+            SubmitNodeCollector submitNodeCollector,
+            int lightCoords,
+            int overlayCoords,
             int outlineColor,
             CallbackInfo ci) {
         if (this$0.displayContext != ItemDisplayContext.GROUND) return;

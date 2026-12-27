@@ -21,8 +21,8 @@ public class BlockBehaviourMixin {
                     "getRenderShape(Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/block/RenderShape;",
             at = @At("HEAD"),
             cancellable = true)
-    private void hideTripwire(BlockState blockState, CallbackInfoReturnable<RenderShape> cir) {
-        BlockRenderShapeEvent event = new BlockRenderShapeEvent(blockState);
+    private void hideTripwire(BlockState state, CallbackInfoReturnable<RenderShape> cir) {
+        BlockRenderShapeEvent event = new BlockRenderShapeEvent(state);
         MixinHelper.post(event);
 
         if (event.getRenderShape() != null) {

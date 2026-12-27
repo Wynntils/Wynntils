@@ -20,22 +20,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Gui.class)
 public abstract class GuiMixin {
     @Inject(method = "setScreen(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("RETURN"))
-    private void setScreenPost(Screen screen, CallbackInfo ci, @Share("oldScreen") LocalRef<Screen> oldScreen) {
-        Event event = (screen == null)
+    private void setScreenPost(Screen newScreen, CallbackInfo ci, @Share("oldScreen") LocalRef<Screen> oldScreen) {
+        Event event = (newScreen == null)
                 ? new ScreenClosedEvent.Post(oldScreen.get())
-                : new ScreenOpenedEvent.Post(screen, oldScreen.get());
+                : new ScreenOpenedEvent.Post(newScreen, oldScreen.get());
         MixinHelper.post(event);
     }
 
     @Inject(method = "setScreen(Lnet/minecraft/client/gui/screens/Screen;)V", at = @At("HEAD"), cancellable = true)
-    private void setScreenPre(Screen screen, CallbackInfo ci, @Share("oldScreen") LocalRef<Screen> oldScreen) {
+    private void setScreenPre(Screen newScreen, CallbackInfo ci, @Share("oldScreen") LocalRef<Screen> oldScreen) {
         oldScreen.set(((Gui) (Object) this).screen());
 
         // "var" is needed since there is no specific enough common supertype between ScreenOpenedEvent.Pre and
         // ScreenClosedEvent.Pre
-        var event = (screen == null)
+        var event = (newScreen == null)
                 ? new ScreenClosedEvent.Pre(oldScreen.get())
-                : new ScreenOpenedEvent.Pre(screen, oldScreen.get());
+                : new ScreenOpenedEvent.Pre(newScreen, oldScreen.get());
         MixinHelper.postAlways(event);
         if (event.isCanceled()) {
             ci.cancel();

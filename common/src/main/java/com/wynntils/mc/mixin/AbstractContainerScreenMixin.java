@@ -34,8 +34,8 @@ public abstract class AbstractContainerScreenMixin {
     public abstract SlotWidget getHoveredSlot();
 
     @Inject(method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
-    private void extractContentsPost(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
-        MixinHelper.post(new ContainerRenderEvent((AbstractContainerScreen<?>) (Object) this, guiGraphics));
+    private void extractContentsPost(GuiGraphicsExtractor graphics, CallbackInfo info) {
+        MixinHelper.post(new ContainerRenderEvent((AbstractContainerScreen<?>) (Object) this, graphics));
     }
 
     @WrapOperation(
@@ -49,14 +49,14 @@ public abstract class AbstractContainerScreenMixin {
     private void extractContainerLabel(
             GuiGraphicsExtractor instance,
             Font font,
-            Component text,
+            Component str,
             int x,
             int y,
             int color,
             boolean dropShadow,
             Operation<Void> original) {
         ContainerLabelRenderEvent.ContainerLabel event = new ContainerLabelRenderEvent.ContainerLabel(
-                (AbstractContainerScreen<?>) (Object) this, instance, color, x, y, text);
+                (AbstractContainerScreen<?>) (Object) this, instance, color, x, y, str);
         MixinHelper.post(event);
 
         if (event.isCanceled()) return;
@@ -75,14 +75,14 @@ public abstract class AbstractContainerScreenMixin {
     private void extractInventoryLabel(
             GuiGraphicsExtractor instance,
             Font font,
-            Component text,
+            Component str,
             int x,
             int y,
             int color,
             boolean dropShadow,
             Operation<Void> original) {
         ContainerLabelRenderEvent.InventoryLabel event = new ContainerLabelRenderEvent.InventoryLabel(
-                (AbstractContainerScreen<?>) (Object) this, instance, color, x, y, text);
+                (AbstractContainerScreen<?>) (Object) this, instance, color, x, y, str);
         MixinHelper.post(event);
 
         if (event.isCanceled()) return;
@@ -91,10 +91,10 @@ public abstract class AbstractContainerScreenMixin {
     }
 
     @Inject(method = "keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z", at = @At("HEAD"), cancellable = true)
-    private void keyPressedPre(KeyEvent keyEvent, CallbackInfoReturnable<Boolean> cir) {
-        InventoryKeyPressEvent event = new InventoryKeyPressEvent(keyEvent, this.getHoveredSlot());
-        MixinHelper.post(event);
-        if (event.isCanceled()) {
+    private void keyPressedPre(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        InventoryKeyPressEvent inventoryKeyPressEvent = new InventoryKeyPressEvent(event, this.getHoveredSlot());
+        MixinHelper.post(inventoryKeyPressEvent);
+        if (inventoryKeyPressEvent.isCanceled()) {
             cir.setReturnValue(true);
             cir.cancel();
         }
@@ -104,33 +104,31 @@ public abstract class AbstractContainerScreenMixin {
             method = "mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z",
             at = @At("HEAD"),
             cancellable = true)
-    private void mousePressedPre(
-            MouseButtonEvent mouseButtonEvent, boolean isDoubleClick, CallbackInfoReturnable<Boolean> cir) {
-        InventoryMouseClickedEvent event =
-                new InventoryMouseClickedEvent(mouseButtonEvent, isDoubleClick, this.getHoveredSlot());
-        MixinHelper.post(event);
-        if (event.isCanceled()) {
+    private void mousePressedPre(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+        InventoryMouseClickedEvent inventoryMouseClickedEvent =
+                new InventoryMouseClickedEvent(event, doubleClick, this.getHoveredSlot());
+        MixinHelper.post(inventoryMouseClickedEvent);
+        if (inventoryMouseClickedEvent.isCanceled()) {
             cir.setReturnValue(true);
             cir.cancel();
         }
     }
 
     @Inject(method = "mouseDragged(Lnet/minecraft/client/input/MouseButtonEvent;DD)Z", at = @At("RETURN"))
-    private void mouseDraggedPre(
-            MouseButtonEvent mouseButtonEvent, double deltaX, double deltaY, CallbackInfoReturnable<Boolean> cir) {
+    private void mouseDraggedPre(MouseButtonEvent event, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
         TextInputBoxWidget focusedTextInput = ((TextboxScreen) this).getFocusedTextInput();
 
         if (focusedTextInput != null) {
-            focusedTextInput.mouseDragged(mouseButtonEvent, deltaX, deltaY);
+            focusedTextInput.mouseDragged(event, dx, dy);
         }
     }
 
     @Inject(method = "mouseReleased(Lnet/minecraft/client/input/MouseButtonEvent;)Z", at = @At("RETURN"))
-    private void mouseReleasedPre(MouseButtonEvent mouseButtonEvent, CallbackInfoReturnable<Boolean> cir) {
+    private void mouseReleasedPre(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
         TextInputBoxWidget focusedTextInput = ((TextboxScreen) this).getFocusedTextInput();
 
         if (focusedTextInput != null) {
-            focusedTextInput.mouseReleased(mouseButtonEvent);
+            focusedTextInput.mouseReleased(event);
         }
     }
 

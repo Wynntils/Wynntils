@@ -65,14 +65,14 @@ public abstract class MultiPlayerGameModeMixin {
             cancellable = true)
     private void handleContainerInputPre(
             int containerId,
-            int slotId,
-            int mouseButton,
+            int slotNum,
+            int buttonNum,
             ContainerInput containerInput,
             Player player,
             CallbackInfo ci) {
         if (containerId != player.containerMenu.containerId) return;
 
-        ContainerClickEvent event = new ContainerClickEvent(player.containerMenu, slotId, containerInput, mouseButton);
+        ContainerClickEvent event = new ContainerClickEvent(player.containerMenu, slotNum, containerInput, buttonNum);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();
@@ -87,10 +87,10 @@ public abstract class MultiPlayerGameModeMixin {
     private void useItemOnPre(
             LocalPlayer player,
             InteractionHand hand,
-            BlockHitResult result,
+            BlockHitResult blockHit,
             CallbackInfoReturnable<InteractionResult> cir) {
         PlayerInteractEvent.RightClickBlock event =
-                new PlayerInteractEvent.RightClickBlock(player, hand, result.getBlockPos(), result);
+                new PlayerInteractEvent.RightClickBlock(player, hand, blockHit.getBlockPos(), blockHit);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             cir.setReturnValue(InteractionResult.FAIL);
@@ -120,7 +120,7 @@ public abstract class MultiPlayerGameModeMixin {
     private void interact(
             Player player,
             Entity entity,
-            EntityHitResult hit,
+            EntityHitResult hitResult,
             InteractionHand hand,
             CallbackInfoReturnable<InteractionResult> cir) {
         PlayerInteractEvent.Interact event = new PlayerInteractEvent.Interact(player, hand, entity);
@@ -135,8 +135,8 @@ public abstract class MultiPlayerGameModeMixin {
             method = "attack(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void attack(Player player, Entity target, CallbackInfo ci) {
-        PlayerAttackEvent event = new PlayerAttackEvent(player, target);
+    private void attack(Player player, Entity entity, CallbackInfo ci) {
+        PlayerAttackEvent event = new PlayerAttackEvent(player, entity);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

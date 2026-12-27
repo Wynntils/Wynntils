@@ -44,18 +44,18 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderStat
     private RenderType onTranslucentCheck(
             LivingEntityRenderer<?, ?, ?> instance,
             LivingEntityRenderState state,
-            boolean bodyVisible,
-            boolean translucent,
-            boolean glowing,
+            boolean isBodyVisible,
+            boolean forceTransparent,
+            boolean appearGlowing,
             Operation<RenderType> original) {
         RenderTranslucentCheckEvent.Body event =
-                new RenderTranslucentCheckEvent.Body(translucent, state, translucent ? 0.15f : 1f);
+                new RenderTranslucentCheckEvent.Body(forceTransparent, state, forceTransparent ? 0.15f : 1f);
         MixinHelper.post(event);
 
         // Save translucence value for later use
         wynntilsTranslucence = event.getTranslucence();
 
-        return original.call(instance, state, bodyVisible, translucent, glowing);
+        return original.call(instance, state, isBodyVisible, forceTransparent, appearGlowing);
     }
 
     @WrapOperation(
@@ -96,15 +96,14 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderStat
                     "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At("RETURN"))
     private void onSubmitPost(
-            T livingEntityRenderState,
+            T state,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
-            CameraRenderState cameraRenderState,
+            CameraRenderState camera,
             CallbackInfo ci) {
-        if (!(livingEntityRenderState instanceof AvatarRenderState avatarRenderState)) return;
+        if (!(state instanceof AvatarRenderState avatarRenderState)) return;
 
-        PlayerRenderEvent event =
-                new PlayerRenderEvent(avatarRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        PlayerRenderEvent event = new PlayerRenderEvent(avatarRenderState, poseStack, submitNodeCollector, camera);
         MixinHelper.post(event);
     }
 

@@ -41,13 +41,13 @@ public abstract class CapeLayerMixin {
             cancellable = true)
     private void render(
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector,
-            int packedLight,
-            AvatarRenderState renderState,
+            SubmitNodeCollector submitNodeCollector,
+            int lightCoords,
+            AvatarRenderState state,
             float yRot,
             float xRot,
             CallbackInfo ci) {
-        PlayerRenderLayerEvent.Cape event = new PlayerRenderLayerEvent.Cape(renderState);
+        PlayerRenderLayerEvent.Cape event = new PlayerRenderLayerEvent.Cape(state);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();
