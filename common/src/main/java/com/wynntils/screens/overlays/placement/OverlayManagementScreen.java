@@ -19,7 +19,6 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.WynntilsCheckbox;
 import com.wynntils.screens.overlays.ordering.OverlayOrderingScreen;
-import com.wynntils.screens.overlays.placement.OverlaySnapAxis.SnapTarget;
 import com.wynntils.screens.overlays.selection.OverlaySettingsScreen;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;

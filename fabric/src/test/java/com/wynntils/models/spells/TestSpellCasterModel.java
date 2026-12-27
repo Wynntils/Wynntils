@@ -564,7 +564,7 @@ public class TestSpellCasterModel {
         Assertions.fail(failureMessage);
     }
 
-    private static final class RecordingDirectClickTransport implements SpellCasterModel.DirectClickTransport {
+    private static final class RecordingDirectClickTransport implements DirectClickTransport {
         private final List<String> events;
 
         private RecordingDirectClickTransport(List<String> events) {

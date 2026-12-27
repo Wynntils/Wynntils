@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 public class TestQuickCastMeleeInsertionState {
     @Test
     public void prependsMeleeWhenAutoInsertionIsEnabledAndNoStandaloneMeleeWasQueued() {
-        QuickCastFeature.QuickCastMeleeInsertionState state = new QuickCastFeature.QuickCastMeleeInsertionState();
+        QuickCastMeleeInsertionState state = new QuickCastMeleeInsertionState();
 
         Assertions.assertTrue(state.shouldPrependMelee(true, true));
         Assertions.assertFalse(state.shouldPrependMelee(false, true));
@@ -20,14 +20,14 @@ public class TestQuickCastMeleeInsertionState {
 
     @Test
     public void doesNotPrependMeleeWhileCooldownBlocked() {
-        QuickCastFeature.QuickCastMeleeInsertionState state = new QuickCastFeature.QuickCastMeleeInsertionState();
+        QuickCastMeleeInsertionState state = new QuickCastMeleeInsertionState();
 
         Assertions.assertFalse(state.shouldPrependMelee(true, false));
     }
 
     @Test
     public void standaloneMeleeSatisfiesOnlyTheNextSpell() {
-        QuickCastFeature.QuickCastMeleeInsertionState state = new QuickCastFeature.QuickCastMeleeInsertionState();
+        QuickCastMeleeInsertionState state = new QuickCastMeleeInsertionState();
 
         state.onStandaloneMeleeQueued();
 
@@ -40,7 +40,7 @@ public class TestQuickCastMeleeInsertionState {
 
     @Test
     public void standaloneMeleeCreditPersistsWhileIdleUntilNextSpellConsumesIt() {
-        QuickCastFeature.QuickCastMeleeInsertionState state = new QuickCastFeature.QuickCastMeleeInsertionState();
+        QuickCastMeleeInsertionState state = new QuickCastMeleeInsertionState();
 
         state.onStandaloneMeleeQueued();
 
@@ -53,7 +53,7 @@ public class TestQuickCastMeleeInsertionState {
 
     @Test
     public void bufferedStandaloneMeleePersistsUntilSpellSelectionClearsIt() {
-        QuickCastFeature.QuickCastMeleeInsertionState state = new QuickCastFeature.QuickCastMeleeInsertionState();
+        QuickCastMeleeInsertionState state = new QuickCastMeleeInsertionState();
 
         state.onStandaloneMeleeCooldownBlocked();
 
@@ -66,7 +66,7 @@ public class TestQuickCastMeleeInsertionState {
 
     @Test
     public void pendingStandaloneMeleePressPersistsUntilSpellSelectionClearsIt() {
-        QuickCastFeature.QuickCastMeleeInsertionState state = new QuickCastFeature.QuickCastMeleeInsertionState();
+        QuickCastMeleeInsertionState state = new QuickCastMeleeInsertionState();
 
         state.onStandaloneMeleePressed();
 
@@ -79,7 +79,7 @@ public class TestQuickCastMeleeInsertionState {
 
     @Test
     public void queuedStandaloneMeleeClearsBufferedRetryAndGrantsSpellCredit() {
-        QuickCastFeature.QuickCastMeleeInsertionState state = new QuickCastFeature.QuickCastMeleeInsertionState();
+        QuickCastMeleeInsertionState state = new QuickCastMeleeInsertionState();
 
         state.onStandaloneMeleePressed();
         state.onStandaloneMeleeCooldownBlocked();
@@ -92,7 +92,7 @@ public class TestQuickCastMeleeInsertionState {
 
     @Test
     public void clearRemovesStandaloneMeleeCredit() {
-        QuickCastFeature.QuickCastMeleeInsertionState state = new QuickCastFeature.QuickCastMeleeInsertionState();
+        QuickCastMeleeInsertionState state = new QuickCastMeleeInsertionState();
 
         state.onStandaloneMeleePressed();
         state.onStandaloneMeleeQueued();
