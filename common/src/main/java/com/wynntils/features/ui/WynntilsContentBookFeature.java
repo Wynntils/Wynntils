@@ -17,8 +17,8 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.wrappedscreen.event.WrappedScreenOpenEvent;
-import com.wynntils.mc.event.ArmSwingEvent;
 import com.wynntils.mc.event.PlayerInteractEvent;
+import com.wynntils.mc.event.PlayerPunchEvent;
 import com.wynntils.mc.event.UseItemEvent;
 import com.wynntils.screens.activities.WynntilsContentBookScreen;
 import com.wynntils.screens.base.WynntilsMenuScreenBase;
@@ -77,7 +77,7 @@ public class WynntilsContentBookFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onSwing(ArmSwingEvent event) {
+    public void onPunch(PlayerPunchEvent event) {
         handleClick(event);
     }
 

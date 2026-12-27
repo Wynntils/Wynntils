@@ -116,13 +116,13 @@ public final class ResourcePackModel extends Model {
 
     private void buildCaches(CloseableResourceManager manager, int buildGeneration) {
         try (manager) {
-            if (generation != buildGeneration) return;
+            if (isBuildCancelled(buildGeneration)) return;
 
             long start = System.currentTimeMillis();
             ModelCache builtModelCache = buildModelCache(manager, buildGeneration);
             ModelGroupCache builtModelGroupCache = groupRegistry.buildModelGroupCache(builtModelCache);
 
-            if (generation != buildGeneration) return;
+            if (isBuildCancelled(buildGeneration)) return;
 
             modelGroupCache = builtModelGroupCache;
             modelCache = builtModelCache;
@@ -133,6 +133,11 @@ public final class ResourcePackModel extends Model {
         } catch (Throwable t) {
             WynntilsMod.error("ResourcePackModel: Failed to read the Wynncraft resource pack", t);
         }
+    }
+
+    private boolean isBuildCancelled(int buildGeneration) {
+        // The worker is shut down when the game closes, but that does not stop a build that is already running
+        return generation != buildGeneration || worker.isShutdown();
     }
 
     private void rebuildModelGroupCache() {
@@ -174,7 +179,7 @@ public final class ResourcePackModel extends Model {
             }
 
             for (JsonElement element : overrides) {
-                if (generation != buildGeneration) return ModelCache.EMPTY;
+                if (isBuildCancelled(buildGeneration)) return ModelCache.EMPTY;
 
                 JsonObject override = element.getAsJsonObject();
                 float customModelData = override.getAsJsonObject("predicate")

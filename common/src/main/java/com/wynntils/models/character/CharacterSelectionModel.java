@@ -10,8 +10,8 @@ import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.actionbar.event.ActionBarUpdatedEvent;
-import com.wynntils.mc.event.ArmSwingEvent;
 import com.wynntils.mc.event.ContainerSetContentEvent;
+import com.wynntils.mc.event.PlayerPunchEvent;
 import com.wynntils.models.character.actionbar.matchers.CharacterCreationSegmentMatcher;
 import com.wynntils.models.character.actionbar.matchers.CharacterSelectionClassSegmentMatcher;
 import com.wynntils.models.character.actionbar.matchers.CharacterSelectionGamemodesSegmentMatcher;
@@ -33,7 +33,6 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -86,10 +85,9 @@ public final class CharacterSelectionModel extends Model {
     }
 
     @SubscribeEvent
-    public void onArmSwing(ArmSwingEvent e) {
+    public void onPunch(PlayerPunchEvent event) {
         if (isCreatingCharacter) return;
         if (McUtils.screen() != null) return;
-        if (e.getHand() != InteractionHand.MAIN_HAND) return;
         if (Models.WorldState.getCurrentState() != WorldState.CHARACTER_SELECTION) return;
 
         Models.Character.setSelectedCharacterFromCharacterSelection(

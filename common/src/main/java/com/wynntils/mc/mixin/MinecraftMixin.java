@@ -9,13 +9,16 @@ import com.wynntils.core.components.Services;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ArmSwingEvent;
 import com.wynntils.mc.event.DisplayResizeEvent;
+import com.wynntils.mc.event.PlayerPunchEvent;
 import com.wynntils.mc.event.ServerResourcePackEvent;
 import com.wynntils.mc.event.SetCameraEntityEvent;
 import com.wynntils.mc.event.TickAlwaysEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.utils.TaskUtils;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.component.SwingAnimation;
@@ -84,7 +87,21 @@ public abstract class MinecraftMixin {
                                     "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
     private boolean onAttack(
             LocalPlayer localPlayer, InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity) {
-        ArmSwingEvent event = new ArmSwingEvent(ArmSwingEvent.ArmSwingContext.ATTACK_OR_START_BREAKING_BLOCK, hand);
+        ArmSwingEvent event = new ArmSwingEvent(hand);
+        MixinHelper.post(event);
+
+        return !event.isCanceled();
+    }
+
+    @WrapWithCondition(
+            method = "startAttack()Z",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
+    private boolean onAttackPunch(ClientPacketListener connection, Packet<?> packet) {
+        PlayerPunchEvent event = new PlayerPunchEvent();
         MixinHelper.post(event);
 
         return !event.isCanceled();

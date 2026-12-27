@@ -12,9 +12,9 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.ArmSwingEvent;
 import com.wynntils.mc.event.ChangeCarriedItemEvent;
 import com.wynntils.mc.event.PlayerInteractEvent;
+import com.wynntils.mc.event.PlayerPunchEvent;
 import com.wynntils.mc.event.SetSlotEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.event.UseItemEvent;
@@ -56,7 +56,7 @@ public class AutoAttackFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onSwing(ArmSwingEvent event) {
+    public void onPunch(PlayerPunchEvent event) {
         if (Models.Character.getClassType() != ClassType.ARCHER && spellInputs == 0) return;
 
         handleInput(false);

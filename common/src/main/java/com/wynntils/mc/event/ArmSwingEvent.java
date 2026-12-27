@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2024.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.event;
@@ -9,32 +9,13 @@ import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
 public class ArmSwingEvent extends Event implements ICancellableEvent {
-    private final ArmSwingContext actionContext;
-
     private final InteractionHand hand;
 
-    public ArmSwingEvent(ArmSwingContext actionContext, InteractionHand hand) {
-        this.actionContext = actionContext;
+    public ArmSwingEvent(InteractionHand hand) {
         this.hand = hand;
-    }
-
-    public ArmSwingContext getActionContext() {
-        return actionContext;
     }
 
     public InteractionHand getHand() {
         return hand;
-    }
-
-    public enum ArmSwingContext {
-        DROP_ITEM_FROM_INVENTORY_SCREEN,
-        ATTACK_OR_START_BREAKING_BLOCK,
-
-        // Not implemented
-        //        DROP_ITEM_FROM_HOTBAR,
-        //        BREAKING_BLOCK,
-        //        INTERACT_WITH_BLOCK,
-        //        INTERACT_WITH_ENTITY,
-        //        USE_ITEM,
     }
 }
