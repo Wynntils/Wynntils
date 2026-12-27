@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
@@ -232,9 +233,9 @@ public final class WynnAlphabetModel extends Model {
 
         number -= (tens * 10);
 
-        wynnicNums.append(String.valueOf(getOneHundred()).repeat(Math.max(0, hundreds)));
-        wynnicNums.append(String.valueOf(getFifty()).repeat(Math.max(0, fifties)));
-        wynnicNums.append(String.valueOf(getTen()).repeat(Math.max(0, tens)));
+        wynnicNums.repeat(Objects.requireNonNull(String.valueOf(getOneHundred())), Math.max(0, hundreds));
+        wynnicNums.repeat(Objects.requireNonNull(String.valueOf(getFifty())), Math.max(0, fifties));
+        wynnicNums.repeat(Objects.requireNonNull(String.valueOf(getTen())), Math.max(0, tens));
 
         if (number > 0) {
             wynnicNums.append(wynnicNumbers.get(englishNumbers.indexOf(number)));
