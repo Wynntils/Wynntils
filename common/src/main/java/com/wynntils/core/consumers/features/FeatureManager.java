@@ -28,6 +28,7 @@ import com.wynntils.features.chat.InputTranscriptionFeature;
 import com.wynntils.features.chat.MessageFilterFeature;
 import com.wynntils.features.chat.RemoveWynncraftChatWrapFeature;
 import com.wynntils.features.chat.RevealNicknamesFeature;
+import com.wynntils.features.chat.WynnBuilderLinkPreviewFeature;
 import com.wynntils.features.combat.AbbreviateMobHealthFeature;
 import com.wynntils.features.combat.AutoAttackFeature;
 import com.wynntils.features.combat.ChestBlockerFeature;
@@ -255,6 +256,7 @@ public final class FeatureManager extends Manager {
         registerFeature(new MessageFilterFeature());
         registerFeature(new RemoveWynncraftChatWrapFeature());
         registerFeature(new RevealNicknamesFeature());
+        registerFeature(new WynnBuilderLinkPreviewFeature());
         // endregion
 
         // region combat

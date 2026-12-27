@@ -144,7 +144,7 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
         if (active) {
             WynnBuilderResult<Loadout> result = errorOrResult.getValue();
             tooltipBuilder = Handlers.Tooltip.buildNew(
-                    result.value(), result.warnings().size(), ItemSourceType.ENCODED, "WynnBuilder");
+                    result.value(), result.warnings().size(), true, ItemSourceType.ENCODED, "WynnBuilder");
         } else {
             tooltipBuilder = null;
             errorTooltip = List.of(
