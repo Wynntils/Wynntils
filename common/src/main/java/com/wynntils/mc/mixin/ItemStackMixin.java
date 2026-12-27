@@ -36,8 +36,8 @@ public abstract class ItemStackMixin implements ItemStackExtension {
             method =
                     "getTooltipLines(Lnet/minecraft/world/item/Item$TooltipContext;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/TooltipFlag;)Ljava/util/List;",
             at = @At("HEAD"),
-            ordinal = 0,
-            argsOnly = true)
+            argsOnly = true,
+            name = "tooltipFlag")
     private TooltipFlag onGetTooltipLines(TooltipFlag tooltipFlag) {
         ItemStack itemStack = (ItemStack) (Object) this;
         ItemTooltipFlagsEvent event = new ItemTooltipFlagsEvent(itemStack, tooltipFlag);

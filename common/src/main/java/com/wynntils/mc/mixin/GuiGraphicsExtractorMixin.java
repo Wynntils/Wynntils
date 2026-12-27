@@ -32,8 +32,8 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
             method =
                     "itemCount(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
             at = @At("HEAD"),
-            ordinal = 0,
-            argsOnly = true)
+            argsOnly = true,
+            name = "overrideItemCount")
     private String itemCountPre(
             String overrideItemCount,
             Font font,
@@ -126,7 +126,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                     "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZI)V",
             at = @At("HEAD"),
             argsOnly = true,
-            ordinal = 0)
+            name = "xo")
     private int deferredTooltipXToRealSpace(int xo) {
         return contentToRealSpace(xo);
     }
@@ -136,7 +136,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                     "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZI)V",
             at = @At("HEAD"),
             argsOnly = true,
-            ordinal = 1)
+            name = "yo")
     private int deferredTooltipYToRealSpace(int yo) {
         return contentToRealSpace(yo);
     }
