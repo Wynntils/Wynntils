@@ -256,7 +256,7 @@ public final class StyledTextUtils {
         int currentWidth = lastWidth;
         Style partStyle = part.getPartStyle().getStyle();
 
-        StyledText[] split = StyledText.fromPart(part).split("\s+");
+        StyledText[] split = StyledText.fromPart(part).split(" +");
         for (StyledText splitText : split) {
             if (splitText.getPartCount() == 0) {
                 // If orignal part started with space
