@@ -199,8 +199,8 @@ public final class ItemSharingScreen extends WynntilsScreen {
                 tooltipX,
                 centerY,
                 (screenWidth, screenHeight, x, y, actualWidth, actualHeight) -> new Vector2i(
-                        Math.max(4, Math.min(x, screenWidth - actualWidth - 4)),
-                        Math.max(4, Math.min(y - actualHeight / 2, screenHeight - actualHeight - 4))),
+                        Math.clamp(x, 4, Math.max(4, screenWidth - actualWidth - 4)),
+                        Math.clamp(y - actualHeight / 2, 4, Math.max(4, screenHeight - actualHeight - 4))),
                 previewItemStack.get(DataComponents.TOOLTIP_STYLE),
                 0);
     }

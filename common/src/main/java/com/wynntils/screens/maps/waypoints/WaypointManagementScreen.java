@@ -506,7 +506,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(waypointsScrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(waypointsScrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return true;

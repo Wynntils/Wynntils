@@ -269,7 +269,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         int newOffset = Math.round(MathUtils.map(
                 (float) event.y(), scrollAreaStartY, scrollAreaStartY + scrollAreaHeight, 0, getMaxScrollOffset()));
 
-        scroll(Math.max(0, Math.min(newOffset, getMaxScrollOffset())));
+        scroll(Math.clamp(newOffset, 0, getMaxScrollOffset()));
         return super.mouseDragged(event, dragX, dragY);
     }
 
@@ -282,7 +282,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(gatheringNodesScrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(gatheringNodesScrollOffset + scrollAmount, 0, getMaxScrollOffset());
         scroll(newOffset);
         return true;
     }

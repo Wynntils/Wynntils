@@ -94,7 +94,7 @@ public class CraftedPreviewFeature extends Feature {
             int height = TooltipUtils.getTooltipHeight(cachedTooltip);
             float scale = Math.min(1f, (float) availableHeight / height);
             int maxY = screen.height - TOOLTIP_PADDING - (int) Math.ceil(height * scale);
-            int y = Math.max(minY, Math.min(screen.topPos + 12, maxY));
+            int y = Math.clamp(screen.topPos + 12, minY, Math.max(minY, maxY));
 
             if (showHint) {
                 MutableComponent scrollComponent = Component.empty()

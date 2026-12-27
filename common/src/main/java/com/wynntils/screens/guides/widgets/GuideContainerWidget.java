@@ -384,7 +384,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         int newOffset = Math.round(MathUtils.map(
                 thumbTop, scrollAreaStartY, scrollAreaStartY + scrollAreaHeight, 0, getMaxScrollOffset()));
 
-        newOffset = Math.max(0, Math.min(newOffset, getMaxScrollOffset()));
+        newOffset = Math.clamp(newOffset, 0, getMaxScrollOffset());
 
         scroll(newOffset);
 
@@ -417,7 +417,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         }
 
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, getMaxScrollOffset());
         scroll(newOffset);
 
         return true;
@@ -545,7 +545,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
             }
         }
 
-        scroll(Math.max(0, Math.min(scrollOffset, getMaxScrollOffset())));
+        scroll(Math.clamp(scrollOffset, 0, getMaxScrollOffset()));
     }
 
     protected List<T> getGuideItems() {

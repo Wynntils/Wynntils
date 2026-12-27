@@ -89,7 +89,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int oldOffset = scrollOffsetY;
-        scrollOffsetY = Math.max(0, Math.min(scrollOffsetY, getMaxScrollOffsetY()));
+        scrollOffsetY = Math.clamp(scrollOffsetY, 0, getMaxScrollOffsetY());
         if (oldOffset != scrollOffsetY) {
             onScrollOffsetChanged();
         }
@@ -183,7 +183,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
                     0,
                     getMaxScrollOffsetY()));
 
-            scrollOffsetY = Math.max(0, Math.min(newOffset, getMaxScrollOffsetY()));
+            scrollOffsetY = Math.clamp(newOffset, 0, getMaxScrollOffsetY());
             onScrollOffsetChanged();
 
             return true;
@@ -227,7 +227,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
-        scrollOffsetY = Math.max(0, Math.min(scrollOffsetY + scrollAmount, getMaxScrollOffsetY()));
+        scrollOffsetY = Math.clamp(scrollOffsetY + scrollAmount, 0, getMaxScrollOffsetY());
         onScrollOffsetChanged();
 
         return true;

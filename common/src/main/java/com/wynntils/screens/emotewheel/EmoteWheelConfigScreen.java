@@ -251,7 +251,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int scrollAmount = (int) (-scrollY * 10F);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scrollEmotesList(newOffset);
 
         return true;

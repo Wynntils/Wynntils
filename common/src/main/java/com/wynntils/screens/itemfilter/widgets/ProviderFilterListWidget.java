@@ -262,7 +262,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         if (isScrollable()) {
             int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
-            int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+            int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, getMaxScrollOffset());
             scroll(newOffset);
 
             return true;

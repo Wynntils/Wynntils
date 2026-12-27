@@ -664,11 +664,11 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         if (mouseY <= offsetY) {
             scrollCategories((int) -Math.signum(deltaY));
         } else if (mouseX <= Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + offsetX) {
-            int newOffset =
-                    Math.max(0, Math.min(configurablesScrollOffset + scrollAmount, getMaxConfigurableScrollOffset()));
+            int newOffset = Math.clamp(
+                    configurablesScrollOffset + scrollAmount, 0, Math.max(0, getMaxConfigurableScrollOffset()));
             scrollConfigurables(newOffset);
         } else if (configs.size() > CONFIGS_PER_PAGE) {
-            int newOffset = Math.max(0, Math.min(configScrollOffset + scrollAmount, getMaxConfigScrollOffset()));
+            int newOffset = Math.clamp(configScrollOffset + scrollAmount, 0, Math.max(0, getMaxConfigScrollOffset()));
             scrollConfigs(newOffset);
         }
 
@@ -1011,11 +1011,10 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         // Find a config that matches current search query and get scroll offset to make that config visible
         for (Config<?> config : configsOptions) {
             if (StringUtils.containsIgnoreCase(config.getDisplayName(), searchWidget.getTextBoxInput())) {
-                int newOffset = Math.max(
+                int newOffset = Math.clamp(
+                        (configsOptions.indexOf(config) - (CONFIGS_PER_PAGE - 1)) * 46,
                         0,
-                        Math.min(
-                                (configsOptions.indexOf(config) - (CONFIGS_PER_PAGE - 1)) * 46,
-                                getMaxConfigScrollOffset()));
+                        Math.max(0, getMaxConfigScrollOffset()));
                 scrollConfigs(newOffset);
                 return;
             }

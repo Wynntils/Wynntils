@@ -32,7 +32,7 @@ final class OverlayHelpPanel {
     private int scrollOffset;
 
     OverlayHelpPanel(List<Component> content, int screenWidth, int screenHeight, boolean buttonsAtBottom) {
-        width = Math.min(270, Math.max(40, screenWidth - 16));
+        width = Math.clamp(screenWidth - 16, 40, 270);
         lines = ComponentUtils.wrapTooltips(content, width - 28);
         visibleLines = Math.min(lines.size(), Math.max(1, (screenHeight - 108) / LINE_HEIGHT));
         height = 44 + visibleLines * LINE_HEIGHT;
@@ -46,7 +46,7 @@ final class OverlayHelpPanel {
     }
 
     void scroll(double delta) {
-        scrollOffset = Math.max(0, Math.min(lines.size() - visibleLines, scrollOffset - (int) Math.signum(delta)));
+        scrollOffset = Math.clamp(scrollOffset - (int) Math.signum(delta), 0, lines.size() - visibleLines);
     }
 
     void render(GuiGraphicsExtractor graphics) {

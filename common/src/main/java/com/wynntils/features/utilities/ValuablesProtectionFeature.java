@@ -341,8 +341,7 @@ public class ValuablesProtectionFeature extends Feature {
             emphasizeAnimationFrame += emphasizeDirection;
             if (emphasizeAnimationFrame == 4 || emphasizeAnimationFrame == -1) {
                 emphasizeDirection *= -1;
-                emphasizeAnimationFrame =
-                        Math.max(0, Math.min(3, emphasizeAnimationFrame)); // Keeps the frame within bounds
+                emphasizeAnimationFrame = Math.clamp(emphasizeAnimationFrame, 0, 3); // Keeps the frame within bounds
             }
         }
     }

@@ -190,7 +190,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
                     0,
                     getMaxScrollOffset()));
 
-            newOffset = Math.max(0, Math.min(newOffset, getMaxScrollOffset()));
+            newOffset = Math.clamp(newOffset, 0, getMaxScrollOffset());
 
             scroll(newOffset);
 
@@ -211,7 +211,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, getMaxScrollOffset());
         scroll(newOffset);
 
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);

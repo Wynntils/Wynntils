@@ -77,8 +77,8 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         int oldScrollOffsetX = scrollOffsetX;
         int oldScrollOffsetY = scrollOffsetY;
 
-        scrollOffsetX = Math.max(0, Math.min(scrollOffsetX, getMaxScrollOffsetX()));
-        scrollOffsetY = Math.max(0, Math.min(scrollOffsetY, getMaxScrollOffsetY()));
+        scrollOffsetX = Math.clamp(scrollOffsetX, 0, getMaxScrollOffsetX());
+        scrollOffsetY = Math.clamp(scrollOffsetY, 0, getMaxScrollOffsetY());
 
         if (oldScrollOffsetX != scrollOffsetX || oldScrollOffsetY != scrollOffsetY) {
             onScrollOffsetChanged();
@@ -232,7 +232,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                     0,
                     getMaxScrollOffsetY()));
 
-            scrollOffsetY = Math.max(0, Math.min(newOffset, getMaxScrollOffsetY()));
+            scrollOffsetY = Math.clamp(newOffset, 0, getMaxScrollOffsetY());
             onScrollOffsetChanged();
 
             return super.mouseDragged(event, dragX, dragY);
@@ -248,7 +248,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                     0,
                     getMaxScrollOffsetX()));
 
-            scrollOffsetX = Math.max(0, Math.min(newOffset, getMaxScrollOffsetX()));
+            scrollOffsetX = Math.clamp(newOffset, 0, getMaxScrollOffsetX());
             onScrollOffsetChanged();
 
             return super.mouseDragged(event, dragX, dragY);
@@ -316,9 +316,9 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         int scrollAmount = (int) (-scrollY * SCROLL_FACTOR);
 
         if (isOverHorizontalScrollBar(mouseX, mouseY)) {
-            scrollOffsetX = Math.max(0, Math.min(scrollOffsetX + scrollAmount, getMaxScrollOffsetX()));
+            scrollOffsetX = Math.clamp(scrollOffsetX + scrollAmount, 0, getMaxScrollOffsetX());
         } else {
-            scrollOffsetY = Math.max(0, Math.min(scrollOffsetY + scrollAmount, getMaxScrollOffsetY()));
+            scrollOffsetY = Math.clamp(scrollOffsetY + scrollAmount, 0, getMaxScrollOffsetY());
         }
         onScrollOffsetChanged();
 
