@@ -1579,7 +1579,7 @@
   "feature.wynntils.textureRecorder.name": "Texture Recorder",
   "feature.wynntils.textureRecorder.recordingTicks.description": "How long should the texture recorder record?",
   "feature.wynntils.textureRecorder.recordingTicks.name": "Recording Ticks",
-  "feature.wynntils.toggleWarning.beaconDisabled": "Warning: Disabling vanilla beacons with /toggle beacon will break Wynntils content beacons and lootrun beacons. Wynntils currently does not have a way to disable only one or the other.",
+  "feature.wynntils.toggleWarning.beaconDisabled": "Warning: Disabling vanilla beacons with /toggle beacon will break Wynntils content beacons and lootrun beacons.",
   "feature.wynntils.toggleWarning.clickToEnable": "Click here to turn it back on",
   "feature.wynntils.toggleWarning.damageNumbersDisabled": "Warning: Disabling damage text displays with /toggle damageNumbers will stop Wynntils damage tracking from functioning. To hide the text displays while keeping damage tracking, use the Hide Labels feature and enable the Hide Damage Labels config.",
   "feature.wynntils.toggleWarning.description": "Warns you when disabling Wynncraft features with /toggle that break Wynntils functionality.",

@@ -436,11 +436,11 @@ public final class FeatureManager extends Manager {
         registerFeature(new DataCrowdSourcingFeature());
         registerFeature(new DownloadProgressFeature());
         registerFeature(new FixPacketBugsFeature());
-        registerFeature(new WynntilsTelemetryFeature());
         registerFeature(new ToggleWarningFeature());
         registerFeature(new UpdatesFeature());
         registerFeature(new WeeklyConfigBackupFeature());
         registerFeature(new WynntilsHintMessagesFeature());
+        registerFeature(new WynntilsTelemetryFeature());
         // endregion
 
         // region uncategorized
