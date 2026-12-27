@@ -73,7 +73,7 @@ public class PlayerPingFeature extends Feature {
     private final Config<Boolean> showChatMessage = new Config<>(false);
 
     @Persisted
-    public final Config<WheelMode> wheelMode = new Config<>(WheelMode.CLICK);
+    public final Config<WheelMode> wheelMode = new Config<>(WheelMode.HOLD);
 
     @Persisted
     public final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE).withShaderColors();
