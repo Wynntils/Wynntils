@@ -107,7 +107,7 @@ public class ItemFavoriteFeature extends Feature {
         ItemStack itemStack = event.getSlot().getItem();
 
         if (isFavorited(itemStack)) {
-            renderFavoriteItem(event);
+            extractFavoriteItemIcon(event);
         }
     }
 
@@ -129,7 +129,7 @@ public class ItemFavoriteFeature extends Feature {
         return isFavorite;
     }
 
-    private static void renderFavoriteItem(SlotWidgetExtractEvent.Post event) {
+    private static void extractFavoriteItemIcon(SlotWidgetExtractEvent.Post event) {
         RenderUtils.drawScalingTexturedRect(
                 event.getGuiGraphics(),
                 Texture.FAVORITE_ICON.identifier(),
