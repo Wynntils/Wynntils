@@ -518,7 +518,7 @@ public class CategoriesProvider extends BuiltInProvider {
 
         @Override
         public String getCategoryId() {
-            return "wynntils:player:" + relation.name().toLowerCase();
+            return "wynntils:player:" + relation.name().toLowerCase(Locale.ROOT);
         }
 
         @Override
