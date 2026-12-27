@@ -51,7 +51,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
+public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
     public static final CustomColor COMPLETED_COLOR = CustomColor.fromInt(0x4e9850);
     public static final CustomColor BUSY_COLOR = CustomColor.fromInt(0xffdf00);
     public static final CustomColor ERROR_COLOR = CustomColor.fromInt(0xbf3b46);

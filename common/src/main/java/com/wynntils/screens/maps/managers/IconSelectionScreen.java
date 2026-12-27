@@ -43,7 +43,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class IconSelectionScreen extends WynntilsScreen {
+public final class IconSelectionScreen extends WynntilsScreen {
     private static final int WIDTH_OFFSET = 15;
     private static final int HEIGHT_OFFSET = 18;
 

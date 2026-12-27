@@ -45,7 +45,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
-public class HadesInteractionWheelScreen extends WynntilsScreen {
+public final class HadesInteractionWheelScreen extends WynntilsScreen {
     private static final int BUTTON_SIZE = 50;
     private static final int DIST_FROM_CENTER = 110;
     private static final int DEAD_ZONE = 20;

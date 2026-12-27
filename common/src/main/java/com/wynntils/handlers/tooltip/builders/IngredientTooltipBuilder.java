@@ -37,7 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
-public class IngredientTooltipBuilder extends TooltipBuilder {
+public final class IngredientTooltipBuilder extends TooltipBuilder {
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.SQUARE, 4);
 
     private static final int EFFECTIVENESS_DESCRIPTION_LENGTH = 160;

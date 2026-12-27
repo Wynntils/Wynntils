@@ -25,7 +25,7 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
-public class GatheringToolTooltipBuilder extends TooltipBuilder {
+public final class GatheringToolTooltipBuilder extends TooltipBuilder {
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.SQUARE, 4);
 
     private final GatheringToolInfo toolInfo;

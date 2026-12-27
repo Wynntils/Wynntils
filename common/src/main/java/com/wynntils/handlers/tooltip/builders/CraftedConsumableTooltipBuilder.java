@@ -46,7 +46,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 
-public class CraftedConsumableTooltipBuilder extends TooltipBuilder {
+public final class CraftedConsumableTooltipBuilder extends TooltipBuilder {
     private static final int LORE_MAX_WIDTH = 160;
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.HEXAGON, 4);
     private static final Pattern ITEM_NAME_PATTERN =

@@ -87,7 +87,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 
-public class IdentifiableTooltipBuilder<T, U> extends TooltipBuilder {
+public final class IdentifiableTooltipBuilder<T, U> extends TooltipBuilder {
     private static final Pattern ITEM_NAME_PATTERN = Pattern.compile(
             "§f\uDAFF\uDFF0.\uDAFF\uDFCF§#00eb1cff.§f\uDB00\uDC05§[5bcdef](?<fullName>(?<isShiny>Shiny )?(?<itemName>.+))");
 

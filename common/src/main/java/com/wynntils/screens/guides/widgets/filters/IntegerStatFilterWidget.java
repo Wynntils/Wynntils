@@ -332,7 +332,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         }
     }
 
-    private class ModeButton extends AbstractWidget {
+    private final class ModeButton extends AbstractWidget {
         private ModeButton() {
             super(0, 0, 128, 20, Component.empty());
             updateMessage();
@@ -402,7 +402,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
     }
 
-    private class StatSlider extends GuideFilterSlider<T> {
+    private final class StatSlider extends GuideFilterSlider<T> {
         private final boolean minSlider;
         private int statValue;
 

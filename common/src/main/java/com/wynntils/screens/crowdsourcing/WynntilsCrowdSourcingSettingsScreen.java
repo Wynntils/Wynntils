@@ -17,7 +17,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
-public class WynntilsCrowdSourcingSettingsScreen
+public final class WynntilsCrowdSourcingSettingsScreen
         extends WynntilsListScreen<CrowdSourcedDataType, CrowdSourcedDataWidget> {
     private WynntilsCrowdSourcingSettingsScreen() {
         super(Component.translatable("screens.wynntils.wynntilsCrowdSourcing.name"));

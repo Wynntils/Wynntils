@@ -25,7 +25,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class SecretsScreen extends WynntilsScreen {
+public final class SecretsScreen extends WynntilsScreen {
     private static final float SCROLL_FACTOR = 10f;
     private static final int SCROLL_AREA_HEIGHT = 121;
     private static final int WIDGETS_PER_PAGE = 6;

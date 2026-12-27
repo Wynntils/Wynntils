@@ -40,7 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomModelData;
 
-public class WynntilsGuideScreen extends WynntilsScreen {
+public final class WynntilsGuideScreen extends WynntilsScreen {
     private static final int BUTTON_SPACING = 22;
 
     private final Screen previousScreen;
