@@ -20,8 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 
 @ConfigCategory(Category.WYNNTILS)
 public class ToggleWarningFeature extends Feature {
-    private static final Pattern BEACON_DISABLED_PATTERN =
-            Pattern.compile("You can no longer see the compass beacon!");
+    private static final Pattern BEACON_DISABLED_PATTERN = Pattern.compile("You can no longer see the compass beacon!");
     private static final Pattern SCOREBOARD_DISABLED_PATTERN =
             Pattern.compile("You will no longer see the task scoreboard!");
     private static final Pattern DAMAGE_NUMBERS_DISABLED_PATTERN =
@@ -47,8 +46,7 @@ public class ToggleWarningFeature extends Feature {
     }
 
     private void sendWarning(String translationKey, String command) {
-        MutableComponent warningMessage =
-                Component.translatable(translationKey).withStyle(ChatFormatting.YELLOW);
+        MutableComponent warningMessage = Component.translatable(translationKey).withStyle(ChatFormatting.YELLOW);
         MutableComponent reenableMessage = Component.translatable("feature.wynntils.toggleWarning.clickToEnable")
                 .withStyle(ChatFormatting.YELLOW, ChatFormatting.UNDERLINE)
                 .withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand(command)));
