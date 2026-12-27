@@ -32,6 +32,18 @@ public class GuildMapFeature extends Feature implements ExternalConfigurationScr
     @Persisted
     public final Config<CustomColor> pointerColor = new Config<>(new CustomColor(1f, 1f, 1f, 1f));
 
+    @Persisted
+    public final Config<Boolean> showQueueTime = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> showPredictedDefences = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> showPredictedBonuses = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> showPredictedStats = new Config<>(true);
+
     @RegisterKeyBind
     public final KeyBind openGuildMapKeybind = KeyBindDefinition.OPEN_GUILD_MAP.create(this::openGuildMap);
 

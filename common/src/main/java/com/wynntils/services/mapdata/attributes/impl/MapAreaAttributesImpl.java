@@ -17,6 +17,8 @@ public final class MapAreaAttributesImpl extends MapAttributesImpl implements Ma
             MapVisibilityImpl labelVisibility,
             CustomColor labelColor,
             TextShadow labelShadow,
+            Boolean hasMarker,
+            MapMarkerOptionsImpl markerOptions,
             CustomColor fillColor,
             CustomColor borderColor,
             Float borderWidth) {
@@ -31,11 +33,18 @@ public final class MapAreaAttributesImpl extends MapAttributesImpl implements Ma
                 null,
                 null,
                 null,
-                null,
-                null,
+                hasMarker,
+                markerOptions,
                 fillColor,
                 borderColor,
-                borderWidth);
+                borderWidth,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     public MapAreaAttributesImpl(MapAttributesImpl attributes) {

@@ -6,44 +6,102 @@ package com.wynntils.screens.maps;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Models;
+import com.wynntils.core.components.Services;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.features.map.GuildMapFeature;
+import com.wynntils.models.territories.TerritoryAttackTimer;
 import com.wynntils.models.territories.TerritoryInfo;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.models.territories.type.GuildResourceValues;
+import com.wynntils.models.territories.type.TerritoryCombatStats;
+import com.wynntils.models.territories.type.TerritoryUpgrade;
+import com.wynntils.models.territories.type.TerritoryUpgradeEstimate;
+import com.wynntils.models.territories.type.UpgradeLevelRange;
+import com.wynntils.screens.maps.managers.CategoryManagementScreen;
+import com.wynntils.screens.maps.managers.ProviderManagementScreen;
 import com.wynntils.screens.maps.widgets.MapButton;
-import com.wynntils.services.map.pois.Poi;
-import com.wynntils.services.map.pois.TerritoryPoi;
-import com.wynntils.services.map.pois.WaypointPoi;
 import com.wynntils.services.map.type.TerritoryFilterType;
+import com.wynntils.services.mapdata.attributes.impl.AbstractMapAreaAttributes;
+import com.wynntils.services.mapdata.attributes.type.MapAttributes;
+import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
+import com.wynntils.services.mapdata.features.type.MapFeature;
+import com.wynntils.services.mapdata.features.type.MapLocation;
+import com.wynntils.services.mapdata.providers.type.AbstractMapDataOverrideProvider;
+import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
+import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
+import com.wynntils.utils.render.state.ColoredLineBatchRenderState;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import com.wynntils.utils.type.BoundingBox;
+import com.wynntils.utils.type.BoundingPolygon;
 import com.wynntils.utils.type.CappedValue;
+import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 
 public final class GuildMapScreen extends AbstractMapScreen {
+    private static final String TERRITORY_AREA_HQ_LABEL_REMOVER_OVERRIDE_PROVIDER_ID =
+            "override:territory_area_hq_label_remover";
+    private static final TerritoryAreaHqLabelRemoverOverrideProvider TERRITORY_AREA_HQ_LABEL_REMOVER_OVERRIDE_PROVIDER =
+            new TerritoryAreaHqLabelRemoverOverrideProvider();
+
+    private static final String TERRITORY_RESOURCE_GENERATION_OVERRIDE_PROVIDER_ID =
+            "override:territory_resource_generation_colors";
+    private static final TerritoryAreaResourceGenerationColorsOverrideProvider
+            TERRITORY_RESOURCE_GENERATION_OVERRIDE_PROVIDER =
+                    new TerritoryAreaResourceGenerationColorsOverrideProvider();
+
+    private static final String TERRITORY_NAME_OVERRIDE_PROVIDER_ID = "override:territory_name";
+    private static final TerritoryAreaNameOverrideProvider TERRITORY_NAME_OVERRIDE_PROVIDER =
+            new TerritoryAreaNameOverrideProvider();
+
+    private static final List<TerritoryUpgrade> ESTIMATE_DEFENCE_UPGRADES = List.of(
+            TerritoryUpgrade.DAMAGE,
+            TerritoryUpgrade.ATTACK,
+            TerritoryUpgrade.HEALTH,
+            TerritoryUpgrade.DEFENCE,
+            TerritoryUpgrade.TOWER_AURA,
+            TerritoryUpgrade.TOWER_VOLLEY,
+            TerritoryUpgrade.STRONGER_MINIONS,
+            TerritoryUpgrade.TOWER_MULTI_ATTACKS);
+    private static final List<TerritoryUpgrade> ESTIMATE_BONUS_UPGRADES = List.of(
+            TerritoryUpgrade.GATHERING_EXPERIENCE,
+            TerritoryUpgrade.MOB_EXPERIENCE,
+            TerritoryUpgrade.MOB_DAMAGE,
+            TerritoryUpgrade.PVP_DAMAGE,
+            TerritoryUpgrade.TOME_SEEKING,
+            TerritoryUpgrade.EMERALD_SEEKING);
+
     private boolean resourceMode = false;
     private boolean territoryNameMode = false;
     private boolean territoryDefenseFilterEnabled = false;
@@ -57,7 +115,10 @@ public final class GuildMapScreen extends AbstractMapScreen {
     private MapButton territoryDefenseFilterButton;
     private MapButton territoryTreasuryFilterButton;
 
-    private GuildMapScreen() {}
+    private GuildMapScreen() {
+        super();
+        centerMapAroundPlayer();
+    }
 
     private GuildMapScreen(Screen previousScreen) {
         super(previousScreen);
@@ -85,7 +146,17 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         addMapButton(new MapButton(
                 Texture.ADD_ICON,
-                (b) -> resourceMode = !resourceMode,
+                (b) -> {
+                    resourceMode = !resourceMode;
+
+                    if (resourceMode) {
+                        Services.MapData.registerOverrideProvider(
+                                TERRITORY_RESOURCE_GENERATION_OVERRIDE_PROVIDER_ID,
+                                TERRITORY_RESOURCE_GENERATION_OVERRIDE_PROVIDER);
+                    } else {
+                        Services.MapData.unregisterOverrideProvider(TERRITORY_RESOURCE_GENERATION_OVERRIDE_PROVIDER_ID);
+                    }
+                },
                 List.of(
                         Component.literal("[>] ")
                                 .withStyle(ChatFormatting.GOLD)
@@ -95,7 +166,16 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         addMapButton(new MapButton(
                 Texture.SIGN_ICON,
-                (b) -> territoryNameMode = !territoryNameMode,
+                (b) -> {
+                    territoryNameMode = !territoryNameMode;
+
+                    if (territoryNameMode) {
+                        Services.MapData.registerOverrideProvider(
+                                TERRITORY_NAME_OVERRIDE_PROVIDER_ID, TERRITORY_NAME_OVERRIDE_PROVIDER);
+                    } else {
+                        Services.MapData.unregisterOverrideProvider(TERRITORY_NAME_OVERRIDE_PROVIDER_ID);
+                    }
+                },
                 List.of(
                         Component.literal("[>] ")
                                 .withStyle(ChatFormatting.GOLD)
@@ -182,6 +262,28 @@ public final class GuildMapScreen extends AbstractMapScreen {
                                 .withStyle(ChatFormatting.GRAY))));
 
         addMapButton(new MapButton(
+                Texture.CATEGORY_MANAGER_ICON,
+                (b) -> McUtils.setScreen(CategoryManagementScreen.create(this)),
+                List.of(
+                        Component.literal("[>] ")
+                                .append(Component.translatable("screens.wynntils.map.categoryManager.name"))
+                                .withStyle(ChatFormatting.AQUA),
+                        Component.translatable("screens.wynntils.map.categoryManager.description1")
+                                .withStyle(ChatFormatting.GRAY),
+                        Component.translatable("screens.wynntils.map.categoryManager.description2")
+                                .withStyle(ChatFormatting.GRAY))));
+
+        addMapButton(new MapButton(
+                Texture.PROVIDER_MANAGER_ICON,
+                (b) -> McUtils.setScreen(ProviderManagementScreen.create(this)),
+                List.of(
+                        Component.literal("[>] ")
+                                .append(Component.translatable("screens.wynntils.map.providerManager.name"))
+                                .withStyle(ChatFormatting.RED),
+                        Component.translatable("screens.wynntils.map.providerManager.description1")
+                                .withStyle(ChatFormatting.GRAY))));
+
+        addMapButton(new MapButton(
                 Texture.HELP_ICON,
                 (b) -> {},
                 List.of(
@@ -204,8 +306,22 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 centerMapOnWorld();
             }
 
+            Services.MapData.registerOverrideProvider(
+                    TERRITORY_AREA_HQ_LABEL_REMOVER_OVERRIDE_PROVIDER_ID,
+                    TERRITORY_AREA_HQ_LABEL_REMOVER_OVERRIDE_PROVIDER);
+
             firstInit = false;
         }
+    }
+
+    @Override
+    public void removed() {
+        resourceMode = false;
+        territoryNameMode = false;
+
+        Services.MapData.unregisterOverrideProvider(TERRITORY_AREA_HQ_LABEL_REMOVER_OVERRIDE_PROVIDER_ID);
+        Services.MapData.unregisterOverrideProvider(TERRITORY_RESOURCE_GENERATION_OVERRIDE_PROVIDER_ID);
+        Services.MapData.unregisterOverrideProvider(TERRITORY_NAME_OVERRIDE_PROVIDER_ID);
     }
 
     @Override
@@ -228,7 +344,13 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderPois(guiGraphics);
+        renderTerritoryAreaPaths(guiGraphics);
+
+        renderMapFeatures(guiGraphics);
+
+        renderHeadquarterIcons(guiGraphics);
+
+        renderAttackTimers(guiGraphics);
 
         renderCursor(
                 guiGraphics,
@@ -256,7 +378,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
         } else if (holdingZoomHandle) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
-        } else if ((this.hovered != null && !(this.hovered instanceof TerritoryPoi))
+        } else if ((this.hoveredFeature != null && !(this.hoveredFeature instanceof TerritoryArea))
                 || isMouseOverZoomHandle(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
@@ -264,51 +386,148 @@ public final class GuildMapScreen extends AbstractMapScreen {
         renderTooltip(guiGraphics);
     }
 
-    public void changeToMainMap() {
-        McUtils.setScreen(MainMapScreen.create(mapCenterX, mapCenterZ, zoomLevel));
-    }
+    private void renderTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {
+        List<TerritoryArea> territoryAreas = getRenderedMapFeatures()
+                .filter(f -> f instanceof TerritoryArea)
+                .map(f -> (TerritoryArea) f)
+                .toList();
 
-    @Override
-    protected void renderPois(
-            List<Poi> pois, GuiGraphicsExtractor guiGraphics, BoundingBox textureBoundingBox, float poiScale) {
-        hovered = null;
+        Map<String, TerritoryArea> territoryAreasByName = territoryAreas.stream()
+                .collect(Collectors.toMap(
+                        area -> area.getTerritoryInfo().getName(), area -> area, (first, second) -> first));
 
-        List<Poi> filteredPois =
-                getRenderedPois(pois, textureBoundingBox, poiScale, guiGraphics.mouseX(), guiGraphics.mouseY());
+        // Accumulate every trading-route line into a single batch, submitted once below, instead of
+        // one GuiElementRenderState submission per route
+        List<ColoredLineBatchRenderState.Segment> segments = new ArrayList<>();
 
-        // Render trading routes
-        // We render them in both directions because optimizing it is not cheap either
-        for (Poi poi : filteredPois) {
-            if (!(poi instanceof TerritoryPoi territoryPoi)) continue;
+        for (MapFeature feature : territoryAreas) {
+            if (feature instanceof TerritoryArea territoryArea) {
+                TerritoryInfo territoryInfo = territoryArea.getTerritoryInfo();
 
-            float poiRenderX = MapRenderer.getRenderX(poi, mapCenterX, centerX, zoomRenderScale);
-            float poiRenderZ = MapRenderer.getRenderZ(poi, mapCenterZ, centerZ, zoomRenderScale);
+                for (String tradingRoute : territoryInfo.getTradingRoutes()) {
+                    TerritoryArea destination = territoryAreasByName.get(tradingRoute);
 
-            for (String tradingRoute : territoryPoi.getTerritoryInfo().getTradingRoutes()) {
-                Optional<Poi> routePoi = filteredPois.stream()
-                        .filter(filteredPoi -> filteredPoi.getName().equals(tradingRoute))
-                        .findFirst();
+                    if (destination == null) continue;
 
-                // Only render connection if the other poi is also in the filtered pois
-                if (routePoi.isPresent() && filteredPois.contains(routePoi.get())) {
-                    float x = MapRenderer.getRenderX(routePoi.get(), mapCenterX, centerX, zoomRenderScale);
-                    float z = MapRenderer.getRenderZ(routePoi.get(), mapCenterZ, centerZ, zoomRenderScale);
-
-                    RenderUtils.drawLine(guiGraphics, CommonColors.DARK_GRAY, poiRenderX, poiRenderZ, x, z, 1);
+                    Vector2f firstCentroid = territoryArea.getBoundingPolygon().centroid();
+                    Vector2f secondCentroid = destination.getBoundingPolygon().centroid();
+                    float firstWorldX =
+                            MapRenderer.getRenderX((int) firstCentroid.x(), mapCenterX, centerX, zoomRenderScale);
+                    float firstWorldZ =
+                            MapRenderer.getRenderZ((int) firstCentroid.y(), mapCenterZ, centerZ, zoomRenderScale);
+                    float secondWorldX =
+                            MapRenderer.getRenderX((int) secondCentroid.x(), mapCenterX, centerX, zoomRenderScale);
+                    float secondWorldZ =
+                            MapRenderer.getRenderZ((int) secondCentroid.y(), mapCenterZ, centerZ, zoomRenderScale);
+                    segments.add(new ColoredLineBatchRenderState.Segment(
+                            firstWorldX,
+                            firstWorldZ,
+                            secondWorldX,
+                            secondWorldZ,
+                            1,
+                            CommonColors.DARK_GRAY.withAlpha(0.5f)));
                 }
             }
         }
 
-        // Reverse and Render
-        for (int i = filteredPois.size() - 1; i >= 0; i--) {
-            Poi poi = filteredPois.get(i);
+        if (segments.isEmpty()) return;
 
-            float poiRenderX = MapRenderer.getRenderX(poi, mapCenterX, centerX, zoomRenderScale);
-            float poiRenderZ = MapRenderer.getRenderZ(poi, mapCenterZ, centerZ, zoomRenderScale);
+        guiGraphics.guiRenderState.addGuiElement(new ColoredLineBatchRenderState(
+                GuiPipeline.DEFAULT,
+                TextureSetup.noTexture(),
+                new Matrix3x2f(guiGraphics.pose()),
+                segments,
+                guiGraphics.scissorStack.peek()));
+    }
 
-            poi.renderAt(
-                    guiGraphics, poiRenderX, poiRenderZ, hovered == poi, poiScale, zoomRenderScale, zoomLevel, true);
+    private void renderHeadquarterIcons(GuiGraphicsExtractor guiGraphics) {
+        List<TerritoryArea> hqTerritoryAreas = getRenderedMapFeatures()
+                .filter(f -> f instanceof TerritoryArea)
+                .map(f -> (TerritoryArea) f)
+                .filter(territoryArea -> territoryArea.getTerritoryInfo().isHeadquarters())
+                .toList();
+
+        for (TerritoryArea hqTerritoryArea : hqTerritoryAreas) {
+            Vector2f centroid = hqTerritoryArea.getBoundingPolygon().centroid();
+            float worldX = MapRenderer.getRenderX((int) centroid.x(), mapCenterX, centerX, zoomRenderScale);
+            float worldZ = MapRenderer.getRenderZ((int) centroid.y(), mapCenterZ, centerZ, zoomRenderScale);
+
+            RenderUtils.drawTexturedRect(
+                    guiGraphics,
+                    Texture.GUILD_HEADQUARTERS,
+                    worldX - Texture.GUILD_HEADQUARTERS.width() / 2,
+                    worldZ - Texture.GUILD_HEADQUARTERS.height() / 2);
         }
+    }
+
+    private void renderAttackTimers(GuiGraphicsExtractor guiGraphics) {
+        List<Pair<TerritoryArea, Optional<TerritoryAttackTimer>>> attackedTerritories = getRenderedMapFeatures()
+                .filter(f -> f instanceof TerritoryArea)
+                .map(f -> (TerritoryArea) f)
+                .map(territoryArea -> Pair.of(
+                        territoryArea,
+                        Models.GuildAttackTimer.getAttackTimerForTerritory(
+                                territoryArea.getTerritoryInfo().getFriendlyName())))
+                .filter(pair -> pair.b().isPresent())
+                .toList();
+
+        for (Pair<TerritoryArea, Optional<TerritoryAttackTimer>> pair : attackedTerritories) {
+            TerritoryArea territoryArea = pair.a();
+            BoundingPolygon boundingPolygon = territoryArea.getBoundingPolygon();
+
+            if (boundingPolygon.axes().size() != 4) {
+                WynntilsMod.warn(
+                        "TerritoryArea %s has a non-quadrilateral bounding polygon. Skipping attack timer rendering."
+                                .formatted(territoryArea.getTerritoryInfo().getName()));
+                continue;
+            }
+
+            float inWorldX = MapRenderer.getRenderX(
+                    (int) boundingPolygon.vertices().get(1).x(), mapCenterX, centerX, zoomRenderScale);
+            float inWorldY = MapRenderer.getRenderZ(
+                    (int) boundingPolygon.vertices().get(1).y(), mapCenterZ, centerZ, zoomRenderScale);
+            float inWorldX2 = MapRenderer.getRenderX(
+                    (int) boundingPolygon.vertices().get(3).x(), mapCenterX, centerX, zoomRenderScale);
+            float inWorldY2 = MapRenderer.getRenderZ(
+                    (int) boundingPolygon.vertices().get(3).y(), mapCenterZ, centerZ, zoomRenderScale);
+
+            // Order the coordinates so that the first coordinate is the top left corner
+            if (inWorldX > inWorldX2) {
+                float temp = inWorldX;
+                inWorldX = inWorldX2;
+                inWorldX2 = temp;
+            }
+            if (inWorldY > inWorldY2) {
+                float temp = inWorldY;
+                inWorldY = inWorldY2;
+                inWorldY2 = temp;
+            }
+
+            FontRenderer.getInstance()
+                    .renderAlignedTextInBox(
+                            guiGraphics,
+                            StyledText.fromString(pair.b().get().timerString()),
+                            inWorldX,
+                            inWorldX2,
+                            inWorldY,
+                            inWorldY2,
+                            0,
+                            CommonColors.WHITE,
+                            HorizontalAlignment.CENTER,
+                            VerticalAlignment.BOTTOM,
+                            TextShadow.OUTLINE);
+        }
+    }
+
+    @Override
+    protected Stream<MapFeature> getRenderedMapFeatures() {
+        return Stream.concat(
+                Services.MapData.getFeaturesForCategory("wynntils:territory")
+                        .filter(f -> f instanceof TerritoryArea)
+                        .map(f -> (TerritoryArea) f)
+                        .filter(this::filterDefense)
+                        .filter(this::filterTreasury),
+                Services.MapData.getFeaturesForCategory("wynntils:personal:user-marker"));
     }
 
     @Override
@@ -323,46 +542,205 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         // Manage on shift right click
         if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT
-                && KeyboardUtils.isShiftDown()
-                && hovered instanceof TerritoryPoi territoryPoi) {
-            Handlers.Command.queueCommand("gu territory " + territoryPoi.getName());
+                && hoveredFeature instanceof TerritoryArea territoryArea) {
+            Handlers.Command.queueCommand(
+                    "gu territory " + territoryArea.getTerritoryInfo().getName());
         } else if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-            if (hovered instanceof WaypointPoi) {
-                Models.Marker.USER_WAYPOINTS_PROVIDER.removeLocation(
-                        hovered.getLocation().asLocation());
+            if (hoveredFeature instanceof MapLocation mapLocation
+                    && Services.UserMarker.isMarkerAtLocation(mapLocation.getLocation())) {
+                Services.UserMarker.removeMarkerAtLocation(mapLocation.getLocation());
                 return true;
             }
         } else if (event.button() == InputConstants.MOUSE_BUTTON_MIDDLE) {
-            setCompassToMouseCoords(event.x(), event.y(), !KeyboardUtils.isShiftDown());
+            if (hoveredFeature instanceof TerritoryArea territoryArea) {
+                McUtils.playSoundUI(SoundEvents.EXPERIENCE_ORB_PICKUP);
+
+                // If shift is not held down, clear all waypoints to only have the new one
+                if (!KeyboardUtils.isShiftDown()) {
+                    Services.UserMarker.removeAllUserMarkedFeatures();
+                }
+
+                double gameX = (event.x() - centerX) / zoomRenderScale + mapCenterX;
+                double gameZ = (event.y() - centerZ) / zoomRenderScale + mapCenterZ;
+                Location location = Location.containing(gameX, 0, gameZ);
+
+                Services.UserMarker.addMarkerAtLocation(
+                        location, territoryArea.getTerritoryInfo().getName());
+                return true;
+            } else {
+                setCompassToMouseCoords(event.x(), event.y(), !KeyboardUtils.isShiftDown());
+            }
             return true;
         }
 
         return super.doMouseClicked(event, isDoubleClick);
     }
 
-    private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
-        if (!(hovered instanceof TerritoryPoi territoryPoi)) return;
-
-        int xOffset = (int) (width - SCREEN_SIDE_OFFSET - 250);
-        int yOffset = (int) (SCREEN_SIDE_OFFSET + 40);
-
-        renderTerritoryTooltip(guiGraphics, xOffset, yOffset, territoryPoi);
+    public void changeToMainMap() {
+        McUtils.setScreen(MainMapScreen.create(mapCenterX, mapCenterZ, zoomLevel));
     }
 
-    private void renderPois(GuiGraphicsExtractor guiGraphics) {
-        List<Poi> renderedPois = new ArrayList<>();
-        Models.Territory.getTerritoryPois().stream()
-                .filter(this::filterDefense)
-                .filter(this::filterTreasury)
-                .forEach(renderedPois::add);
+    private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
+        if (!(hoveredFeature instanceof TerritoryArea territoryArea)) return;
 
-        Models.Marker.USER_WAYPOINTS_PROVIDER.getPois().forEach(renderedPois::add);
-
-        renderPois(
-                renderedPois,
+        renderInfoTooltip(
                 guiGraphics,
-                BoundingBox.centered(mapCenterX, mapCenterZ, width / zoomRenderScale, height / zoomRenderScale),
-                1);
+                StyledText.fromString(territoryArea.getTerritoryInfo().getName()),
+                getTerritoryTooltipLines(territoryArea));
+    }
+
+    private static List<StyledText> getTerritoryTooltipLines(TerritoryArea territoryArea) {
+        GuildMapFeature feature = Managers.Feature.getFeatureInstance(GuildMapFeature.class);
+        TerritoryInfo territoryInfo = territoryArea.getTerritoryInfo();
+        List<StyledText> lines = new ArrayList<>();
+
+        lines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE
+                + "%s [%s]".formatted(territoryInfo.getGuild(), territoryInfo.getGuildPrefix())));
+
+        for (GuildResource value : GuildResource.values()) {
+            int generation = territoryInfo.getGeneration(value);
+            CappedValue storage = territoryInfo.getStorage(value);
+
+            if (generation != 0) {
+                lines.add(StyledText.fromString(
+                        "%s+%d %s per Hour".formatted(value.getPrettySymbol(), generation, value.getName())));
+            }
+
+            if (storage != null) {
+                lines.add(StyledText.fromString("%s%d/%d %s stored"
+                        .formatted(value.getPrettySymbol(), storage.current(), storage.max(), value.getName())));
+            }
+        }
+
+        lines.add(StyledText.EMPTY);
+
+        GuildResourceValues treasuryLevel =
+                Optional.ofNullable(territoryInfo.getTreasury()).orElse(GuildResourceValues.NONE);
+        GuildResourceValues defenceLevel =
+                Optional.ofNullable(territoryInfo.getDefences()).orElse(GuildResourceValues.NONE);
+
+        lines.add(StyledText.fromString(ChatFormatting.GRAY
+                + "Territory Defences: %s".formatted(defenceLevel.getDefenceColor() + defenceLevel.getAsString())));
+
+        if (territoryInfo.getAcquired() != null) {
+            lines.add(StyledText.fromString(ChatFormatting.GRAY + "Time Held: "
+                    + territoryInfo.getTimeAcquiredColor()
+                    + territoryInfo.getReadableRelativeTimeAcquired()));
+        }
+
+        if (feature.showQueueTime.get()) {
+            lines.add(StyledText.fromString(ChatFormatting.GRAY + "Fastest Queue Time: " + ChatFormatting.WHITE
+                    + territoryArea.getQueueTime() + " min"));
+        }
+
+        if (territoryInfo.isHeadquarters()) {
+            lines.add(StyledText.fromString(ChatFormatting.RED + "Guild Headquarters"));
+        }
+
+        if (treasuryLevel != GuildResourceValues.NONE) {
+            lines.add(StyledText.EMPTY);
+            lines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE
+                    + "✦ Treasury: %s".formatted(treasuryLevel.getTreasuryColor() + treasuryLevel.getAsString())));
+        }
+
+        territoryArea.getDefenseEstimate().ifPresent(estimate -> addEstimateLines(lines, estimate, feature));
+
+        return lines;
+    }
+
+    private static void addEstimateLines(
+            List<StyledText> lines, TerritoryUpgradeEstimate estimate, GuildMapFeature feature) {
+        boolean showDefences = feature.showPredictedDefences.get();
+        boolean showBonuses = feature.showPredictedBonuses.get();
+        boolean showStats = feature.showPredictedStats.get();
+        int previousLineCount = lines.size();
+
+        if (showDefences) {
+            addUpgradeLines(lines, estimate, "Predicted Defences:", ESTIMATE_DEFENCE_UPGRADES);
+        }
+        if (showBonuses) {
+            addUpgradeLines(lines, estimate, "Predicted Bonuses:", ESTIMATE_BONUS_UPGRADES);
+        }
+        if (showStats) {
+            addStatLines(lines, estimate);
+        }
+
+        if (lines.size() == previousLineCount) return;
+
+        boolean showsRanges = ((showDefences || showStats) && !estimate.isExact(ESTIMATE_DEFENCE_UPGRADES))
+                || (showBonuses && !estimate.isExact(ESTIMATE_BONUS_UPGRADES));
+
+        if (!estimate.matchesDefences()) {
+            lines.add(StyledText.fromString(ChatFormatting.RED + "Does not match territory defences"));
+        } else if (showsRanges) {
+            lines.add(StyledText.fromString(ChatFormatting.DARK_GRAY + "Ranges: exact level is uncertain"));
+        }
+    }
+
+    private static void addStatLines(List<StyledText> lines, TerritoryUpgradeEstimate estimate) {
+        TerritoryCombatStats low = estimate.lowStats();
+        TerritoryCombatStats high = estimate.highStats();
+
+        lines.add(StyledText.EMPTY);
+        lines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE + "Predicted Stats:"));
+        lines.add(createStatLine(
+                "DMG",
+                ChatFormatting.RED,
+                formatStat(low.minDamage()) + ChatFormatting.DARK_RED + "-" + ChatFormatting.RED
+                        + formatStat(high.maxDamage()) + ChatFormatting.GRAY + " (" + ChatFormatting.AQUA
+                        + formatDecimalRange(low.attackSpeed(), high.attackSpeed(), 2)
+                        + "x" + ChatFormatting.GRAY + ")"));
+        lines.add(createStatLine(
+                "HP",
+                ChatFormatting.DARK_RED,
+                formatStatRange(low.health(), high.health()) + ChatFormatting.GRAY + " (" + ChatFormatting.GOLD
+                        + formatDecimalRange(low.defence() * 100.0, high.defence() * 100.0, 1)
+                        + "%" + ChatFormatting.GRAY + ")"));
+        lines.add(createStatLine("Avg DPS", ChatFormatting.RED, formatStatRange(low.averageDps(), high.averageDps())));
+        lines.add(createStatLine(
+                "EHP", ChatFormatting.GREEN, formatStatRange(low.effectiveHealth(), high.effectiveHealth())));
+    }
+
+    private static void addUpgradeLines(
+            List<StyledText> lines, TerritoryUpgradeEstimate estimate, String header, List<TerritoryUpgrade> upgrades) {
+        List<StyledText> upgradeLines = new ArrayList<>();
+
+        for (TerritoryUpgrade upgrade : upgrades) {
+            UpgradeLevelRange level = estimate.getUpgradeLevel(upgrade);
+            if (level.isNone()) continue;
+
+            upgradeLines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE + "- " + ChatFormatting.GRAY
+                    + upgrade.getName() + ChatFormatting.DARK_GRAY + " [Lv. " + level.format() + "]"));
+        }
+
+        if (upgradeLines.isEmpty()) return;
+
+        lines.add(StyledText.EMPTY);
+        lines.add(StyledText.fromString(ChatFormatting.LIGHT_PURPLE + header));
+        lines.addAll(upgradeLines);
+    }
+
+    private static StyledText createStatLine(String name, ChatFormatting valueColor, String value) {
+        return StyledText.fromString(
+                ChatFormatting.LIGHT_PURPLE + "- " + ChatFormatting.GRAY + name + ": " + valueColor + value);
+    }
+
+    private static String formatRange(String low, String high) {
+        return low.equals(high) ? low : low + "-" + high;
+    }
+
+    private static String formatDecimalRange(double low, double high, int decimals) {
+        return formatRange(
+                String.format(Locale.ROOT, "%." + decimals + "f", low),
+                String.format(Locale.ROOT, "%." + decimals + "f", high));
+    }
+
+    private static String formatStatRange(double low, double high) {
+        return formatRange(formatStat(low), formatStat(high));
+    }
+
+    private static String formatStat(double value) {
+        return Double.isInfinite(value) ? "∞" : StringUtils.formatAmount(value);
     }
 
     public boolean isResourceMode() {
@@ -373,7 +751,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
         return territoryNameMode;
     }
 
-    private boolean filterDefense(TerritoryPoi territoryArea) {
+    private boolean filterDefense(TerritoryArea territoryArea) {
         return !territoryDefenseFilterEnabled
                 || filterTerritory(
                         territoryArea,
@@ -382,7 +760,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
                         area -> area.getTerritoryInfo().getDefences());
     }
 
-    private boolean filterTreasury(TerritoryPoi territoryArea) {
+    private boolean filterTreasury(TerritoryArea territoryArea) {
         return !territoryTreasuryFilterEnabled
                 || filterTerritory(
                         territoryArea,
@@ -392,10 +770,10 @@ public final class GuildMapScreen extends AbstractMapScreen {
     }
 
     private boolean filterTerritory(
-            TerritoryPoi territoryArea,
+            TerritoryArea territoryArea,
             TerritoryFilterType filterType,
             GuildResourceValues filterLevel,
-            Function<TerritoryPoi, GuildResourceValues> getter) {
+            Function<TerritoryArea, GuildResourceValues> getter) {
         GuildResourceValues guildResourceValue = getter.apply(territoryArea);
         if (guildResourceValue == null) return false;
 
@@ -404,170 +782,6 @@ public final class GuildMapScreen extends AbstractMapScreen {
             case LOWER -> guildResourceValue.getLevel() <= filterLevel.getLevel();
             case DEFAULT -> guildResourceValue.getLevel() == filterLevel.getLevel();
         };
-    }
-
-    private static void renderTerritoryTooltip(
-            GuiGraphicsExtractor guiGraphics, int xOffset, int yOffset, TerritoryPoi territoryPoi) {
-        final TerritoryInfo territoryInfo = territoryPoi.getTerritoryInfo();
-
-        final int textureWidth = Texture.MAP_INFO_TOOLTIP_CENTER.width();
-
-        final float centerHeight = (territoryInfo.getAcquired() != null ? 75 : 55)
-                + (territoryInfo.getStorage().size()
-                                + territoryInfo.getGenerators().size())
-                        * 10
-                + (territoryInfo.isHeadquarters() ? 20 : 0);
-
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MAP_INFO_TOOLTIP_TOP, xOffset, yOffset);
-        RenderUtils.drawScalingTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_TOOLTIP_CENTER.identifier(),
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + yOffset,
-                textureWidth,
-                centerHeight,
-                textureWidth,
-                Texture.MAP_INFO_TOOLTIP_CENTER.height());
-        RenderUtils.drawTexturedRect(
-                guiGraphics,
-                Texture.MAP_INFO_NAME_BOX,
-                xOffset,
-                Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset);
-
-        // guild
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(
-                                "%s [%s]".formatted(territoryInfo.getGuild(), territoryInfo.getGuildPrefix())),
-                        10 + xOffset,
-                        10 + yOffset,
-                        CommonColors.MAGENTA,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
-
-        float renderYOffset = 20 + yOffset;
-
-        for (GuildResource value : GuildResource.values()) {
-            int generation = territoryInfo.getGeneration(value);
-            CappedValue storage = territoryInfo.getStorage(value);
-
-            if (generation != 0) {
-                StyledText formattedGenerated = StyledText.fromString(
-                        "%s+%d %s per Hour".formatted(value.getPrettySymbol(), generation, value.getName()));
-
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                formattedGenerated,
-                                10 + xOffset,
-                                10 + renderYOffset,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.OUTLINE);
-                renderYOffset += 10;
-            }
-
-            if (storage != null) {
-                StyledText formattedStored = StyledText.fromString("%s%d/%d %s stored"
-                        .formatted(value.getPrettySymbol(), storage.current(), storage.max(), value.getName()));
-
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                formattedStored,
-                                10 + xOffset,
-                                10 + renderYOffset,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.OUTLINE);
-                renderYOffset += 10;
-            }
-        }
-
-        renderYOffset += 10;
-
-        GuildResourceValues treasuryLevel =
-                Optional.ofNullable(territoryInfo.getTreasury()).orElse(GuildResourceValues.NONE);
-        GuildResourceValues defenceLevel =
-                Optional.ofNullable(territoryInfo.getDefences()).orElse(GuildResourceValues.NONE);
-        StyledText treasury = StyledText.fromString(ChatFormatting.GRAY
-                + "✦ Treasury: %s".formatted(treasuryLevel.getTreasuryColor() + treasuryLevel.getAsString()));
-        StyledText defences = StyledText.fromString(ChatFormatting.GRAY
-                + "Territory Defences: %s".formatted(defenceLevel.getDefenceColor() + defenceLevel.getAsString()));
-
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        treasury,
-                        10 + xOffset,
-                        10 + renderYOffset,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
-        renderYOffset += 10;
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        defences,
-                        10 + xOffset,
-                        10 + renderYOffset,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
-
-        if (territoryInfo.isHeadquarters()) {
-            renderYOffset += 20;
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString("Guild Headquarters"),
-                            10 + xOffset,
-                            10 + renderYOffset,
-                            CommonColors.RED,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE);
-        }
-
-        if (territoryInfo.getAcquired() != null) {
-            renderYOffset += 20;
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(ChatFormatting.GRAY + "Time Held: "
-                                    + territoryInfo.getTimeAcquiredColor()
-                                    + territoryInfo.getReadableRelativeTimeAcquired()),
-                            10 + xOffset,
-                            10 + renderYOffset,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE);
-        }
-
-        // Territory name
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(territoryPoi.getName()),
-                        7 + xOffset,
-                        textureWidth + xOffset,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height() + centerHeight + yOffset,
-                        Texture.MAP_INFO_TOOLTIP_TOP.height()
-                                + centerHeight
-                                + Texture.MAP_INFO_NAME_BOX.height()
-                                + yOffset,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
     }
 
     private List<Component> getCompleteDefenseFilterTooltip() {
@@ -614,5 +828,103 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 Component.translatable("screens.wynntils.guildMap.cycleFilter.description2")
                         .withStyle(ChatFormatting.GRAY),
                 lastLine);
+    }
+
+    private static final class TerritoryAreaHqLabelRemoverOverrideProvider extends AbstractMapDataOverrideProvider {
+        @Override
+        public MapAttributes getOverrideAttributes(MapFeature mapFeature) {
+            if (!(mapFeature instanceof TerritoryArea territoryArea)) return new AbstractMapAreaAttributes() {};
+            if (!territoryArea.getTerritoryInfo().isHeadquarters()) {
+                return new AbstractMapAreaAttributes() {};
+            }
+
+            return new AbstractMapAreaAttributes() {
+                @Override
+                public Optional<String> getLabel() {
+                    return Optional.of("");
+                }
+            };
+        }
+
+        @Override
+        public Stream<String> getOverridenFeatureIds() {
+            return Stream.empty();
+        }
+
+        @Override
+        public Stream<String> getOverridenCategoryIds() {
+            return Stream.of("wynntils:territory:headquarters");
+        }
+    }
+
+    private static final class TerritoryAreaResourceGenerationColorsOverrideProvider
+            extends AbstractMapDataOverrideProvider {
+        @Override
+        public MapAttributes getOverrideAttributes(MapFeature mapFeature) {
+            // This should never happen, but just in case
+            if (!(mapFeature instanceof TerritoryArea territoryArea)) return new AbstractMapAreaAttributes() {};
+
+            return new AbstractMapAreaAttributes() {
+                @Override
+                public Optional<List<CustomColor>> getFillColors() {
+                    return Optional.of(getResourceColors(territoryArea).stream()
+                            .map(x -> x.withAlpha(80))
+                            .toList());
+                }
+
+                @Override
+                public Optional<List<CustomColor>> getBorderColors() {
+                    return Optional.ofNullable(getResourceColors(territoryArea));
+                }
+
+                @Override
+                public Optional<CustomColor> getLabelColor() {
+                    return getResourceColors(territoryArea).stream().findFirst();
+                }
+            };
+        }
+
+        @Override
+        public Stream<String> getOverridenFeatureIds() {
+            return Stream.empty();
+        }
+
+        @Override
+        public Stream<String> getOverridenCategoryIds() {
+            return Stream.of("wynntils:territory");
+        }
+
+        private static List<CustomColor> getResourceColors(TerritoryArea territoryArea) {
+            return territoryArea.getTerritoryInfo().getResourceColors();
+        }
+    }
+
+    private static final class TerritoryAreaNameOverrideProvider extends AbstractMapDataOverrideProvider {
+        @Override
+        public MapAttributes getOverrideAttributes(MapFeature mapFeature) {
+            if (!(mapFeature instanceof TerritoryArea territoryArea)) return new AbstractMapAreaAttributes() {};
+
+            return new AbstractMapAreaAttributes() {
+                @Override
+                public Optional<String> getLabel() {
+                    if (territoryArea.getTerritoryInfo().isHeadquarters()) return Optional.of("");
+
+                    return Optional.of(Arrays.stream(
+                                    territoryArea.getTerritoryInfo().getName().split(" "))
+                            .map(s -> s.substring(0, 1))
+                            .collect(Collectors.joining()));
+                }
+            };
+        }
+
+        @Override
+        public Stream<String> getOverridenFeatureIds() {
+            return Stream.empty();
+        }
+
+        @Override
+        public Stream<String> getOverridenCategoryIds() {
+            return Stream.of("wynntils:territory");
+        }
     }
 }

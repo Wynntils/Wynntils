@@ -7,6 +7,8 @@ package com.wynntils.services.mapdata.providers.type;
 import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.type.MapDataProvidedType;
+import com.wynntils.services.mapdata.type.MapFeatureType;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -32,6 +34,16 @@ public interface MapDataOverrideProvider {
      * @return The category ids that are overriden by this provider.
      */
     Stream<String> getOverridenCategoryIds();
+
+    /**
+     * The type of features this provider overrides. Features of other types are not affected,
+     * even if their id or category id matches.
+     *
+     * @return The type of features, or empty if this provider overrides every type.
+     */
+    default Optional<MapFeatureType> getOverridenFeatureType() {
+        return Optional.empty();
+    }
 
     void onChange(Consumer<MapDataProvidedType> callback);
 }
