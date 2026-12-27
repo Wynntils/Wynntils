@@ -20,7 +20,7 @@ public enum LootrunLocation {
 
     private static final int START_LOCATION_RADIUS = 20;
 
-    private BlockPos blockPos;
+    private final BlockPos blockPos;
 
     LootrunLocation(BlockPos blockPos) {
         this.blockPos = blockPos;
