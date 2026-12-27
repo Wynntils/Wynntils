@@ -16,12 +16,14 @@ import com.wynntils.core.mod.type.CrashType;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.OverlayGroupHolder;
 import com.wynntils.mc.event.DisplayResizeEvent;
+import com.wynntils.mc.event.RegisterPictureInPictureRenderersEvent;
 import com.wynntils.mc.event.RenderEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.event.TitleScreenInitEvent;
 import com.wynntils.screens.overlays.placement.OverlayManagementScreen;
 import com.wynntils.screens.overlays.selection.OverlaySettingsScreen;
 import com.wynntils.utils.mc.McUtils;
+import com.wynntils.utils.render.MaskedGuiRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.type.RenderElementType;
 import java.lang.reflect.Field;
@@ -342,6 +344,11 @@ public final class OverlayManager extends Manager {
     // endregion
 
     // region Rendering
+
+    @SubscribeEvent
+    public void onRegisterPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
+        event.register(new MaskedGuiRenderer());
+    }
 
     // We need to receive canceled events as some features cancel certain element types if they are replacing it
     @SubscribeEvent(receiveCanceled = true)

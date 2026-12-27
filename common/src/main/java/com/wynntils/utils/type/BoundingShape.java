@@ -30,8 +30,7 @@ public sealed interface BoundingShape permits BoundingBox, BoundingCircle, Bound
     }
 
     static boolean intersects(BoundingBox boundingBox, BoundingPolygon boundingPolygon) {
-        // This is done by turning the bounding box into a polygon and then checking for polygon-polygon intersection
-        return boundingPolygon.intersects(BoundingPolygon.fromBox(boundingBox));
+        return boundingPolygon.intersects(boundingBox);
     }
 
     static boolean intersects(BoundingCircle boundingCircle, BoundingPolygon boundingPolygon) {

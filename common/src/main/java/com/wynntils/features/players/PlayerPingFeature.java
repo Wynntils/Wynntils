@@ -74,10 +74,10 @@ public class PlayerPingFeature extends Feature {
     public final Config<WheelMode> wheelMode = new Config<>(WheelMode.CLICK);
 
     @Persisted
-    public final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE);
+    public final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE).withShaderColors();
 
     @Persisted
-    public final Config<CustomColor> textColorHovered = new Config<>(CustomColor.fromHexString("#f9e1a0"));
+    public final Config<CustomColor> textColorHovered = new Config<>(CustomColor.fromHexString("#f9e1a0")).withShaderColors();
 
     @Persisted
     public final Config<TextShadow> textShadow = new Config<>(TextShadow.OUTLINE);

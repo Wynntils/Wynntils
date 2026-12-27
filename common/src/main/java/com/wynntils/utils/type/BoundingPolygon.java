@@ -18,14 +18,6 @@ public record BoundingPolygon(List<Vector2f> vertices, List<Vector2f> axes) impl
                 .toList());
     }
 
-    public static BoundingPolygon fromBox(BoundingBox box) {
-        return BoundingPolygon.fromVertices(List.of(
-                new Vector2f(box.x1(), box.z1()),
-                new Vector2f(box.x2(), box.z1()),
-                new Vector2f(box.x2(), box.z2()),
-                new Vector2f(box.x1(), box.z2())));
-    }
-
     public static BoundingPolygon fromVertices(List<Vector2f> vertices) {
         // Sort the vertices in counterclockwise order
         List<Vector2f> verticeList = sortVerticesCCW(vertices);
@@ -71,7 +63,7 @@ public record BoundingPolygon(List<Vector2f> vertices, List<Vector2f> axes) impl
 
     public float maxWidth() {
         float minX = Float.MAX_VALUE;
-        float maxX = Float.MIN_VALUE;
+        float maxX = -Float.MAX_VALUE;
 
         for (Vector2f vertex : vertices) {
             if (vertex.x < minX) {
@@ -83,6 +75,32 @@ public record BoundingPolygon(List<Vector2f> vertices, List<Vector2f> axes) impl
         }
 
         return maxX - minX;
+    }
+
+    /**
+     * The distance from a point to the nearest edge of the polygon, regardless of
+     * whether the point is inside or outside the polygon.
+     */
+    public double distanceToEdge(double x, double z) {
+        double minDistanceSquared = Double.POSITIVE_INFINITY;
+
+        for (int i = 0; i < vertices.size(); i++) {
+            Vector2f a = vertices.get(i);
+            Vector2f b = vertices.get((i + 1) % vertices.size());
+
+            double edgeX = b.x() - a.x();
+            double edgeZ = b.y() - a.y();
+
+            // Project the point to the edge, clamped to the end points of the edge
+            double projection = ((x - a.x()) * edgeX + (z - a.y()) * edgeZ) / (edgeX * edgeX + edgeZ * edgeZ);
+            double clamped = Math.max(0, Math.min(1, projection));
+
+            double dx = x - (a.x() + clamped * edgeX);
+            double dz = z - (a.y() + clamped * edgeZ);
+            minDistanceSquared = Math.min(minDistanceSquared, dx * dx + dz * dz);
+        }
+
+        return Math.sqrt(minDistanceSquared);
     }
 
     @Override
@@ -108,7 +126,39 @@ public record BoundingPolygon(List<Vector2f> vertices, List<Vector2f> axes) impl
 
     @Override
     public boolean intersects(BoundingBox boundingBox) {
-        return BoundingShape.intersects(boundingBox, this);
+        // Separating Axis Theorem algorithm
+        // This is called for a lot of polygons on each frame, so avoid turning the box into a polygon
+
+        // Check the axes of the box
+        float minX = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY;
+        float minZ = Float.POSITIVE_INFINITY;
+        float maxZ = Float.NEGATIVE_INFINITY;
+        for (Vector2f vertex : vertices) {
+            minX = Math.min(minX, vertex.x());
+            maxX = Math.max(maxX, vertex.x());
+            minZ = Math.min(minZ, vertex.y());
+            maxZ = Math.max(maxZ, vertex.y());
+        }
+
+        if (maxX < boundingBox.x1() || minX > boundingBox.x2() || maxZ < boundingBox.z1() || minZ > boundingBox.z2()) {
+            return false;
+        }
+
+        // Check the axes of the polygon
+        for (Vector2f axis : axes) {
+            float x1 = axis.x() * boundingBox.x1();
+            float x2 = axis.x() * boundingBox.x2();
+            float z1 = axis.y() * boundingBox.z1();
+            float z2 = axis.y() * boundingBox.z2();
+            Projection boxProjection =
+                    new Projection(Math.min(x1, x2) + Math.min(z1, z2), Math.max(x1, x2) + Math.max(z1, z2));
+            if (!projectPolygon(this, axis).overlaps(boxProjection)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     @Override
