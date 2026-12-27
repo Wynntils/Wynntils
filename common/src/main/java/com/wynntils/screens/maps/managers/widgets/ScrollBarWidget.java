@@ -49,7 +49,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
     private float scrollBarY;
     private float verticalButtonLength;
 
-    public ScrollBarWidget(int x, int y, int width, int height) {
+    protected ScrollBarWidget(int x, int y, int width, int height) {
         super(x, y, width, height, Component.literal("Scroll Bar Widget"));
         this.x = x;
         this.y = y;

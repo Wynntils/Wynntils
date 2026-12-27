@@ -61,7 +61,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
     private float verticalButtonLength;
     private float horizontalButtonLength;
 
-    public DoubleScrollBarWidget(int x, int y, int width, int height) {
+    protected DoubleScrollBarWidget(int x, int y, int width, int height) {
         super(x, y, width, height, Component.literal("Category Tree Widget"));
         this.x = x;
         this.y = y;

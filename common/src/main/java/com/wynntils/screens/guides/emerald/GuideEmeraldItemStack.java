@@ -16,7 +16,7 @@ import net.minecraft.world.item.TooltipFlag;
 public abstract class GuideEmeraldItemStack extends GuideItemStack {
     private List<Component> generatedTooltip;
 
-    public GuideEmeraldItemStack(ItemStack itemStack, ItemAnnotation annotation, String baseName) {
+    protected GuideEmeraldItemStack(ItemStack itemStack, ItemAnnotation annotation, String baseName) {
         super(itemStack, annotation, baseName);
     }
 

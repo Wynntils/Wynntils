@@ -32,7 +32,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
     private final int maxWidgetsPerPage;
     private float scrollY;
 
-    public ScrollListWidget(
+    protected ScrollListWidget(
             int x,
             int y,
             int width,
