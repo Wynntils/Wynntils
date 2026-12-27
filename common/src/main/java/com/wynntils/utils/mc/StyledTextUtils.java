@@ -91,8 +91,8 @@ public final class StyledTextUtils {
 
     public static List<StyledText> stripEventsAndLinks(List<StyledText> lines) {
         List<StyledText> linesWithoutEvents = lines.stream()
-                .map(s -> s.getString())
-                .map(str -> StyledText.fromString(str))
+                .map(StyledText::getString)
+                .map(StyledText::fromString)
                 .toList();
         return linesWithoutEvents;
     }
