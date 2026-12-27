@@ -69,7 +69,7 @@ public abstract class LevelRendererMixin {
             SubmitNodeCollector collector,
             boolean renderOutline,
             CallbackInfo ci,
-            @Local PoseStack poseStack) {
+            @Local(name = "poseStack") PoseStack poseStack) {
         MixinHelper.post(new SubmitCustomGeometryEvent(
                 levelRenderState, poseStack, collector, levelRenderState.cameraRenderState));
     }

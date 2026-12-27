@@ -45,7 +45,7 @@ public abstract class ChatComponentMixin {
             List<GuiMessage.Line> instance,
             Object line,
             Operation<Void> original,
-            @Local(argsOnly = true) GuiMessage message) {
+            @Local(argsOnly = true, name = "message") GuiMessage message) {
         MixinHelper.post(new AddGuiMessageLineEvent(message, (GuiMessage.Line) line));
 
         original.call(trimmedMessages, line);

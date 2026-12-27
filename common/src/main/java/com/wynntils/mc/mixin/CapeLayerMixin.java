@@ -63,7 +63,7 @@ public abstract class CapeLayerMixin {
                             target =
                                     "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;III)V"))
     private RenderType setTranslucenceCapeRenderType(
-            RenderType original, @Local(argsOnly = true) AvatarRenderState avatarRenderState) {
+            RenderType original, @Local(argsOnly = true, name = "state") AvatarRenderState avatarRenderState) {
         // Always set default translucence value to 1.0f, because cape layer doesn't rendered same as ghost player.
         // It hidden by checking if player is invisible or cape model part is turned off
         RenderTranslucentCheckEvent.Cape event = new RenderTranslucentCheckEvent.Cape(false, avatarRenderState, 1.0f);

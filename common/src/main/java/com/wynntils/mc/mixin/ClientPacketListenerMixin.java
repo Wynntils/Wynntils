@@ -487,7 +487,8 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                             target =
                                     "Lnet/minecraft/client/multiplayer/ClientPacketListener;postAddEntitySoundInstance(Lnet/minecraft/world/entity/Entity;)V",
                             shift = At.Shift.AFTER))
-    private void handleAddEntity(ClientboundAddEntityPacket packet, CallbackInfo ci, @Local Entity entity) {
+    private void handleAddEntity(
+            ClientboundAddEntityPacket packet, CallbackInfo ci, @Local(name = "entity") Entity entity) {
         if (!isRenderThread()) return;
 
         // This mixin is added after the last actual instruction, where the local variable entity
@@ -519,7 +520,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             index = 0)
     private List<SynchedEntityData.DataValue<?>> handleSetEntityDataPre(
             List<SynchedEntityData.DataValue<?>> packedItems,
-            @Local(argsOnly = true) ClientboundSetEntityDataPacket packet) {
+            @Local(argsOnly = true, name = "packet") ClientboundSetEntityDataPacket packet) {
         if (!isRenderThread()) return packedItems;
 
         SetEntityDataEvent event = new SetEntityDataEvent(packet);
