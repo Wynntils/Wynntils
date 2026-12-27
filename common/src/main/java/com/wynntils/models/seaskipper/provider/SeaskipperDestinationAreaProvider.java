@@ -2,7 +2,7 @@
  * Copyright © Wynntils 2025-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
-package com.wynntils.models.seaskipper.providers;
+package com.wynntils.models.seaskipper.provider;
 
 import com.wynntils.models.seaskipper.type.SeaskipperDestination;
 import com.wynntils.models.seaskipper.type.SeaskipperDestinationArea;
