@@ -4511,6 +4511,8 @@
   "service.wynntils.mapdata.provider.pathRecording.name": "Path recording",
   "service.wynntils.mapdata.provider.placeList.description": "Provides map features for towns, places, cities, and provinces.",
   "service.wynntils.mapdata.provider.placeList.name": "Places",
+  "service.wynntils.mapdata.provider.playerPings.description": "Provides map features for active pings sent by you and other players.",
+  "service.wynntils.mapdata.provider.playerPings.name": "Player Pings",
   "service.wynntils.mapdata.provider.players.description": "Provides map features for nearby players.",
   "service.wynntils.mapdata.provider.players.name": "Players",
   "service.wynntils.mapdata.provider.seaskipperDestination.description": "Provides Seaskipper locations.",

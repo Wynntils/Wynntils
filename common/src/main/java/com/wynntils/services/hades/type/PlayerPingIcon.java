@@ -4,6 +4,7 @@
  */
 package com.wynntils.services.hades.type;
 
+import com.google.common.base.CaseFormat;
 import com.wynntils.hades.protocol.enums.PlayerPingType;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.Texture;
@@ -41,5 +42,9 @@ public enum PlayerPingIcon {
 
     public CustomColor getColor() {
         return color;
+    }
+
+    public String getMapDataId() {
+        return CaseFormat.UPPER_UNDERSCORE.to(CaseFormat.LOWER_HYPHEN, name());
     }
 }

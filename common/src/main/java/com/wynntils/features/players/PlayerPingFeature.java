@@ -27,6 +27,7 @@ import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.type.TimedSet;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -46,8 +47,9 @@ public class PlayerPingFeature extends Feature {
     private static final float BLINDNESS_VISIBILITY_DISTANCE = 5f;
     private static final float DARKNESS_VISIBILITY_DISTANCE = 15f;
 
-    private TimedSet<PlayerPingData> selfPlayerPingDataSet;
-    private TimedSet<PlayerPingData> otherPlayerPingDataSet;
+    // These are replaced when the config is loaded
+    private TimedSet<PlayerPingData> selfPlayerPingDataSet = new TimedSet<>(0, TimeUnit.SECONDS, true);
+    private TimedSet<PlayerPingData> otherPlayerPingDataSet = new TimedSet<>(0, TimeUnit.SECONDS, true);
 
     @Persisted
     private final Config<MarkerStyle> markerStyle = new Config<>(MarkerStyle.WHEEL_ICON);
@@ -91,6 +93,16 @@ public class PlayerPingFeature extends Feature {
                 List.of(
                         ConfigDependency.functionality(Models.Party.queryPartyMembers),
                         ConfigDependency.functionality(Services.Hades.connectToHades)));
+    }
+
+    @Override
+    public void onEnable() {
+        Services.Hades.setActivePings(this::getActivePings);
+    }
+
+    @Override
+    public void onDisable() {
+        Services.Hades.setActivePings(Stream::empty);
     }
 
     @SubscribeEvent
@@ -151,6 +163,10 @@ public class PlayerPingFeature extends Feature {
                     pingData.getPingType(),
                     tintSelfColor(getMarkerColor(pingData.getPingType())));
         }
+    }
+
+    private Stream<PlayerPingData> getActivePings() {
+        return Stream.concat(otherPlayerPingDataSet.stream(), selfPlayerPingDataSet.stream());
     }
 
     @Override

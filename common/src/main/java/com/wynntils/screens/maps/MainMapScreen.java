@@ -19,6 +19,7 @@ import com.wynntils.screens.maps.waypoints.GatheringNodeFilterScreen;
 import com.wynntils.screens.maps.waypoints.WaypointCreationScreen;
 import com.wynntils.screens.maps.waypoints.WaypointManagementScreen;
 import com.wynntils.screens.maps.widgets.MapButton;
+import com.wynntils.services.hades.type.PlayerPingLocation;
 import com.wynntils.services.mapdata.attributes.resolving.ResolvedMapAttributes;
 import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
 import com.wynntils.services.mapdata.features.builtin.WaypointLocation;
@@ -398,7 +399,18 @@ public final class MainMapScreen extends AbstractMapScreen {
                     Services.UserMarker.removeAllUserMarkedFeatures();
                 }
 
-                Services.UserMarker.addUserMarkedFeature(hoveredLocation);
+                if (hoveredLocation instanceof PlayerPingLocation) {
+                    // Pings expire quickly, so the marker can't depend on the ping still being there
+                    String label = Services.MapData.resolveMapAttributes(hoveredLocation)
+                            .label();
+                    if (label.isEmpty()) {
+                        Services.UserMarker.addMarkerAtLocation(hoveredLocation.getLocation());
+                    } else {
+                        Services.UserMarker.addMarkerAtLocation(hoveredLocation.getLocation(), label);
+                    }
+                } else {
+                    Services.UserMarker.addUserMarkedFeature(hoveredLocation);
+                }
 
                 return true;
             } else if (hoveredFeature instanceof MapArea mapArea) {
