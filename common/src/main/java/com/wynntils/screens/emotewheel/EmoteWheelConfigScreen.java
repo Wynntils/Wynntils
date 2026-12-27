@@ -71,7 +71,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
                 },
                 this);
 
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
     }
 
     public static Screen create(Screen returnScreen, EmoteWheelFeature emoteWheelFeature) {
@@ -259,7 +259,8 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return getFocusedTextInput() != null && getFocusedTextInput().charTyped(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     private Stream<GuiEventListener> getWidgetsForIteration() {

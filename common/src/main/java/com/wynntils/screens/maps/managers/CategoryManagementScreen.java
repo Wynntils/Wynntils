@@ -546,15 +546,15 @@ public final class CategoryManagementScreen extends WynntilsScreen {
 
         for (AbstractOptionWidget<?> widget : optionsScrollBar.getRegisteredWidgets()) {
             if (widget.isMouseOverTextBox(event.x(), event.y())) {
-                setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
+                wynntils$setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
             }
         }
 
-        TextInputBoxWidget focused = getFocusedTextInput();
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         boolean handled = super.doMouseClicked(event, isDoubleClick);
 
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;

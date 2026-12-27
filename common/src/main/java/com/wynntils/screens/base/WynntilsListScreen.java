@@ -254,13 +254,13 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return this.searchWidget;
     }
 
     // Dummy impl
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {}
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {}
 
     protected int getElementsPerPage() {
         return 13;

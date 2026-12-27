@@ -21,38 +21,38 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiMessage.Line.class)
 public abstract class GuiMessageLineMixin implements GuiMessageLineExtension {
     @Unique
-    private LocalDateTime createdAt;
+    private LocalDateTime wynntils$createdAt;
 
     @Unique
-    private Optional<Pair<Component, Integer>> timestamp;
+    private Optional<Pair<Component, Integer>> wynntils$timestamp;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void init(GuiMessage parent, FormattedCharSequence content, boolean endOfEntry, CallbackInfo ci) {
-        timestamp = Optional.empty();
+        wynntils$timestamp = Optional.empty();
     }
 
     @Unique
     @Override
-    public LocalDateTime getCreated() {
-        return createdAt;
+    public LocalDateTime wynntils$getCreated() {
+        return wynntils$createdAt;
     }
 
     @Unique
     @Override
-    public void setCreated(LocalDateTime date) {
-        createdAt = date;
+    public void wynntils$setCreated(LocalDateTime date) {
+        wynntils$createdAt = date;
     }
 
     @Unique
     @Override
-    public Optional<Pair<Component, Integer>> getTimestamp() {
-        return timestamp;
+    public Optional<Pair<Component, Integer>> wynntils$getTimestamp() {
+        return wynntils$timestamp;
     }
 
     @Unique
     @Override
-    public void setTimestamp(Component component) {
-        timestamp = Optional.of(
+    public void wynntils$setTimestamp(Component component) {
+        wynntils$timestamp = Optional.of(
                 Pair.of(component, FontRenderer.getInstance().getFont().width(component)));
     }
 }

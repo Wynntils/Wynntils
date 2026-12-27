@@ -438,11 +438,11 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
 
     @Override
     public boolean doBoundedMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        TextInputBoxWidget focused = getFocusedTextInput();
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         boolean handled = super.doBoundedMouseClicked(event, isDoubleClick);
 
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;

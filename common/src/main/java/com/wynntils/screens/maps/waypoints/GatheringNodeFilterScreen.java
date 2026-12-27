@@ -100,7 +100,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                 searchInput);
 
         addRenderableWidget(searchInput);
-        setFocusedTextInput(searchInput);
+        wynntils$setFocusedTextInput(searchInput);
 
         addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.gatheringNodeFilterGui.showAll"),

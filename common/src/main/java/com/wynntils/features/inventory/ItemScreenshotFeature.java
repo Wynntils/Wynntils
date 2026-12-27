@@ -174,7 +174,7 @@ public class ItemScreenshotFeature extends Feature {
 
         Minecraft mc = McUtils.mc();
 
-        ((GameRendererExtension) mc.gameRenderer).setOverridenRenderTarget(framebuffer);
+        ((GameRendererExtension) mc.gameRenderer).wynntils$setOverridenRenderTarget(framebuffer);
         try {
             GuiRenderState guiRenderState = new GuiRenderState();
 
@@ -194,7 +194,7 @@ public class ItemScreenshotFeature extends Feature {
             guiRenderer.render();
             guiRenderer.close();
         } finally {
-            ((GameRendererExtension) mc.gameRenderer).setOverridenRenderTarget(null);
+            ((GameRendererExtension) mc.gameRenderer).wynntils$setOverridenRenderTarget(null);
         }
 
         GpuTexture texture = cloneColorAttachment(framebuffer);

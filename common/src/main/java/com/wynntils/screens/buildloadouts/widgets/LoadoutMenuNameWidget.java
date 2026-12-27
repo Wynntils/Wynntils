@@ -222,10 +222,10 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
                 setCursorAndHighlightPositions(getIndexAtPosition(event.x()));
             }
             isDragging = true;
-            textboxScreen.setFocusedTextInput(this);
+            textboxScreen.wynntils$setFocusedTextInput(this);
             return true;
         } else {
-            textboxScreen.setFocusedTextInput(null);
+            textboxScreen.wynntils$setFocusedTextInput(null);
         }
 
         return false;
@@ -262,7 +262,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
 
     @Override
     public boolean isFocused() {
-        return editing && textboxScreen.getFocusedTextInput() == this;
+        return editing && textboxScreen.wynntils$getFocusedTextInput() == this;
     }
 
     @Override
@@ -284,14 +284,14 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
     private void startEditing() {
         editing = true;
         setTextBoxInput(parent.getSelectedLoadout().name());
-        textboxScreen.setFocusedTextInput(this);
+        textboxScreen.wynntils$setFocusedTextInput(this);
         setCursorPosition(textBoxInput.length());
         buildTooltip();
     }
 
     private void stopEditing() {
         editing = false;
-        textboxScreen.setFocusedTextInput(null);
+        textboxScreen.wynntils$setFocusedTextInput(null);
 
         Loadout selected = parent.getSelectedLoadout();
         if (selected == null) return;
@@ -324,7 +324,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         if (!editing) return;
 
         editing = false;
-        textboxScreen.setFocusedTextInput(null);
+        textboxScreen.wynntils$setFocusedTextInput(null);
 
         Loadout selected = parent.getSelectedLoadout();
         if (selected != null) {

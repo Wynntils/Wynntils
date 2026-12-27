@@ -91,11 +91,11 @@ public abstract class LevelRendererMixin {
             double z,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector) {
-        Entity entity = ((EntityRenderStateExtension) renderState).getEntity();
+        Entity entity = ((EntityRenderStateExtension) renderState).wynntils$getEntity();
 
         // Mods that inject into renderstate extraction may mean our entity is null
         if (entity == null) return true;
 
-        return ((EntityExtension) entity).isRendered();
+        return ((EntityExtension) entity).wynntils$isRendered();
     }
 }

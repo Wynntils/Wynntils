@@ -32,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(CapeLayer.class)
 public abstract class CapeLayerMixin {
     @Unique
-    private float wynntilsTranslucence;
+    private float wynntils$wynntilsTranslucence;
 
     @Inject(
             method =
@@ -71,7 +71,7 @@ public abstract class CapeLayerMixin {
 
         float translucence = event.getTranslucence();
 
-        wynntilsTranslucence = translucence;
+        wynntils$wynntilsTranslucence = translucence;
 
         return event.isTranslucent()
                 ? RenderTypes.entityTranslucent(avatarRenderState.skin.cape().texturePath())
@@ -97,7 +97,7 @@ public abstract class CapeLayerMixin {
             int outlineColor,
             Operation<Void> original) {
         // If translucence is 1.0f, then call original method
-        if (wynntilsTranslucence == 1f) {
+        if (wynntils$wynntilsTranslucence == 1f) {
             original.call(
                     instance, model, renderState, poseStack, renderType, packedLight, packedOverlay, outlineColor);
             return;
@@ -111,7 +111,7 @@ public abstract class CapeLayerMixin {
                 renderType,
                 packedLight,
                 packedOverlay,
-                CommonColors.WHITE.withAlpha(wynntilsTranslucence).asInt(),
+                CommonColors.WHITE.withAlpha(wynntils$wynntilsTranslucence).asInt(),
                 null,
                 outlineColor);
     }

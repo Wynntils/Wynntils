@@ -22,10 +22,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin implements ItemStackExtension {
     @Unique
-    private ItemAnnotation wynntilsAnnotation;
+    private ItemAnnotation wynntils$wynntilsAnnotation;
 
     @Unique
-    private StyledText wynntilsOriginalName;
+    private StyledText wynntils$wynntilsOriginalName;
 
     @Inject(method = "split(I)Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"))
     private void splitPost(int amount, CallbackInfoReturnable<ItemStack> cir) {
@@ -48,25 +48,25 @@ public abstract class ItemStackMixin implements ItemStackExtension {
 
     @Override
     @Unique
-    public ItemAnnotation getAnnotation() {
-        return wynntilsAnnotation;
+    public ItemAnnotation wynntils$getAnnotation() {
+        return wynntils$wynntilsAnnotation;
     }
 
     @Override
     @Unique
-    public void setAnnotation(ItemAnnotation annotation) {
-        this.wynntilsAnnotation = annotation;
+    public void wynntils$setAnnotation(ItemAnnotation annotation) {
+        this.wynntils$wynntilsAnnotation = annotation;
     }
 
     @Override
     @Unique
-    public StyledText getOriginalName() {
-        return this.wynntilsOriginalName;
+    public StyledText wynntils$getOriginalName() {
+        return this.wynntils$wynntilsOriginalName;
     }
 
     @Override
     @Unique
-    public void setOriginalName(StyledText name) {
-        this.wynntilsOriginalName = name;
+    public void wynntils$setOriginalName(StyledText name) {
+        this.wynntils$wynntilsOriginalName = name;
     }
 }

@@ -317,7 +317,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
         if (helpPanel != null && helpPanel.contains(event.x(), event.y())) return true;
         if (positionPanel != null) {
             if (positionPanel.contains(event.x(), event.y())) {
-                setFocusedTextInput(null);
+                wynntils$setFocusedTextInput(null);
                 setFocused(null);
                 setDragging(false);
                 for (AbstractWidget widget : positionPanel.getWidgets()) {
@@ -520,8 +520,10 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (helpPanel != null) return true;
         if (positionPanel != null) {
-            if (getFocusedTextInput() != null && getFocusedTextInput().isVisible() && getFocusedTextInput().active) {
-                getFocusedTextInput().mouseDragged(event, dragX, dragY);
+            if (wynntils$getFocusedTextInput() != null
+                    && wynntils$getFocusedTextInput().isVisible()
+                    && wynntils$getFocusedTextInput().active) {
+                wynntils$getFocusedTextInput().mouseDragged(event, dragX, dragY);
             }
             return true;
         }
@@ -556,8 +558,10 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         if (positionPanel != null) {
-            if (getFocusedTextInput() != null && getFocusedTextInput().isVisible() && getFocusedTextInput().active) {
-                getFocusedTextInput().mouseReleased(event);
+            if (wynntils$getFocusedTextInput() != null
+                    && wynntils$getFocusedTextInput().isVisible()
+                    && wynntils$getFocusedTextInput().active) {
+                wynntils$getFocusedTextInput().mouseReleased(event);
             }
             setDragging(false);
             return true;
@@ -612,15 +616,15 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 closePositionPanel();
                 return true;
             }
-            if (getFocusedTextInput() != null
-                    && (!getFocusedTextInput().isVisible() || !getFocusedTextInput().active)) {
-                setFocusedTextInput(null);
+            if (wynntils$getFocusedTextInput() != null
+                    && (!wynntils$getFocusedTextInput().isVisible() || !wynntils$getFocusedTextInput().active)) {
+                wynntils$setFocusedTextInput(null);
                 setFocused(null);
             }
             if (positionPanel.isPlacementLocked() && event.key() == InputConstants.KEY_TAB) {
                 return true;
             }
-            if (getFocusedTextInput() != null || event.key() == InputConstants.KEY_TAB) {
+            if (wynntils$getFocusedTextInput() != null || event.key() == InputConstants.KEY_TAB) {
                 super.keyPressed(event);
                 return true;
             }
@@ -742,7 +746,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     @Override
     public boolean charTyped(CharacterEvent event) {
         if (positionPanel != null && positionPanel.isPlacementLocked()) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
             setFocused(null);
             return true;
         }
@@ -1163,7 +1167,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
         editHistory.finish();
 
         if (locked) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
             setFocused(null);
         }
         if (positionPanel != null) {
@@ -1236,7 +1240,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
 
         positionPanel.getWidgets().forEach(this::removeWidget);
         positionPanel = null;
-        setFocusedTextInput(null);
+        wynntils$setFocusedTextInput(null);
         setFocused(null);
         editHistory.finish();
         updateHistoryButtons();

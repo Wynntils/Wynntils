@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorExtension {
     @Unique
-    private double wynntilsContentScale = 1.0;
+    private double wynntils$wynntilsContentScale = 1.0;
 
     @ModifyVariable(
             method =
@@ -97,15 +97,15 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
 
     @Override
     @Unique
-    public void setContentScale(double contentScale) {
-        wynntilsContentScale = contentScale;
+    public void wynntils$setContentScale(double contentScale) {
+        wynntils$wynntilsContentScale = contentScale;
     }
 
     @ModifyReturnValue(
             method = {"mouseX()I", "mouseY()I"},
             at = @At("RETURN"))
     private int mouseToContentSpace(int original) {
-        return (int) Math.floor(original / wynntilsContentScale);
+        return (int) Math.floor(original / wynntils$wynntilsContentScale);
     }
 
     // The scissor stack is in real GUI space, but the mouse position is in content space
@@ -117,7 +117,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack;containsPoint(II)Z"))
     private boolean scaleContentScissorHover(
             GuiGraphicsExtractor.ScissorStack stack, int x, int y, Operation<Boolean> original) {
-        return original.call(stack, contentToRealSpace(x), contentToRealSpace(y));
+        return original.call(stack, wynntils$contentToRealSpace(x), wynntils$contentToRealSpace(y));
     }
 
     // Deferred tooltips are drawn after the content scale has been reset, so they have to be in real GUI space
@@ -128,7 +128,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
             argsOnly = true,
             name = "xo")
     private int deferredTooltipXToRealSpace(int xo) {
-        return contentToRealSpace(xo);
+        return wynntils$contentToRealSpace(xo);
     }
 
     @ModifyVariable(
@@ -138,11 +138,11 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
             argsOnly = true,
             name = "yo")
     private int deferredTooltipYToRealSpace(int yo) {
-        return contentToRealSpace(yo);
+        return wynntils$contentToRealSpace(yo);
     }
 
     @Unique
-    private int contentToRealSpace(int coordinate) {
-        return (int) Math.floor(coordinate * wynntilsContentScale);
+    private int wynntils$contentToRealSpace(int coordinate) {
+        return (int) Math.floor(coordinate * wynntils$wynntilsContentScale);
     }
 }

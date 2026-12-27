@@ -162,7 +162,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         this.itemSearchWidget.setTextBoxInput(previousSearchWidget.getTextBoxInput());
         // endregion
 
-        setFocusedTextInput(providerSearchWidget);
+        wynntils$setFocusedTextInput(providerSearchWidget);
 
         presets = Services.ItemFilter.presets.get();
     }
@@ -624,7 +624,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return getFocusedTextInput() != null && getFocusedTextInput().charTyped(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     @Override
@@ -637,7 +638,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
             applyButton.active = false;
         }
 
-        return getFocusedTextInput() != null && getFocusedTextInput().keyPressed(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().keyPressed(event);
     }
 
     public void setFiltersForProvider(ItemStatProvider<?> provider, List<StatProviderAndFilterPair> filterPairs) {

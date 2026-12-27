@@ -99,7 +99,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
     }
 
     @Unique
-    private static boolean isRenderThread() {
+    private static boolean wynntils$isRenderThread() {
         return McUtils.mc().isSameThread();
     }
 
@@ -142,7 +142,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handlePlayerInfoUpdate(Lnet/minecraft/network/protocol/game/ClientboundPlayerInfoUpdatePacket;)V",
             at = @At("HEAD"))
     private void handlePlayerInfoUpdatePre(ClientboundPlayerInfoUpdatePacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
         if (!MixinHelper.onWynncraft()) return;
 
         PlayerInfoUpdateEvent e = new PlayerInfoUpdateEvent(packet.entries(), packet.newEntries());
@@ -156,7 +156,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handlePlayerInfoUpdate(Lnet/minecraft/network/protocol/game/ClientboundPlayerInfoUpdatePacket;)V",
             at = @At("RETURN"))
     private void handlePlayerInfoUpdatePost(ClientboundPlayerInfoUpdatePacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
         if (!MixinHelper.onWynncraft()) return;
 
         for (ClientboundPlayerInfoUpdatePacket.Entry entry : packet.newEntries()) {
@@ -180,7 +180,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handlePlayerInfoRemove(Lnet/minecraft/network/protocol/game/ClientboundPlayerInfoRemovePacket;)V",
             at = @At("RETURN"))
     private void handlePlayerInfoRemovePost(ClientboundPlayerInfoRemovePacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
         if (!MixinHelper.onWynncraft()) return;
 
         for (UUID uuid : packet.profileIds()) {
@@ -192,7 +192,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleTabListCustomisation(Lnet/minecraft/network/protocol/game/ClientboundTabListPacket;)V",
             at = @At("RETURN"))
     private void handleTabListCustomisationPost(ClientboundTabListPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new PlayerInfoFooterChangedEvent(StyledText.fromComponent(packet.footer())));
     }
@@ -201,7 +201,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleMovePlayer(Lnet/minecraft/network/protocol/game/ClientboundPlayerPositionPacket;)V",
             at = @At("HEAD"))
     private void handleMovePlayerPost(ClientboundPlayerPositionPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
         if (!packet.relatives().isEmpty()) return;
 
         MixinHelper.post(new PlayerTeleportEvent(new Vec3(
@@ -215,7 +215,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleOpenScreenPre(ClientboundOpenScreenPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MenuEvent.MenuOpenedEvent.Pre event =
                 new MenuEvent.MenuOpenedEvent.Pre(packet.getType(), packet.getTitle(), packet.getContainerId());
@@ -229,7 +229,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleOpenScreen(Lnet/minecraft/network/protocol/game/ClientboundOpenScreenPacket;)V",
             at = @At("RETURN"))
     private void handleOpenScreenPost(ClientboundOpenScreenPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MenuEvent.MenuOpenedEvent event =
                 new MenuEvent.MenuOpenedEvent.Post(packet.getType(), packet.getTitle(), packet.getContainerId());
@@ -241,7 +241,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleContainerClosePre(ClientboundContainerClosePacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MenuEvent.MenuClosedEvent event = new MenuEvent.MenuClosedEvent(packet.getContainerId());
         MixinHelper.post(event);
@@ -256,7 +256,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleContainerContentPre(ClientboundContainerSetContentPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         ContainerSetContentEvent.Pre event = new ContainerSetContentEvent.Pre(
                 packet.items(), packet.carriedItem(), packet.containerId(), packet.stateId());
@@ -285,7 +285,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                     "handleContainerContent(Lnet/minecraft/network/protocol/game/ClientboundContainerSetContentPacket;)V",
             at = @At("RETURN"))
     private void handleContainerContentPost(ClientboundContainerSetContentPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new ContainerSetContentEvent.Post(
                 packet.items(), packet.carriedItem(), packet.containerId(), packet.stateId()));
@@ -296,7 +296,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleContainerSetSlotPre(ClientboundContainerSetSlotPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         ContainerSetSlotEvent.Pre event = new ContainerSetSlotEvent.Pre(
                 packet.getContainerId(), packet.getStateId(), packet.getSlot(), packet.getItem());
@@ -311,7 +311,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleContainerSetSlot(Lnet/minecraft/network/protocol/game/ClientboundContainerSetSlotPacket;)V",
             at = @At("RETURN"))
     private void handleContainerSetSlotPost(ClientboundContainerSetSlotPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new ContainerSetSlotEvent.Post(
                 packet.getContainerId(), packet.getStateId(), packet.getSlot(), packet.getItem()));
@@ -322,7 +322,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleSetPlayerTeamPacketPre(ClientboundSetPlayerTeamPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         SetPlayerTeamEvent event =
                 new SetPlayerTeamEvent(((ClientboundSetPlayerTeamPacketAccessor) packet).getMethod(), packet.getName());
@@ -338,7 +338,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleSetEntityPassengersPacketPre(ClientboundSetPassengersPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         SetEntityPassengersEvent event = new SetEntityPassengersEvent(packet.getVehicle());
         MixinHelper.post(event);
@@ -352,7 +352,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleSetSpawnPre(ClientboundSetDefaultSpawnPositionPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         SetSpawnEvent event = new SetSpawnEvent(packet.respawnData().pos());
         MixinHelper.post(event);
@@ -372,7 +372,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void setTitleTextPre(ClientboundSetTitleTextPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         TitleSetTextEvent event = new TitleSetTextEvent(packet.text());
         MixinHelper.post(event);
@@ -386,7 +386,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void setSubtitleTextPre(ClientboundSetSubtitleTextPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         SubtitleSetTextEvent event = new SubtitleSetTextEvent(packet.text());
         MixinHelper.post(event);
@@ -399,7 +399,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleAddObjective(Lnet/minecraft/network/protocol/game/ClientboundSetObjectivePacket;)V",
             at = @At("RETURN"))
     private void handleAddObjective(ClientboundSetObjectivePacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         ScoreboardSetObjectiveEvent event = new ScoreboardSetObjectiveEvent(
                 packet.getObjectiveName(), packet.getDisplayName(), packet.getRenderType(), packet.getMethod());
@@ -410,7 +410,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleSetScore(Lnet/minecraft/network/protocol/game/ClientboundSetScorePacket;)V",
             at = @At("RETURN"))
     private void handleSetScore(ClientboundSetScorePacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         ScoreboardEvent event =
                 new ScoreboardEvent.Set(StyledText.fromString(packet.owner()), packet.objectiveName(), packet.score());
@@ -421,7 +421,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleResetScore(Lnet/minecraft/network/protocol/game/ClientboundResetScorePacket;)V",
             at = @At("RETURN"))
     private void handleResetScore(ClientboundResetScorePacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         ScoreboardEvent event =
                 new ScoreboardEvent.Reset(StyledText.fromString(packet.owner()), packet.objectiveName());
@@ -434,7 +434,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleSetDisplayObjective(ClientboundSetDisplayObjectivePacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         ScoreboardSetDisplayObjectiveEvent event =
                 new ScoreboardSetDisplayObjectiveEvent(packet.getSlot(), packet.getObjectiveName());
@@ -449,7 +449,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                     "handleUpdateAdvancementsPacket(Lnet/minecraft/network/protocol/game/ClientboundUpdateAdvancementsPacket;)V",
             at = @At("RETURN"))
     private void handleUpdateAdvancementsPacket(ClientboundUpdateAdvancementsPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(
                 new AdvancementUpdateEvent(packet.shouldReset(), packet.added(), packet.removed(), packet.progress()));
@@ -459,7 +459,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleUpdateMobEffect(Lnet/minecraft/network/protocol/game/ClientboundUpdateMobEffectPacket;)V",
             at = @At("RETURN"))
     private void handleUpdateMobEffectPost(ClientboundUpdateMobEffectPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
         if (!MixinHelper.onWynncraft()) return;
 
         MixinHelper.post(new MobEffectEvent.Update(
@@ -473,7 +473,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleRemoveMobEffect(Lnet/minecraft/network/protocol/game/ClientboundRemoveMobEffectPacket;)V",
             at = @At("RETURN"))
     private void handleRemoveMobEffectPost(ClientboundRemoveMobEffectPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new MobEffectEvent.Remove(
                 packet.getEntity(McUtils.mc().level), packet.effect().value()));
@@ -489,7 +489,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                             shift = At.Shift.AFTER))
     private void handleAddEntity(
             ClientboundAddEntityPacket packet, CallbackInfo ci, @Local(name = "entity") Entity entity) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         // This mixin is added after the last actual instruction, where the local variable entity
         // still exists.
@@ -502,7 +502,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                     "handleEntityPositionSync(Lnet/minecraft/network/protocol/game/ClientboundEntityPositionSyncPacket;)V",
             at = @At("RETURN"))
     private void handleEntityPositionSync(ClientboundEntityPositionSyncPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         Entity entity = McUtils.mc().level.getEntity(packet.id());
         if (entity == null) return;
@@ -521,7 +521,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
     private List<SynchedEntityData.DataValue<?>> handleSetEntityDataPre(
             List<SynchedEntityData.DataValue<?>> packedItems,
             @Local(argsOnly = true, name = "packet") ClientboundSetEntityDataPacket packet) {
-        if (!isRenderThread()) return packedItems;
+        if (!wynntils$isRenderThread()) return packedItems;
 
         SetEntityDataEvent event = new SetEntityDataEvent(packet);
         MixinHelper.post(event);
@@ -532,7 +532,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleRemoveEntities(Lnet/minecraft/network/protocol/game/ClientboundRemoveEntitiesPacket;)V",
             at = @At("HEAD"))
     private void handleRemoveEntitiesPre(ClientboundRemoveEntitiesPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new RemoveEntitiesEvent.Pre(packet));
     }
@@ -541,7 +541,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleRemoveEntities(Lnet/minecraft/network/protocol/game/ClientboundRemoveEntitiesPacket;)V",
             at = @At("RETURN"))
     private void handleRemoveEntities(ClientboundRemoveEntitiesPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new RemoveEntitiesEvent.Post(packet));
     }
@@ -551,7 +551,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             at = @At("HEAD"),
             cancellable = true)
     private void handleSoundEventPre(ClientboundSoundPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         LocalSoundEvent.Client event =
                 new LocalSoundEvent.Client(packet.getSound().value(), packet.getSource());
@@ -566,7 +566,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleParticleEvent(Lnet/minecraft/network/protocol/game/ClientboundLevelParticlesPacket;)V",
             at = @At("HEAD"))
     private void handleParticles(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new ParticleAddedEvent(packet));
     }
@@ -576,14 +576,14 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                     "handleLevelChunkWithLight(Lnet/minecraft/network/protocol/game/ClientboundLevelChunkWithLightPacket;)V",
             at = @At("RETURN"))
     private void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new ChunkReceivedEvent(packet.x(), packet.z(), packet.chunkData(), packet.lightData()));
     }
 
     @Inject(method = "handleLogin(Lnet/minecraft/network/protocol/game/ClientboundLoginPacket;)V", at = @At("RETURN"))
     private void handleLoginPost(ClientboundLoginPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.postAlways(new ConnectionEvent.ConnectedEvent());
     }
@@ -592,7 +592,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             method = "handleItemCooldown(Lnet/minecraft/network/protocol/game/ClientboundCooldownPacket;)V",
             at = @At("RETURN"))
     private void handleItemCooldownPost(ClientboundCooldownPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         MixinHelper.post(new CooldownUpdateEvent(packet.cooldownGroup(), packet.duration()));
     }

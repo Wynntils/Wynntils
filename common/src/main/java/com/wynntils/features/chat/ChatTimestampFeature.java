@@ -54,15 +54,16 @@ public class ChatTimestampFeature extends Feature {
     @SubscribeEvent
     public void onGuiMessageLineAdd(AddGuiMessageLineEvent event) {
         GuiMessageExtension messageExtension = (GuiMessageExtension) (Object) event.getMessage();
-        ((GuiMessageLineExtension) (Object) event.getLine()).setCreated(messageExtension.getCreated());
+        ((GuiMessageLineExtension) (Object) event.getLine())
+                .wynntils$setCreated(messageExtension.wynntils$getCreated());
 
         if (formatter == null) return;
 
         GuiMessageLineExtension extension = (GuiMessageLineExtension) (Object) event.getLine();
 
-        extension.setTimestamp(Component.empty()
+        extension.wynntils$setTimestamp(Component.empty()
                 .append(Component.literal("[").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.literal(extension.getCreated().format(formatter))
+                .append(Component.literal(extension.wynntils$getCreated().format(formatter))
                         .withStyle(ChatFormatting.GRAY))
                 .append(Component.literal("] ").withStyle(ChatFormatting.DARK_GRAY)));
     }
@@ -73,7 +74,7 @@ public class ChatTimestampFeature extends Feature {
 
         for (GuiMessage.Line line : event.getChatComponent().trimmedMessages) {
             GuiMessageLineExtension extension = (GuiMessageLineExtension) (Object) line;
-            Optional<Pair<Component, Integer>> timestamp = extension.getTimestamp();
+            Optional<Pair<Component, Integer>> timestamp = extension.wynntils$getTimestamp();
 
             if (timestamp.isEmpty()) continue;
 
@@ -113,15 +114,17 @@ public class ChatTimestampFeature extends Feature {
 
         GuiMessageLineExtension extension = (GuiMessageLineExtension) (Object) event.getLine();
 
-        if (extension.getTimestamp().isEmpty()) return;
+        if (extension.wynntils$getTimestamp().isEmpty()) return;
 
         event.getGuiGraphics().pose().pushMatrix();
-        event.getGuiGraphics().pose().translate(-(extension.getTimestamp().get().b() + 4f), 0f);
+        event.getGuiGraphics()
+                .pose()
+                .translate(-(extension.wynntils$getTimestamp().get().b() + 4f), 0f);
 
         event.getGuiGraphics()
                 .text(
                         event.getFont(),
-                        extension.getTimestamp().get().a(),
+                        extension.wynntils$getTimestamp().get().a(),
                         0,
                         event.getRenderY(),
                         (event.getTextOpacity()));

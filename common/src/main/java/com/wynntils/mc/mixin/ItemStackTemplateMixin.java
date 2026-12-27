@@ -17,24 +17,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ItemStackTemplate.class)
 public abstract class ItemStackTemplateMixin implements ItemStackTemplateExtension {
     @Unique
-    private FakeItemStack fakeItemStack;
+    private FakeItemStack wynntils$fakeItemStack;
 
     @Inject(method = "create()Lnet/minecraft/world/item/ItemStack;", at = @At("RETURN"), cancellable = true)
     private void modifyCreatedItemStack(CallbackInfoReturnable<ItemStack> cir) {
-        if (fakeItemStack != null) {
-            cir.setReturnValue(fakeItemStack);
+        if (wynntils$fakeItemStack != null) {
+            cir.setReturnValue(wynntils$fakeItemStack);
         }
     }
 
     @Override
     @Unique
-    public FakeItemStack getFakeItemStack() {
-        return fakeItemStack;
+    public FakeItemStack wynntils$getFakeItemStack() {
+        return wynntils$fakeItemStack;
     }
 
     @Override
     @Unique
-    public void setFakeItemStack(FakeItemStack fakeItemStack) {
-        this.fakeItemStack = fakeItemStack;
+    public void wynntils$setFakeItemStack(FakeItemStack fakeItemStack) {
+        this.wynntils$fakeItemStack = fakeItemStack;
     }
 }

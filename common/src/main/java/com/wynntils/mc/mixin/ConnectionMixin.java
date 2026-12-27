@@ -37,14 +37,14 @@ public abstract class ConnectionMixin {
     private volatile PacketListener packetListener;
 
     @Unique
-    private static boolean isRenderThread() {
+    private static boolean wynntils$isRenderThread() {
         return McUtils.mc().isSameThread();
     }
 
     @WrapMethod(
             method = "channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V")
     private void channelRead0Pre(ChannelHandlerContext ctx, Packet<?> packet, Operation<Void> original) {
-        Packet<?> transformedPacket = handleReceivePacket(packet);
+        Packet<?> transformedPacket = wynntils$handleReceivePacket(packet);
 
         // Cancel send if packet is cancelled
         if (transformedPacket == null) return;
@@ -53,7 +53,7 @@ public abstract class ConnectionMixin {
     }
 
     @Unique
-    private static Packet<?> handleReceivePacket(Packet<?> packet) {
+    private static Packet<?> wynntils$handleReceivePacket(Packet<?> packet) {
         if (packet instanceof ClientboundBundlePacket bundlePacket) {
             List<Packet<? super ClientGamePacketListener>> remainingPackets = new ArrayList<>();
             boolean hasCancelled = false;
@@ -88,7 +88,7 @@ public abstract class ConnectionMixin {
     @Inject(method = "disconnect(Lnet/minecraft/network/DisconnectionDetails;)V", at = @At("RETURN"))
     private void disconnectPost(DisconnectionDetails details, CallbackInfo ci) {
         if (!(this.packetListener instanceof ClientPacketListener)) return;
-        if (!isRenderThread()) return;
+        if (!wynntils$isRenderThread()) return;
 
         String reason = details.reason().getContents() instanceof TranslatableContents tc ? tc.getKey() : "unknown";
         ConnectionEvent.DisconnectedEvent event = new ConnectionEvent.DisconnectedEvent(reason);

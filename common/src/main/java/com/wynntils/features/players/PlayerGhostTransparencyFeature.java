@@ -36,7 +36,7 @@ public class PlayerGhostTransparencyFeature extends Feature {
 
     @SubscribeEvent
     public void onTranslucentCheck(RenderTranslucentCheckEvent.Body e) {
-        Entity entity = ((EntityRenderStateExtension) e.getEntityRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) e.getEntityRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         if (Models.Player.isPlayerGhost(player)) {
@@ -46,7 +46,7 @@ public class PlayerGhostTransparencyFeature extends Feature {
 
     @SubscribeEvent
     public void onTranslucentCheckForCape(RenderTranslucentCheckEvent.Cape e) {
-        Entity entity = ((EntityRenderStateExtension) e.getEntityRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) e.getEntityRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         if (Models.Player.isPlayerGhost(player)) {
@@ -57,7 +57,7 @@ public class PlayerGhostTransparencyFeature extends Feature {
     @SubscribeEvent
     public void onPlayerArmorRender(PlayerRenderLayerEvent.Armor event) {
         if (!transparentPlayerGhostArmor.get()) return;
-        Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         if (Models.Player.isPlayerGhost(player)) {
@@ -68,7 +68,7 @@ public class PlayerGhostTransparencyFeature extends Feature {
     @SubscribeEvent
     public void onPlayerArmorVisibilityCheck(PlayerArmorVisibilityEvent event) {
         if (!transparentPlayerGhostArmor.get()) return;
-        Entity entity = ((EntityRenderStateExtension) event.getRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         if (Models.Player.isPlayerGhost(player)) {

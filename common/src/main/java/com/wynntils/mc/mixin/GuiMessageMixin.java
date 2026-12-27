@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiMessage.class)
 public abstract class GuiMessageMixin implements GuiMessageExtension {
     @Unique
-    private LocalDateTime createdAt;
+    private LocalDateTime wynntils$createdAt;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void init(
@@ -30,12 +30,12 @@ public abstract class GuiMessageMixin implements GuiMessageExtension {
             GuiMessageSource source,
             GuiMessageTag tag,
             CallbackInfo ci) {
-        createdAt = LocalDateTime.now();
+        wynntils$createdAt = LocalDateTime.now();
     }
 
     @Unique
     @Override
-    public LocalDateTime getCreated() {
-        return createdAt;
+    public LocalDateTime wynntils$getCreated() {
+        return wynntils$createdAt;
     }
 }

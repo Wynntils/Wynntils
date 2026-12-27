@@ -28,7 +28,7 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             at = @At("RETURN"))
     private void onExtractRenderState(T entity, S state, float partialTicks, CallbackInfo ci) {
         if (state instanceof EntityRenderStateExtension) {
-            ((EntityRenderStateExtension) state).setEntity(entity);
+            ((EntityRenderStateExtension) state).wynntils$setEntity(entity);
         }
     }
 
@@ -39,7 +39,7 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
     private void onExtractRenderStatePost(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
         EntityExtension entityExt = (EntityExtension) entity;
 
-        if (entityExt.getGlowColor() != CustomColor.NONE) {
+        if (entityExt.wynntils$getGlowColor() != CustomColor.NONE) {
             state.outlineColor = entityExt.getGlowColorInt();
         }
     }

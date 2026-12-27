@@ -61,7 +61,7 @@ public final class WynntilsCapeLayer extends WynntilsLayer {
             float xRot) {
         if (!Managers.Feature.getFeatureInstance(WynntilsCosmeticsFeature.class).isEnabled()) return;
 
-        Entity entity = ((EntityRenderStateExtension) renderState).getEntity();
+        Entity entity = ((EntityRenderStateExtension) renderState).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         if (!Services.Cosmetics.shouldRenderCape(player, false)) return;
 

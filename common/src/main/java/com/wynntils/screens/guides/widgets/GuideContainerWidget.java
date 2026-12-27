@@ -159,7 +159,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                     updateSearchFromQuickFilters();
                 },
                 this);
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
 
         favoriteActionButtons = new ArrayList<>();
 
@@ -450,12 +450,12 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return focusedTextInput;
     }
 
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
         TextboxScreen.updateFocus(this.focusedTextInput, focusedTextInput);
 
         this.focusedTextInput = focusedTextInput;

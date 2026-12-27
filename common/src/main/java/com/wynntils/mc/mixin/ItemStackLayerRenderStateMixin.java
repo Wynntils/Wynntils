@@ -42,9 +42,9 @@ public abstract class ItemStackLayerRenderStateMixin {
         if (this$0.displayContext != ItemDisplayContext.GROUND) return;
 
         if (this$0 instanceof ItemStackRenderStateExtension extension) {
-            if (extension.getItemStack() == null) return;
+            if (extension.wynntils$getItemStack() == null) return;
 
-            MixinHelper.post(new GroundItemEntityTransformEvent(poseStack, extension.getItemStack()));
+            MixinHelper.post(new GroundItemEntityTransformEvent(poseStack, extension.wynntils$getItemStack()));
         }
     }
 }

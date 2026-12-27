@@ -116,7 +116,7 @@ public abstract class AbstractContainerScreenMixin {
 
     @Inject(method = "mouseDragged(Lnet/minecraft/client/input/MouseButtonEvent;DD)Z", at = @At("RETURN"))
     private void mouseDraggedPre(MouseButtonEvent event, double dx, double dy, CallbackInfoReturnable<Boolean> cir) {
-        TextInputBoxWidget focusedTextInput = ((TextboxScreen) this).getFocusedTextInput();
+        TextInputBoxWidget focusedTextInput = ((TextboxScreen) this).wynntils$getFocusedTextInput();
 
         if (focusedTextInput != null) {
             focusedTextInput.mouseDragged(event, dx, dy);
@@ -125,7 +125,7 @@ public abstract class AbstractContainerScreenMixin {
 
     @Inject(method = "mouseReleased(Lnet/minecraft/client/input/MouseButtonEvent;)Z", at = @At("RETURN"))
     private void mouseReleasedPre(MouseButtonEvent event, CallbackInfoReturnable<Boolean> cir) {
-        TextInputBoxWidget focusedTextInput = ((TextboxScreen) this).getFocusedTextInput();
+        TextInputBoxWidget focusedTextInput = ((TextboxScreen) this).wynntils$getFocusedTextInput();
 
         if (focusedTextInput != null) {
             focusedTextInput.mouseReleased(event);

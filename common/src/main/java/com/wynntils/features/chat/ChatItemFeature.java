@@ -354,7 +354,7 @@ public class ChatItemFeature extends Feature {
                 || !click.id().equals(CHANGE_ITEM_PAGE)) return;
 
         if (clicked.getHoverEvent() instanceof HoverEvent.ShowItem(ItemStackTemplate item)) {
-            FakeItemStack itemStack = ((ItemStackTemplateExtension) (Object) item).getFakeItemStack();
+            FakeItemStack itemStack = ((ItemStackTemplateExtension) (Object) item).wynntils$getFakeItemStack();
             itemStack.cyclePage();
             event.setCanceled(true);
         }
@@ -444,7 +444,7 @@ public class ChatItemFeature extends Feature {
         ItemStackTemplate itemStackTemplate = new ItemStackTemplate(Items.STONE);
         ItemStackTemplateExtension itemStackTemplateExtension = (ItemStackTemplateExtension) (Object) itemStackTemplate;
         FakeItemStack itemStack = new FakeItemStack(wynnItem, ItemSourceType.ENCODED, "From chat");
-        itemStackTemplateExtension.setFakeItemStack(itemStack);
+        itemStackTemplateExtension.wynntils$setFakeItemStack(itemStack);
         style = style.withHoverEvent(new HoverEvent.ShowItem(itemStackTemplate));
         if (itemStack.hasTooltipPages()) {
             style = style.withClickEvent(new ClickEvent.Custom(CHANGE_ITEM_PAGE, Optional.empty()));

@@ -108,7 +108,7 @@ public class CustomNametagRendererFeature extends Feature {
     public void onPlayerNameTagRender(PlayerNametagRenderEvent event) {
         if (event.getEntityRenderState().nameTagAttachment == null) return;
 
-        Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         if (Models.Player.isNpc(player)) return;
 
@@ -179,7 +179,7 @@ public class CustomNametagRendererFeature extends Feature {
     }
 
     private void addGearNametags(PlayerNametagRenderEvent event, List<CustomNametag> nametags) {
-        Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         LocalPlayer localPlayer = McUtils.player();
 
@@ -251,7 +251,7 @@ public class CustomNametagRendererFeature extends Feature {
     }
 
     private void addAccountTypeNametag(PlayerNametagRenderEvent event, List<CustomNametag> nametags) {
-        Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         WynntilsUser user = Models.Player.getWynntilsUser(player);
@@ -317,7 +317,7 @@ public class CustomNametagRendererFeature extends Feature {
     private void drawBadges(PlayerNametagRenderEvent event, float height) {
         if (!showLeaderboardBadges.get()) return;
         if (badgeCount.get() <= 0) return;
-        Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getEntityRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         List<LeaderboardBadge> allBadges = Services.Leaderboard.getPlayerBadges(Models.Player.getUserUUID(player));

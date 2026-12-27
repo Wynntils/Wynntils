@@ -31,7 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderState> {
     @Unique
-    private float wynntilsTranslucence;
+    private float wynntils$wynntilsTranslucence;
 
     @WrapOperation(
             method =
@@ -53,7 +53,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderStat
         MixinHelper.post(event);
 
         // Save translucence value for later use
-        wynntilsTranslucence = event.getTranslucence();
+        wynntils$wynntilsTranslucence = event.getTranslucence();
 
         return original.call(instance, state, isBodyVisible, forceTransparent, appearGlowing);
     }
@@ -86,7 +86,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderStat
                 renderType,
                 packedLight,
                 packedOverlay,
-                CommonColors.WHITE.withAlpha(wynntilsTranslucence).asInt(),
+                CommonColors.WHITE.withAlpha(wynntils$wynntilsTranslucence).asInt(),
                 uvMapping,
                 outlineColor);
     }

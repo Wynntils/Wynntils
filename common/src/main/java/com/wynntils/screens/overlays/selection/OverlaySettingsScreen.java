@@ -110,7 +110,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 },
                 this);
 
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
     }
 
     public static Screen create() {
@@ -421,7 +421,8 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return getFocusedTextInput() != null && getFocusedTextInput().charTyped(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     @Override
@@ -444,7 +445,8 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             }
         }
 
-        return getFocusedTextInput() != null && getFocusedTextInput().keyPressed(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().keyPressed(event);
     }
 
     public boolean configOptionContains(Config<?> config) {

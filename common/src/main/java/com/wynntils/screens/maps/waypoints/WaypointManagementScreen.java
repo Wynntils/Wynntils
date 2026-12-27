@@ -296,7 +296,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         this.addRenderableWidget(searchInput);
 
-        setFocusedTextInput(searchInput);
+        wynntils$setFocusedTextInput(searchInput);
         // endregion
 
         // region sort buttons

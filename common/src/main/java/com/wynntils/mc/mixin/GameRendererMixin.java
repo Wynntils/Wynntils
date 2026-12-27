@@ -48,7 +48,7 @@ public class GameRendererMixin implements GameRendererExtension {
     }
 
     @Override
-    public void setOverridenRenderTarget(RenderTarget renderTarget) {
+    public void wynntils$setOverridenRenderTarget(RenderTarget renderTarget) {
         this.wynntils_overridenRenderTarget = renderTarget;
     }
 }

@@ -260,7 +260,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
         providerListScrollWidget.syncSelection();
         iconGridScrollWidget.refreshIcons(true);
 
-        setFocusedTextInput(mode == Mode.CREATE ? iconNameInput : null);
+        wynntils$setFocusedTextInput(mode == Mode.CREATE ? iconNameInput : null);
 
         updateModeVisibility();
         updateBrowseButtons();
@@ -405,12 +405,12 @@ public final class IconSelectionScreen extends WynntilsScreen {
 
     @Override
     public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        TextInputBoxWidget focusedBefore = getFocusedTextInput();
+        TextInputBoxWidget focusedBefore = wynntils$getFocusedTextInput();
         boolean handled = super.doMouseClicked(event, isDoubleClick);
 
-        TextInputBoxWidget focusedAfter = getFocusedTextInput();
+        TextInputBoxWidget focusedAfter = wynntils$getFocusedTextInput();
         if (focusedAfter != null && focusedAfter == focusedBefore && !focusedAfter.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
         return handled;
     }
@@ -432,8 +432,8 @@ public final class IconSelectionScreen extends WynntilsScreen {
             }
 
             if (!inputs.isEmpty()) {
-                int index = inputs.indexOf(getFocusedTextInput());
-                setFocusedTextInput(inputs.get((index + 1) % inputs.size()));
+                int index = inputs.indexOf(wynntils$getFocusedTextInput());
+                wynntils$setFocusedTextInput(inputs.get((index + 1) % inputs.size()));
             }
             return true;
         }
@@ -572,9 +572,9 @@ public final class IconSelectionScreen extends WynntilsScreen {
         mode = newMode;
         updateModeVisibility();
         if (newMode == Mode.CREATE) {
-            setFocusedTextInput(iconNameInput);
+            wynntils$setFocusedTextInput(iconNameInput);
         } else {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
             updateBrowseButtons();
         }
     }

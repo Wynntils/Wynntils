@@ -22,7 +22,7 @@ public class ItemEntityRendererMixin {
     private void onExtractRenderState(
             ItemEntity entity, ItemEntityRenderState state, float partialTicks, CallbackInfo ci) {
         if (state.item instanceof ItemStackRenderStateExtension) {
-            ((ItemStackRenderStateExtension) state.item).setItemStack(entity.getItem());
+            ((ItemStackRenderStateExtension) state.item).wynntils$setItemStack(entity.getItem());
         }
     }
 }

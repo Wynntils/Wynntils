@@ -94,7 +94,7 @@ public final class PathNoteScreen extends WynntilsScreen {
     @Override
     protected void doInit() {
         super.doInit();
-        setFocusedTextInput(null);
+        wynntils$setFocusedTextInput(null);
         x = (width - WIDTH) / 2;
         y = (height - HEIGHT) / 2;
         int scroll = noteList == null ? 0 : noteList.scrollOffsetY;
@@ -202,15 +202,15 @@ public final class PathNoteScreen extends WynntilsScreen {
         if (editingNote) {
             for (ColorOptionWidget widget : List.of(colorWidget, shadowWidget)) {
                 if (widget.isMouseOverTextBox(event.x(), event.y())) {
-                    setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
+                    wynntils$setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
                 }
             }
         }
 
         boolean handled = super.doMouseClicked(event, isDoubleClick);
-        TextInputBoxWidget focused = getFocusedTextInput();
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;
