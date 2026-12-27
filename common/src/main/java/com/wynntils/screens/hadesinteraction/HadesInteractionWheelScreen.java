@@ -77,6 +77,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
     private final PlayerPingFeature playerPingFeature;
     private final PlayerViewerFeature playerViewerFeature;
     private final Optional<Player> hoveredPlayer;
+    private final PlayerPingFeature.WheelMode wheelMode;
     private final List<WheelOption> options = new ArrayList<>();
     // The first target is always an empty string, meaning everyone
     private final List<String> pingTargets = new ArrayList<>();
@@ -91,20 +92,24 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
             HadesFeature hadesFeature,
             PlayerPingFeature playerPingFeature,
             PlayerViewerFeature playerViewerFeature,
-            Optional<Player> hoveredPlayer) {
+            Optional<Player> hoveredPlayer,
+            PlayerPingFeature.WheelMode wheelMode) {
         super(Component.literal("Hades Interaction Wheel"));
         this.hadesFeature = hadesFeature;
         this.playerViewerFeature = playerViewerFeature;
         this.playerPingFeature = playerPingFeature;
         this.hoveredPlayer = hoveredPlayer;
+        this.wheelMode = wheelMode;
     }
 
     public static Screen create(
             HadesFeature hadesFeature,
             PlayerPingFeature playerPingFeature,
             PlayerViewerFeature playerViewerFeature,
-            Optional<Player> hoveredPlayer) {
-        return new HadesInteractionWheelScreen(hadesFeature, playerPingFeature, playerViewerFeature, hoveredPlayer);
+            Optional<Player> hoveredPlayer,
+            PlayerPingFeature.WheelMode wheelMode) {
+        return new HadesInteractionWheelScreen(
+                hadesFeature, playerPingFeature, playerViewerFeature, hoveredPlayer, wheelMode);
     }
 
     @Override
@@ -140,7 +145,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
     protected void extractMenuBackground(GuiGraphicsExtractor partialTick) {}
 
     private boolean isHoldMode() {
-        return playerPingFeature.wheelMode.get() == PlayerPingFeature.WheelMode.HOLD;
+        return wheelMode == PlayerPingFeature.WheelMode.HOLD;
     }
 
     private void createOptions() {

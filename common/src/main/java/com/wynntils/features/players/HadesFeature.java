@@ -18,8 +18,10 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
+import com.wynntils.core.persisted.storage.Storage;
 import com.wynntils.hades.protocol.enums.SocialType;
 import com.wynntils.screens.hadesinteraction.HadesInteractionWheelScreen;
+import com.wynntils.screens.hadesinteraction.PlayerViewerPopupScreen;
 import com.wynntils.screens.playerviewer.GearSharingSettingsScreen;
 import com.wynntils.services.hades.HadesUser;
 import com.wynntils.utils.mc.McUtils;
@@ -42,6 +44,9 @@ public class HadesFeature extends Feature implements ExternalConfigurationScreen
 
     @Persisted
     public final Config<Boolean> shareWithGuild = new Config<>(true);
+
+    @Persisted
+    public final Storage<Boolean> showPlayerViewerPopup = new Storage<>(true);
 
     @RegisterSubFeature
     private final PlayerViewerFeature playerViewer = new PlayerViewerFeature();
@@ -115,7 +120,14 @@ public class HadesFeature extends Feature implements ExternalConfigurationScreen
         Optional<Player> hoveredPlayer = RaycastUtils.getHoveredPlayer();
 
         if (shouldOpenWheelScreen(hadesUsingPartyMembers, hoveredPlayer)) {
-            McUtils.setScreen(HadesInteractionWheelScreen.create(this, playerPing, playerViewer, hoveredPlayer));
+            boolean showPopup = showPlayerViewerPopup.get() && playerViewer.isEnabled();
+            PlayerPingFeature.WheelMode wheelMode =
+                    showPopup ? PlayerPingFeature.WheelMode.CLICK : playerPing.wheelMode.get();
+
+            Screen wheelScreen =
+                    HadesInteractionWheelScreen.create(this, playerPing, playerViewer, hoveredPlayer, wheelMode);
+
+            McUtils.setScreen(showPopup ? PlayerViewerPopupScreen.create(this, wheelScreen) : wheelScreen);
         } else if (playerViewer.isEnabled()) {
             tryOpenPlayerViewer(hoveredPlayer);
         }
