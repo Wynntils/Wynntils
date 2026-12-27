@@ -212,34 +212,39 @@ public class CustomNametagRendererFeature extends Feature {
     }
 
     private static MutableComponent getItemComponent(WynnItem wynnItem, boolean showGearPercentage) {
-        if (wynnItem == null) return null;
-
-        if (wynnItem instanceof GearItem gearItem) {
-            String itemName = gearItem.getItemInfo().name();
-            MutableComponent gearComponent = Component.literal(itemName)
-                    .withColor(gearItem.getItemInfo().tier().getTextColor());
-
-            if (gearItem.getShinyStat().isPresent()) {
-                gearComponent = Component.literal("⬡ ")
-                        .append(Component.literal("Shiny ")
-                                .withColor(gearItem.getItemInfo().tier().getTextColor()))
-                        .append(gearComponent);
+        switch (wynnItem) {
+            case null -> {
+                return null;
             }
+            case GearItem gearItem -> {
+                String itemName = gearItem.getItemInfo().name();
+                MutableComponent gearComponent = Component.literal(itemName)
+                        .withColor(gearItem.getItemInfo().tier().getTextColor());
 
-            if (showGearPercentage && gearItem.hasOverallValue()) {
-                ItemStatInfoFeature isif = Managers.Feature.getFeatureInstance(ItemStatInfoFeature.class);
-                gearComponent.append(ColorScaleUtils.getPercentageTextComponent(
-                        isif.getColorMap(),
-                        gearItem.getOverallPercentage(),
-                        isif.colorLerp.get(),
-                        false,
-                        isif.decimalPlaces.get()));
+                if (gearItem.getShinyStat().isPresent()) {
+                    gearComponent = Component.literal("⬡ ")
+                            .append(Component.literal("Shiny ")
+                                    .withColor(gearItem.getItemInfo().tier().getTextColor()))
+                            .append(gearComponent);
+                }
+
+                if (showGearPercentage && gearItem.hasOverallValue()) {
+                    ItemStatInfoFeature isif = Managers.Feature.getFeatureInstance(ItemStatInfoFeature.class);
+                    gearComponent.append(ColorScaleUtils.getPercentageTextComponent(
+                            isif.getColorMap(),
+                            gearItem.getOverallPercentage(),
+                            isif.colorLerp.get(),
+                            false,
+                            isif.decimalPlaces.get()));
+                }
+
+                return gearComponent;
             }
-
-            return gearComponent;
-        } else if (wynnItem instanceof CraftedGearItem craftedGearItem) {
-            return Component.literal(craftedGearItem.getName())
-                    .withColor(craftedGearItem.getGearTier().getTextColor());
+            case CraftedGearItem craftedGearItem -> {
+                return Component.literal(craftedGearItem.getName())
+                        .withColor(craftedGearItem.getGearTier().getTextColor());
+            }
+            default -> {}
         }
 
         return null;
