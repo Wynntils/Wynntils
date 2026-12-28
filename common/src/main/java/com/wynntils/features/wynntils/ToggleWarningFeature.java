@@ -26,8 +26,8 @@ public class ToggleWarningFeature extends Feature {
             Pattern.compile("^§a(?:\uE008\uE002|\uE001) You can no longer see the compass beacon!$");
     private static final Pattern SCOREBOARD_DISABLED_PATTERN =
             Pattern.compile("^§a(?:\uE008\uE002|\uE001) You will no longer see the task scoreboard!$");
-    private static final Pattern DAMAGE_NUMBERS_DISABLED_PATTERN = Pattern.compile(
-            "^§a(?:\uE008\uE002|\uE001) You will no longer see damage numbers when dealing\\n(?:\uE008\uE002|\uE001) damage$");
+    private static final Pattern DAMAGE_NUMBERS_DISABLED_PATTERN =
+            Pattern.compile("^§a(?:\uE008\uE002|\uE001) You will no longer see damage numbers when dealing damage$");
 
     public ToggleWarningFeature() {
         super(ProfileDefault.ENABLED);
@@ -37,14 +37,13 @@ public class ToggleWarningFeature extends Feature {
     public void onChatMessage(ChatMessageEvent.Match event) {
         if (event.getRecipientType() != RecipientType.INFO) return;
 
-        StyledText message = StyledTextUtils.unwrap(event.getMessage().stripAlignment());
-        String messageString = message.getString();
+        StyledText message = StyledTextUtils.unwrap(event.getMessage()).stripAlignment();
 
-        if (BEACON_DISABLED_PATTERN.matcher(messageString).matches()) {
+        if (message.matches(BEACON_DISABLED_PATTERN)) {
             sendWarning("feature.wynntils.toggleWarning.beaconDisabled", "/toggle beacon");
-        } else if (SCOREBOARD_DISABLED_PATTERN.matcher(messageString).matches()) {
+        } else if (message.matches(SCOREBOARD_DISABLED_PATTERN)) {
             sendWarning("feature.wynntils.toggleWarning.scoreboardDisabled", "/toggle sb");
-        } else if (DAMAGE_NUMBERS_DISABLED_PATTERN.matcher(messageString).matches()) {
+        } else if (message.matches(DAMAGE_NUMBERS_DISABLED_PATTERN)) {
             sendWarning("feature.wynntils.toggleWarning.damageNumbersDisabled", "/toggle damageNumbers");
         }
     }
