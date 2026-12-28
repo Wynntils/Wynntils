@@ -55,7 +55,7 @@ final class OverlayHelpPanel {
         FontRenderer.getInstance()
                 .renderText(
                         graphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.overlayManagement.help")),
+                        StyledText.fromComponent(Component.translatable("common.wynntils.help")),
                         x + 8,
                         y + 8,
                         TEXT_COLOR,

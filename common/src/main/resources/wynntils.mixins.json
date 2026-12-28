@@ -5,7 +5,6 @@
     "AbstractRecipeBookScreenMixin",
     "AtlasManagerMixin",
     "AvatarRendererMixin",
-    "BlockBehaviourMixin",
     "BossHealthOverlayMixin",
     "CapeLayerMixin",
     "ChatComponentMixin",

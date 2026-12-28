@@ -183,7 +183,7 @@ public class IconSelectionScreen extends WynntilsScreen {
                 browseButtonsY,
                 buttonWidth,
                 20,
-                Component.translatable("screens.wynntils.map.iconSelectionScreen.cancel"),
+                Component.translatable("common.wynntils.cancel"),
                 Texture.MANAGER_WIDGET_BACKGROUND_RED,
                 this::onClose);
         this.addRenderableWidget(cancelButton);
@@ -237,7 +237,7 @@ public class IconSelectionScreen extends WynntilsScreen {
                 offsetY + HEIGHT_OFFSET + 63 + 146 + 8,
                 80,
                 20,
-                Component.translatable("screens.wynntils.map.iconSelectionScreen.cancel"),
+                Component.translatable("common.wynntils.cancel"),
                 Texture.MANAGER_WIDGET_BACKGROUND_RED,
                 () -> {
                     resetCreateForm();
