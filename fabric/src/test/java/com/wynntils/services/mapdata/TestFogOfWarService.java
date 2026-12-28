@@ -9,8 +9,7 @@ import com.wynntils.services.mapdata.features.builtin.FoundChestLocation;
 import com.wynntils.services.mapdata.features.builtin.WaypointLocation;
 import com.wynntils.services.mapdata.features.impl.MapLocationImpl;
 import com.wynntils.services.mapdata.features.type.MapFeature;
-import com.wynntils.services.mapdata.fog.DiscoveryRecord;
-import com.wynntils.services.mapdata.fog.RevealShape;
+import com.wynntils.services.mapdata.fog.FogMasks;
 import com.wynntils.utils.mc.type.Location;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -21,9 +20,8 @@ public class TestFogOfWarService {
 
     @Test
     public void onlyUnmarkedLocationsInUndiscoveredAreasAreHidden() {
-        DiscoveryRecord undiscovered = new DiscoveryRecord();
-        DiscoveryRecord discovered = new DiscoveryRecord();
-        discovered.reveal(100, -200, 1, RevealShape.CIRCLE);
+        FogMasks.ChunkVisibility undiscovered = (_, _) -> 0;
+        FogMasks.ChunkVisibility discovered = (x, z) -> x == 6 && z == -13 ? 1 : 0; // the chunk of LOCATION
 
         Assertions.assertTrue(FogOfWarService.isHidden(PLACE, false, undiscovered));
         Assertions.assertFalse(FogOfWarService.isHidden(PLACE, true, undiscovered));
@@ -32,7 +30,7 @@ public class TestFogOfWarService {
 
     @Test
     public void thePlayersOwnContentIsNeverHidden() {
-        DiscoveryRecord undiscovered = new DiscoveryRecord();
+        FogMasks.ChunkVisibility undiscovered = (_, _) -> 0;
 
         Assertions.assertFalse(
                 FogOfWarService.isHidden(new WaypointLocation(LOCATION, "Home", "", null), false, undiscovered));

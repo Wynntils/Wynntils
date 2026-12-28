@@ -46,6 +46,7 @@ public enum UrlId {
     DATA_STATIC_ITEM_DISPLAY_MODEL_DATA("dataStaticItemDisplayModelData"),
     DATA_STATIC_ITEM_OBTAIN_V2("dataStaticItemObtainV2"),
     DATA_STATIC_LOOTRUN_TASKS_NAMED_V2("dataStaticLootrunTasksNamedV2"),
+    DATA_STATIC_MAP_REGIONS("dataStaticMapRegions"),
     DATA_STATIC_MAPS("dataStaticMaps"),
     DATA_STATIC_MATERIALS("dataStaticMaterials"),
     DATA_STATIC_MATERIAL_CONVERSION("dataStaticMaterialConversion"),

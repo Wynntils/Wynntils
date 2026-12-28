@@ -172,7 +172,7 @@ public final class FogStyleScreen extends WynntilsScreen {
                 MapRenderer.renderMapTile(guiGraphics, map, PREVIEW_X, PREVIEW_Z, centerX, centerZ, scale, view);
                 FogOverlay fog = new FogOverlay(
                         style,
-                        previewMasks.maskFor(map, previewRecord),
+                        previewMasks.maskFor(map, (x, z) -> previewRecord.isDiscoveredChunk(x, z) ? 1 : 0, false),
                         FogMasks.PADDING_BLOCKS,
                         Services.FogOfWar.fogColor(style));
                 MapRenderer.renderFogOverlay(

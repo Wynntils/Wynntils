@@ -13,6 +13,8 @@ import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.util.Base64;
 import java.util.BitSet;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -52,6 +54,17 @@ public final class DiscoveryRecord {
         }
     }
 
+    /** @return the chunks that were not already discovered */
+    public Set<Long> reveal(Collection<Long> chunkKeys) {
+        Set<Long> added = new HashSet<>();
+        for (Long chunk : chunkKeys) {
+            if (chunks.add(chunk)) {
+                added.add(chunk);
+            }
+        }
+        return added;
+    }
+
     public void clear() {
         chunks.clear();
     }
@@ -64,13 +77,21 @@ public final class DiscoveryRecord {
         return chunks.contains(chunkKey(chunkX, chunkZ));
     }
 
-    private static int toChunk(double world) {
+    public static int toChunk(double world) {
         return (int) Math.floor(world) >> 4;
     }
 
     // Same packing as ChunkPos.asLong, without triggering Minecraft's registry bootstrap
-    private static long chunkKey(int chunkX, int chunkZ) {
+    public static long chunkKey(int chunkX, int chunkZ) {
         return ((long) chunkX & 0xFFFFFFFFL) | (((long) chunkZ & 0xFFFFFFFFL) << 32);
+    }
+
+    public static int chunkX(long chunkKey) {
+        return (int) chunkKey;
+    }
+
+    public static int chunkZ(long chunkKey) {
+        return (int) (chunkKey >> 32);
     }
 
     /**
@@ -87,8 +108,8 @@ public final class DiscoveryRecord {
         public JsonElement serialize(DiscoveryRecord record, Type type, JsonSerializationContext context) {
             Map<String, BitSet> areas = new TreeMap<>();
             for (long chunk : record.chunks) {
-                int chunkX = (int) chunk;
-                int chunkZ = (int) (chunk >> 32);
+                int chunkX = chunkX(chunk);
+                int chunkZ = chunkZ(chunk);
                 areas.computeIfAbsent((chunkX >> AREA_BITS) + "," + (chunkZ >> AREA_BITS), _ -> new BitSet())
                         .set((chunkZ & AREA_MASK) * AREA_SIZE + (chunkX & AREA_MASK));
             }

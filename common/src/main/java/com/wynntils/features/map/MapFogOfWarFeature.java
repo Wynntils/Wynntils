@@ -45,6 +45,12 @@ public class MapFogOfWarFeature extends Feature implements ExternalConfiguration
     public final Config<RevealShape> revealShape = new Config<>(RevealShape.CIRCLE);
 
     @Persisted
+    public final Config<Boolean> revealRegions = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> animateRegionReveal = new Config<>(true);
+
+    @Persisted
     public final Config<Boolean> hideUndiscoveredContent = new Config<>(true);
 
     private int ticksUntilSample = 0;
