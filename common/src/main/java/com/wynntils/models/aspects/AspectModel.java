@@ -45,6 +45,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
@@ -362,19 +363,22 @@ public final class AspectModel extends Model {
             String name, Consumer<String> onStatus, Consumer<String> onError, Consumer<String> onComplete) {
         SavableAspectSet loadout = Services.loadout.getAspectLoadout(name);
         if (loadout == null) {
-            onError.accept("No saved aspect loadout: " + name);
+            onError.accept(I18n.get("model.wynntils.aspect.noSavedLoadout", name));
             return;
         }
 
         ClassType currentClass = Models.Character.getClassType();
         if (loadout.classType() != null && loadout.classType() != currentClass && currentClass != ClassType.NONE) {
-            onError.accept("Loadout " + name + " is for " + loadout.classType().getName() + ", but you are "
-                    + currentClass.getName());
+            onError.accept(I18n.get(
+                    "model.wynntils.aspect.wrongClass",
+                    name,
+                    loadout.classType().getName(),
+                    currentClass.getName()));
             return;
         }
 
         if (loadout.aspectNames().isEmpty()) {
-            onComplete.accept("Loadout " + name + " is empty, nothing to apply");
+            onComplete.accept(I18n.get("model.wynntils.aspect.emptyLoadout", name));
             return;
         }
 

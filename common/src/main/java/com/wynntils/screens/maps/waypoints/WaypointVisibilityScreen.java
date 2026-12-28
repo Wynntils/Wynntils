@@ -187,13 +187,12 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
                 .build());
         // endregion
 
-        this.addRenderableWidget(
-                Button.builder(Component.translatable("screens.wynntils.waypointVisibility.close"), (button) -> {
-                            this.onClose();
-                        })
-                        .pos((int) (dividedWidth * 11), (int) (dividedHeight * 48))
-                        .size((int) (dividedWidth * 9), 20)
-                        .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("common.wynntils.close"), (button) -> {
+                    this.onClose();
+                })
+                .pos((int) (dividedWidth * 11), (int) (dividedHeight * 48))
+                .size((int) (dividedWidth * 9), 20)
+                .build());
 
         firstSetup = false;
     }

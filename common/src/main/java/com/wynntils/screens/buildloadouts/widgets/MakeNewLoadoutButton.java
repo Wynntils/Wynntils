@@ -27,6 +27,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 public class MakeNewLoadoutButton extends AbstractButton {
@@ -170,26 +171,27 @@ public class MakeNewLoadoutButton extends AbstractButton {
 
     private LoadoutSaveStep skillPointsSaveStep(String name) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Saving skill points...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.savingSkillPoints"));
             try {
                 Models.SkillPoint.saveCurrentSkillPointsAndItems(name);
-                onComplete.accept("Skill points saved successfully!");
+                onComplete.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.skillPointsSaved"));
             } catch (Exception e) {
-                onError.accept("Failed to save skill points: " + e.getMessage());
+                onError.accept(
+                        I18n.get("screens.wynntils.buildLoadouts.statusWidget.skillPointsSaveFailed", e.getMessage()));
             }
         };
     }
 
     private LoadoutSaveStep abilityTreeSaveStep(String name) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Saving ability tree...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.savingAbilityTree"));
             Models.AbilityTree.saveCurrentAbilityTree(name, onStatus, onError, onComplete);
         };
     }
 
     private LoadoutSaveStep aspectsSaveStep(String name) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Saving aspects...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.savingAspects"));
             Models.Aspect.saveCurrentAspectLoadout(name, onStatus, onError, onComplete);
         };
     }

@@ -4,10 +4,12 @@
  */
 package com.wynntils.utils.wynn;
 
+import com.wynntils.models.inventory.type.InventoryArmor;
 import com.wynntils.utils.mc.McUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
@@ -41,6 +43,12 @@ public final class InventoryUtils {
                 ContainerInput.PICKUP,
                 changedSlots,
                 HashedStack.EMPTY));
+    }
+
+    public static List<ItemStack> getArmor(Player player) {
+        return Arrays.stream(InventoryArmor.values())
+                .map(armor -> player.getInventory().getItem(armor.getInventorySlot()))
+                .toList();
     }
 
     public static List<ItemStack> getAccessories(Player player) {

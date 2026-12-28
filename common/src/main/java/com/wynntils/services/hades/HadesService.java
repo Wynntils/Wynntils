@@ -41,8 +41,10 @@ import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.models.worlds.type.WorldState;
 import com.wynntils.services.athena.event.AthenaLoginEvent;
 import com.wynntils.services.hades.event.HadesEvent;
+import com.wynntils.services.hades.providers.PlayerPingProvider;
 import com.wynntils.services.hades.providers.PlayerProvider;
 import com.wynntils.services.hades.type.GearShareOptions;
+import com.wynntils.services.hades.type.PlayerPingData;
 import com.wynntils.services.hades.type.PlayerStatus;
 import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.TaskUtils;
@@ -65,6 +67,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
@@ -90,6 +93,7 @@ public final class HadesService extends Service {
     private static final long FAILURE_MESSAGE_DELAY_MS = TimeUnit.MINUTES.toMillis(2);
 
     private static final PlayerProvider PLAYER_PROVIDER = new PlayerProvider();
+    private static final PlayerPingProvider PLAYER_PING_PROVIDER = new PlayerPingProvider();
     private static final EncodingSettings HADES_ENCODING_SETTINGS = new EncodingSettings(false, false);
 
     @Persisted
@@ -138,6 +142,11 @@ public final class HadesService extends Service {
     @SubscribeEvent
     public void onModInitFinished(WynntilsInitEvent.ModInitFinished event) {
         Services.MapData.registerBuiltInProvider(PLAYER_PROVIDER, this, true);
+        Services.MapData.registerBuiltInProvider(PLAYER_PING_PROVIDER, this, true);
+    }
+
+    public void setActivePings(Supplier<Stream<PlayerPingData>> activePings) {
+        PLAYER_PING_PROVIDER.setActivePings(activePings);
     }
 
     public Stream<HadesUser> getHadesUsers() {
