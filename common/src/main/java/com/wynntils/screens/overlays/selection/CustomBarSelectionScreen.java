@@ -78,8 +78,7 @@ public final class CustomBarSelectionScreen extends WynntilsScreen {
                 .size(20, 20)
                 .build());
 
-        this.addRenderableWidget(Button.builder(
-                        Component.translatable("screens.wynntils.customBarSelection.cancel"), (button) -> onClose())
+        this.addRenderableWidget(Button.builder(Component.translatable("common.wynntils.cancel"), (button) -> onClose())
                 .pos((int) (this.width / 2f) - 90, (int) (barY + 45))
                 .size(80, 20)
                 .build());

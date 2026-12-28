@@ -222,8 +222,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
         // endregion
 
         // region Screen Interactions
-        String saveButtonKey =
-                edited == null ? "screens.wynntils.chatTabsGui.add" : "screens.wynntils.chatTabsGui.save";
+        String saveButtonKey = edited == null ? "screens.wynntils.chatTabsGui.add" : "common.wynntils.save";
         saveButton = Button.builder(Component.translatable(saveButtonKey).withStyle(ChatFormatting.GREEN), (button) -> {
                     saveChatTab();
                     reloadChatTabsWidgets();
@@ -246,11 +245,11 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
                 .build();
         this.addRenderableWidget(saveAndCloseButton);
 
-        this.addRenderableWidget(Button.builder(
-                        Component.translatable("screens.wynntils.chatTabsGui.cancel"), (button) -> this.onClose())
-                .pos((int) (dividedWidth * 53), (int) (dividedHeight * FIFTH_ROW_Y))
-                .size((int) (dividedWidth * 8), BUTTON_SIZE)
-                .build());
+        this.addRenderableWidget(
+                Button.builder(Component.translatable("common.wynntils.cancel"), (button) -> this.onClose())
+                        .pos((int) (dividedWidth * 53), (int) (dividedHeight * FIFTH_ROW_Y))
+                        .size((int) (dividedWidth * 8), BUTTON_SIZE)
+                        .build());
         // endregion
 
         firstSetup = false;

@@ -284,7 +284,7 @@ public class TradeMarketQuickSearchFeature extends Feature {
                     xStart,
                     yStart - BUTTON_SIZE,
                     Component.empty()
-                            .append(Component.translatable("feature.wynntils.tradeMarketQuickSearch.guessGearList.help")
+                            .append(Component.translatable("common.wynntils.help")
                                     .withStyle(ChatFormatting.UNDERLINE))
                             .append(Component.literal("\n"))
                             .append(Component.translatable(
