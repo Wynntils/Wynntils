@@ -32,6 +32,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 public class LoadoutMenuLoadButton extends AbstractButton implements TooltipProvider {
@@ -142,22 +143,24 @@ public class LoadoutMenuLoadButton extends AbstractButton implements TooltipProv
 
     private LoadoutLoadStep skillPointsStep(Loadout loadout) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Loading skill points...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.loadingSkillPoints"));
             Models.SkillPoint.loadLoadout(
-                    loadout.name(), onError, () -> onComplete.accept("Skill points loaded successfully!"));
+                    loadout.name(),
+                    onError,
+                    () -> onComplete.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.skillPointsLoaded")));
         };
     }
 
     private LoadoutLoadStep aspectsStep(Loadout loadout) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Applying aspects...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.applyingAspects"));
             Models.Aspect.loadAspectLoadout(loadout.name(), onStatus, onError, onComplete);
         };
     }
 
     private LoadoutLoadStep abilityTreeStep(Loadout loadout) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Applying ability tree...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.applyingAbilityTree"));
             Models.AbilityTree.loadAbilityTree(loadout.name(), onStatus, onError, onComplete);
         };
     }

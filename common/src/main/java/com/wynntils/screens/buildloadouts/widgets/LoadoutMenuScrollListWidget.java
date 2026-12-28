@@ -4,23 +4,15 @@
  */
 package com.wynntils.screens.buildloadouts.widgets;
 
-import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.models.character.type.SavableTome;
-import com.wynntils.models.items.FakeItemStack;
-import com.wynntils.models.items.WynnItem;
-import com.wynntils.models.items.items.game.TomeItem;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutType;
-import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
-import com.wynntils.utils.type.ErrorOr;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -118,7 +110,8 @@ public class LoadoutMenuScrollListWidget extends ScrollListWidget implements Ite
 
         if (selectedLoadout.type() == LoadoutType.SKILL_POINT && selectedLoadout.hasTomes()) {
             for (SavableTome tome : selectedLoadout.tomes().getAllTomes()) {
-                ItemStack tomeStack = decodeTomeItemStack(tome).orElse(ItemStack.EMPTY);
+                ItemStack tomeStack =
+                        LoadoutMenuItemWidget.decodeItemStack(tome).orElse(ItemStack.EMPTY);
                 itemWidgets.add(new LoadoutMenuScrollListTomeWidget(
                         StyledText.fromString(tome.itemName()),
                         tomeStack,
@@ -131,21 +124,5 @@ public class LoadoutMenuScrollListWidget extends ScrollListWidget implements Ite
                         parent));
             }
         }
-    }
-
-    private Optional<ItemStack> decodeTomeItemStack(SavableTome tome) {
-        if (tome == null || tome.encoded() == null || tome.encoded().isEmpty()) return Optional.empty();
-
-        EncodedByteBuffer encodedByteBuffer = EncodedByteBuffer.fromBase64String(tome.encoded());
-        ErrorOr<WynnItem> errorOrItem = Models.ItemEncoding.decodeItem(encodedByteBuffer, null);
-        if (errorOrItem.hasError()) return Optional.empty();
-
-        WynnItem item = errorOrItem.getValue();
-
-        if (item instanceof TomeItem tomeItem) {
-            return Optional.of(new FakeItemStack(tomeItem, ItemSourceType.ENCODED, "From loadout"));
-        }
-
-        return Optional.empty();
     }
 }
