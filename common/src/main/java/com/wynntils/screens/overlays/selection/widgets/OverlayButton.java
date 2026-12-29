@@ -179,7 +179,7 @@ public class OverlayButton extends WynntilsButton {
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (isSelected() && editInput != null) {
                 editInput.setVisible(true);
-                settingsScreen.setFocusedTextInput(editInput);
+                settingsScreen.wynntils$setFocusedTextInput(editInput);
             } else {
                 settingsScreen.selectOverlay(overlay);
             }

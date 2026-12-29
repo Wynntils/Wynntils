@@ -208,7 +208,7 @@ public class GuideFilterPanel extends AbstractWidget {
         int newOffset = Math.round(MathUtils.map(
                 thumbTop, scrollAreaStartY, scrollAreaStartY + scrollAreaHeight, 0, getMaxScrollOffset()));
 
-        newOffset = Math.max(0, Math.min(newOffset, getMaxScrollOffset()));
+        newOffset = Math.clamp(newOffset, 0, getMaxScrollOffset());
 
         scroll(newOffset);
 

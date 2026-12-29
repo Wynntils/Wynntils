@@ -50,7 +50,7 @@ public class PlayerArmorHidingFeature extends Feature {
                     return;
                 }
 
-                Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).getEntity();
+                Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).wynntils$getEntity();
                 if (!(entity instanceof AbstractClientPlayer player)) return;
 
                 // Only cancel if the helmet item isn't cosmetic.
@@ -87,7 +87,7 @@ public class PlayerArmorHidingFeature extends Feature {
                     return;
                 }
 
-                Entity entity = ((EntityRenderStateExtension) event.getRenderState()).getEntity();
+                Entity entity = ((EntityRenderStateExtension) event.getRenderState()).wynntils$getEntity();
                 if (!(entity instanceof AbstractClientPlayer player)) return;
 
                 // Only not visible if the item isn't cosmetic.

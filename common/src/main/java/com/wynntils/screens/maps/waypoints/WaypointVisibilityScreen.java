@@ -31,7 +31,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
-public class WaypointVisibilityScreen extends AbstractMapScreen {
+public final class WaypointVisibilityScreen extends AbstractMapScreen {
     // Constants
     private static final float GRID_DIVISIONS = 64.0f;
 

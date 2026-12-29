@@ -25,7 +25,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class SecretsScreen extends WynntilsScreen {
+public final class SecretsScreen extends WynntilsScreen {
     private static final float SCROLL_FACTOR = 10f;
     private static final int SCROLL_AREA_HEIGHT = 121;
     private static final int WIDGETS_PER_PAGE = 6;
@@ -162,7 +162,7 @@ public class SecretsScreen extends WynntilsScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);

@@ -26,13 +26,13 @@ public abstract class WingsLayerMixin<T extends HumanoidRenderState, M extends E
             cancellable = true)
     private void onSubmitPre(
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector,
-            int packedLight,
-            T renderState,
+            SubmitNodeCollector submitNodeCollector,
+            int lightCoords,
+            T state,
             float yRot,
             float xRot,
             CallbackInfo ci) {
-        if (!(renderState instanceof AvatarRenderState avatarRenderState)) return;
+        if (!(state instanceof AvatarRenderState avatarRenderState)) return;
 
         PlayerLayerSubmitEvent.Elytra event = new PlayerLayerSubmitEvent.Elytra(avatarRenderState);
         MixinHelper.post(event);

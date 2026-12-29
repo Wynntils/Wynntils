@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 
-public class PowderTooltipBuilder extends TooltipBuilder {
+public final class PowderTooltipBuilder extends TooltipBuilder {
     private final PowderTierInfo powderTierInfo;
     private final Powder element;
     private final int tier;

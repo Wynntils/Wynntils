@@ -233,7 +233,7 @@ public class AspectContainerQueries {
                             }
                             return !slotsToUnequip.isEmpty();
                         },
-                        QueryStep.clickOnSlot(() -> slotsToUnequip.peekFirst())
+                        QueryStep.clickOnSlot(slotsToUnequip::peekFirst)
                                 .expectContainer(AspectsContainer.class)
                                 .accumulateSetSlotChanges(2)
                                 .processIncomingContainer(container -> {

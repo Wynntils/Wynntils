@@ -32,7 +32,7 @@ public class WynntilsCosmeticsFeature extends Feature {
     public void onCapeSubmit(PlayerLayerSubmitEvent.Cape event) {
         if (!isEnabled() || !Managers.Connection.onServer()) return;
 
-        Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         if (McUtils.player() == player && !renderOwnCape.get()) return;
 
@@ -46,7 +46,7 @@ public class WynntilsCosmeticsFeature extends Feature {
     public void onElytraSubmit(PlayerLayerSubmitEvent.Elytra event) {
         if (!isEnabled() || !Managers.Connection.onServer()) return;
 
-        Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         if (McUtils.player() == player && !renderOwnCape.get()) return;
 

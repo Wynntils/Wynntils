@@ -21,9 +21,9 @@ public class PlayerTabOverlayMixin {
             method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void onExtractRenderStatePre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void onExtractRenderStatePre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         ExtractRenderStateEvent.Pre renderEvent =
-                new ExtractRenderStateEvent.Pre(guiGraphics, McUtils.window(), RenderElementType.PLAYER_TAB_LIST);
+                new ExtractRenderStateEvent.Pre(graphics, McUtils.window(), RenderElementType.PLAYER_TAB_LIST);
         MixinHelper.post(renderEvent);
 
         if (renderEvent.isCanceled()) {

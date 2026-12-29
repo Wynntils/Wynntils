@@ -56,49 +56,50 @@ public final class MapFeatureRenderer {
             float featureRenderScale,
             boolean hovered,
             boolean fullscreenMap) {
-        if (feature instanceof MapLocation location) {
-            extractMapLocation(
-                    guiGraphics,
-                    location,
-                    attributes,
-                    mapCenter,
-                    screenCenter,
-                    rotationVector,
-                    zoomLevel,
-                    zoomRenderScale,
-                    featureRenderScale,
-                    hovered,
-                    fullscreenMap);
-        } else if (feature instanceof MapArea area) {
-            extractMapArea(
-                    guiGraphics,
-                    area,
-                    attributes,
-                    mapCenter,
-                    screenCenter,
-                    rotationVector,
-                    zoomLevel,
-                    zoomRenderScale,
-                    featureRenderScale,
-                    hovered,
-                    fullscreenMap);
-        } else if (feature instanceof MapPath path) {
-            extractMapPath(
-                    guiGraphics,
-                    path,
-                    attributes,
-                    mapCenter,
-                    screenCenter,
-                    rotationVector,
-                    zoomLevel,
-                    zoomRenderScale,
-                    featureRenderScale,
-                    hovered,
-                    fullscreenMap);
-        } else {
-            WynntilsMod.warn(
-                    "Could not render feature of type " + feature.getClass().getSimpleName() + " with ID "
-                            + feature.getCategoryId() + ":" + feature.getFeatureId() + "!");
+        switch (feature) {
+            case MapLocation location ->
+                extractMapLocation(
+                        guiGraphics,
+                        location,
+                        attributes,
+                        mapCenter,
+                        screenCenter,
+                        rotationVector,
+                        zoomLevel,
+                        zoomRenderScale,
+                        featureRenderScale,
+                        hovered,
+                        fullscreenMap);
+            case MapArea area ->
+                extractMapArea(
+                        guiGraphics,
+                        area,
+                        attributes,
+                        mapCenter,
+                        screenCenter,
+                        rotationVector,
+                        zoomLevel,
+                        zoomRenderScale,
+                        featureRenderScale,
+                        hovered,
+                        fullscreenMap);
+            case MapPath path ->
+                extractMapPath(
+                        guiGraphics,
+                        path,
+                        attributes,
+                        mapCenter,
+                        screenCenter,
+                        rotationVector,
+                        zoomLevel,
+                        zoomRenderScale,
+                        featureRenderScale,
+                        hovered,
+                        fullscreenMap);
+            default ->
+                WynntilsMod.warn(
+                        "Could not render feature of type " + feature.getClass().getSimpleName() + " with ID "
+                                + feature.getCategoryId() + ":" + feature.getFeatureId() + "!");
         }
     }
 

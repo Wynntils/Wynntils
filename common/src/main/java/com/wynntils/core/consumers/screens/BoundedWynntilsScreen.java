@@ -43,12 +43,12 @@ public abstract class BoundedWynntilsScreen extends WynntilsScreen {
 
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale((float) contentScale, (float) contentScale);
-        extension.setContentScale(contentScale);
+        extension.wynntils$setContentScale(contentScale);
 
         try {
             doBoundedExtractRenderState(guiGraphics);
         } finally {
-            extension.setContentScale(1.0);
+            extension.wynntils$setContentScale(1.0);
             guiGraphics.pose().popMatrix();
         }
     }
@@ -91,11 +91,11 @@ public abstract class BoundedWynntilsScreen extends WynntilsScreen {
 
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale((float) (1.0 / contentScale), (float) (1.0 / contentScale));
-        extension.setContentScale(1.0);
+        extension.wynntils$setContentScale(1.0);
 
         draw.run();
 
-        extension.setContentScale(contentScale);
+        extension.wynntils$setContentScale(contentScale);
         guiGraphics.pose().popMatrix();
     }
 

@@ -132,7 +132,7 @@ public final class ActivityModel extends Model {
             // Only set this once they are added.
             // This is cleaner than posting an event on render,
             // but a change in the config will only have effect on newly placed beacons.
-            ((EntityExtension) event.getEntity()).setRendered(false);
+            ((EntityExtension) event.getEntity()).wynntils$setRendered(false);
         }
     }
 
@@ -148,7 +148,7 @@ public final class ActivityModel extends Model {
                 // Only set this once they are added.
                 // This is cleaner than posting an event on render,
                 // but a change in the config will only have effect on newly placed beacons.
-                ((EntityExtension) event.getEntity()).setRendered(false);
+                ((EntityExtension) event.getEntity()).wynntils$setRendered(false);
             }
 
             Location spawn = new Location(McUtils.mc().level.getRespawnData().pos());

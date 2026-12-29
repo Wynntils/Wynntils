@@ -399,26 +399,19 @@ public final class TradeMarketModel extends Model {
     private void updateStateFromContainer() {
         Container currentContainer = Models.Container.getCurrentContainer();
 
-        TradeMarketState newState;
-        if (currentContainer instanceof TradeMarketContainer) {
-            newState = nameFiltersActive || filtersActive
-                    ? TradeMarketState.FILTERED_RESULTS
-                    : TradeMarketState.DEFAULT_RESULTS;
-        } else if (currentContainer instanceof TradeMarketFiltersContainer) {
-            newState = TradeMarketState.FILTERS_PAGE;
-        } else if (currentContainer instanceof TradeMarketSellContainer) {
-            newState = TradeMarketState.SELLING;
-        } else if (currentContainer instanceof TradeMarketBuyContainer) {
-            newState = TradeMarketState.BUYING;
-        } else if (currentContainer instanceof TradeMarketTradesContainer) {
-            newState = TradeMarketState.VIEWING_TRADES;
-        } else if (currentContainer instanceof TradeMarketOrderContainer) {
-            newState = TradeMarketState.VIEWING_ORDER;
-        } else if (currentContainer instanceof TradeMarketRevealItemsContainer) {
-            newState = TradeMarketState.REVEAL_ITEMS;
-        } else {
-            newState = null;
-        }
+        TradeMarketState newState = switch (currentContainer) {
+            case TradeMarketContainer tradeMarketContainer ->
+                nameFiltersActive || filtersActive
+                        ? TradeMarketState.FILTERED_RESULTS
+                        : TradeMarketState.DEFAULT_RESULTS;
+            case TradeMarketFiltersContainer tradeMarketFiltersContainer -> TradeMarketState.FILTERS_PAGE;
+            case TradeMarketSellContainer tradeMarketSellContainer -> TradeMarketState.SELLING;
+            case TradeMarketBuyContainer tradeMarketBuyContainer -> TradeMarketState.BUYING;
+            case TradeMarketTradesContainer tradeMarketTradesContainer -> TradeMarketState.VIEWING_TRADES;
+            case TradeMarketOrderContainer tradeMarketOrderContainer -> TradeMarketState.VIEWING_ORDER;
+            case TradeMarketRevealItemsContainer tradeMarketRevealItemsContainer -> TradeMarketState.REVEAL_ITEMS;
+            case null, default -> null;
+        };
         if (newState != null) {
             updateTradeMarketState(newState);
         }

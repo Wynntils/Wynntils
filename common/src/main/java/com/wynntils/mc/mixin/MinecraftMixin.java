@@ -5,6 +5,8 @@
 package com.wynntils.mc.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ArmSwingEvent;
@@ -73,12 +75,12 @@ public abstract class MinecraftMixin {
     }
 
     @Inject(method = "setCameraEntity(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))
-    private void setCameraEntityPre(Entity viewingEntity, CallbackInfo ci) {
-        SetCameraEntityEvent event = new SetCameraEntityEvent(viewingEntity);
+    private void setCameraEntityPre(Entity cameraEntity, CallbackInfo ci) {
+        SetCameraEntityEvent event = new SetCameraEntityEvent(cameraEntity);
         MixinHelper.post(event);
     }
 
-    @WrapWithCondition(
+    @WrapOperation(
             method = "startAttack()Z",
             at =
                     @At(
@@ -86,11 +88,19 @@ public abstract class MinecraftMixin {
                             target =
                                     "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
     private boolean onAttack(
-            LocalPlayer localPlayer, InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity) {
+            LocalPlayer localPlayer,
+            InteractionHand hand,
+            SwingAnimation animation,
+            boolean sendToSwingingEntity,
+            Operation<Boolean> original) {
         ArmSwingEvent event = new ArmSwingEvent(hand);
         MixinHelper.post(event);
 
-        return !event.isCanceled();
+        if (!event.isCanceled()) {
+            return original.call(localPlayer, hand, animation, sendToSwingingEntity);
+        } else {
+            return false;
+        }
     }
 
     @WrapWithCondition(

@@ -9,10 +9,10 @@ public enum MountType {
     WYVERN("Reins", "Flute", "The Canyon Guides", 84, 1),
     ADASAUR("Harness", "Ocarina", "Burning Bonds", 115, 2);
 
-    private String mountItemName;
-    private String summonItemName;
-    private String questRequirement;
-    private int level;
+    private final String mountItemName;
+    private final String summonItemName;
+    private final String questRequirement;
+    private final int level;
     private final int encodingId;
 
     MountType(String mountItemName, String summonItemName, String questRequirement, int level, int encodingId) {

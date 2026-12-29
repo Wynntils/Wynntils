@@ -14,6 +14,7 @@ import com.wynntils.models.containers.event.LootChestOpenedEvent;
 import com.wynntils.services.mapdata.attributes.MapAttributesBuilder;
 import com.wynntils.services.mapdata.attributes.impl.MapPathAttributesImpl;
 import com.wynntils.services.mapdata.attributes.resolving.ResolvedMapAttributes;
+import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.features.impl.MapPathImpl;
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.features.type.MapPath;
@@ -475,7 +476,7 @@ public final class MapPathsService extends Service {
 
     public record StoredPath(String providerId, Path file, MapPathImpl path) {
         public String label() {
-            return path.getAttributes().flatMap(a -> a.getLabel()).orElse(path.getFeatureId());
+            return path.getAttributes().flatMap(MapAttributes::getLabel).orElse(path.getFeatureId());
         }
     }
 

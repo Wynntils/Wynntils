@@ -163,10 +163,10 @@ public class SearchWidget extends TextInputBoxWidget {
                 setCursorAndHighlightPositions(getIndexAtPosition(event.x()));
             }
             isDragging = true;
-            textboxScreen.setFocusedTextInput(this);
+            textboxScreen.wynntils$setFocusedTextInput(this);
             return true;
         } else {
-            textboxScreen.setFocusedTextInput(null);
+            textboxScreen.wynntils$setFocusedTextInput(null);
         }
 
         return false;

@@ -159,7 +159,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                     updateSearchFromQuickFilters();
                 },
                 this);
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
 
         favoriteActionButtons = new ArrayList<>();
 
@@ -384,7 +384,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         int newOffset = Math.round(MathUtils.map(
                 thumbTop, scrollAreaStartY, scrollAreaStartY + scrollAreaHeight, 0, getMaxScrollOffset()));
 
-        newOffset = Math.max(0, Math.min(newOffset, getMaxScrollOffset()));
+        newOffset = Math.clamp(newOffset, 0, getMaxScrollOffset());
 
         scroll(newOffset);
 
@@ -417,7 +417,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         }
 
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, getMaxScrollOffset());
         scroll(newOffset);
 
         return true;
@@ -450,12 +450,12 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return focusedTextInput;
     }
 
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
         TextboxScreen.updateFocus(this.focusedTextInput, focusedTextInput);
 
         this.focusedTextInput = focusedTextInput;
@@ -545,7 +545,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
             }
         }
 
-        scroll(Math.max(0, Math.min(scrollOffset, getMaxScrollOffset())));
+        scroll(Math.clamp(scrollOffset, 0, getMaxScrollOffset()));
     }
 
     protected List<T> getGuideItems() {

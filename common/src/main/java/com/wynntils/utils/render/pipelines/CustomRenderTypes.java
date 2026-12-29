@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
-public class CustomRenderTypes {
+public final class CustomRenderTypes {
     public static final RenderType RANGE_QUAD = RenderTypes.beaconBeam(Texture.WHITE_PIXEL.identifier(), true);
 
     public static final RenderType PLAYER_PING_QUAD = RenderTypes.textSeeThrough(Texture.WHITE_PIXEL.identifier());

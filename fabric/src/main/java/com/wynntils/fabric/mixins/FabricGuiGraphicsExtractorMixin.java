@@ -28,15 +28,15 @@ public abstract class FabricGuiGraphicsExtractorMixin {
             at = @At("HEAD"))
     private void tooltipPre(
             Font font,
-            List<ClientTooltipComponent> components,
-            int x,
-            int y,
+            List<ClientTooltipComponent> lines,
+            int xo,
+            int yo,
             ClientTooltipPositioner positioner,
-            Identifier background,
+            Identifier style,
             int linesBeforeExtraSpace,
             CallbackInfo ci) {
         MixinHelper.post(
-                new TooltipExtractEvent.Pre((GuiGraphicsExtractor) (Object) this, components, linesBeforeExtraSpace));
+                new TooltipExtractEvent.Pre((GuiGraphicsExtractor) (Object) this, lines, linesBeforeExtraSpace));
     }
 
     @WrapOperation(
@@ -69,11 +69,11 @@ public abstract class FabricGuiGraphicsExtractorMixin {
             at = @At("RETURN"))
     private void tooltipPost(
             Font font,
-            List<ClientTooltipComponent> components,
-            int x,
-            int y,
+            List<ClientTooltipComponent> lines,
+            int xo,
+            int yo,
             ClientTooltipPositioner positioner,
-            Identifier background,
+            Identifier style,
             int linesBeforeExtraSpace,
             CallbackInfo ci) {
         MixinHelper.post(new TooltipExtractEvent.Post((GuiGraphicsExtractor) (Object) this));

@@ -24,8 +24,8 @@ public abstract class FabricHudMixin {
     private Minecraft minecraft;
 
     @Inject(method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
-    private void onExtractHotbarAndDecorationsPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void onExtractHotbarAndDecorationsPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         MixinHelper.post(
-                new ExtractRenderStateEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.HOTBAR));
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.HOTBAR));
     }
 }

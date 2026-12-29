@@ -7,5 +7,5 @@ package com.wynntils.mc.extension;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 
 public interface GameRendererExtension {
-    void setOverridenRenderTarget(RenderTarget renderTarget);
+    void wynntils$setOverridenRenderTarget(RenderTarget renderTarget);
 }

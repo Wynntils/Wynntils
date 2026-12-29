@@ -93,7 +93,7 @@ public record BoundingPolygon(List<Vector2f> vertices, List<Vector2f> axes) impl
 
             // Project the point to the edge, clamped to the end points of the edge
             double projection = ((x - a.x()) * edgeX + (z - a.y()) * edgeZ) / (edgeX * edgeX + edgeZ * edgeZ);
-            double clamped = Math.max(0, Math.min(1, projection));
+            double clamped = Math.clamp(projection, 0, 1);
 
             double dx = x - (a.x() + clamped * edgeX);
             double dz = z - (a.y() + clamped * edgeZ);

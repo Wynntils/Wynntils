@@ -67,7 +67,7 @@ public class GearItem extends GameItem
         parsedPages.add(currentPage);
         this.gearInfo = gearInfo;
         this.gearInstance = gearInstance;
-        this.shinyStat = shinyStat != null ? shinyStat : Optional.empty();
+        this.shinyStat = shinyStat;
     }
 
     public GearItem(GearInfo gearInfo, GearInstance gearInstance, int currentPage) {

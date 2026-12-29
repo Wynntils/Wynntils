@@ -26,16 +26,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GuiGraphicsExtractor.class)
 public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorExtension {
     @Unique
-    private double wynntilsContentScale = 1.0;
+    private double wynntils$wynntilsContentScale = 1.0;
 
     @ModifyVariable(
             method =
                     "itemCount(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
             at = @At("HEAD"),
-            ordinal = 0,
-            argsOnly = true)
+            argsOnly = true,
+            name = "overrideItemCount")
     private String itemCountPre(
-            String text,
+            String overrideItemCount,
             Font font,
             ItemStack itemStack,
             int x,
@@ -44,11 +44,11 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
             @Share("wynntilsCountOverlayColor") LocalIntRef wynntilsCountOverlayColor) {
         if (!MixinHelper.onWynncraft()) {
             wynntilsCountOverlayColor.set(0xFFFFFFFF);
-            return text;
+            return overrideItemCount;
         }
 
         String count = (itemStack.getCount() == 1) ? null : String.valueOf(itemStack.getCount());
-        String countString = (text == null) ? count : text;
+        String countString = (overrideItemCount == null) ? count : overrideItemCount;
 
         ItemCountOverlayExtractEvent event = new ItemCountOverlayExtractEvent(itemStack, countString, 0xFFFFFFFF);
         MixinHelper.post(event);
@@ -65,8 +65,8 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                             target =
                                     "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lnet/minecraft/client/gui/GuiPipeline;IIIII)V"),
             cancellable = true)
-    private void itemCooldownPre(ItemStack stack, int x, int y, CallbackInfo ci) {
-        ItemCooldownExtractEvent event = new ItemCooldownExtractEvent(stack);
+    private void itemCooldownPre(ItemStack itemStack, int x, int y, CallbackInfo ci) {
+        ItemCooldownExtractEvent event = new ItemCooldownExtractEvent(itemStack);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -85,27 +85,27 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
     private void changeCountOverlayColor(
             GuiGraphicsExtractor guiGraphics,
             Font font,
-            String text,
+            String str,
             int x,
             int y,
             int color,
             boolean dropShadow,
             Operation<Void> original,
             @Share("wynntilsCountOverlayColor") LocalIntRef wynntilsCountOverlayColor) {
-        original.call(guiGraphics, font, text, x, y, wynntilsCountOverlayColor.get(), dropShadow);
+        original.call(guiGraphics, font, str, x, y, wynntilsCountOverlayColor.get(), dropShadow);
     }
 
     @Override
     @Unique
-    public void setContentScale(double contentScale) {
-        wynntilsContentScale = contentScale;
+    public void wynntils$setContentScale(double contentScale) {
+        wynntils$wynntilsContentScale = contentScale;
     }
 
     @ModifyReturnValue(
             method = {"mouseX()I", "mouseY()I"},
             at = @At("RETURN"))
     private int mouseToContentSpace(int original) {
-        return (int) Math.floor(original / wynntilsContentScale);
+        return (int) Math.floor(original / wynntils$wynntilsContentScale);
     }
 
     // The scissor stack is in real GUI space, but the mouse position is in content space
@@ -117,7 +117,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack;containsPoint(II)Z"))
     private boolean scaleContentScissorHover(
             GuiGraphicsExtractor.ScissorStack stack, int x, int y, Operation<Boolean> original) {
-        return original.call(stack, contentToRealSpace(x), contentToRealSpace(y));
+        return original.call(stack, wynntils$contentToRealSpace(x), wynntils$contentToRealSpace(y));
     }
 
     // Deferred tooltips are drawn after the content scale has been reset, so they have to be in real GUI space
@@ -126,9 +126,9 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                     "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZI)V",
             at = @At("HEAD"),
             argsOnly = true,
-            ordinal = 0)
-    private int deferredTooltipXToRealSpace(int x) {
-        return contentToRealSpace(x);
+            name = "xo")
+    private int deferredTooltipXToRealSpace(int xo) {
+        return wynntils$contentToRealSpace(xo);
     }
 
     @ModifyVariable(
@@ -136,13 +136,13 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                     "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZI)V",
             at = @At("HEAD"),
             argsOnly = true,
-            ordinal = 1)
-    private int deferredTooltipYToRealSpace(int y) {
-        return contentToRealSpace(y);
+            name = "yo")
+    private int deferredTooltipYToRealSpace(int yo) {
+        return wynntils$contentToRealSpace(yo);
     }
 
     @Unique
-    private int contentToRealSpace(int coordinate) {
-        return (int) Math.floor(coordinate * wynntilsContentScale);
+    private int wynntils$contentToRealSpace(int coordinate) {
+        return (int) Math.floor(coordinate * wynntils$wynntilsContentScale);
     }
 }

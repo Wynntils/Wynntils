@@ -110,7 +110,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 },
                 this);
 
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
     }
 
     public static Screen create() {
@@ -156,7 +156,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
 
         if (selectedOverlay != null && !renderPreview) {
             scrollOverlays(
-                    Math.max(0, Math.min(overlayList.indexOf(selectedOverlay) * 21, getMaxOverlayScrollOffset())));
+                    Math.clamp(overlayList.indexOf(selectedOverlay) * 21, 0, Math.max(0, getMaxOverlayScrollOffset())));
         }
 
         this.addRenderableWidget(searchWidget);
@@ -406,10 +406,12 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             // When the mouse is to the left of the config area or no selected overlay, scroll overlays.
             // Otherwise scroll the configs
             if (mouseX < 145 + offsetX || selectedOverlay == null) {
-                int newOffset = Math.max(0, Math.min(overlayScrollOffset + scrollAmount, getMaxOverlayScrollOffset()));
+                int newOffset =
+                        Math.clamp(overlayScrollOffset + scrollAmount, 0, Math.max(0, getMaxOverlayScrollOffset()));
                 scrollOverlays(newOffset);
             } else if (selectedOverlay.getVisibleConfigOptions().size() > CONFIGS_PER_PAGE) {
-                int newOffset = Math.max(0, Math.min(configScrollOffset + scrollAmount, getMaxConfigScrollOffset()));
+                int newOffset =
+                        Math.clamp(configScrollOffset + scrollAmount, 0, Math.max(0, getMaxConfigScrollOffset()));
                 scrollConfigs(newOffset);
             }
         }
@@ -419,7 +421,8 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return getFocusedTextInput() != null && getFocusedTextInput().charTyped(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     @Override
@@ -442,7 +445,8 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             }
         }
 
-        return getFocusedTextInput() != null && getFocusedTextInput().keyPressed(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().keyPressed(event);
     }
 
     public boolean configOptionContains(Config<?> config) {

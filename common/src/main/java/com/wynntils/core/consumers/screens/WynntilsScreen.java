@@ -89,12 +89,12 @@ public abstract class WynntilsScreen extends Screen implements TextboxScreen {
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return focusedTextInput;
     }
 
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
         TextboxScreen.updateFocus(this.focusedTextInput, focusedTextInput);
 
         this.focusedTextInput = focusedTextInput;
@@ -103,7 +103,7 @@ public abstract class WynntilsScreen extends Screen implements TextboxScreen {
     @Override
     protected void setInitialFocus() {
         // Must go through the getter, subclasses are free to override it
-        TextInputBoxWidget focused = getFocusedTextInput();
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
 
         if (focused != null) {
             McUtils.mc().onTextInputFocusChange(focused, true);
@@ -115,21 +115,23 @@ public abstract class WynntilsScreen extends Screen implements TextboxScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return (getFocusedTextInput() != null && getFocusedTextInput().charTyped(event)) || super.charTyped(event);
+        return (wynntils$getFocusedTextInput() != null
+                        && wynntils$getFocusedTextInput().charTyped(event))
+                || super.charTyped(event);
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
         // When tab is pressed, focus the next text box
         if (event.key() == InputConstants.KEY_TAB) {
-            int index = getFocusedTextInput() == null ? 0 : children().indexOf(getFocusedTextInput());
+            int index = wynntils$getFocusedTextInput() == null ? 0 : children().indexOf(wynntils$getFocusedTextInput());
             int actualIndex = Math.max(index, 0) + 1;
 
             // Try to find next text input
             // From index - end
             for (int i = actualIndex; i < children().size(); i++) {
                 if (children().get(i) instanceof TextInputBoxWidget textInputBoxWidget) {
-                    setFocusedTextInput(textInputBoxWidget);
+                    wynntils$setFocusedTextInput(textInputBoxWidget);
                     return true;
                 }
             }
@@ -137,14 +139,14 @@ public abstract class WynntilsScreen extends Screen implements TextboxScreen {
             // From 0 - index
             for (int i = 0; i < Math.min(actualIndex, children().size()); i++) {
                 if (children().get(i) instanceof TextInputBoxWidget textInputBoxWidget) {
-                    setFocusedTextInput(textInputBoxWidget);
+                    wynntils$setFocusedTextInput(textInputBoxWidget);
                     return true;
                 }
             }
         }
 
-        if (getFocusedTextInput() != null) {
-            return getFocusedTextInput().keyPressed(event);
+        if (wynntils$getFocusedTextInput() != null) {
+            return wynntils$getFocusedTextInput().keyPressed(event);
         }
 
         if (this instanceof WrappedScreen && this.minecraft.options.keyInventory.matches(event)) {

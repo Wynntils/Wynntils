@@ -74,9 +74,9 @@ public class RemoteProviderCreationWidget extends AbstractWidget {
 
         if (visible) return;
 
-        TextInputBoxWidget focused = parent.getFocusedTextInput();
+        TextInputBoxWidget focused = parent.wynntils$getFocusedTextInput();
         if (focused == nameTextBox || focused == urlTextBox) {
-            parent.setFocusedTextInput(null);
+            parent.wynntils$setFocusedTextInput(null);
         }
     }
 

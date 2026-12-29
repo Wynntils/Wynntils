@@ -317,12 +317,12 @@ public final class ProviderManagementScreen extends WynntilsScreen {
 
     @Override
     public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        TextInputBoxWidget focusedBefore = getFocusedTextInput();
+        TextInputBoxWidget focusedBefore = wynntils$getFocusedTextInput();
         boolean handled = super.doMouseClicked(event, isDoubleClick);
 
-        TextInputBoxWidget focusedAfter = getFocusedTextInput();
+        TextInputBoxWidget focusedAfter = wynntils$getFocusedTextInput();
         if (focusedAfter != null && focusedAfter == focusedBefore && !focusedAfter.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;

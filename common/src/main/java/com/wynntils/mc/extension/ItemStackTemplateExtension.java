@@ -7,7 +7,7 @@ package com.wynntils.mc.extension;
 import com.wynntils.models.items.FakeItemStack;
 
 public interface ItemStackTemplateExtension {
-    FakeItemStack getFakeItemStack();
+    FakeItemStack wynntils$getFakeItemStack();
 
-    void setFakeItemStack(FakeItemStack fakeItemStack);
+    void wynntils$setFakeItemStack(FakeItemStack fakeItemStack);
 }

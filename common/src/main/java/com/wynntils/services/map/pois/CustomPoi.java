@@ -11,7 +11,7 @@ import java.util.Objects;
 
 // The poi system is not used anymore. This special class is kept so upfixing old pois to mapdata is possible.
 @Deprecated
-public class CustomPoi {
+public final class CustomPoi {
     private final PoiLocation location;
     private final String name;
     private final CustomColor color;

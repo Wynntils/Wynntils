@@ -21,7 +21,8 @@ public abstract class GuideAugmentItemStack extends GuideItemStack {
 
     private List<Component> generatedTooltip;
 
-    public GuideAugmentItemStack(ItemStack itemStack, ItemAnnotation annotation, String baseName, GearTier gearTier) {
+    protected GuideAugmentItemStack(
+            ItemStack itemStack, ItemAnnotation annotation, String baseName, GearTier gearTier) {
         super(itemStack, annotation, baseName);
 
         this.gearTier = gearTier;

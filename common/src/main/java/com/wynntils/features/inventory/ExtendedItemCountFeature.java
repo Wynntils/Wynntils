@@ -60,18 +60,22 @@ public class ExtendedItemCountFeature extends Feature {
 
         WynnItem wynnItem = wynnItemOpt.get();
 
-        if (showLevel.get()
-                && wynnItem instanceof LeveledItemProperty leveledItem
-                && KeyboardUtils.isKeyDown(InputConstants.KEY_LCONTROL)
-                && isInventory) {
-            event.setCountString(String.valueOf(leveledItem.getLevel()));
-        } else if (wynnItem instanceof UsesItemProperty usesItem && usesItem.hasCount()) {
-            event.setCountString(
-                    String.valueOf(usesItem.getCount() * event.getItemStack().getCount()));
-            event.setCountColor(usesItem.getCountColor().asInt());
-        } else if (wynnItem instanceof CountedItemProperty countedItem && countedItem.hasCount()) {
-            event.setCountString(String.valueOf(countedItem.getCount()));
-            event.setCountColor(countedItem.getCountColor().asInt());
+        switch (wynnItem) {
+            case LeveledItemProperty leveledItem
+            when showLevel.get() && KeyboardUtils.isKeyDown(InputConstants.KEY_LCONTROL) && isInventory ->
+                event.setCountString(String.valueOf(leveledItem.getLevel()));
+            case UsesItemProperty usesItem
+            when usesItem.hasCount() -> {
+                event.setCountString(String.valueOf(
+                        usesItem.getCount() * event.getItemStack().getCount()));
+                event.setCountColor(usesItem.getCountColor().asInt());
+            }
+            case CountedItemProperty countedItem
+            when countedItem.hasCount() -> {
+                event.setCountString(String.valueOf(countedItem.getCount()));
+                event.setCountColor(countedItem.getCountColor().asInt());
+            }
+            default -> {}
         }
     }
 }

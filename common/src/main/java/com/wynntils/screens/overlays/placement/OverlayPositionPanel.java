@@ -54,8 +54,8 @@ public final class OverlayPositionPanel {
             TextboxScreen screen,
             Consumer<Boolean> placementLockChanged) {
         this.overlay = overlay;
-        x = Math.max(0, Math.min(mouseX + 8, screenWidth - WIDTH));
-        y = Math.max(0, Math.min(mouseY + 8, screenHeight - HEIGHT));
+        x = Math.clamp(mouseX + 8, 0, Math.max(0, screenWidth - WIDTH));
+        y = Math.clamp(mouseY + 8, 0, Math.max(0, screenHeight - HEIGHT));
 
         addNumber(
                 screen, "x", x + 8, y + 32, overlay.getRenderX(), false, value -> moveTo(value, overlay.getRenderY()));

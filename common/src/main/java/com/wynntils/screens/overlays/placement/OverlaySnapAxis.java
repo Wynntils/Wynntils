@@ -100,7 +100,5 @@ final class OverlaySnapAxis {
         return candidate.position() == target.position() && candidate.screen() && !target.screen();
     }
 
-    record SnapTarget(float position, boolean screen) {}
-
     private record SnapPoint(double position, Collection<SnapTarget> targets) {}
 }

@@ -36,10 +36,11 @@ public class SubmitNodeCollectionMixin {
             method =
                     "submitNameTag(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZILnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V"))
-    private void modifyNametagScale(PoseStack poseStack, float x, float y, float z, Operation<Void> original) {
+    private void modifyNametagScale(
+            PoseStack poseStack, float xScale, float yScale, float zScale, Operation<Void> original) {
         NametagScaleEvent event = new NametagScaleEvent();
         MixinHelper.post(event);
 
-        original.call(poseStack, x * event.getScale(), y * event.getScale(), z * event.getScale());
+        original.call(poseStack, xScale * event.getScale(), yScale * event.getScale(), zScale * event.getScale());
     }
 }

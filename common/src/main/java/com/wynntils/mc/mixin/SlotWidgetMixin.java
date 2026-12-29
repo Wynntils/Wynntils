@@ -69,10 +69,10 @@ public class SlotWidgetMixin {
             method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void extractSlotPre(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
+    private void extractSlotPre(GuiGraphicsExtractor graphics, CallbackInfo info) {
         SlotWidget slotWidget = (SlotWidget) (Object) this;
         SlotWidgetExtractEvent.Pre event =
-                new SlotWidgetExtractEvent.Pre(guiGraphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1);
+                new SlotWidgetExtractEvent.Pre(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -87,16 +87,15 @@ public class SlotWidgetMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
-    private void extractSlotPreCount(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
+    private void extractSlotPreCount(GuiGraphicsExtractor graphics, CallbackInfo info) {
         SlotWidget slotWidget = (SlotWidget) (Object) this;
         MixinHelper.post(
-                new SlotWidgetExtractEvent.CountPre(guiGraphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
+                new SlotWidgetExtractEvent.CountPre(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
     }
 
     @Inject(method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
-    private void extractSlotPost(GuiGraphicsExtractor guiGraphics, CallbackInfo info) {
+    private void extractSlotPost(GuiGraphicsExtractor graphics, CallbackInfo info) {
         SlotWidget slotWidget = (SlotWidget) (Object) this;
-        MixinHelper.post(
-                new SlotWidgetExtractEvent.Post(guiGraphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
+        MixinHelper.post(new SlotWidgetExtractEvent.Post(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
     }
 }

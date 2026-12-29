@@ -119,10 +119,12 @@ public final class ColorFunctions {
     public static class GradientShaderFunction extends Function<CustomColor> {
         @Override
         public CustomColor getValue(FunctionArguments arguments) {
-            return switch (arguments.getArgument("style").getIntegerValue()) {
-                case 2 -> WynncraftShaderColor.GRADIENT_2.color;
-                default -> WynncraftShaderColor.GRADIENT.color;
-            };
+            // Default to gradient style 1
+            if (arguments.getArgument("style").getIntegerValue() == 2) {
+                return WynncraftShaderColor.GRADIENT_2.color;
+            } else {
+                return WynncraftShaderColor.GRADIENT.color;
+            }
         }
 
         @Override

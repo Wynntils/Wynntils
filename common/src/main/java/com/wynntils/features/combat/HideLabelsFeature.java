@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2025.
+ * Copyright © Wynntils 2024-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.combat;
@@ -31,9 +31,9 @@ public class HideLabelsFeature extends Feature {
     @SubscribeEvent
     public void onLabelIdentified(LabelIdentifiedEvent event) {
         if (hideDamageLabels.get() && event.getLabelInfo() instanceof DamageLabelInfo damageLabelInfo) {
-            ((EntityExtension) damageLabelInfo.getEntity()).setRendered(false);
+            ((EntityExtension) damageLabelInfo.getEntity()).wynntils$setRendered(false);
         } else if (hideKillLabels.get() && event.getLabelInfo() instanceof KillLabelInfo killLabelInfo) {
-            ((EntityExtension) killLabelInfo.getEntity()).setRendered(false);
+            ((EntityExtension) killLabelInfo.getEntity()).wynntils$setRendered(false);
         }
     }
 }

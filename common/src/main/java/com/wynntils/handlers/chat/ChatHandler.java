@@ -17,6 +17,7 @@ import com.wynntils.mc.event.TickEvent;
 import com.wynntils.utils.mc.McUtils;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
+import java.util.Set;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -40,7 +41,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 public final class ChatHandler extends Handler {
     private static final int TICKS_PER_EXECUTE = 20;
 
-    private final LinkedHashSet<QueuedMessage> chatQueue = new LinkedHashSet<>();
+    private final Set<QueuedMessage> chatQueue = new LinkedHashSet<>();
     private int chatQueueTicks = 0;
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

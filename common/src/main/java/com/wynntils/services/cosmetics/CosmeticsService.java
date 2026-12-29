@@ -40,14 +40,12 @@ public class CosmeticsService extends Service {
                     LivingEntityRenderer<AbstractClientPlayer, AvatarRenderState, PlayerModel>,
                     EntityRendererProvider.Context,
                     WynntilsLayer>
-            CAPE_LAYER = (playerRenderer, renderProviderContext) ->
-                    new WynntilsCapeLayer(playerRenderer, renderProviderContext);
+            CAPE_LAYER = WynntilsCapeLayer::new;
     private static final BiFunction<
                     LivingEntityRenderer<AbstractClientPlayer, AvatarRenderState, PlayerModel>,
                     EntityRendererProvider.Context,
                     WynntilsLayer>
-            ELYTRA_LAYER = (playerRenderer, renderProviderContext) ->
-                    new WynntilsElytraLayer(playerRenderer, renderProviderContext);
+            ELYTRA_LAYER = WynntilsElytraLayer::new;
 
     private static final List<
                     BiFunction<

@@ -367,10 +367,7 @@ public class TestSpellCasterModel {
         populateLaggingSpellCadence(tracker);
         List<Integer> adaptiveSleeps = new CopyOnWriteArrayList<>();
         SpellCasterModel adaptiveModel = new SpellCasterModel(
-                (click, usesRightClick, isArcher, weaponSwing) -> {},
-                delayMs -> adaptiveSleeps.add(delayMs),
-                tracker,
-                clock::get);
+                (click, usesRightClick, isArcher, weaponSwing) -> {}, adaptiveSleeps::add, tracker, clock::get);
 
         try {
             Assertions.assertTrue(adaptiveModel.queueClicks(List.of(CombatClickType.PRIMARY), false, 5, 7, 0, true));
@@ -386,10 +383,7 @@ public class TestSpellCasterModel {
         populateLaggingSpellCadence(fixedTracker);
         List<Integer> fixedSleeps = new CopyOnWriteArrayList<>();
         SpellCasterModel fixedModel = new SpellCasterModel(
-                (click, usesRightClick, isArcher, weaponSwing) -> {},
-                delayMs -> fixedSleeps.add(delayMs),
-                fixedTracker,
-                clock::get);
+                (click, usesRightClick, isArcher, weaponSwing) -> {}, fixedSleeps::add, fixedTracker, clock::get);
 
         try {
             Assertions.assertTrue(fixedModel.queueClicks(List.of(CombatClickType.PRIMARY), false, 5, 7, 0));
@@ -408,10 +402,7 @@ public class TestSpellCasterModel {
         populateMixedChannelSamples(tracker);
         List<Integer> adaptiveSleeps = new CopyOnWriteArrayList<>();
         SpellCasterModel model = new SpellCasterModel(
-                (click, usesRightClick, isArcher, weaponSwing) -> {},
-                delayMs -> adaptiveSleeps.add(delayMs),
-                tracker,
-                clock::get);
+                (click, usesRightClick, isArcher, weaponSwing) -> {}, adaptiveSleeps::add, tracker, clock::get);
 
         try {
             Assertions.assertTrue(
@@ -432,10 +423,7 @@ public class TestSpellCasterModel {
         populateStableSpellCadence(tracker, 500L, 100L, 520L, 4);
         List<Integer> sleeps = new CopyOnWriteArrayList<>();
         SpellCasterModel model = new SpellCasterModel(
-                (click, usesRightClick, isArcher, weaponSwing) -> {},
-                delayMs -> sleeps.add(delayMs),
-                tracker,
-                clock::get);
+                (click, usesRightClick, isArcher, weaponSwing) -> {}, sleeps::add, tracker, clock::get);
 
         try {
             Assertions.assertTrue(model.queueClicks(List.of(CombatClickType.PRIMARY), false, 5, 7, 0, true));
@@ -564,7 +552,7 @@ public class TestSpellCasterModel {
         Assertions.fail(failureMessage);
     }
 
-    private static final class RecordingDirectClickTransport implements SpellCasterModel.DirectClickTransport {
+    private static final class RecordingDirectClickTransport implements DirectClickTransport {
         private final List<String> events;
 
         private RecordingDirectClickTransport(List<String> events) {

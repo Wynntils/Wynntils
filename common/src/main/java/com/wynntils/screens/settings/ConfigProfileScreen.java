@@ -40,7 +40,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector2i;
 
-public class ConfigProfileScreen extends WynntilsScreen {
+public final class ConfigProfileScreen extends WynntilsScreen {
     private static final StyledText WYNNCRAFT_LOGO =
             StyledText.fromComponent(Component.literal("\uE005\uDAFF\uDFFF\uE006")
                     .withStyle(Style.EMPTY.withFont(

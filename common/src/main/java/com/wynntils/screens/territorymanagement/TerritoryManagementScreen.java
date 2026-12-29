@@ -143,7 +143,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 .rememberMapMode(mapMode);
 
         renderAreaWidgets.clear();
-        setFocusedTextInput(null);
+        wynntils$setFocusedTextInput(null);
 
         rebuildWidgets();
     }

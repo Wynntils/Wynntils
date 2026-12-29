@@ -275,7 +275,7 @@ public class ContainerSearchFeature extends Feature {
             // Set widget as unfocused so number input actions can be performed after searching
             abstractContainerScreen.clearFocus();
             TextboxScreen textboxScreen = (TextboxScreen) abstractContainerScreen;
-            textboxScreen.setFocusedTextInput(null);
+            textboxScreen.wynntils$setFocusedTextInput(null);
 
             // Default to forwards
             direction = 1;

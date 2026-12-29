@@ -181,7 +181,7 @@ public final class OverlayManager extends Manager {
             List<Overlay> orderedOverlays = enabledOverlays.stream()
                     .filter(overlay -> overlay.getRenderElementType() == elementType)
                     .filter(overlay -> overlay.getRenderOrder() != -1)
-                    .sorted(Comparator.comparing(overlay -> overlay.getRenderOrder()))
+                    .sorted(Comparator.comparing(Overlay::getRenderOrder))
                     .collect(Collectors.toCollection(ArrayList::new));
 
             int newOrder = orderedOverlays.size();

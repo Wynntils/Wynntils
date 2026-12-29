@@ -8,7 +8,7 @@ Wynntils
 
 <div align="center">
 
-<img src="http://cdn.wynntils.com/wynntils%20logo%20-%20w%20paintstroke.png" width=15% alt="Wynntils Logo">
+<img src="https://cdn.wynntils.com/wynntils%20logo%20-%20w%20paintstroke.png" width=15% alt="Wynntils Logo">
 
 </div>
 
