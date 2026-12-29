@@ -50,6 +50,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -97,7 +98,7 @@ public final class CharacterModel extends Model {
     private ClassType classType = ClassType.NONE;
     private boolean reskinned;
     private int level;
-    private Set<CharacterGamemode> gamemodes;
+    private Set<CharacterGamemode> gamemodes = Collections.emptySet();
 
     // A hopefully unique string for each character ("class"). This is part of the
     // full character uuid, as presented by Wynncraft in the tooltip.
@@ -238,10 +239,10 @@ public final class CharacterModel extends Model {
         StyledText message = StyledTextUtils.unwrap(event.getMessage()).stripAlignment();
 
         if (message.matches(DEIRON_MESSAGE_PATTERN)) {
-            gamemodes = EnumSet.copyOf(gamemodes);
+            gamemodes = new HashSet<>(gamemodes);
             gamemodes.remove(CharacterGamemode.IRONMAN);
         } else if (message.matches(UIM_TO_IM_MESSAGE_PATTERN)) {
-            gamemodes = EnumSet.copyOf(gamemodes);
+            gamemodes = new HashSet<>(gamemodes);
             gamemodes.remove(CharacterGamemode.ULTIMATE_IRONMAN);
             gamemodes.add(CharacterGamemode.IRONMAN);
         }
@@ -437,7 +438,7 @@ public final class CharacterModel extends Model {
             gamemodesKnownThisSession = true;
         }
 
-        savedCharacterInfo.store(new SavableCharacterInfo(classType, reskinned, gamemodes));
+        savedCharacterInfo.store(new SavableCharacterInfo(classType, reskinned, this.gamemodes));
     }
 
     private void restoreCharacterInfoFromStorage() {
@@ -450,9 +451,11 @@ public final class CharacterModel extends Model {
                 classType = backup.classType();
                 reskinned = backup.reskinned();
             }
-            if (!gamemodesKnownThisSession) {
+
+            if (!gamemodesKnownThisSession && backup.gamemodes() != null) {
                 gamemodes = backup.gamemodes();
             }
+
             hasCharacter = true;
         }
     }

@@ -32,6 +32,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 
 public final class RequirementsLineBuilder {
     private static final int SKILL_REQ_TABLE_WIDTH = 150;
@@ -199,8 +200,6 @@ public final class RequirementsLineBuilder {
 
     public static List<TooltipElement> buildSkillReqLines(
             List<Pair<Skill, Integer>> skillReqs, GearInstanceRequirements gearInstanceRequirements, GearTier tier) {
-        List<TooltipElement> lines = new ArrayList<>();
-
         MutableComponent frames = Component.empty();
         MutableComponent values = Component.empty();
 
@@ -216,6 +215,29 @@ public final class RequirementsLineBuilder {
             appendSkillCell(frames, buildSkillFrame(skill, count, tier), 29);
             appendSkillCell(values, buildSkillValue(count, fulfilled), 30);
         }
+
+        return buildSkillLines(frames, values);
+    }
+
+    public static List<TooltipElement> buildSkillPointLines(int[] skillPoints, GearTier tier) {
+        MutableComponent frames = Component.empty();
+        MutableComponent values = Component.empty();
+
+        for (Skill skill : Skill.values()) {
+            int count = skillPoints[skill.ordinal()];
+            Component value = Component.literal(String.valueOf(count))
+                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
+                    .withColor(count == 0 ? TextColor.DARK_GRAY : skill.getTextColor());
+
+            appendSkillCell(frames, buildSkillFrame(skill, count, tier), 29);
+            appendSkillCell(values, value, 30);
+        }
+
+        return buildSkillLines(frames, values);
+    }
+
+    private static List<TooltipElement> buildSkillLines(Component frames, Component values) {
+        List<TooltipElement> lines = new ArrayList<>();
 
         lines.add(TooltipLine.empty());
         lines.add(skillReqGrid(frames, 0));
