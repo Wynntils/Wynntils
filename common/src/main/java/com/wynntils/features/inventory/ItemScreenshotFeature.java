@@ -33,7 +33,6 @@ import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.wynn.ItemUtils;
 import com.wynntils.utils.wynn.WynnUtils;
 import java.awt.image.BufferedImage;
-import java.awt.image.RenderedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -206,7 +205,7 @@ public class ItemScreenshotFeature extends Feature {
         return SystemUtils.createImage(texture);
     }
 
-    private void handleScreenshotOutput(ItemStack itemStack, RenderedImage bi) {
+    private void handleScreenshotOutput(ItemStack itemStack, BufferedImage bi) {
         if (bi == null) return;
 
         if (saveToDisk.get()) {
