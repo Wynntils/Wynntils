@@ -10,30 +10,51 @@ import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.textures.GpuTexture;
-import java.awt.Image;
-import java.awt.Toolkit;
-import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.Transferable;
-import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.image.BufferedImage;
-import java.util.Locale;
+import java.awt.image.RenderedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
+import javax.imageio.ImageIO;
+import org.lwjgl.PointerBuffer;
+import org.lwjgl.sdl.SDLClipboard;
+import org.lwjgl.sdl.SDLError;
+import org.lwjgl.sdl.SDL_ClipboardCleanupCallback;
+import org.lwjgl.sdl.SDL_ClipboardDataCallback;
+import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.system.jni.JNINativeInterface;
 
 public final class SystemUtils {
-    public static boolean isMac() {
-        return System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("mac");
-    }
+    private static final SDL_ClipboardDataCallback CLIPBOARD_DATA =
+            SDL_ClipboardDataCallback.create((userdata, mimeType, size) -> {
+                if (!"image/png".equals(MemoryUtil.memUTF8Safe(mimeType))) return MemoryUtil.NULL;
 
-    public static boolean isWayland() {
-        String waylandDisplay = System.getenv("WAYLAND_DISPLAY");
-        String sessionType = System.getenv("XDG_SESSION_TYPE");
-        return (waylandDisplay != null && !waylandDisplay.isEmpty()) || ("wayland".equalsIgnoreCase(sessionType));
-    }
+                ByteBuffer png = MemoryUtil.memGlobalRefToObject(userdata);
+                MemoryUtil.memPutAddress(size, png.remaining());
+                return MemoryUtil.memAddress(png);
+            });
+    private static final SDL_ClipboardCleanupCallback CLIPBOARD_CLEANUP =
+            SDL_ClipboardCleanupCallback.create(JNINativeInterface::DeleteGlobalRef);
 
-    public static void copyImageToClipboard(BufferedImage bi) {
-        ClipboardImage ci = new ClipboardImage(bi);
-        Toolkit.getDefaultToolkit().getSystemClipboard().setContents(ci, null);
+    public static void copyImageToClipboard(RenderedImage image) throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        if (!ImageIO.write(image, "png", output)) {
+            throw new IOException("Missing PNG image writer");
+        }
+        ByteBuffer pngBuffer = ByteBuffer.allocateDirect(output.size())
+                .put(output.toByteArray())
+                .flip();
+
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer types = stack.pointers(stack.UTF8("image/png"));
+
+            long ref = JNINativeInterface.NewGlobalRef(pngBuffer);
+            if (!SDLClipboard.SDL_SetClipboardData(CLIPBOARD_DATA, CLIPBOARD_CLEANUP, ref, types)) {
+                throw new IOException(SDLError.SDL_GetError());
+            }
+        }
     }
 
     public static CompletableFuture<NativeImage> createImage(GpuTexture texture) {
@@ -95,29 +116,5 @@ public final class SystemUtils {
 
     public static int getMemMax() {
         return (int) (Runtime.getRuntime().maxMemory() / (1024 * 1024));
-    }
-
-    private static final class ClipboardImage implements Transferable {
-        private final Image image;
-
-        private ClipboardImage(Image image) {
-            this.image = image;
-        }
-
-        @Override
-        public DataFlavor[] getTransferDataFlavors() {
-            return new DataFlavor[] {DataFlavor.imageFlavor};
-        }
-
-        @Override
-        public boolean isDataFlavorSupported(DataFlavor flavor) {
-            return DataFlavor.imageFlavor.equals(flavor);
-        }
-
-        @Override
-        public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
-            if (!DataFlavor.imageFlavor.equals(flavor)) throw new UnsupportedFlavorException(flavor);
-            return this.image;
-        }
     }
 }

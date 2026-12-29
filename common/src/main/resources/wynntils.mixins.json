@@ -46,7 +46,6 @@
     "LightmapRenderStateExtractorMixin",
     "LivingEntityRendererMixin",
     "LocalPlayerMixin",
-    "MainMixin",
     "MinecraftMixin",
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",

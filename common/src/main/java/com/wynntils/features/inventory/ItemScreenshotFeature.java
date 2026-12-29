@@ -32,8 +32,8 @@ import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.wynn.ItemUtils;
 import com.wynntils.utils.wynn.WynnUtils;
-import java.awt.HeadlessException;
 import java.awt.image.BufferedImage;
+import java.awt.image.RenderedImage;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -159,8 +159,10 @@ public class ItemScreenshotFeature extends Feature {
                 return;
             }
 
-            BufferedImage bi = SystemUtils.createScreenshot(nativeImage);
-            handleScreenshotOutput(itemStack, bi);
+            try (nativeImage) {
+                BufferedImage bi = SystemUtils.createScreenshot(nativeImage);
+                McUtils.mc().execute(() -> handleScreenshotOutput(itemStack, bi));
+            }
         });
     }
 
@@ -204,7 +206,7 @@ public class ItemScreenshotFeature extends Feature {
         return SystemUtils.createImage(texture);
     }
 
-    private void handleScreenshotOutput(ItemStack itemStack, BufferedImage bi) {
+    private void handleScreenshotOutput(ItemStack itemStack, RenderedImage bi) {
         if (bi == null) return;
 
         if (saveToDisk.get()) {
@@ -241,26 +243,13 @@ public class ItemScreenshotFeature extends Feature {
                 McUtils.sendErrorToClient(
                         I18n.get("feature.wynntils.itemScreenshot.save.error", itemStack.getHoverName(), filename));
             }
-
-            // Don't try to copy to clipboard
-            if (SystemUtils.isMac() || SystemUtils.isWayland()) return;
-        } else if (SystemUtils.isMac() || SystemUtils.isWayland()) {
-            McUtils.sendWynntilsPrefixMessage(Component.translatable("feature.wynntils.itemScreenshot.copy.osWarning")
-                    .withStyle(ChatFormatting.GRAY)
-                    .append(Component.translatable("feature.wynntils.itemScreenshot.copy.osWarning2"))
-                    .append(Component.translatable("feature.wynntils.itemScreenshot.copy.osWarning.clickHere")
-                            .withStyle(ChatFormatting.GRAY)
-                            .withStyle(ChatFormatting.UNDERLINE)
-                            .withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand(
-                                    "/wynntils config set ItemScreenshot saveToDisk true")))));
-            return;
         }
 
         try {
             SystemUtils.copyImageToClipboard(bi);
             McUtils.sendWynntilsPrefixMessage(Component.translatable("feature.wynntils.itemScreenshot.copy.message")
                     .withStyle(ChatFormatting.GREEN));
-        } catch (HeadlessException ex) {
+        } catch (IOException ex) {
             WynntilsMod.error("Failed to copy image to clipboard", ex);
             McUtils.sendErrorToClient(I18n.get("feature.wynntils.itemScreenshot.copy.error"));
         }
