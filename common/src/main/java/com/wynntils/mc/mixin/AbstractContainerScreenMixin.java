@@ -104,9 +104,9 @@ public abstract class AbstractContainerScreenMixin {
             method = "mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z",
             at = @At("HEAD"),
             cancellable = true)
-    private void mousePressedPre(MouseButtonEvent event, boolean isDoubleClick, CallbackInfoReturnable<Boolean> cir) {
+    private void mousePressedPre(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
         InventoryMouseClickedEvent inventoryMouseClickedEvent =
-                new InventoryMouseClickedEvent(event, isDoubleClick, this.getHoveredSlot());
+                new InventoryMouseClickedEvent(event, doubleClick, this.getHoveredSlot());
         MixinHelper.post(inventoryMouseClickedEvent);
         if (inventoryMouseClickedEvent.isCanceled()) {
             cir.setReturnValue(true);
