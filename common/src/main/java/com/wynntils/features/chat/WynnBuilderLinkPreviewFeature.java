@@ -44,7 +44,8 @@ public class WynnBuilderLinkPreviewFeature extends Feature {
 
     private static HoverEvent createHoverEvent(String link) {
         ItemStackTemplate itemStackTemplate = new ItemStackTemplate(Items.STONE);
-        ((ItemStackTemplateExtension) (Object) itemStackTemplate).setFakeItemStack(new WynnBuilderLinkItemStack(link));
+        ((ItemStackTemplateExtension) (Object) itemStackTemplate)
+                .wynntils$setFakeItemStack(new WynnBuilderLinkItemStack(link));
         return new HoverEvent.ShowItem(itemStackTemplate);
     }
 }
