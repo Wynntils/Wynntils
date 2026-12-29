@@ -4,9 +4,7 @@
  */
 package com.wynntils.models.aspects;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.WynntilsMod;
-import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
@@ -18,8 +16,6 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.item.ItemAnnotation;
 import com.wynntils.mc.event.ContainerSetContentEvent;
 import com.wynntils.mc.event.ContainerSetSlotEvent;
-import com.wynntils.mc.event.KeyMappingEvent;
-import com.wynntils.mc.event.MouseScrollEvent;
 import com.wynntils.mc.event.ScreenClosedEvent;
 import com.wynntils.models.aspects.type.AspectDump;
 import com.wynntils.models.aspects.type.AspectInfo;
@@ -31,7 +27,6 @@ import com.wynntils.models.containers.containers.RaidRewardChestContainer;
 import com.wynntils.models.containers.containers.RaidRewardPreviewContainer;
 import com.wynntils.models.items.items.game.AspectItem;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
-import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.wynn.ContainerUtils;
 import java.util.ArrayList;
@@ -43,10 +38,7 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Options;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -56,7 +48,6 @@ public final class AspectModel extends Model {
     private final AspectInfoRegistry aspectInfoRegistry = new AspectInfoRegistry();
     public static final AspectContainerQueries ASPECT_CONTAINER_QUERIES = new AspectContainerQueries();
 
-    private boolean disableKeys = false;
     private boolean cancelScreenClosing = false;
     private boolean rescanInProgress = false;
     private AspectDump pendingScanResult = null;
@@ -190,40 +181,6 @@ public final class AspectModel extends Model {
         }
     }
 
-    private void releaseKeys() {
-        Options options = McUtils.options();
-
-        for (KeyMapping keyMapping : options.keyMappings) {
-            KeyMapping.set(keyMapping.key, false);
-        }
-    }
-
-    @SubscribeEvent
-    public void onKey(KeyMappingEvent event) {
-        if (!disableKeys) return;
-
-        if (event.getKey().getValue() != InputConstants.KEY_ESCAPE) {
-            Handlers.ContainerQuery.endAllQueries();
-
-            McUtils.sendWynntilsPrefixMessage(
-                    Component.translatable("command.wynntils.rescan.abortText").withColor(CommonColors.RED.asInt()));
-
-            disableKeys = false;
-        }
-    }
-
-    @SubscribeEvent
-    public void onMouseScroll(MouseScrollEvent event) {
-        if (!disableKeys) return;
-
-        Handlers.ContainerQuery.endAllQueries();
-
-        McUtils.sendWynntilsPrefixMessage(
-                Component.translatable("command.wynntils.rescan.abortText").withColor(CommonColors.RED.asInt()));
-
-        disableKeys = false;
-    }
-
     @SubscribeEvent
     public void onScreenClose(ScreenClosedEvent.Pre e) {
         if (!cancelScreenClosing || !(e.getScreen() instanceof BuildLoadoutsScreen)) return;
@@ -290,15 +247,15 @@ public final class AspectModel extends Model {
         rescanInProgress = true;
         pendingScanResult = null;
 
-        disableKeys = true;
-        releaseKeys();
-
         Managers.TickScheduler.scheduleNextTick(() -> ASPECT_CONTAINER_QUERIES.scanAspectPages(
                 (result) -> {
                     pendingScanResult = result;
                 },
                 onStatus,
                 (error) -> {
+                    // If aspects are not unlocked, the query both completes and reports an error
+                    if (!rescanInProgress) return;
+
                     // This needs to be delayed, because getCurrentContainer() in onContentSet returns the wrong
                     // container after a ServerboundContainerClosePacket
                     Managers.TickScheduler.scheduleLater(
@@ -308,12 +265,10 @@ public final class AspectModel extends Model {
                             },
                             5);
                     onError.accept(error);
-                    disableKeys = false;
                 },
                 (complete) -> {
                     if (pendingScanResult == null) {
                         rescanInProgress = false;
-                        disableKeys = false;
                         onComplete.accept(complete);
                         return;
                     }
@@ -334,7 +289,6 @@ public final class AspectModel extends Model {
                                 pendingScanResult = null;
                             },
                             5);
-                    disableKeys = false;
                     onComplete.accept(complete);
                 }));
     }

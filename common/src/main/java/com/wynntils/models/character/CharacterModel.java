@@ -282,7 +282,12 @@ public final class CharacterModel extends Model {
 
         if (!queryCharacterInfoMenu.get()
                 && !Models.Guild.queryGuildInfoMenu.get()
-                && !Models.Guild.queryGuildDiplomacyMenu.get()) return;
+                && !Models.Guild.queryGuildDiplomacyMenu.get()) {
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
 
         WynntilsMod.info("Scheduling character info query");
         QueryBuilder queryBuilder = ScriptedContainerQuery.builder("Character Info Query");
