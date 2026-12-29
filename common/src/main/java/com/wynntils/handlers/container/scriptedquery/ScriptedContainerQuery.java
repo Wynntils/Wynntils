@@ -22,12 +22,14 @@ public final class ScriptedContainerQuery implements ContainerQueryStep {
     private final LinkedList<QueryStep> steps;
     private final Consumer<String> errorHandler;
     private final String name;
+    private final int totalSteps;
     private QueryStep currentStep = null;
 
     ScriptedContainerQuery(String name, LinkedList<QueryStep> steps, Consumer<String> errorHandler) {
         this.name = name;
         this.steps = steps;
         this.errorHandler = errorHandler;
+        this.totalSteps = steps.size();
     }
 
     public static QueryBuilder builder(String name) {
@@ -82,6 +84,11 @@ public final class ScriptedContainerQuery implements ContainerQueryStep {
     @Override
     public String getName() {
         return name;
+    }
+
+    @Override
+    public float getProgress() {
+        return 1f - (float) steps.size() / totalSteps;
     }
 
     @Override

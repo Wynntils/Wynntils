@@ -3993,6 +3993,8 @@
   "screens.wynntils.poiCreation.visibility.default": "Default",
   "screens.wynntils.poiCreation.visibility.hidden": "Hidden",
   "screens.wynntils.poiCreation.waypointName": "Waypoint Name",
+  "screens.wynntils.queryProgress.cancelled": "%s cancelled.",
+  "screens.wynntils.queryProgress.stopped": "%s stopped unexpectedly.",
   "screens.wynntils.savedItems.addTooltip1": "Click to add a new category to your record.",
   "screens.wynntils.savedItems.addTooltip2": "Enter the name of the category you want to add then hit enter or click this button again to save it.",
   "screens.wynntils.savedItems.addTooltip3": "Any selected items will be moved to the newly created category.",
