@@ -341,20 +341,30 @@ public final class AspectModel extends Model {
 
     public void saveCurrentAspectLoadout(
             String name, Consumer<String> onStatus, Consumer<String> onError, Consumer<String> onComplete) {
+        readCurrentAspects(onStatus, onError, aspects -> {
+            if (aspects.isEmpty()) {
+                onError.accept(I18n.get("model.wynntils.aspect.notUnlocked"));
+                return;
+            }
+
+            Services.loadout.saveAspectLoadout(name, aspects.get());
+            WynntilsMod.info("Saved aspect loadout: " + name);
+            onComplete.accept(I18n.get("model.wynntils.aspect.finishedDumping"));
+        });
+    }
+
+    public void readCurrentAspects(
+            Consumer<String> onStatus, Consumer<String> onError, Consumer<Optional<SavableAspectSet>> onComplete) {
         cancelScreenClosing = true;
 
         ASPECT_CONTAINER_QUERIES.dumpAspectContainer(
-                loadout -> {
-                    Services.loadout.saveAspectLoadout(name, loadout);
-                    WynntilsMod.info("Saved aspect loadout: " + name);
-                },
                 onStatus,
                 (error) -> {
                     onError.accept(error);
                     cancelScreenClosing = false;
                 },
-                (complete) -> {
-                    onComplete.accept(complete);
+                (aspects) -> {
+                    onComplete.accept(aspects);
                     cancelScreenClosing = false;
                 });
     }

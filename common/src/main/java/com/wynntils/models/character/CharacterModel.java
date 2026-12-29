@@ -55,6 +55,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.world.entity.Display;
@@ -464,12 +465,15 @@ public final class CharacterModel extends Model {
      * Queries the compass menu for assigned skill points, then (if tomes are unlocked)
      * queries the mastery tome menu for the skill point tome and every other equipped tome.
      */
-    public void queryAssignedAndTomeSkillPoints() {
+    public void queryAssignedAndTomeSkillPoints(Consumer<String> onError, Runnable onComplete) {
         Models.SkillPoint.resetAssignedAndTomeSkillPoints();
         equippedTomes = new ArrayList<>();
 
         ScriptedContainerQuery query = ScriptedContainerQuery.builder("Total and Tome Skill Point Query")
-                .onError(msg -> WynntilsMod.warn("Failed to query skill points: " + msg))
+                .onError(msg -> {
+                    WynntilsMod.warn("Failed to query skill points: " + msg);
+                    onError.accept(msg);
+                })
                 .then(QueryStep.useItemInHotbar(CHARACTER_INFO_SLOT)
                         .expectContainer(CharacterInfoContainer.class)
                         .verifyContentChange((container, changes, changeType) ->
@@ -483,6 +487,7 @@ public final class CharacterModel extends Model {
                                         verifyChange(container, changes, changeType, TOME_MENU_CONTENT_BOOK_SLOT))
                                 .processIncomingContainer(this::processTomeMenu))
                 .execute(Models.SkillPoint::calculateTotalSkillPoints)
+                .execute(onComplete)
                 .build();
 
         query.executeQuery();
