@@ -531,6 +531,11 @@ public final class GuildMapScreen extends AbstractMapScreen {
     }
 
     @Override
+    protected boolean hasFogOfWar() {
+        return false;
+    }
+
+    @Override
     public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         for (GuiEventListener child :
                 Stream.concat(children().stream(), mapButtons.stream()).toList()) {

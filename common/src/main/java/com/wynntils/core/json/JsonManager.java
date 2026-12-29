@@ -19,6 +19,7 @@ import com.wynntils.services.itemrecord.type.SavedItem;
 import com.wynntils.services.mapdata.attributes.impl.MapAreaAttributesImpl;
 import com.wynntils.services.mapdata.attributes.impl.MapLocationAttributesImpl;
 import com.wynntils.services.mapdata.attributes.impl.MapPathAttributesImpl;
+import com.wynntils.services.mapdata.fog.DiscoveryRecord;
 import com.wynntils.services.mapdata.providers.json.JsonProvider;
 import com.wynntils.services.mapdata.providers.json.serializer.JsonAttributeSerializer;
 import com.wynntils.services.mapdata.providers.json.serializer.JsonCategorySerializer;
@@ -50,6 +51,7 @@ public final class JsonManager extends Manager {
             .registerTypeAdapter(CustomColor.class, new CustomColor.CustomColorSerializer())
             .registerTypeAdapter(StyledText.class, new StyledText.StyledTextSerializer())
             .registerTypeAdapter(CrowdSourcedData.class, new CrowdSourcedData.CrowdSourceDataSerializer())
+            .registerTypeAdapter(DiscoveryRecord.class, new DiscoveryRecord.DiscoveryRecordSerializer())
             .registerTypeAdapter(SavedItem.class, new SavedItem.SavedItemSerializer())
             .registerTypeAdapter(JsonProvider.class, new JsonProviderSerializer())
             .registerTypeAdapter(MapLocationAttributesImpl.class, new JsonAttributeSerializer())

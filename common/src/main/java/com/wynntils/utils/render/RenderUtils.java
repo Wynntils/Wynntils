@@ -239,10 +239,42 @@ public final class RenderUtils {
             float v,
             int textureWidth,
             int textureHeight) {
-        TextureHandle textureHandle = McUtils.mc().getTextureManager().getTexture(identifier);
+        TextureHandle texture = McUtils.mc().getTextureManager().getTexture(identifier);
+        drawTexturedRect(
+                guiGraphics,
+                pipeline,
+                TextureSetup.singleTexture(texture.textureView(), texture.sampler()),
+                color,
+                x,
+                y,
+                width,
+                height,
+                uOffset,
+                vOffset,
+                u,
+                v,
+                textureWidth,
+                textureHeight);
+    }
+
+    public static void drawTexturedRect(
+            GuiGraphicsExtractor guiGraphics,
+            GuiPipeline pipeline,
+            TextureSetup textureSetup,
+            CustomColor color,
+            float x,
+            float y,
+            float width,
+            float height,
+            float uOffset,
+            float vOffset,
+            float u,
+            float v,
+            int textureWidth,
+            int textureHeight) {
         guiGraphics.guiRenderState.addGuiElement(new FloatBlitRenderState(
                 pipeline,
-                TextureSetup.singleTexture(textureHandle.textureView(), textureHandle.sampler()),
+                textureSetup,
                 new Matrix3x2f(guiGraphics.pose()),
                 x,
                 y,

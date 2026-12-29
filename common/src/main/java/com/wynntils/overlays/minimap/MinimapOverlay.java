@@ -5,6 +5,7 @@
 package com.wynntils.overlays.minimap;
 
 import com.mojang.blaze3d.platform.Window;
+import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.consumers.overlays.Overlay;
 import com.wynntils.core.consumers.overlays.OverlayPosition;
@@ -12,6 +13,7 @@ import com.wynntils.core.consumers.overlays.OverlaySize;
 import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
+import com.wynntils.features.map.MapFogOfWarFeature;
 import com.wynntils.models.seaskipper.type.SeaskipperDestinationArea;
 import com.wynntils.models.territories.providers.TerritoryAttackArea;
 import com.wynntils.services.hades.providers.PlayerProvider;
@@ -23,6 +25,7 @@ import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.services.mapdata.features.type.MapLocation;
+import com.wynntils.services.mapdata.fog.FogOverlay;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.StringUtils;
@@ -193,10 +196,26 @@ public class MinimapOverlay extends Overlay {
                     180 - McUtils.mc().gameRenderer.mainCamera().yRot());
         }
 
+        MapFogOfWarFeature fogOfWar = Managers.Feature.getFeatureInstance(MapFogOfWarFeature.class);
         for (MapTexture map : maps) {
             MapRenderer.renderMapTile(
                     mapGraphics,
                     map,
+                    (float) playerX,
+                    (float) playerZ,
+                    centerX,
+                    centerZ,
+                    zoomRenderScale,
+                    visibleWorldBox);
+
+            if (!fogOfWar.fogMinimap.get()) continue;
+            Optional<FogOverlay> fog = Services.FogOfWar.fogOverlay(map);
+            if (fog.isEmpty()) continue;
+
+            MapRenderer.renderFogOverlay(
+                    mapGraphics,
+                    map,
+                    fog.get(),
                     (float) playerX,
                     (float) playerZ,
                     centerX,
@@ -274,12 +293,14 @@ public class MinimapOverlay extends Overlay {
         float currentZoom = 1f / zoomRenderScale;
 
         // Get all MapData features
+        MapFogOfWarFeature fogOfWar = Managers.Feature.getFeatureInstance(MapFogOfWarFeature.class);
         Stream<Pair<MapFeature, ResolvedMapAttributes>> mapFeatures = Services.MapData.getFeatures()
                 .filter(feature -> !(feature instanceof TerritoryArea) || renderTerritories.get())
                 .filter(feature -> !(feature instanceof SeaskipperDestinationArea))
                 .filter(feature -> !(feature instanceof TerritoryAttackArea))
                 .filter(feature -> feature.isVisible(visibleWorldBox))
                 .map(feature -> Pair.of(feature, Services.MapData.resolveMapAttributes(feature)))
+                .filter(pair -> !fogOfWar.fogMinimap.get() || !Services.FogOfWar.isHidden(pair.a(), pair.b()))
                 .sorted(Comparator.comparing(pair -> pair.b().priority()));
 
         Vector2f mapCenter = new Vector2f((float) playerX, (float) playerZ);
