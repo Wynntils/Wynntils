@@ -11,6 +11,7 @@ import com.wynntils.mc.event.DestroyBlockEvent;
 import com.wynntils.mc.event.DropHeldItemEvent;
 import com.wynntils.mc.event.PlayerAttackEvent;
 import com.wynntils.mc.event.PlayerInteractEvent;
+import com.wynntils.mc.event.SpectatorActionEvent;
 import com.wynntils.mc.event.UseItemEvent;
 import com.wynntils.utils.mc.McUtils;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -129,6 +130,12 @@ public abstract class MultiPlayerGameModeMixin {
             cir.setReturnValue(InteractionResult.FAIL);
             cir.cancel();
         }
+    }
+
+    @Inject(method = "spectate(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))
+    private void spectate(Entity entity, CallbackInfo ci) {
+        SpectatorActionEvent event = new SpectatorActionEvent(entity);
+        MixinHelper.post(event);
     }
 
     @Inject(

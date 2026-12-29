@@ -11,7 +11,7 @@ import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.actionbar.event.ActionBarUpdatedEvent;
 import com.wynntils.mc.event.ContainerSetContentEvent;
-import com.wynntils.mc.event.PlayerPunchEvent;
+import com.wynntils.mc.event.SpectatorActionEvent;
 import com.wynntils.models.character.actionbar.matchers.CharacterCreationSegmentMatcher;
 import com.wynntils.models.character.actionbar.matchers.CharacterSelectionClassSegmentMatcher;
 import com.wynntils.models.character.actionbar.matchers.CharacterSelectionGamemodesSegmentMatcher;
@@ -85,7 +85,7 @@ public final class CharacterSelectionModel extends Model {
     }
 
     @SubscribeEvent
-    public void onPunch(PlayerPunchEvent event) {
+    public void onSpectatorAction(SpectatorActionEvent event) {
         if (isCreatingCharacter) return;
         if (McUtils.screen() != null) return;
         if (Models.WorldState.getCurrentState() != WorldState.CHARACTER_SELECTION) return;
