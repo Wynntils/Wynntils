@@ -132,7 +132,7 @@ public abstract class MultiPlayerGameModeMixin {
         }
     }
 
-    @Inject(method = "spectate(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "spectate(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"))
     private void spectate(Entity entity, CallbackInfo ci) {
         SpectatorActionEvent event = new SpectatorActionEvent(entity);
         MixinHelper.post(event);
