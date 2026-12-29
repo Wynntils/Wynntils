@@ -141,8 +141,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
                 this.topPos + 144,
                 null,
                 List.of(
-                        Component.translatable("screens.wynntils.savedItems.help")
-                                .withStyle(ChatFormatting.UNDERLINE),
+                        Component.translatable("common.wynntils.help").withStyle(ChatFormatting.UNDERLINE),
                         Component.translatable("screens.wynntils.savedItems.help1"),
                         Component.translatable("screens.wynntils.savedItems.help2"),
                         Component.translatable("screens.wynntils.savedItems.help3"),

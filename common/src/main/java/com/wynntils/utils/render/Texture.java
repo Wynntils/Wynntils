@@ -84,6 +84,8 @@ public enum Texture {
     BUILD_LOADOUTS_WIDGET_BACKGROUND_DARKGREEN(
             "build_loadouts/scallable_widget_background_darkgreen.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE("build_loadouts/scallable_widget_background_blue.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_DARKBLUE(
+            "build_loadouts/scallable_widget_background_darkblue.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_WIDGET_BACKGROUND_GOLD("build_loadouts/scallable_widget_background_gold.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_TEXT_INPUT_BOX("build_loadouts/text_input_box.png", 50, 20, 6, 6, 6, 6),
     BUILD_LOADOUTS_INFO_WIDGET_BOX("build_loadouts/info_widget_box.png", 50, 20, 2, 2, 2, 2),
@@ -105,6 +107,7 @@ public enum Texture {
     BUILD_LOADOUTS_RENAME_ICON_WITH_INKWELL("build_loadouts/rename_icon_with_inkwell.png", 23, 20),
     BUILD_LOADOUTS_STAR_ICON("build_loadouts/star_icon.png", 12, 12),
     BUILD_LOADOUTS_STAR_ICON_OUTLINE("build_loadouts/star_icon_outline.png", 12, 12),
+    BUILD_LOADOUTS_WYNN_BUILDER_ICON("build_loadouts/wynnbuilder_icon_filled.png", 12, 13),
     // endregion
 
     // region Emote Wheel
@@ -246,6 +249,37 @@ public enum Texture {
     OBJECTIVES_LOG_ICON("guild_log/objectives_log_icon.png", 16, 16),
     PUBLIC_BANK_LOG_ICON("guild_log/public_bank_log_icon.png", 16, 16),
     WARS_LOG_ICON("guild_log/wars_log_icon.png", 16, 16),
+    // endregion
+
+    // region Hades Wheel
+    HADES_WHEEL_6_SLOTS("hades_wheel/ping_wheel_6_slots.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_1_SELECTED("hades_wheel/ping_wheel_6_slots_1_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_2_SELECTED("hades_wheel/ping_wheel_6_slots_2_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_3_SELECTED("hades_wheel/ping_wheel_6_slots_3_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_4_SELECTED("hades_wheel/ping_wheel_6_slots_4_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_5_SELECTED("hades_wheel/ping_wheel_6_slots_5_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_6_SELECTED("hades_wheel/ping_wheel_6_slots_6_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS("hades_wheel/ping_wheel_7_slot.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_1_SELECTED("hades_wheel/ping_wheel_7_slot_1_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_2_SELECTED("hades_wheel/ping_wheel_7_slot_2_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_3_SELECTED("hades_wheel/ping_wheel_7_slot_3_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_4_SELECTED("hades_wheel/ping_wheel_7_slot_4_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_5_SELECTED("hades_wheel/ping_wheel_7_slot_5_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_6_SELECTED("hades_wheel/ping_wheel_7_slot_6_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_7_SELECTED("hades_wheel/ping_wheel_7_slot_7_selected.png", 217, 219),
+    HADES_WHEEL_ATTACK_HERE_ICON("hades_wheel/attack_here_icon.png", 27, 28),
+    HADES_WHEEL_FOCUS_ICON("hades_wheel/focus_icon.png", 27, 28),
+    HADES_WHEEL_GROUP_UP_ICON("hades_wheel/group_up_icon.png", 27, 28),
+    HADES_WHEEL_LOOK_HERE_ICON("hades_wheel/look_here_icon.png", 27, 28),
+    HADES_WHEEL_NEED_HELP_ICON("hades_wheel/need_help_icon.png", 27, 28),
+    HADES_WHEEL_PLAYER_VIEWER_ICON("hades_wheel/player_viewer_icon.png", 27, 28),
+    HADES_WHEEL_WAIT_HERE_ICON("hades_wheel/wait_here_icon.png", 27, 28),
+    HADES_WHEEL_MOUSE_CENTER("hades_wheel/mouse_center.png", 23, 14),
+    HADES_WHEEL_PLUS("hades_wheel/plus.png", 3, 3),
+    HADES_WHEEL_PLUS_SELECTED("hades_wheel/plus_selected.png", 3, 3),
+    HADES_WHEEL_BOTTOM_BANNER("hades_wheel/bottom_banner.png", 141, 31, 14, 20, 16, 15),
+    HADES_WHEEL_VINE_LEFT("hades_wheel/vine_left.png", 12, 50),
+    HADES_WHEEL_VINE_RIGHT("hades_wheel/vine_right.png", 13, 50),
     // endregion
 
     // region Icons

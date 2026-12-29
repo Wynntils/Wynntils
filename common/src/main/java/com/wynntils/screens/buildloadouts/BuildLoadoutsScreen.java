@@ -12,6 +12,7 @@ import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.buildloadouts.type.MenuCategory;
 import com.wynntils.screens.buildloadouts.widgets.BuildLoadoutScrollListWidget;
+import com.wynntils.screens.buildloadouts.widgets.ImportLoadoutButton;
 import com.wynntils.screens.buildloadouts.widgets.ItemTooltipProvider;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuDeleteButton;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuFavoriteButton;
@@ -22,6 +23,7 @@ import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuOverviewWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuScrollListWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuSkillPointWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuUpdateButton;
+import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuWynnBuilderButton;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutScrollListWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutSearchWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutSelectionButton;
@@ -79,6 +81,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
     public NewLoadoutSelectionButton newAspectLoadoutButton;
     public NewLoadoutInfoWidget newLoadoutInfoWidget;
     public MakeNewLoadoutButton makeNewLoadoutButton;
+    public ImportLoadoutButton importLoadoutButton;
     public LoadoutMenuNameWidget loadoutMenuNameWidget;
     public LoadoutMenuLoadButton loadoutMenuLoadButton;
     public LoadoutMenuUpdateButton loadoutMenuUpdateButton;
@@ -88,6 +91,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
     public LoadoutMenuItemWidget loadoutMenuItemWidget;
     public BuildLoadoutScrollListWidget buildLoadoutScrollListWidget;
     public LoadoutMenuFavoriteButton loadoutMenuFavoriteButton;
+    public LoadoutMenuWynnBuilderButton loadoutMenuWynnBuilderButton;
     public LoadoutMenuScrollListWidget loadoutMenuScrollListWidget;
 
     private MenuCategory currentCategory = MenuCategory.BUILD_LOADOUT;
@@ -172,7 +176,12 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                 new NewLoadoutButton(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY, this));
         selectionY += 20 + 3;
 
-        statusWidget = new StatusWidget(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY, this);
+        StatusWidget previousStatusWidget = statusWidget;
+        statusWidget = new StatusWidget(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY);
+        if (previousStatusWidget != null) {
+            // Keep the status when the window is resized
+            statusWidget.copyStatus(previousStatusWidget);
+        }
         this.addRenderableWidget(statusWidget);
         // end region
 
@@ -199,7 +208,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                 (int) (offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f) - (180 / 2f)),
                 offsetY + HEIGHT_OFFSET + 50,
                 180,
-                (s) -> {},
+                (s) -> makeNewLoadoutButton.setButtonConfirm(false),
                 this);
         this.addRenderableWidget(newLoadoutInputWidget);
 
@@ -259,10 +268,12 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         this.addRenderableWidget(newLoadoutInfoWidget);
 
         makeNewLoadoutButton = new MakeNewLoadoutButton(
-                (int) (offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f) - ((133 - 10) / 2f)),
-                offsetY + RIGHT_PAGE_HEIGHT - 15,
-                this);
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + 7, offsetY + RIGHT_PAGE_HEIGHT - 15, this);
         this.addRenderableWidget(makeNewLoadoutButton);
+
+        importLoadoutButton = new ImportLoadoutButton(
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + 140, offsetY + RIGHT_PAGE_HEIGHT - 15, this);
+        this.addRenderableWidget(importLoadoutButton);
         // end region
 
         // region Loadout Menu
@@ -278,6 +289,10 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         loadoutMenuFavoriteButton = new LoadoutMenuFavoriteButton(
                 offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + RIGHT_PAGE_WIDTH - 25, offsetY + HEIGHT_OFFSET + 5, this);
         this.addRenderableWidget(loadoutMenuFavoriteButton);
+
+        loadoutMenuWynnBuilderButton = new LoadoutMenuWynnBuilderButton(
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + RIGHT_PAGE_WIDTH - 66, offsetY + HEIGHT_OFFSET + 5, this);
+        this.addRenderableWidget(loadoutMenuWynnBuilderButton);
 
         loadoutMenuLoadButton = new LoadoutMenuLoadButton(
                 offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET, offsetY + HEIGHT_OFFSET + RIGHT_PAGE_HEIGHT - 20, this);
@@ -457,10 +472,12 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         newAspectLoadoutButton.setVisible(false);
         newLoadoutInfoWidget.setVisible(false);
         makeNewLoadoutButton.setVisible(false);
+        importLoadoutButton.setVisible(false);
 
         // loadouts
         loadoutMenuNameWidget.setVisible(false);
         loadoutMenuFavoriteButton.setVisible(false);
+        loadoutMenuWynnBuilderButton.setVisible(false);
         loadoutMenuLoadButton.setVisible(false);
         loadoutMenuUpdateButton.setVisible(false);
         loadoutMenuDeleteButton.setVisible(false);
@@ -480,11 +497,13 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
             newAspectLoadoutButton.setVisible(true);
             newLoadoutInfoWidget.setVisible(true);
             makeNewLoadoutButton.setVisible(true);
+            importLoadoutButton.setVisible(true);
         }
 
         if (getCurrentCategory() != MenuCategory.NEW_LOADOUT && getSelectedLoadout() != null) {
             loadoutMenuNameWidget.setVisible(true);
             loadoutMenuFavoriteButton.setVisible(true);
+            loadoutMenuWynnBuilderButton.setVisible(true);
             loadoutMenuLoadButton.setVisible(true);
             loadoutMenuUpdateButton.setVisible(true);
             loadoutMenuDeleteButton.setVisible(true);

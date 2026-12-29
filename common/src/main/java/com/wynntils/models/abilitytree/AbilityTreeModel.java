@@ -22,6 +22,7 @@ import com.wynntils.mc.event.KeyMappingEvent;
 import com.wynntils.mc.event.MouseScrollEvent;
 import com.wynntils.mc.event.ScreenClosedEvent;
 import com.wynntils.models.abilitytree.parser.AbilityTreeParser;
+import com.wynntils.models.abilitytree.type.AbilityPointProgression;
 import com.wynntils.models.abilitytree.type.AbilityTreeInfo;
 import com.wynntils.models.abilitytree.type.AbilityTreeNodeState;
 import com.wynntils.models.abilitytree.type.AbilityTreeSkillNode;
@@ -56,6 +57,7 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
@@ -362,7 +364,7 @@ public final class AbilityTreeModel extends Model {
                             if (pendingScanResult == null) {
                                 rescanInProgress = false;
                                 disableKeys = false;
-                                onError.accept("Failed to scan ability tree: no result produced.");
+                                onError.accept(I18n.get("model.wynntils.abilityTree.scanNoResult"));
                                 return;
                             }
 
@@ -373,7 +375,7 @@ public final class AbilityTreeModel extends Model {
                                 if (attempt >= MAX_ABILITY_TREE_RESCAN_ATTEMPTS) {
                                     WynntilsMod.warn("Duplicate ability names still present after " + attempt
                                             + " rescans while clearing/rescanning: " + pendingScanResult);
-                                    onError.accept("Failed to scan ability tree correctly, please try again.");
+                                    onError.accept(I18n.get("model.wynntils.abilityTree.scanFailed"));
 
                                     rescanInProgress = false;
                                     pendingScanResult = null;
@@ -383,8 +385,10 @@ public final class AbilityTreeModel extends Model {
 
                                 WynntilsMod.warn("Duplicate ability names found while rescanning (attempt "
                                         + (attempt + 1) + "), retrying: " + pendingScanResult);
-                                onStatus.accept("Detected a duplicate ability, retrying (" + (attempt + 1) + "/"
-                                        + MAX_ABILITY_TREE_RESCAN_ATTEMPTS + ")...");
+                                onStatus.accept(I18n.get(
+                                        "model.wynntils.abilityTree.duplicateAbility",
+                                        attempt + 1,
+                                        MAX_ABILITY_TREE_RESCAN_ATTEMPTS));
 
                                 clearUnlockedAbilitesAndRescan(onStatus, onError, onComplete, attempt + 1);
                                 return;
@@ -398,7 +402,7 @@ public final class AbilityTreeModel extends Model {
                             rescanInProgress = false;
                             pendingScanResult = null;
                             disableKeys = false;
-                            onComplete.accept("Ability tree rescanned successfully.");
+                            onComplete.accept(I18n.get("model.wynntils.abilityTree.rescanned"));
                         }));
     }
 
@@ -428,7 +432,7 @@ public final class AbilityTreeModel extends Model {
                         if (attempt >= MAX_ABILITY_TREE_RESCAN_ATTEMPTS) {
                             WynntilsMod.warn("Duplicate ability names still present after " + attempt
                                     + " rescans while saving loadout \"" + name + "\": " + abilityNames);
-                            onError.accept("Failed to scan ability tree correctly, please try again.");
+                            onError.accept(I18n.get("model.wynntils.abilityTree.scanFailed"));
 
                             cancelScreenClosing = false;
                             return;
@@ -436,8 +440,10 @@ public final class AbilityTreeModel extends Model {
 
                         WynntilsMod.warn("Duplicate ability names found while saving loadout \"" + name + "\" (attempt "
                                 + (attempt + 1) + "), rescanning: " + abilityNames);
-                        onStatus.accept("Detected a duplicate ability, retrying (" + (attempt + 1) + "/"
-                                + MAX_ABILITY_TREE_RESCAN_ATTEMPTS + ")...");
+                        onStatus.accept(I18n.get(
+                                "model.wynntils.abilityTree.duplicateAbility",
+                                attempt + 1,
+                                MAX_ABILITY_TREE_RESCAN_ATTEMPTS));
 
                         Managers.TickScheduler.scheduleNextTick(
                                 () -> saveCurrentAbilityTree(name, onStatus, onError, onComplete, attempt + 1));
@@ -463,14 +469,14 @@ public final class AbilityTreeModel extends Model {
             String name, Consumer<String> onStatus, Consumer<String> onError, Consumer<String> onComplete) {
         SavableAbilityTree savedTree = Services.loadout.getAbilityTreeLoadout(name);
         if (savedTree == null) {
-            onError.accept("No saved ability tree loadout: " + name);
+            onError.accept(I18n.get("model.wynntils.abilityTree.noSavedLoadout", name));
             return;
         }
 
         List<AbilityTreeSkillNode> ordered = getIdealApplicationOrder(savedTree, onError);
         if (ordered == null) return;
         if (ordered.isEmpty()) {
-            onComplete.accept("Loadout " + name + " is empty, nothing to apply");
+            onComplete.accept(I18n.get("model.wynntils.abilityTree.emptyLoadout", name));
             return;
         }
 
@@ -491,6 +497,39 @@ public final class AbilityTreeModel extends Model {
                 });
     }
 
+    public boolean isPossibleTree(SavableAbilityTree savedTree) {
+        List<AbilityTreeSkillNode> remaining = savedTree.abilities().stream()
+                .map(name -> getNodeFromNameAndClass(name, savedTree.classType()))
+                .collect(Collectors.toCollection(ArrayList::new));
+        if (remaining.contains(null)) return false;
+
+        Map<String, AbilityTreeSkillNode> byName =
+                remaining.stream().collect(Collectors.toMap(AbilityTreeSkillNode::name, n -> n, (a, b) -> a));
+        if (remaining.stream().flatMap(node -> node.willBlock().stream()).anyMatch(byName::containsKey)) return false;
+
+        int cost = remaining.stream().mapToInt(AbilityTreeSkillNode::cost).sum();
+        if (cost > AbilityPointProgression.getPointsAtLevel(Models.CombatXp.MAX_LEVEL)) return false;
+
+        AbilityTreeSkillNode root =
+                getAbilityTree(savedTree.classType()).nodes().getFirst();
+        Set<AbilityTreeSkillNode> unlocked = new HashSet<>();
+        Map<String, Integer> archetypePoints = new HashMap<>();
+        while (!remaining.isEmpty()) {
+            Optional<AbilityTreeSkillNode> next = remaining.stream()
+                    .filter(node -> node.id() == root.id() || isConnected(node, unlocked))
+                    .filter(node -> isAvailable(node, byName, unlocked, archetypePoints))
+                    .findFirst();
+            if (next.isEmpty()) return false;
+
+            remaining.remove(next.get());
+            unlocked.add(next.get());
+            if (next.get().archetypeInfo() != null) {
+                archetypePoints.merge(next.get().archetypeInfo().archetype(), 1, Integer::sum);
+            }
+        }
+        return true;
+    }
+
     private List<AbilityTreeSkillNode> getIdealApplicationOrder(
             SavableAbilityTree savedTree, Consumer<String> onError) {
         List<AbilityTreeSkillNode> nodes = new ArrayList<>();
@@ -508,9 +547,8 @@ public final class AbilityTreeModel extends Model {
         if (!missing.isEmpty()) {
             WynntilsMod.warn("Saved ability tree loadout for " + savedTree.classType()
                     + " contains unknown ability node(s): " + missing);
-            onError.accept("Unable to load ability tree loadout: unknown ability node(s) for "
-                    + savedTree.classType() + ": " + String.join(", ", missing)
-                    + ". Likely due to a Wynncraft update.");
+            onError.accept(I18n.get(
+                    "model.wynntils.abilityTree.unknownNodes", savedTree.classType(), String.join(", ", missing)));
             return null;
         }
 
@@ -562,7 +600,7 @@ public final class AbilityTreeModel extends Model {
             }
 
             if (available.isEmpty()) {
-                onError.accept("Failed to build ability application order. Probably because the ability tree updated.");
+                onError.accept(I18n.get("model.wynntils.abilityTree.noApplicationOrder"));
                 WynntilsMod.error("no valid order for remaining nodes: " + remaining);
                 return null;
             }
@@ -617,6 +655,16 @@ public final class AbilityTreeModel extends Model {
         }
 
         return distances;
+    }
+
+    private static boolean isConnected(AbilityTreeSkillNode node, Set<AbilityTreeSkillNode> unlocked) {
+        // Connections go down, except for the ones in the same row. These go both ways, but are only stored in one
+        // node.
+        return unlocked.stream()
+                .anyMatch(other -> other.connections().contains(node.id())
+                        || (node.connections().contains(other.id())
+                                && node.location().page() == other.location().page()
+                                && node.location().row() == other.location().row()));
     }
 
     private static boolean isAvailable(

@@ -32,6 +32,7 @@ import com.wynntils.services.statistics.StatisticsService;
 import com.wynntils.services.stopwatch.StopwatchService;
 import com.wynntils.services.usermarker.UserMarkerService;
 import com.wynntils.services.wiki.WikiService;
+import com.wynntils.services.wynnbuilder.WynnBuilderService;
 
 public final class Services {
     public static final ChatTabService ChatTab = new ChatTabService();
@@ -61,5 +62,6 @@ public final class Services {
     public static final UserMarkerService UserMarker = new UserMarkerService();
     public static final WaypointsService Waypoints = new WaypointsService();
     public static final WikiService Wiki = new WikiService();
+    public static final WynnBuilderService WynnBuilder = new WynnBuilderService();
     public static final WynntilsAccountService WynntilsAccount = new WynntilsAccountService();
 }
