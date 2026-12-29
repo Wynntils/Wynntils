@@ -18,7 +18,7 @@ import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerCloseEvent;
 import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.mc.event.SetSlotEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.containers.Container;
 import com.wynntils.models.containers.containers.BlacksmithSellContainer;
@@ -107,7 +107,7 @@ public class ValuablesProtectionFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onRenderSlot(SlotRenderEvent.Pre e) {
+    public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre e) {
         Container currentContainer = Models.Container.getCurrentContainer();
         if (currentContainerType != null && !currentContainerType.isInstance(currentContainer)) return;
         if (!slotsToWarn.contains(e.getSlot().index)) return;

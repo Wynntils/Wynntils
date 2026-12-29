@@ -113,12 +113,12 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 getViewportWidth(),
                 getViewportHeight());
 
-        renderCategoryTree(guiGraphics);
+        extractCategoryTree(guiGraphics);
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderVerticalScroll(guiGraphics);
-        renderHorizontalScroll(guiGraphics);
+        extractVerticalScroll(guiGraphics);
+        extractHorizontalScroll(guiGraphics);
 
         if (draggingScrollY) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -135,9 +135,9 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         }
     }
 
-    protected abstract void renderCategoryTree(GuiGraphicsExtractor guiGraphics);
+    protected abstract void extractCategoryTree(GuiGraphicsExtractor guiGraphics);
 
-    private void renderVerticalScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractVerticalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isVerticalScrollNeeded()) {
             verticalButtonLength = 0;
             scrollBarY = this.y;
@@ -175,7 +175,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 verticalButtonLength);
     }
 
-    private void renderHorizontalScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractHorizontalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isHorizontalScrollNeeded()) {
             horizontalButtonLength = 0;
             scrollBarX = this.x;

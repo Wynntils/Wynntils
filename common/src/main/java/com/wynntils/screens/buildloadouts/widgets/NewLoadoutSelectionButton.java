@@ -87,11 +87,11 @@ public class NewLoadoutSelectionButton extends AbstractWidget implements IconRen
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON.height() / 2f);
         } else if (loadoutType == LoadoutType.SKILL_POINT) {
             float baseY = this.y + this.height / 2f - 6;
-            renderSkillIcons(guiGraphics, this.x + 12, baseY, new int[] {0, 1, 2, 3, 4});
+            extractSkillIcons(guiGraphics, this.x + 12, baseY, new int[] {0, 1, 2, 3, 4});
         } else if (loadoutType == LoadoutType.ASPECT) {
-            renderAspect(guiGraphics, Texture.ASPECT_ARCHER, Texture.ASPECT_ARCHER_FLAME, this.x + 5, this.y + 5);
+            extractAspect(guiGraphics, Texture.ASPECT_ARCHER, Texture.ASPECT_ARCHER_FLAME, this.x + 5, this.y + 5);
 
-            renderAspect(guiGraphics, Texture.ASPECT_ASSASSIN, Texture.ASPECT_ASSASSIN_FLAME, this.x + 25, this.y + 5);
+            extractAspect(guiGraphics, Texture.ASPECT_ASSASSIN, Texture.ASPECT_ASSASSIN_FLAME, this.x + 25, this.y + 5);
         }
     }
 

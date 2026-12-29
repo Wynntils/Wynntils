@@ -44,7 +44,7 @@ public final class MapFeatureRenderer {
     // Generally <0.1f -> 0f, >0.9f -> 1f
     private static final float MINIMUM_RENDER_ALPHA = 0.1f;
 
-    public static void renderMapFeature(
+    public static void extractMapFeature(
             GuiGraphicsExtractor guiGraphics,
             MapFeature feature,
             ResolvedMapAttributes attributes,
@@ -58,7 +58,7 @@ public final class MapFeatureRenderer {
             boolean fullscreenMap) {
         switch (feature) {
             case MapLocation location ->
-                renderMapLocation(
+                extractMapLocation(
                         guiGraphics,
                         location,
                         attributes,
@@ -71,7 +71,7 @@ public final class MapFeatureRenderer {
                         hovered,
                         fullscreenMap);
             case MapArea area ->
-                renderMapArea(
+                extractMapArea(
                         guiGraphics,
                         area,
                         attributes,
@@ -84,7 +84,7 @@ public final class MapFeatureRenderer {
                         hovered,
                         fullscreenMap);
             case MapPath path ->
-                renderMapPath(
+                extractMapPath(
                         guiGraphics,
                         path,
                         attributes,
@@ -103,7 +103,7 @@ public final class MapFeatureRenderer {
         }
     }
 
-    public static void renderMapLocation(
+    public static void extractMapLocation(
             GuiGraphicsExtractor guiGraphics,
             MapLocation location,
             ResolvedMapAttributes attributes,
@@ -207,13 +207,13 @@ public final class MapFeatureRenderer {
         // Draw decoration, if applicable
         MapDecoration decoration = attributes.iconDecoration();
         if (decoration.isVisible()) {
-            decoration.render(guiGraphics, hovered, fullscreenMap, zoomLevel);
+            decoration.extractRenderState(guiGraphics, hovered, fullscreenMap, zoomLevel);
         }
 
         guiGraphics.pose().popMatrix();
     }
 
-    private static void renderMapArea(
+    private static void extractMapArea(
             GuiGraphicsExtractor guiGraphics,
             MapArea area,
             ResolvedMapAttributes attributes,
@@ -279,7 +279,7 @@ public final class MapFeatureRenderer {
         }
     }
 
-    private static void renderMapPath(
+    private static void extractMapPath(
             GuiGraphicsExtractor guiGraphics,
             MapPath path,
             ResolvedMapAttributes attributes,

@@ -118,21 +118,21 @@ public abstract class Overlay extends AbstractConfigurable implements Comparable
         return "Overlay";
     }
 
-    public abstract void render(GuiGraphicsExtractor guiGraphics, Window window);
+    public abstract void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window);
 
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        this.render(guiGraphics, window);
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        this.extractOverlay(guiGraphics, window);
     }
 
-    protected void renderOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
+    protected void extractOverlayOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
         if (this.enabledTemplateCache != null && this.enabledTemplateCache.hasError()) {
-            renderEnabledTemplateErrorMessage(guiGraphics);
+            extractEnabledTemplateErrorMessage(guiGraphics);
         } else {
-            render(guiGraphics, window);
+            extractOverlay(guiGraphics, window);
         }
     }
 
-    private void renderEnabledTemplateErrorMessage(GuiGraphicsExtractor guiGraphics) {
+    private void extractEnabledTemplateErrorMessage(GuiGraphicsExtractor guiGraphics) {
         StyledText[] errorMessage = {
             StyledText.fromString(
                     "§c§l" + I18n.get("overlay.wynntils.overlay.enabledTemplate.error") + " " + getTranslatedName()),

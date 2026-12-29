@@ -59,7 +59,7 @@ public class TerritoryAttackTimerOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         FontRenderer.getInstance()
                 .renderTextsWithAlignment(
                         guiGraphics,
@@ -77,7 +77,7 @@ public class TerritoryAttackTimerOverlay extends Overlay {
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         FontRenderer.getInstance()
                 .renderTextWithAlignment(
                         guiGraphics,

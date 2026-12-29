@@ -7,7 +7,7 @@ package com.wynntils.mc.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.ChatComponentRenderEvent;
+import com.wynntils.mc.event.ChatComponentExtractEvent;
 import com.wynntils.utils.mc.McUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -53,7 +53,7 @@ public abstract class ChatComponentTextMixin {
         }
 
         if (graphics != null && this.wynntils$currentLine != null) {
-            MixinHelper.post(new ChatComponentRenderEvent.Text(
+            MixinHelper.post(new ChatComponentExtractEvent.Text(
                     graphics, this.wynntils$currentLine, McUtils.mc().font, y, ARGB.white(opacity)));
         }
 

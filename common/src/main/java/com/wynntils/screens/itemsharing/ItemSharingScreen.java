@@ -142,7 +142,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NONE);
 
-        renderPreview(guiGraphics);
+        extractPreview(guiGraphics);
     }
 
     @Override
@@ -175,7 +175,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
                 && y < backgroundY + Texture.ITEM_SHARING_BACKGROUND.height();
     }
 
-    private void renderPreview(GuiGraphicsExtractor guiGraphics) {
+    private void extractPreview(GuiGraphicsExtractor guiGraphics) {
         int centerY = backgroundY + Texture.ITEM_SHARING_BACKGROUND.height() / 2;
         if (parsingMessage != null) {
             FontRenderer.getInstance()

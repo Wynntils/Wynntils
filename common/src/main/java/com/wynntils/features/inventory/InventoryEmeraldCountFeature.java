@@ -14,7 +14,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.ContainerRenderEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.models.containers.containers.CharacterInfoContainer;
 import com.wynntils.models.containers.containers.EmeraldPouchContainer;
 import com.wynntils.models.containers.containers.personal.PersonalStorageContainer;
@@ -74,7 +74,7 @@ public class InventoryEmeraldCountFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onContainerRender(ContainerRenderEvent event) {
+    public void onContainerContentsExtract(ContainerContentsExtractEvent event) {
         Screen screen = McUtils.screen();
         if (!(screen instanceof AbstractContainerScreen<?> containerScreen)) return;
         if (isExcludedContainer(screen)) return;
@@ -137,7 +137,7 @@ public class InventoryEmeraldCountFeature extends Feature {
         if (topEmeralds != 0) {
             int y = isInventory ? containerScreen.topPos - 9 : containerScreen.topPos;
             switch (emeraldCountType.get()) {
-                case TEXT -> renderTextCount(event.getGuiGraphics(), textX, y, topEmeralds);
+                case TEXT -> extractTextCount(event.getGuiGraphics(), textX, y, topEmeralds);
                 case TEXTURE -> {
                     if (displayBottom) { // ensure we don't overlap with bottom textures
                         int topDisplayedTextureCount = (int) Arrays.stream(getRenderableEmeraldAmounts(topEmeralds))
@@ -147,7 +147,7 @@ public class InventoryEmeraldCountFeature extends Feature {
                         int bottomStartY = containerScreen.topPos + containerScreen.imageHeight - TEXTURE_SIZE * 3 - 2;
                         y = Math.min(bottomStartY - textureVerticalSize, y);
                     }
-                    renderTexturedCount(event.getGuiGraphics(), topTextureX, y, topEmeralds);
+                    extractTexturedCount(event.getGuiGraphics(), topTextureX, y, topEmeralds);
                 }
             }
         }
@@ -155,15 +155,15 @@ public class InventoryEmeraldCountFeature extends Feature {
         if (displayBottom) {
             int y = containerScreen.topPos + containerScreen.imageHeight;
             switch (emeraldCountType.get()) {
-                case TEXT -> renderTextCount(event.getGuiGraphics(), textX, y + 11, bottomEmeralds);
+                case TEXT -> extractTextCount(event.getGuiGraphics(), textX, y + 11, bottomEmeralds);
                 case TEXTURE ->
-                    renderTexturedCount(
+                    extractTexturedCount(
                             event.getGuiGraphics(), bottomTextureX, y - TEXTURE_SIZE * 3 - 2, bottomEmeralds);
             }
         }
     }
 
-    private void renderTextCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
+    private void extractTextCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
         final HorizontalAlignment emeraldTextAlignment =
                 textDisplaySide.get() == TextDisplaySide.LEFT ? HorizontalAlignment.LEFT : HorizontalAlignment.RIGHT;
         final int emeraldTextOffsetX = textDisplaySide.get() == TextDisplaySide.LEFT ? 1 : -1;
@@ -188,7 +188,7 @@ public class InventoryEmeraldCountFeature extends Feature {
                         TextShadow.NORMAL);
     }
 
-    private void renderTexturedCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
+    private void extractTexturedCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
         String[] emeraldAmounts = getRenderableEmeraldAmounts(emeralds);
 
         guiGraphics.pose().pushMatrix();

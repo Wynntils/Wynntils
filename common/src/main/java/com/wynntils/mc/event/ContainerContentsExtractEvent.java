@@ -9,11 +9,11 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.neoforged.bus.api.Event;
 
 /** Fired on inventory render */
-public class ContainerRenderEvent extends Event {
+public class ContainerContentsExtractEvent extends Event {
     private final AbstractContainerScreen<?> screen;
     private final GuiGraphicsExtractor guiGraphics;
 
-    public ContainerRenderEvent(AbstractContainerScreen<?> screen, GuiGraphicsExtractor guiGraphics) {
+    public ContainerContentsExtractEvent(AbstractContainerScreen<?> screen, GuiGraphicsExtractor guiGraphics) {
         this.screen = screen;
         this.guiGraphics = guiGraphics;
     }

@@ -65,24 +65,24 @@ public class MountTraitsOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderTraits(guiGraphics, energyFrame, toughnessFrame);
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractTraits(guiGraphics, energyFrame, toughnessFrame);
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderTraits(guiGraphics, 16, 31);
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractTraits(guiGraphics, 16, 31);
     }
 
-    private void renderTraits(GuiGraphicsExtractor guiGraphics, int energyFrame, int toughnessFrame) {
+    private void extractTraits(GuiGraphicsExtractor guiGraphics, int energyFrame, int toughnessFrame) {
         float renderX = this.getRenderX();
-        renderBar(guiGraphics, ENERGY_TEXTURE_IDENTIFIER, renderX, energyFrame);
-        renderBar(guiGraphics, TOUGHNESS_TEXTURE_IDENTIFIER, renderX + FRAME_WIDTH + BAR_GAP, toughnessFrame);
-        renderIcon(guiGraphics, "energy", renderX + FRAME_WIDTH / 2f);
-        renderIcon(guiGraphics, "toughness", renderX + FRAME_WIDTH + BAR_GAP + FRAME_WIDTH / 2f + 1);
+        extractBar(guiGraphics, ENERGY_TEXTURE_IDENTIFIER, renderX, energyFrame);
+        extractBar(guiGraphics, TOUGHNESS_TEXTURE_IDENTIFIER, renderX + FRAME_WIDTH + BAR_GAP, toughnessFrame);
+        extractIcon(guiGraphics, "energy", renderX + FRAME_WIDTH / 2f);
+        extractIcon(guiGraphics, "toughness", renderX + FRAME_WIDTH + BAR_GAP + FRAME_WIDTH / 2f + 1);
     }
 
-    private void renderIcon(GuiGraphicsExtractor guiGraphics, String glyph, float centerX) {
+    private void extractIcon(GuiGraphicsExtractor guiGraphics, String glyph, float centerX) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -95,7 +95,7 @@ public class MountTraitsOverlay extends Overlay {
                         TextShadow.NONE);
     }
 
-    private void renderBar(GuiGraphicsExtractor guiGraphics, Identifier texture, float x, int frame) {
+    private void extractBar(GuiGraphicsExtractor guiGraphics, Identifier texture, float x, int frame) {
         RenderUtils.drawTexturedRect(
                 guiGraphics,
                 texture,

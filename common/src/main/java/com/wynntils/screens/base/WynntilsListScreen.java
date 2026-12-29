@@ -82,7 +82,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
         }
     }
 
-    protected void renderPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
+    protected void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
@@ -96,7 +96,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
                         TextShadow.NONE);
     }
 
-    protected void renderNoElementsHelper(GuiGraphicsExtractor guiGraphics, String key) {
+    protected void extractNoElementsHelper(GuiGraphicsExtractor guiGraphics, String key) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
@@ -112,7 +112,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
                         TextShadow.NONE);
     }
 
-    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         List<Component> tooltipLines = List.of();
 
         if (this.hovered instanceof TooltipProvider tooltipWidget) {

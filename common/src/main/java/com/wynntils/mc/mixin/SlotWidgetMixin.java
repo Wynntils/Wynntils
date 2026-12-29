@@ -5,8 +5,8 @@
 package com.wynntils.mc.mixin;
 
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.mc.mixin.accessors.TooltipAccessor;
 import com.wynntils.utils.mc.McUtils;
 import java.util.List;
@@ -46,8 +46,8 @@ public class SlotWidgetMixin {
 
         if (itemStack.isEmpty()) return;
 
-        ItemTooltipRenderEvent event =
-                new ItemTooltipRenderEvent(graphics, itemStack, Screen.getTooltipFromItem(McUtils.mc(), itemStack));
+        ItemTooltipExtractEvent event =
+                new ItemTooltipExtractEvent(graphics, itemStack, Screen.getTooltipFromItem(McUtils.mc(), itemStack));
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -71,8 +71,8 @@ public class SlotWidgetMixin {
             cancellable = true)
     private void extractSlotPre(GuiGraphicsExtractor graphics, CallbackInfo info) {
         SlotWidget slotWidget = (SlotWidget) (Object) this;
-        SlotRenderEvent.Pre event =
-                new SlotRenderEvent.Pre(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1);
+        SlotWidgetExtractEvent.Pre event =
+                new SlotWidgetExtractEvent.Pre(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -89,12 +89,13 @@ public class SlotWidgetMixin {
                                     "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V"))
     private void extractSlotPreCount(GuiGraphicsExtractor graphics, CallbackInfo info) {
         SlotWidget slotWidget = (SlotWidget) (Object) this;
-        MixinHelper.post(new SlotRenderEvent.CountPre(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
+        MixinHelper.post(
+                new SlotWidgetExtractEvent.CountPre(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
     }
 
     @Inject(method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
     private void extractSlotPost(GuiGraphicsExtractor graphics, CallbackInfo info) {
         SlotWidget slotWidget = (SlotWidget) (Object) this;
-        MixinHelper.post(new SlotRenderEvent.Post(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
+        MixinHelper.post(new SlotWidgetExtractEvent.Post(graphics, slot, slotWidget.getX() + 1, slotWidget.getY() + 1));
     }
 }

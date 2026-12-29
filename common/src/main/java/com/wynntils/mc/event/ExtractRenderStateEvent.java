@@ -10,12 +10,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
-public abstract class RenderEvent extends Event {
+public abstract class ExtractRenderStateEvent extends Event {
     private final GuiGraphicsExtractor guiGraphics;
     private final Window window;
     private final RenderElementType type;
 
-    protected RenderEvent(GuiGraphicsExtractor guiGraphics, Window window, RenderElementType type) {
+    protected ExtractRenderStateEvent(GuiGraphicsExtractor guiGraphics, Window window, RenderElementType type) {
         this.guiGraphics = guiGraphics;
         this.window = window;
         this.type = type;
@@ -33,13 +33,13 @@ public abstract class RenderEvent extends Event {
         return window;
     }
 
-    public static class Pre extends RenderEvent implements ICancellableEvent {
+    public static class Pre extends ExtractRenderStateEvent implements ICancellableEvent {
         public Pre(GuiGraphicsExtractor guiGraphics, Window window, RenderElementType type) {
             super(guiGraphics, window, type);
         }
     }
 
-    public static class Post extends RenderEvent {
+    public static class Post extends ExtractRenderStateEvent {
         public Post(GuiGraphicsExtractor guiGraphics, Window window, RenderElementType type) {
             super(guiGraphics, window, type);
         }

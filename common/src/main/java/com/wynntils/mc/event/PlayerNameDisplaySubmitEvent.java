@@ -9,8 +9,8 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 
-public class PlayerNametagRenderEvent extends EntityNameTagRenderEvent {
-    public PlayerNametagRenderEvent(
+public class PlayerNameDisplaySubmitEvent extends EntityNameDisplaySubmitEvent {
+    public PlayerNameDisplaySubmitEvent(
             AvatarRenderState avatarRenderState,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,

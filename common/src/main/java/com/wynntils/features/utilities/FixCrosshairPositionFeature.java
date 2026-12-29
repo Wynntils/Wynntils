@@ -12,7 +12,7 @@ import com.wynntils.core.consumers.overlays.SectionCoordinates;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.RenderElementType;
 import net.minecraft.client.Minecraft;
@@ -38,7 +38,7 @@ public class FixCrosshairPositionFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onRenderCrosshair(RenderEvent.Pre event) {
+    public void onExtractCrosshairRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (event.getType() != RenderElementType.CROSSHAIR) return;
         if (!shouldOverrideCrosshair()) return;
         event.setCanceled(true);

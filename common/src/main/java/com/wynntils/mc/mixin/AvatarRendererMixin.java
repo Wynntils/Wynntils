@@ -6,7 +6,7 @@ package com.wynntils.mc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.PlayerNametagRenderEvent;
+import com.wynntils.mc.event.PlayerNameDisplaySubmitEvent;
 import com.wynntils.services.cosmetics.CosmeticsService;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -50,7 +50,8 @@ public abstract class AvatarRendererMixin
             SubmitNodeCollector submitNodeCollector,
             CameraRenderState camera,
             CallbackInfo ci) {
-        PlayerNametagRenderEvent event = new PlayerNametagRenderEvent(state, poseStack, submitNodeCollector, camera);
+        PlayerNameDisplaySubmitEvent event =
+                new PlayerNameDisplaySubmitEvent(state, poseStack, submitNodeCollector, camera);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

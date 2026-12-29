@@ -1282,19 +1282,19 @@ public final class RenderUtils {
         guiGraphics.pose().popMatrix();
     }
 
-    public static void renderTooltip(
+    public static void extractTooltip(
             GuiGraphicsExtractor guiGraphics, List<Component> tooltipLines, int mouseX, int mouseY) {
-        renderTooltip(
+        extractTooltip(
                 guiGraphics, FontRenderer.getInstance().getFont(), tooltipLines, Optional.empty(), mouseX, mouseY);
     }
 
-    public static void renderTooltip(
+    public static void extractTooltip(
             GuiGraphicsExtractor guiGraphics,
             List<Component> tooltipLines,
             int mouseX,
             int mouseY,
             Identifier background) {
-        renderTooltip(
+        extractTooltip(
                 guiGraphics,
                 FontRenderer.getInstance().getFont(),
                 tooltipLines,
@@ -1304,8 +1304,8 @@ public final class RenderUtils {
                 background);
     }
 
-    public static void renderTooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
-        renderTooltip(
+    public static void extractTooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
+        extractTooltip(
                 guiGraphics,
                 FontRenderer.getInstance().getFont(),
                 Screen.getTooltipFromItem(McUtils.mc(), itemStack),
@@ -1315,17 +1315,17 @@ public final class RenderUtils {
                 itemStack.get(DataComponents.TOOLTIP_STYLE));
     }
 
-    public static void renderTooltip(
+    public static void extractTooltip(
             GuiGraphicsExtractor guiGraphics,
             Font font,
             List<Component> tooltipLines,
             Optional<TooltipComponent> tooltipImage,
             int mouseX,
             int mouseY) {
-        renderTooltip(guiGraphics, font, tooltipLines, tooltipImage, mouseX, mouseY, null);
+        extractTooltip(guiGraphics, font, tooltipLines, tooltipImage, mouseX, mouseY, null);
     }
 
-    public static void renderTooltip(
+    public static void extractTooltip(
             GuiGraphicsExtractor guiGraphics,
             Font font,
             List<Component> tooltipLines,
@@ -1342,7 +1342,7 @@ public final class RenderUtils {
         guiGraphics.tooltip(font, list, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, background, 0);
     }
 
-    public static void renderCustomNametag(
+    public static void submitCustomNameTag(
             PoseStack poseStack,
             Component nametag,
             float customOffset,
@@ -1364,7 +1364,7 @@ public final class RenderUtils {
                 cameraRenderState);
     }
 
-    public static void renderLeaderboardBadge(
+    public static void submitLeaderboardBadge(
             PoseStack poseStack,
             OrderedSubmitNodeCollector collector,
             EntityRenderState entityState,

@@ -269,7 +269,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (mode == Mode.CREATE) {
-            renderCreateForm(guiGraphics);
+            extractCreateForm(guiGraphics);
         } else {
             RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
         }
@@ -277,7 +277,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
     }
 
-    private void renderCreateForm(GuiGraphicsExtractor guiGraphics) {
+    private void extractCreateForm(GuiGraphicsExtractor guiGraphics) {
         FontRenderer fontRenderer = FontRenderer.getInstance();
 
         int cardX = offsetX + WIDTH_OFFSET + 93;

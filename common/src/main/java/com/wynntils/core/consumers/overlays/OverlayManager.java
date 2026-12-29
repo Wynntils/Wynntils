@@ -16,8 +16,8 @@ import com.wynntils.core.mod.type.CrashType;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.OverlayGroupHolder;
 import com.wynntils.mc.event.DisplayResizeEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.mc.event.RegisterPictureInPictureRenderersEvent;
-import com.wynntils.mc.event.RenderEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.event.TitleScreenInitEvent;
 import com.wynntils.screens.overlays.placement.OverlayManagementScreen;
@@ -352,28 +352,28 @@ public final class OverlayManager extends Manager {
 
     // We need to receive canceled events as some features cancel certain element types if they are replacing it
     @SubscribeEvent(receiveCanceled = true)
-    public void onRenderPre(RenderEvent.Pre event) {
+    public void onExtractRenderStatePre(ExtractRenderStateEvent.Pre event) {
         // Overlays can only use root render events
         if (!event.getType().isRootRender()) return;
         // We don't use GUI_PRE for rendering overlays
         if (event.getType() == RenderElementType.GUI_PRE) return;
 
         Profiler.get().push("preRenOverlay" + event.getType().name());
-        renderOverlays(event);
+        extractOverlays(event);
         Profiler.get().pop();
     }
 
     @SubscribeEvent(receiveCanceled = true)
-    public void onRenderPost(RenderEvent.Post event) {
+    public void onExtractRenderStatePost(ExtractRenderStateEvent.Post event) {
         // Only GUI_POST is used for rendering overlays
         if (event.getType() != RenderElementType.GUI_POST) return;
 
         Profiler.get().push("postRenOverlay");
-        renderOverlays(event);
+        extractOverlays(event);
         Profiler.get().pop();
     }
 
-    private void renderOverlays(RenderEvent event) {
+    private void extractOverlays(ExtractRenderStateEvent event) {
         boolean showPreview = false;
         boolean renderNonSelected = true;
         boolean shouldRender = true;
@@ -398,10 +398,10 @@ public final class OverlayManager extends Manager {
                 if (showPreview) {
                     if (selectedOverlay != null && overlay != selectedOverlay && !renderNonSelected) continue;
 
-                    overlay.renderPreview(event.getGuiGraphics(), event.getWindow());
+                    overlay.extractOverlayPreview(event.getGuiGraphics(), event.getWindow());
                 } else if (shouldRender && overlay.isRendered()) {
                     long startTime = System.currentTimeMillis();
-                    overlay.renderOrErrorMessage(event.getGuiGraphics(), event.getWindow());
+                    overlay.extractOverlayOrErrorMessage(event.getGuiGraphics(), event.getWindow());
                     logProfilingData(startTime, overlay);
                 }
             } catch (Throwable t) {

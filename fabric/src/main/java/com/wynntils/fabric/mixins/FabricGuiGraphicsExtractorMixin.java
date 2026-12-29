@@ -7,7 +7,7 @@ package com.wynntils.fabric.mixins;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.TooltipRenderEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,7 +26,7 @@ public abstract class FabricGuiGraphicsExtractorMixin {
             method =
                     "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;I)V",
             at = @At("HEAD"))
-    private void renderTooltipPre(
+    private void tooltipPre(
             Font font,
             List<ClientTooltipComponent> lines,
             int xo,
@@ -36,7 +36,7 @@ public abstract class FabricGuiGraphicsExtractorMixin {
             int linesBeforeExtraSpace,
             CallbackInfo ci) {
         MixinHelper.post(
-                new TooltipRenderEvent.Pre((GuiGraphicsExtractor) (Object) this, lines, linesBeforeExtraSpace));
+                new TooltipExtractEvent.Pre((GuiGraphicsExtractor) (Object) this, lines, linesBeforeExtraSpace));
     }
 
     @WrapOperation(
@@ -47,7 +47,7 @@ public abstract class FabricGuiGraphicsExtractorMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;positionTooltip(IIIIII)Lorg/joml/Vector2ic;"))
-    private Vector2ic renderTooltipPositioning(
+    private Vector2ic wrapTooltipPositioning(
             ClientTooltipPositioner instance,
             int screenWidth,
             int screenHeight,
@@ -56,7 +56,7 @@ public abstract class FabricGuiGraphicsExtractorMixin {
             int tooltipWidth,
             int tooltipHeight,
             Operation<Vector2ic> operation) {
-        TooltipRenderEvent.Position event = new TooltipRenderEvent.Position((GuiGraphicsExtractor) (Object) this);
+        TooltipExtractEvent.Position event = new TooltipExtractEvent.Position((GuiGraphicsExtractor) (Object) this);
         MixinHelper.post(event);
 
         ClientTooltipPositioner positioner = event.getPositioner() != null ? event.getPositioner() : instance;
@@ -67,7 +67,7 @@ public abstract class FabricGuiGraphicsExtractorMixin {
             method =
                     "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;I)V",
             at = @At("RETURN"))
-    private void renderTooltipPost(
+    private void tooltipPost(
             Font font,
             List<ClientTooltipComponent> lines,
             int xo,
@@ -76,6 +76,6 @@ public abstract class FabricGuiGraphicsExtractorMixin {
             Identifier style,
             int linesBeforeExtraSpace,
             CallbackInfo ci) {
-        MixinHelper.post(new TooltipRenderEvent.Post((GuiGraphicsExtractor) (Object) this));
+        MixinHelper.post(new TooltipExtractEvent.Post((GuiGraphicsExtractor) (Object) this));
     }
 }

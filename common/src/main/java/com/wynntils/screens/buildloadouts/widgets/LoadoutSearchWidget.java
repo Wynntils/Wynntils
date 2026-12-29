@@ -30,7 +30,7 @@ public class LoadoutSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT,
@@ -47,7 +47,7 @@ public class LoadoutSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderText(
+    protected void extractText(
             GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
@@ -99,7 +99,7 @@ public class LoadoutSearchWidget extends SearchWidget {
                             TextShadow.NORMAL);
         }
 
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 this.getX()
                         + font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length())))

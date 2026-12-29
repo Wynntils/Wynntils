@@ -107,7 +107,7 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
                 guiGraphics, Texture.MANAGER_SWATCH_BACKGROUND, swatchX + SWATCH_BORDER, elementY + SWATCH_BORDER);
 
         if (value.a() > 0) {
-            WynntilsColorSwatchFont.render(
+            WynntilsColorSwatchFont.extractSwatch(
                     guiGraphics,
                     swatchX + SWATCH_BORDER,
                     elementY + SWATCH_BORDER,

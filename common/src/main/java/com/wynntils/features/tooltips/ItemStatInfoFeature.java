@@ -21,7 +21,7 @@ import com.wynntils.handlers.tooltip.type.TooltipOptions;
 import com.wynntils.handlers.tooltip.type.TooltipOptions.IdentificationDisplay;
 import com.wynntils.handlers.tooltip.type.TooltipOptions.RollStyle;
 import com.wynntils.handlers.tooltip.type.TooltipOptions.WeightDisplay;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.models.gear.type.ItemWeightSource;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.properties.NamedItemProperty;
@@ -133,7 +133,7 @@ public class ItemStatInfoFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onTooltipRender(ItemTooltipRenderEvent event) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent event) {
         if (KeyboardUtils.isKeyDown(InputConstants.KEY_RSHIFT)) return;
 
         ItemStack itemStack = event.getItemStack();

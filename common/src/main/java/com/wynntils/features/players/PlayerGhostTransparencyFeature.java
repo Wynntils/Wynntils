@@ -12,7 +12,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import com.wynntils.mc.event.RenderTranslucentCheckEvent;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
 import com.wynntils.services.cosmetics.event.PlayerArmorVisibilityEvent;
@@ -55,7 +55,7 @@ public class PlayerGhostTransparencyFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onPlayerArmorRender(PlayerRenderLayerEvent.Armor event) {
+    public void onPlayerArmorSubmit(PlayerLayerSubmitEvent.Armor event) {
         if (!transparentPlayerGhostArmor.get()) return;
         Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;

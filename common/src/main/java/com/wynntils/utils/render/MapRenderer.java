@@ -64,7 +64,7 @@ public final class MapRenderer {
                 logMinZoomGuiScale + (logMaxZoomGuiScale - logMinZoomGuiScale) * (zoomLevel - 1) / (ZOOM_LEVELS - 1));
     }
 
-    public static void renderMapTile(
+    public static void extractMapTile(
             GuiGraphicsExtractor guiGraphics,
             MapTexture map,
             float mapCenterX,
@@ -111,7 +111,7 @@ public final class MapRenderer {
                 map.getTextureHeight());
     }
 
-    public static void renderCursor(
+    public static void extractCursor(
             GuiGraphicsExtractor guiGraphics,
             float renderX,
             float renderY,
@@ -151,7 +151,7 @@ public final class MapRenderer {
         guiGraphics.pose().popMatrix();
     }
 
-    public static void renderChunks(
+    public static void extractChunks(
             GuiGraphicsExtractor guiGraphics,
             BoundingBox renderedWorldBoundingBox,
             Set<Long> mappedChunks,

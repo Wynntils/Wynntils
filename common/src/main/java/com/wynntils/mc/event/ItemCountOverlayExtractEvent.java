@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2024.
+ * Copyright © Wynntils 2023-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.event;
@@ -7,12 +7,12 @@ package com.wynntils.mc.event;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.Event;
 
-public final class ItemCountOverlayRenderEvent extends Event {
+public final class ItemCountOverlayExtractEvent extends Event {
     private final ItemStack itemStack;
     private String countString;
     private int countColor;
 
-    public ItemCountOverlayRenderEvent(ItemStack itemStack, String countString, int countColor) {
+    public ItemCountOverlayExtractEvent(ItemStack itemStack, String countString, int countColor) {
         this.itemStack = itemStack;
         this.countString = countString;
         this.countColor = countColor;

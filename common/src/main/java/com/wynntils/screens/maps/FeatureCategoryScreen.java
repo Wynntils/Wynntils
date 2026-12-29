@@ -194,10 +194,10 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
 
-        renderInfoPanel(guiGraphics);
+        extractInfoPanel(guiGraphics);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
     @Override
@@ -213,7 +213,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
         return handled;
     }
 
-    private void renderInfoPanel(GuiGraphicsExtractor guiGraphics) {
+    private void extractInfoPanel(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
@@ -316,7 +316,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : children()) {
             if (!(child instanceof TooltipProvider tooltipProvider)
                     || !child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) continue;

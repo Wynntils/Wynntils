@@ -64,10 +64,11 @@ public class LoadoutMenuScrollListWidget extends ScrollListWidget implements Ite
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         for (AbstractWidget widget : getWidgets()) {
             if (widget instanceof ItemTooltipProvider itemTooltipProvider && isWidgetHovered(widget)) {
-                parent.renderInRealSpace(guiGraphics, () -> itemTooltipProvider.renderHoveredItemTooltip(guiGraphics));
+                parent.extractInRealSpace(
+                        guiGraphics, () -> itemTooltipProvider.extractHoveredItemTooltip(guiGraphics));
                 return;
             }
         }

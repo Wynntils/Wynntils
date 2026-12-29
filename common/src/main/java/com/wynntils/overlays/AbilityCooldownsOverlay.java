@@ -117,7 +117,7 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
         }
 
         @Override
-        public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+        public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
             float renderX = Math.round(getRenderX());
             float renderY = Math.round(getRenderY());
 

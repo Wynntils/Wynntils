@@ -159,14 +159,14 @@ public final class PathNoteScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
         if (editingNote) {
-            renderNoteOptions(guiGraphics);
+            extractNoteOptions(guiGraphics);
         }
 
         updateButtons();
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
 
         if (editingNote) {
-            renderPreview(guiGraphics);
+            extractPreview(guiGraphics);
         }
 
         if (!error.getString().isEmpty()) {
@@ -300,7 +300,7 @@ public final class PathNoteScreen extends WynntilsScreen {
         addRenderableWidget(inputZ);
     }
 
-    private void renderNoteOptions(GuiGraphicsExtractor graphics) {
+    private void extractNoteOptions(GuiGraphicsExtractor graphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 graphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
@@ -362,7 +362,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
     }
 
-    private void renderPreview(GuiGraphicsExtractor graphics) {
+    private void extractPreview(GuiGraphicsExtractor graphics) {
         int previewTop = OPTIONS_BOTTOM + 5;
         int previewTextX = x + OPTIONS_X + PREVIEW_PADDING;
         int previewTextWidth = OPTIONS_WIDTH - 2 * PREVIEW_PADDING;

@@ -135,7 +135,7 @@ public class PlayerProvider extends BuiltInProvider {
             }
 
             @Override
-            public void render(
+            public void extractRenderState(
                     GuiGraphicsExtractor guiGraphics, boolean hovered, boolean fullscreenMap, float zoomLevel) {
                 final float playerHeadRenderSize = INITIAL_PLAYER_HEAD_RENDER_SIZE;
 

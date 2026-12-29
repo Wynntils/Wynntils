@@ -101,7 +101,7 @@ public final class MapPathsService extends Service {
     }
 
     @SubscribeEvent
-    public void renderPaths(SubmitCustomGeometryEvent event) {
+    public void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
         Set<MapPath> active = new HashSet<>();
         Services.MapData.getFeatures()
                 .filter(MapPath.class::isInstance)
@@ -122,7 +122,7 @@ public final class MapPathsService extends Service {
                             ? null
                             : Services.MapData.getIconOrFallback(attrs.pathIconId())
                                     .getIdentifier();
-                    MapPathWorldRenderer.renderPath(
+                    MapPathWorldRenderer.submitPath(
                             event.getPoseStack(), event.getSubmitNodeCollector(), cached.compiled(), color, texture);
                 });
         compiled.keySet().retainAll(active);

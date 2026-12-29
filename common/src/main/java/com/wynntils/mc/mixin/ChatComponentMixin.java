@@ -9,7 +9,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.AddGuiMessageLineEvent;
-import com.wynntils.mc.event.ChatComponentRenderEvent;
+import com.wynntils.mc.event.ChatComponentExtractEvent;
 import com.wynntils.mc.event.ChatScreenCreateEvent;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -64,7 +64,7 @@ public abstract class ChatComponentMixin {
             int ticks,
             ChatComponent.DisplayMode displayMode,
             CallbackInfo ci) {
-        MixinHelper.post(new ChatComponentRenderEvent.Pre((ChatComponent) (Object) this));
+        MixinHelper.post(new ChatComponentExtractEvent.Pre((ChatComponent) (Object) this));
     }
 
     @ModifyArg(
@@ -76,7 +76,7 @@ public abstract class ChatComponentMixin {
                             remap = false),
             index = 0)
     private static float offsetChatBox(float x) {
-        ChatComponentRenderEvent.Translate event = new ChatComponentRenderEvent.Translate(x);
+        ChatComponentExtractEvent.Translate event = new ChatComponentExtractEvent.Translate(x);
 
         MixinHelper.post(event);
 
@@ -109,7 +109,7 @@ public abstract class ChatComponentMixin {
             int lineHeight = y2 - y1;
             float opacity = ((color >>> 24) & 0xFF) / 255.0f;
 
-            MixinHelper.post(new ChatComponentRenderEvent.Background(guiGraphics, y1, lineHeight, opacity));
+            MixinHelper.post(new ChatComponentExtractEvent.Background(guiGraphics, y1, lineHeight, opacity));
         }
 
         original.call(access, x1, y1, x2, y2, color);

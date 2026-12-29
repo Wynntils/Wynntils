@@ -70,13 +70,13 @@ public class LoadoutMenuScrollListAspectWidget extends AbstractWidget implements
                         TextShadow.NORMAL);
 
         if (aspectTexture != null && aspectFlameTexture != null) {
-            renderAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x + 8, this.y - 1);
+            extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x + 8, this.y - 1);
         }
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.renderTooltip(guiGraphics, tooltipItem, guiGraphics.mouseX(), guiGraphics.mouseY());
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.extractTooltip(guiGraphics, tooltipItem, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     @Override

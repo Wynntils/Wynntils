@@ -19,7 +19,7 @@ public class WynntilsColorSwatchFont extends RegisteredFont {
         super("wynntils_color_swatch");
     }
 
-    public static void render(
+    public static void extractSwatch(
             GuiGraphicsExtractor graphics, float x, float y, float width, float height, CustomColor color) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);

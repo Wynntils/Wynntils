@@ -9,10 +9,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
-public abstract class PlayerRenderLayerEvent extends Event implements ICancellableEvent {
+public abstract class PlayerLayerSubmitEvent extends Event implements ICancellableEvent {
     private final HumanoidRenderState humanoidRenderState;
 
-    protected PlayerRenderLayerEvent(HumanoidRenderState humanoidRenderState) {
+    protected PlayerLayerSubmitEvent(HumanoidRenderState humanoidRenderState) {
         this.humanoidRenderState = humanoidRenderState;
     }
 
@@ -20,7 +20,7 @@ public abstract class PlayerRenderLayerEvent extends Event implements ICancellab
         return humanoidRenderState;
     }
 
-    public static class Armor extends PlayerRenderLayerEvent {
+    public static class Armor extends PlayerLayerSubmitEvent {
         private final EquipmentSlot slot;
 
         public Armor(HumanoidRenderState humanoidRenderState, EquipmentSlot slot) {
@@ -33,13 +33,13 @@ public abstract class PlayerRenderLayerEvent extends Event implements ICancellab
         }
     }
 
-    public static class Cape extends PlayerRenderLayerEvent {
+    public static class Cape extends PlayerLayerSubmitEvent {
         public Cape(HumanoidRenderState humanoidRenderState) {
             super(humanoidRenderState);
         }
     }
 
-    public static class Elytra extends PlayerRenderLayerEvent {
+    public static class Elytra extends PlayerLayerSubmitEvent {
         public Elytra(HumanoidRenderState humanoidRenderState) {
             super(humanoidRenderState);
         }

@@ -110,7 +110,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
 
         // Add one because of the extra space at the top and bottom
         if (emoteList.size() + 1 > MAX_EMOTES_PER_PAGE) {
-            renderScrollWheel(guiGraphics);
+            extractScrollWheel(guiGraphics);
         }
 
         if (draggingScrollWheel) {
@@ -125,7 +125,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
     private void checkForRecentRefresh() {
@@ -153,7 +153,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderScrollWheel(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollWheel(GuiGraphicsExtractor guiGraphics) {
         scrollWheelY = 32
                 + offsetY
                 + MathUtils.map(
@@ -374,7 +374,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
         optionButtons.add(closeButton);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // The option buttons have a slight bit rendered underneath the background,
         // we don't want to render the tooltip when hovering that bit.
         if (MathUtils.isInside(

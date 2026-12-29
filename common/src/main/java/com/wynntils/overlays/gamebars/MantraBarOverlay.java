@@ -57,7 +57,7 @@ public class MantraBarOverlay extends BaseBarOverlay {
     }
 
     @Override
-    protected void renderText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
+    protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,

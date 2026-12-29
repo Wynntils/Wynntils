@@ -8,8 +8,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ContainerCloseEvent;
-import com.wynntils.mc.event.ContainerLabelRenderEvent;
-import com.wynntils.mc.event.ContainerRenderEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
+import com.wynntils.mc.event.ContainerLabelExtractEvent;
 import com.wynntils.mc.event.InventoryKeyPressEvent;
 import com.wynntils.mc.event.InventoryMouseClickedEvent;
 import com.wynntils.screens.base.TextboxScreen;
@@ -35,7 +35,7 @@ public abstract class AbstractContainerScreenMixin {
 
     @Inject(method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
     private void extractContentsPost(GuiGraphicsExtractor graphics, CallbackInfo info) {
-        MixinHelper.post(new ContainerRenderEvent((AbstractContainerScreen<?>) (Object) this, graphics));
+        MixinHelper.post(new ContainerContentsExtractEvent((AbstractContainerScreen<?>) (Object) this, graphics));
     }
 
     @WrapOperation(
@@ -55,7 +55,7 @@ public abstract class AbstractContainerScreenMixin {
             int color,
             boolean dropShadow,
             Operation<Void> original) {
-        ContainerLabelRenderEvent.ContainerLabel event = new ContainerLabelRenderEvent.ContainerLabel(
+        ContainerLabelExtractEvent.ContainerLabel event = new ContainerLabelExtractEvent.ContainerLabel(
                 (AbstractContainerScreen<?>) (Object) this, instance, color, x, y, str);
         MixinHelper.post(event);
 
@@ -81,7 +81,7 @@ public abstract class AbstractContainerScreenMixin {
             int color,
             boolean dropShadow,
             Operation<Void> original) {
-        ContainerLabelRenderEvent.InventoryLabel event = new ContainerLabelRenderEvent.InventoryLabel(
+        ContainerLabelExtractEvent.InventoryLabel event = new ContainerLabelExtractEvent.InventoryLabel(
                 (AbstractContainerScreen<?>) (Object) this, instance, color, x, y, str);
         MixinHelper.post(event);
 
@@ -104,9 +104,9 @@ public abstract class AbstractContainerScreenMixin {
             method = "mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z",
             at = @At("HEAD"),
             cancellable = true)
-    private void mousePressedPre(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+    private void mousePressedPre(MouseButtonEvent event, boolean isDoubleClick, CallbackInfoReturnable<Boolean> cir) {
         InventoryMouseClickedEvent inventoryMouseClickedEvent =
-                new InventoryMouseClickedEvent(event, doubleClick, this.getHoveredSlot());
+                new InventoryMouseClickedEvent(event, isDoubleClick, this.getHoveredSlot());
         MixinHelper.post(inventoryMouseClickedEvent);
         if (inventoryMouseClickedEvent.isCanceled()) {
             cir.setReturnValue(true);

@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.mc.event.PlayerRenderEvent;
+import com.wynntils.mc.event.PlayerSubmitEvent;
 import com.wynntils.mc.event.SubmitCustomGeometryEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
@@ -77,7 +77,7 @@ public class RangeVisualizerFeature extends Feature {
 
     // Handles rendering for other players and ourselves in third person
     @SubscribeEvent
-    public void onPlayerRender(PlayerRenderEvent e) {
+    public void onPlayerSubmit(PlayerSubmitEvent e) {
         Entity entity = ((EntityRenderStateExtension) e.getAvatarRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         // We render the circle for ourselves in onSubmitCustomGeometry if first person rendering is enabled

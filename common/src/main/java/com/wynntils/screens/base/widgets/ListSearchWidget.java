@@ -19,7 +19,7 @@ public class ListSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawScalingTexturedRect(
                 guiGraphics,
                 Texture.LIST_SEARCH.identifier(),
@@ -32,7 +32,7 @@ public class ListSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderText(
+    protected void extractText(
             GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
@@ -48,7 +48,7 @@ public class ListSearchWidget extends SearchWidget {
 
         guiGraphics.pose().translate(getXOffset(), getYOffset());
 
-        super.renderText(
+        super.extractText(
                 guiGraphics,
                 renderedText,
                 renderedTextStart,

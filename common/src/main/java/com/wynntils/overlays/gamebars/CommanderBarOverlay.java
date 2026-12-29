@@ -59,7 +59,7 @@ public class CommanderBarOverlay extends BaseBarOverlay {
     }
 
     @Override
-    protected void renderBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
         Texture universalBarTexture = Texture.UNIVERSAL_BAR;
 
         RenderUtils.drawColoredProgressBar(
@@ -78,7 +78,7 @@ public class CommanderBarOverlay extends BaseBarOverlay {
     }
 
     @Override
-    protected void renderText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
+    protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,

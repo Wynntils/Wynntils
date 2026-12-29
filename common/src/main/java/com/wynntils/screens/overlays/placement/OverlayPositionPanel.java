@@ -141,7 +141,7 @@ public final class OverlayPositionPanel {
         placementLockButton.setTooltip(Tooltip.create(lockLabel()));
     }
 
-    public void render(GuiGraphicsExtractor graphics) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
         FontRenderer.getInstance()

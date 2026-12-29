@@ -6,7 +6,7 @@ package com.wynntils.mc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.EntityNameTagRenderEvent;
+import com.wynntils.mc.event.EntityNameDisplaySubmitEvent;
 import com.wynntils.mc.extension.EntityExtension;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
 import com.wynntils.utils.colors.CustomColor;
@@ -56,7 +56,8 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             CameraRenderState camera,
             int offset,
             CallbackInfo ci) {
-        EntityNameTagRenderEvent event = new EntityNameTagRenderEvent(state, poseStack, submitNodeCollector, camera);
+        EntityNameDisplaySubmitEvent event =
+                new EntityNameDisplaySubmitEvent(state, poseStack, submitNodeCollector, camera);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

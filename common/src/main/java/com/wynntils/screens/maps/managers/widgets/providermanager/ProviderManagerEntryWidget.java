@@ -68,7 +68,7 @@ public final class ProviderManagerEntryWidget extends ProviderEntryWidget {
     }
 
     @Override
-    protected void renderExtras(GuiGraphicsExtractor guiGraphics) {
+    protected void extractExtras(GuiGraphicsExtractor guiGraphics) {
         if (toggleable) {
             RenderUtils.drawTexturedRect(
                     guiGraphics,

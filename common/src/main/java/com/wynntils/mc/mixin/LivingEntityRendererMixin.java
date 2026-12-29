@@ -10,7 +10,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.GetCameraEntityEvent;
-import com.wynntils.mc.event.PlayerRenderEvent;
+import com.wynntils.mc.event.PlayerSubmitEvent;
 import com.wynntils.mc.event.RenderTranslucentCheckEvent;
 import com.wynntils.utils.colors.CommonColors;
 import net.minecraft.client.model.Model;
@@ -103,7 +103,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderStat
             CallbackInfo ci) {
         if (!(state instanceof AvatarRenderState avatarRenderState)) return;
 
-        PlayerRenderEvent event = new PlayerRenderEvent(avatarRenderState, poseStack, submitNodeCollector, camera);
+        PlayerSubmitEvent event = new PlayerSubmitEvent(avatarRenderState, poseStack, submitNodeCollector, camera);
         MixinHelper.post(event);
     }
 

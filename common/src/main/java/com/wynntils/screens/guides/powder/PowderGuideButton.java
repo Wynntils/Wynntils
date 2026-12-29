@@ -22,9 +22,9 @@ public class PowderGuideButton extends GuideButton {
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor color = getColor();
-        renderBaseItem(guiGraphics, color);
+        extractBaseItem(guiGraphics, color);
 
-        renderTextOverlay(
+        extractTextOverlay(
                 guiGraphics,
                 MathUtils.toRoman(powderItemStack.getTier()),
                 4,
@@ -33,10 +33,10 @@ public class PowderGuideButton extends GuideButton {
                 color,
                 HorizontalAlignment.CENTER);
 
-        renderFavoriteIcon(guiGraphics);
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics);
+            extractTooltip(guiGraphics);
         }
     }
 
