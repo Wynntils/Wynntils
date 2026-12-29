@@ -76,8 +76,9 @@ public final class TooltipHandler extends Handler {
     // endregion
 
     // region Loadouts
-    public LoadoutTooltipBuilder buildNew(Loadout loadout, int warningCount, ItemSourceType sourceType, String source) {
-        return LoadoutTooltipBuilder.buildNewLoadout(loadout, warningCount, sourceType, source);
+    public LoadoutTooltipBuilder buildNew(
+            Loadout loadout, int warningCount, boolean trustedNames, ItemSourceType sourceType, String source) {
+        return LoadoutTooltipBuilder.buildNewLoadout(loadout, warningCount, trustedNames, sourceType, source);
     }
     // endregion
 

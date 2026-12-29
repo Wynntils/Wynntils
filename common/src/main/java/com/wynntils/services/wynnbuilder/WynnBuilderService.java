@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 import net.minecraft.client.resources.language.I18n;
 
 public final class WynnBuilderService extends Service {
-    private static final Pattern LINK_PATTERN = Pattern.compile(
+    public static final Pattern LINK_PATTERN = Pattern.compile(
             "^(?:https?://)?(?:wynnbuilder(?:-beta)?|hppeng-wynn)\\.github\\.io/(?:builder/?)?(?:index\\.html)?"
                     + "(?:\\?[^#]*)?#(?<hash>[\\w+-]+)(?=\\s|$)");
 
