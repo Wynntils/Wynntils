@@ -15,13 +15,13 @@ import net.neoforged.bus.api.ICancellableEvent;
 /**
  * This event is fired while the item stack and editable component lines are available, before the tooltip is queued for extraction.
  */
-public final class ItemTooltipRenderEvent extends Event implements ICancellableEvent {
+public final class ItemTooltipExtractEvent extends Event implements ICancellableEvent {
     private final GuiGraphicsExtractor guiGraphics;
     private final ItemStack itemStack;
 
     private List<Component> tooltips;
 
-    public ItemTooltipRenderEvent(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, List<Component> tooltips) {
+    public ItemTooltipExtractEvent(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, List<Component> tooltips) {
         this.guiGraphics = guiGraphics;
         this.itemStack = itemStack;
         this.tooltips = tooltips;

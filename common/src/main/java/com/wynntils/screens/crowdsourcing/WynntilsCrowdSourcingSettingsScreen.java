@@ -59,19 +59,19 @@ public class WynntilsCrowdSourcingSettingsScreen
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
-        renderTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.name"));
+        extractTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.name"));
 
-        renderVersion(guiGraphics);
+        extractVersion(guiGraphics);
 
         extractWidgetRenderStates(guiGraphics);
 
-        renderDescription(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.screenDescription"), "");
+        extractDescription(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.screenDescription"), "");
 
-        renderPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
+        extractPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override

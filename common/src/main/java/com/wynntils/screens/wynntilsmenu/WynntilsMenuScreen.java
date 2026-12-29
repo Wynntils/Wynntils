@@ -317,23 +317,23 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
-        renderTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsMenu.userProfile"));
+        extractTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsMenu.userProfile"));
 
-        renderVersion(guiGraphics);
+        extractVersion(guiGraphics);
 
         extractWidgetRenderStates(guiGraphics);
 
-        renderPlayerInfo(guiGraphics);
+        extractPlayerInfo(guiGraphics);
 
-        renderPlayer(guiGraphics);
+        extractPlayer(guiGraphics);
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override
-    protected void renderTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
+    protected void extractTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 15 + offsetY);
 
         FontRenderer.getInstance()
@@ -349,7 +349,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
                         2f);
     }
 
-    private void renderPlayerInfo(GuiGraphicsExtractor guiGraphics) {
+    private void extractPlayerInfo(GuiGraphicsExtractor guiGraphics) {
         if (!Models.Guild.getGuildName().isEmpty()) {
             String rank = Models.Guild.getGuildRank().getGuildDescription();
 
@@ -445,7 +445,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
         }
     }
 
-    private void renderPlayer(GuiGraphicsExtractor guiGraphics) {
+    private void extractPlayer(GuiGraphicsExtractor guiGraphics) {
         int posX = (int) (Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + 50 + offsetX);
         int posY = (int) (Texture.CONTENT_BOOK_BACKGROUND.height() / 2f - 40 + offsetY);
 
@@ -467,7 +467,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
         return true;
     }
 
-    private void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         if (this.hovered != null) {
             guiGraphics.setTooltipForNextFrame(
                     Lists.transform(

@@ -174,7 +174,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -183,13 +183,13 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
         if (renderRoutes) {
-            renderSeaskipperPaths(guiGraphics);
+            extractSeaskipperPaths(guiGraphics);
         }
 
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 1.5f,
                 Managers.Feature.getFeatureInstance(CustomSeaskipperScreenFeature.class)
@@ -201,17 +201,17 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics);
+        extractCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics);
+        extractMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics);
+        extractZoomWidgets(guiGraphics);
 
-        renderHoveredSeaskipperDestination(guiGraphics);
+        extractHoveredSeaskipperDestination(guiGraphics);
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
 
         RenderUtils.drawScalingTexturedRect(
                 guiGraphics,
@@ -221,7 +221,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
                 Texture.DESTINATION_LIST.width() * currentTextureScale,
                 Texture.DESTINATION_LIST.height() * currentTextureScale);
 
-        renderScrollButton(guiGraphics);
+        extractScrollButton(guiGraphics);
 
         for (SeaskipperDestinationButton destinationButton : destinationButtons) {
             destinationButton.extractRenderState(guiGraphics);
@@ -238,7 +238,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         }
     }
 
-    private void renderSeaskipperPaths(GuiGraphicsExtractor guiGraphics) {
+    private void extractSeaskipperPaths(GuiGraphicsExtractor guiGraphics) {
         List<SeaskipperDestinationArea> seaskipperDestinationsAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof SeaskipperDestinationArea)
                 .map(f -> (SeaskipperDestinationArea) f)
@@ -407,11 +407,11 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
                 .map(f -> f);
     }
 
-    private void renderHoveredSeaskipperDestination(GuiGraphicsExtractor guiGraphics) {
+    private void extractHoveredSeaskipperDestination(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof SeaskipperDestinationArea seaskipperDestinationArea)) return;
         SeaskipperDestination destination = seaskipperDestinationArea.getDestination();
 
-        renderInfoTooltip(
+        extractInfoTooltip(
                 guiGraphics,
                 StyledText.fromString(destination.profile().destination()),
                 getDestinationTooltipLines(destination));
@@ -456,7 +456,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
         return StyledText.fromComponent(component.withColor(color.asInt()));
     }
 
-    private void renderScrollButton(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollButton(GuiGraphicsExtractor guiGraphics) {
         if (availableDestinations.size() <= MAX_DESTINATIONS) return;
 
         scrollButtonRenderY = (int) (departureBoardY + 4 * currentTextureScale * 0.933f)

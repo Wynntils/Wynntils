@@ -157,10 +157,10 @@ public final class LoadingScreen extends WynntilsScreen {
 
         // Draw spinner
         boolean state = (System.currentTimeMillis() % SPINNER_SPEED) < SPINNER_SPEED / 2;
-        drawSpinner(guiGraphics, centerX, 150 + offsetY, state);
+        extractSpinner(guiGraphics, centerX, 150 + offsetY, state);
     }
 
-    private void drawSpinner(GuiGraphicsExtractor guiGraphics, float x, float y, boolean state) {
+    private void extractSpinner(GuiGraphicsExtractor guiGraphics, float x, float y, boolean state) {
         RenderUtils.drawHoverableTexturedRect(
                 guiGraphics,
                 Texture.RELOAD_ICON_OFFSET,

@@ -9,7 +9,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import com.wynntils.mc.event.RenderTranslucentCheckEvent;
 import com.wynntils.utils.colors.CommonColors;
 import net.minecraft.client.model.Model;
@@ -39,7 +39,7 @@ public abstract class CapeLayerMixin {
                     "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void render(
+    private void onSubmitPre(
             PoseStack poseStack,
             SubmitNodeCollector nodeCollector,
             int packedLight,
@@ -47,7 +47,7 @@ public abstract class CapeLayerMixin {
             float yRot,
             float xRot,
             CallbackInfo ci) {
-        PlayerRenderLayerEvent.Cape event = new PlayerRenderLayerEvent.Cape(renderState);
+        PlayerLayerSubmitEvent.Cape event = new PlayerLayerSubmitEvent.Cape(renderState);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

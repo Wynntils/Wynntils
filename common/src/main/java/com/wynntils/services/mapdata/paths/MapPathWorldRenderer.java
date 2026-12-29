@@ -36,7 +36,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class MapPathWorldRenderer {
-    public static void renderPath(
+    public static void submitPath(
             PoseStack poseStack,
             OrderedSubmitNodeCollector submitNodeStorage,
             CompiledMapPath path,
@@ -66,22 +66,22 @@ public final class MapPathWorldRenderer {
             if (!level.hasChunk(chunkX, chunkZ)) continue;
 
             if (points.containsKey(chunk)) {
-                renderPoints(poseStack, submitNodeStorage, points.get(chunk), level, texture);
+                submitPoints(poseStack, submitNodeStorage, points.get(chunk), level, texture);
             }
 
             if (path.highlights().containsKey(chunk)) {
-                renderHighlights(path, color, chunk);
+                submitHighlights(path, color, chunk);
             }
 
             if (path.notes().containsKey(chunk)) {
-                renderNotes(poseStack, submitNodeStorage, path, color, chunk);
+                submitNotes(poseStack, submitNodeStorage, path, color, chunk);
             }
         }
 
         poseStack.popPose();
     }
 
-    private static void renderNotes(
+    private static void submitNotes(
             PoseStack poseStack,
             OrderedSubmitNodeCollector submitNodeStorage,
             CompiledMapPath path,
@@ -119,7 +119,7 @@ public final class MapPathWorldRenderer {
         }
     }
 
-    private static void renderHighlights(CompiledMapPath path, int color, long chunkLong) {
+    private static void submitHighlights(CompiledMapPath path, int color, long chunkLong) {
         Set<BlockPos> chests = path.highlights().get(chunkLong);
 
         for (BlockPos chest : chests) {
@@ -131,20 +131,20 @@ public final class MapPathWorldRenderer {
         }
     }
 
-    private static void renderPoints(
+    private static void submitPoints(
             PoseStack poseStack,
             OrderedSubmitNodeCollector submitNodeStorage,
             List<ColoredPath> locations,
             Level level,
             Identifier texture) {
         if (texture == null) {
-            renderNonTexturedPoints(poseStack, submitNodeStorage, locations, level, RenderTypes.LINES);
+            submitNonTexturedPoints(poseStack, submitNodeStorage, locations, level, RenderTypes.LINES);
         } else {
-            renderTexturedPoints(poseStack, submitNodeStorage, locations, level, RenderTypes.text(texture));
+            submitTexturedPoints(poseStack, submitNodeStorage, locations, level, RenderTypes.text(texture));
         }
     }
 
-    private static void renderNonTexturedPoints(
+    private static void submitNonTexturedPoints(
             PoseStack poseStack,
             OrderedSubmitNodeCollector submitNodeStorage,
             List<ColoredPath> locations,
@@ -182,7 +182,7 @@ public final class MapPathWorldRenderer {
         }
     }
 
-    private static void renderTexturedPoints(
+    private static void submitTexturedPoints(
             PoseStack poseStack,
             OrderedSubmitNodeCollector submitNodeStorage,
             List<ColoredPath> locations,

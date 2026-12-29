@@ -53,9 +53,9 @@ public class SearchWidget extends TextInputBoxWidget {
             guiGraphics.requestCursor(CursorTypes.IBEAM);
         }
 
-        renderBackground(guiGraphics);
+        extractBackground(guiGraphics);
 
-        renderText(
+        extractText(
                 guiGraphics,
                 renderedText,
                 renderedTextStart,
@@ -69,7 +69,7 @@ public class SearchWidget extends TextInputBoxWidget {
                 defaultText);
     }
 
-    protected void renderText(
+    protected void extractText(
             GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
@@ -121,7 +121,7 @@ public class SearchWidget extends TextInputBoxWidget {
                             TextShadow.NORMAL);
         }
 
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 this.getX()
                         + font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length())))
@@ -132,7 +132,7 @@ public class SearchWidget extends TextInputBoxWidget {
                 false);
     }
 
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(guiGraphics, CommonColors.BLACK, this.getX(), this.getY(), this.width, this.height);
         RenderUtils.drawRectBorders(
                 guiGraphics,

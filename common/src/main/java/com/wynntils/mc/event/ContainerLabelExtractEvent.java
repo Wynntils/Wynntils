@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 
-public abstract class ContainerLabelRenderEvent extends Event implements ICancellableEvent {
+public abstract class ContainerLabelExtractEvent extends Event implements ICancellableEvent {
     private final AbstractContainerScreen<?> screen;
     private final GuiGraphicsExtractor guiGraphics;
     private final float x;
@@ -18,7 +18,7 @@ public abstract class ContainerLabelRenderEvent extends Event implements ICancel
 
     private int color;
 
-    protected ContainerLabelRenderEvent(
+    protected ContainerLabelExtractEvent(
             AbstractContainerScreen<?> screen, GuiGraphicsExtractor guiGraphics, float x, float y, int color) {
         this.screen = screen;
         this.guiGraphics = guiGraphics;
@@ -52,7 +52,7 @@ public abstract class ContainerLabelRenderEvent extends Event implements ICancel
         this.color = color;
     }
 
-    public static class ContainerLabel extends ContainerLabelRenderEvent {
+    public static class ContainerLabel extends ContainerLabelExtractEvent {
         private Component containerLabel;
 
         public ContainerLabel(
@@ -75,7 +75,7 @@ public abstract class ContainerLabelRenderEvent extends Event implements ICancel
         }
     }
 
-    public static class InventoryLabel extends ContainerLabelRenderEvent {
+    public static class InventoryLabel extends ContainerLabelExtractEvent {
         private Component inventoryLabel;
 
         public InventoryLabel(

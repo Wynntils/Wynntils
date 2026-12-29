@@ -10,7 +10,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
 import com.wynntils.services.cosmetics.event.PlayerArmorVisibilityEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -41,7 +41,7 @@ public class PlayerArmorHidingFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onPlayerArmorRender(PlayerRenderLayerEvent.Armor event) {
+    public void onPlayerArmorSubmit(PlayerLayerSubmitEvent.Armor event) {
         switch (event.getSlot()) {
             case HEAD -> {
                 if (!hideHelmets.get()) return;

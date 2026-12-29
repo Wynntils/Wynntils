@@ -208,7 +208,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
                             TextShadow.NORMAL);
         }
 
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length()))),
                 (textPadding + this.height - textPadding) / 2f,

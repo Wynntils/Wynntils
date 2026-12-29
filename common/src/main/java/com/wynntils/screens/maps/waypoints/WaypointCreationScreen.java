@@ -474,7 +474,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
         RenderUtils.enableScissor(
                 guiGraphics,
                 (int) (renderX + renderedBorderXOffset),
@@ -483,10 +483,10 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                 (int) mapHeight);
 
         if (waypoint != null) {
-            renderMapFeatures(guiGraphics);
+            extractMapFeatures(guiGraphics);
         }
 
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 1.5f,
                 Managers.Feature.getFeatureInstance(MainMapFeature.class)
@@ -498,7 +498,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
         super.doExtractRenderState(guiGraphics);
 
         FontRenderer.getInstance()
@@ -678,7 +678,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
         }
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override

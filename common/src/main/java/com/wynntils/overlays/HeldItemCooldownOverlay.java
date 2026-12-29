@@ -29,18 +29,18 @@ public class HeldItemCooldownOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float cooldownPercent = Models.CharacterStats.getItemCooldown();
         if (cooldownPercent <= 0f) return;
-        renderOverlay(guiGraphics, cooldownPercent);
+        extractOverlay(guiGraphics, cooldownPercent);
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderOverlay(guiGraphics, 1F);
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractOverlay(guiGraphics, 1F);
     }
 
-    private void renderOverlay(GuiGraphicsExtractor guiGraphics, float cooldownPercent) {
+    private void extractOverlay(GuiGraphicsExtractor guiGraphics, float cooldownPercent) {
         float width = getWidth();
         float x1 = getRenderX();
         float x2 = x1 + width;

@@ -113,7 +113,7 @@ public class GuildOverallProductionWidget extends AbstractWidget {
         addOverallCostLine(lines, "Ⓚ ", "Fish", fishUsage, fishProduction, ChatFormatting.AQUA, showDelta);
         addOverallCostLine(lines, "Ⓙ ", "Crops", cropsUsage, cropsProduction, ChatFormatting.YELLOW, showDelta);
 
-        RenderUtils.renderTooltip(guiGraphics, lines, this.getX(), this.getY());
+        RenderUtils.extractTooltip(guiGraphics, lines, this.getX(), this.getY());
     }
 
     private static void addOverallCostLine(

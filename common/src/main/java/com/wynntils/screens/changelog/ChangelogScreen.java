@@ -113,17 +113,17 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
         RenderUtils.disableScissor(guiGraphics);
 
         if (getMaxScrollOffset() != 0) {
-            renderScrollBar(guiGraphics);
+            extractScrollBar(guiGraphics);
         }
 
-        renderPageInfo(guiGraphics, getCurrentPage() + 1, getMaxPage() + 1);
+        extractPageInfo(guiGraphics, getCurrentPage() + 1, getMaxPage() + 1);
 
         for (Renderable renderable : this.renderables) {
             renderable.extractRenderState(guiGraphics);
         }
     }
 
-    private void renderPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
+    private void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
@@ -137,7 +137,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
                         TextShadow.OUTLINE);
     }
 
-    private void renderScrollBar(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,

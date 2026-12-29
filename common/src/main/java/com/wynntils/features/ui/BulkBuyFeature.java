@@ -20,7 +20,7 @@ import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.core.text.type.StyleType;
 import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerCloseEvent;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.mc.event.SetSlotEvent;
 import com.wynntils.mc.event.TickEvent;
@@ -209,7 +209,7 @@ public class BulkBuyFeature extends Feature {
 
     // This needs to be low so it runs after weapon tooltips are generated (for weapon merchants)
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void onTooltipRender(ItemTooltipRenderEvent event) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent event) {
         if (!isBulkBuyable(McUtils.containerMenu(), event.getItemStack())) return;
 
         MutableComponent component = Component.empty()

@@ -10,8 +10,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.ItemCooldownRenderEvent;
-import com.wynntils.mc.event.ItemCountOverlayRenderEvent;
+import com.wynntils.mc.event.ItemCooldownExtractEvent;
+import com.wynntils.mc.event.ItemCountOverlayExtractEvent;
 import com.wynntils.mc.extension.GuiGraphicsExtractorExtension;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -50,7 +50,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
         String count = (itemStack.getCount() == 1) ? null : String.valueOf(itemStack.getCount());
         String countString = (text == null) ? count : text;
 
-        ItemCountOverlayRenderEvent event = new ItemCountOverlayRenderEvent(itemStack, countString, 0xFFFFFFFF);
+        ItemCountOverlayExtractEvent event = new ItemCountOverlayExtractEvent(itemStack, countString, 0xFFFFFFFF);
         MixinHelper.post(event);
         wynntilsCountOverlayColor.set(event.getCountColor());
 
@@ -66,7 +66,7 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
                                     "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(Lnet/minecraft/client/gui/GuiPipeline;IIIII)V"),
             cancellable = true)
     private void itemCooldownPre(ItemStack stack, int x, int y, CallbackInfo ci) {
-        ItemCooldownRenderEvent event = new ItemCooldownRenderEvent(stack);
+        ItemCooldownExtractEvent event = new ItemCooldownExtractEvent(stack);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {

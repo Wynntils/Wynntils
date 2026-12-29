@@ -379,7 +379,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         if (Services.Waypoints.getWaypoints().isEmpty()) {
             FontRenderer.getInstance()
@@ -613,7 +613,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         return Collections.unmodifiableList(waypoints);
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         if (waypoints.size() <= MAX_WIDGETS_PER_PAGE) return;
 
         scrollY = getTranslationY()

@@ -49,7 +49,7 @@ final class OverlayHelpPanel {
         scrollOffset = Math.max(0, Math.min(lines.size() - visibleLines, scrollOffset - (int) Math.signum(delta)));
     }
 
-    void render(GuiGraphicsExtractor graphics) {
+    void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
         FontRenderer.getInstance()

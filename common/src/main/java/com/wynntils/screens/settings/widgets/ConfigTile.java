@@ -80,7 +80,7 @@ public class ConfigTile extends WynntilsButton {
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         resetButton.extractRenderState(guiGraphics);
 
-        renderDisplayName(guiGraphics);
+        extractDisplayName(guiGraphics);
 
         RenderUtils.drawLine(
                 guiGraphics,
@@ -97,7 +97,7 @@ public class ConfigTile extends WynntilsButton {
     @Override
     protected void handleCursor(GuiGraphicsExtractor guiGraphics) {}
 
-    private void renderDisplayName(GuiGraphicsExtractor guiGraphics) {
+    private void extractDisplayName(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,

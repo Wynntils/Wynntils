@@ -11,7 +11,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.mc.event.AddGuiMessageLineEvent;
-import com.wynntils.mc.event.ChatComponentRenderEvent;
+import com.wynntils.mc.event.ChatComponentExtractEvent;
 import com.wynntils.mc.extension.GuiMessageExtension;
 import com.wynntils.mc.extension.GuiMessageLineExtension;
 import com.wynntils.utils.colors.CommonColors;
@@ -68,7 +68,7 @@ public class ChatTimestampFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onChatComponentRenderPre(ChatComponentRenderEvent.Pre event) {
+    public void onChatComponentExtractPre(ChatComponentExtractEvent.Pre event) {
         timestampWidth = 0;
 
         for (GuiMessage.Line line : event.getChatComponent().trimmedMessages) {
@@ -82,7 +82,7 @@ public class ChatTimestampFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onChatComponentTranslate(ChatComponentRenderEvent.Translate event) {
+    public void onChatComponentExtractTranslate(ChatComponentExtractEvent.Translate event) {
         if (timestampWidth != 0) {
             // Moves the vanilla chatbox to the right
             event.setX(event.getX() + 4 + timestampWidth);
@@ -90,7 +90,7 @@ public class ChatTimestampFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onChatComponentRenderBackground(ChatComponentRenderEvent.Background event) {
+    public void onChatComponentExtractBackground(ChatComponentExtractEvent.Background event) {
         if (timestampWidth == 0) return;
 
         event.getGuiGraphics().pose().pushMatrix();
@@ -108,7 +108,7 @@ public class ChatTimestampFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onChatComponentRenderText(ChatComponentRenderEvent.Text event) {
+    public void onChatComponentExtractText(ChatComponentExtractEvent.Text event) {
         if (timestampWidth == 0) return;
 
         GuiMessageLineExtension extension = (GuiMessageLineExtension) (Object) event.getLine();

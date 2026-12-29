@@ -152,9 +152,9 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         updateHelpHover(guiGraphics.mouseX(), guiGraphics.mouseY());
-        renderScreenGuides(guiGraphics);
+        extractScreenGuides(guiGraphics);
         if (selectionMode != SelectionMode.NONE) {
-            renderAlignmentLines(guiGraphics);
+            extractAlignmentLines(guiGraphics);
         }
 
         Set<Overlay> overlays = Managers.Overlay.getOverlays().stream()
@@ -278,12 +278,12 @@ public final class OverlayManagementScreen extends WynntilsScreen {
             }
         }
         if (positionPanel != null) {
-            positionPanel.render(guiGraphics);
+            positionPanel.extractRenderState(guiGraphics);
             positionPanel.getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
         }
 
         if (helpPanel != null) {
-            helpPanel.render(guiGraphics);
+            helpPanel.extractRenderState(guiGraphics);
         }
     }
 
@@ -949,12 +949,12 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                         maxY));
     }
 
-    private void renderScreenGuides(GuiGraphicsExtractor guiGraphics) {
+    private void extractScreenGuides(GuiGraphicsExtractor guiGraphics) {
         verticalScreenGuides.forEach((x, color) -> RenderUtils.drawLine(guiGraphics, color, x, 0, x, this.height, 1));
         horizontalScreenGuides.forEach((y, color) -> RenderUtils.drawLine(guiGraphics, color, 0, y, this.width, y, 1));
     }
 
-    private void renderAlignmentLines(GuiGraphicsExtractor guiGraphics) {
+    private void extractAlignmentLines(GuiGraphicsExtractor guiGraphics) {
         SnapTarget horizontalTarget = horizontalSnap.getTarget();
         if (horizontalTarget != null) {
             float x = horizontalTarget.position();

@@ -147,10 +147,10 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
         }
 
         if (!node.isLeaf()) {
-            renderArrow(guiGraphics, getArrowX());
+            extractArrow(guiGraphics, getArrowX());
         }
 
-        renderIcon(guiGraphics, getIconX(), node.isLeaf());
+        extractIcon(guiGraphics, getIconX(), node.isLeaf());
 
         FontRenderer.getInstance()
                 .renderText(
@@ -167,7 +167,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
     }
 
     // Render this as a polygon, otherwise it looks bad.
-    private void renderArrow(GuiGraphicsExtractor guiGraphics, int arrowX) {
+    private void extractArrow(GuiGraphicsExtractor guiGraphics, int arrowX) {
         float cx = arrowX + ARROW_WIDTH / 2f;
         float cy = y + ROW_HEIGHT / 2f;
         float half = 3.2f;
@@ -185,7 +185,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
         RenderUtils.drawPolygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
     }
 
-    private void renderIcon(GuiGraphicsExtractor guiGraphics, int iconX, boolean isLeaf) {
+    private void extractIcon(GuiGraphicsExtractor guiGraphics, int iconX, boolean isLeaf) {
         if (isLeaf) {
             RenderUtils.drawTexturedRect(
                     guiGraphics, Texture.CATEGORY_MANAGER_FILE_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);

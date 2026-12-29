@@ -14,7 +14,7 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.scoreboard.ScoreboardPart;
 import com.wynntils.handlers.scoreboard.ScoreboardSegment;
 import com.wynntils.handlers.scoreboard.event.ScoreboardUpdatedEvent;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.FontRenderer;
@@ -75,7 +75,7 @@ public class ScoreboardOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (linesToRender.isEmpty()) return;
 
         FontRenderer fontRenderer = FontRenderer.getInstance();
@@ -183,7 +183,7 @@ public class ScoreboardOverlay extends Overlay {
     }
 
     @SubscribeEvent
-    public void onScoreboardRender(RenderEvent.Pre event) {
+    public void onExtractScoreboardRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (event.getType() != RenderElementType.SCOREBOARD) return;
         if (shouldDisplayOriginal.get()) return;
 

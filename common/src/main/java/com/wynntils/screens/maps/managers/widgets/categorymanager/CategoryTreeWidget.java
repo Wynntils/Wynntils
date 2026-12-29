@@ -186,7 +186,7 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
     }
 
     @Override
-    protected void renderCategoryTree(GuiGraphicsExtractor guiGraphics) {
+    protected void extractCategoryTree(GuiGraphicsExtractor guiGraphics) {
         if (filteredRoot == null || rowWidgets.isEmpty()) return;
 
         for (CategoryTreeEntryWidget widget : rowWidgets) {
@@ -195,12 +195,12 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
                 continue;
             }
 
-            drawConnectorLines(guiGraphics, widget);
+            extractConnectorLines(guiGraphics, widget);
             widget.extractWidgetRenderState(guiGraphics);
         }
     }
 
-    private void drawConnectorLines(GuiGraphicsExtractor guiGraphics, CategoryTreeEntryWidget widget) {
+    private void extractConnectorLines(GuiGraphicsExtractor guiGraphics, CategoryTreeEntryWidget widget) {
         int column = widget.getColumn();
         if (column == 0) return;
 

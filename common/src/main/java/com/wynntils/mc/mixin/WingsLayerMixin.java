@@ -6,7 +6,7 @@ package com.wynntils.mc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.WingsLayer;
@@ -24,7 +24,7 @@ public abstract class WingsLayerMixin<T extends HumanoidRenderState, M extends E
                     "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/HumanoidRenderState;FF)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void render(
+    private void onSubmitPre(
             PoseStack poseStack,
             SubmitNodeCollector nodeCollector,
             int packedLight,
@@ -34,7 +34,7 @@ public abstract class WingsLayerMixin<T extends HumanoidRenderState, M extends E
             CallbackInfo ci) {
         if (!(renderState instanceof AvatarRenderState avatarRenderState)) return;
 
-        PlayerRenderLayerEvent.Elytra event = new PlayerRenderLayerEvent.Elytra(avatarRenderState);
+        PlayerLayerSubmitEvent.Elytra event = new PlayerLayerSubmitEvent.Elytra(avatarRenderState);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

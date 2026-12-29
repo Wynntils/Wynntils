@@ -128,7 +128,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -311,7 +311,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         Models.Profession.setAllGatheringNodeTypesVisible(visible);
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         if (gatheringNodeTypes.size() <= MAX_WIDGETS_PER_PAGE) return;
 
         scrollY = getTranslationY()

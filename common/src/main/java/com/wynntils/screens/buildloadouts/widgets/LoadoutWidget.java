@@ -107,7 +107,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
         if (archetypeItemStack != null) {
             RenderUtils.renderItem(guiGraphics, archetypeItemStack, this.x + 5, this.y + this.height / 2 - 8);
         } else if (aspectTexture != null && aspectFlameTexture != null && loadout.type() == LoadoutType.ASPECT) {
-            renderAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x, this.y);
+            extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x, this.y);
         } else if (loadout.type() == LoadoutType.SKILL_POINT) {
             FontRenderer.getInstance()
                     .renderAlignedTextInBox(
@@ -131,7 +131,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
                         IntStream.range(0, 5).filter(i -> points[i] > 0).toArray();
 
                 float baseY = this.y + this.height / 2f - 6;
-                renderSkillIcons(guiGraphics, this.x, baseY, activeElements);
+                extractSkillIcons(guiGraphics, this.x, baseY, activeElements);
             }
         }
     }

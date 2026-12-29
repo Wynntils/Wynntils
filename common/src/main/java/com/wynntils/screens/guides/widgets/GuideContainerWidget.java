@@ -244,7 +244,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         guideButtons.forEach(guideButton -> guideButton.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         if (searchWidget != null) {
             searchWidget.extractRenderState(guiGraphics);
@@ -300,7 +300,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         rebuildWidgets();
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
         scrollY = getScrollAreaStartY()

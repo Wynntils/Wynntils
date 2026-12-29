@@ -18,9 +18,9 @@ import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.handlers.tooltip.builders.CraftedItemRecipeTooltipBuilder;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.mc.event.ContainerClickEvent;
-import com.wynntils.mc.event.ContainerRenderEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.mc.event.MouseScrollEvent;
-import com.wynntils.mc.event.TooltipRenderEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
 import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.models.gear.type.GearTier;
@@ -69,7 +69,7 @@ public class CraftedPreviewFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onContainerRender(ContainerRenderEvent event) {
+    public void onContainerContentsExtract(ContainerContentsExtractEvent event) {
         if (!(event.getScreen() instanceof ContainerScreen screen)) return;
         if (!(Models.Container.getCurrentContainer() instanceof CraftingStationContainer)) return;
 
@@ -137,7 +137,7 @@ public class CraftedPreviewFeature extends Feature {
 
     // Even though we render with this positioner we need to set it here so tooltip fitting doesn't replace it
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onTooltipRenderPosition(TooltipRenderEvent.Position event) {
+    public void onTooltipExtractPosition(TooltipExtractEvent.Position event) {
         if (!renderingPreview) return;
 
         event.setPositioner(PREVIEW_POSITIONER);

@@ -265,7 +265,7 @@ public final class MainMapScreen extends AbstractMapScreen {
             return;
         }
 
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -274,16 +274,16 @@ public final class MainMapScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
         if (Models.WorldState.onWorld()
                 && Managers.Feature.getFeatureInstance(MappingProgressFeature.class)
                         .isEnabled()) {
-            renderChunkBorders(guiGraphics);
+            extractChunkBorders(guiGraphics);
         }
 
         // Cursor
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 Managers.Feature.getFeatureInstance(MainMapFeature.class)
                         .playerPointerScale
@@ -297,15 +297,15 @@ public final class MainMapScreen extends AbstractMapScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics);
+        extractCoordinates(guiGraphics);
 
-        renderZoomText(guiGraphics);
+        extractZoomText(guiGraphics);
 
-        renderMapButtons(guiGraphics);
+        extractMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics);
+        extractZoomWidgets(guiGraphics);
 
         if (isPanning) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
@@ -315,7 +315,7 @@ public final class MainMapScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override

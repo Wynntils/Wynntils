@@ -82,7 +82,7 @@ public class TokenBarsOverlay extends ContainerOverlay<TokenBarsOverlay.TokenBar
         }
 
         @Override
-        protected void renderBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
+        protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
             RenderUtils.drawColoredProgressBar(
                     guiGraphics,
                     Texture.UNIVERSAL_BAR,

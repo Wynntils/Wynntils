@@ -345,7 +345,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
 
     @Override
     public void doBoundedExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
         // region Backgrounds
         // background for widgets 1
         RenderUtils.drawNineSliceScalingTexturedRect(
@@ -367,20 +367,20 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         // end region
 
         if (getCurrentCategory() == MenuCategory.NEW_LOADOUT) {
-            renderNewLoadoutMenu(guiGraphics);
+            extractNewLoadoutMenu(guiGraphics);
         } else if (getCurrentCategory() != MenuCategory.NEW_LOADOUT && getSelectedLoadout() != null) {
-            renderLoadoutMenu(guiGraphics);
+            extractLoadoutMenu(guiGraphics);
         }
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
-    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+    private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderNewLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
+    private void extractNewLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -422,7 +422,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                         TextShadow.NONE);
     }
 
-    private void renderLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
+    private void extractLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
         // background for skillpoint, overview, and item widgets
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,
@@ -433,7 +433,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                 78);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : children()) {
             if (child instanceof TooltipProvider tooltipProvider
                     && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
@@ -445,7 +445,7 @@ public class BuildLoadoutsScreen extends BoundedWynntilsScreen {
             }
             if (child instanceof ItemTooltipProvider itemTooltipProvider
                     && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-                itemTooltipProvider.renderHoveredItemTooltip(guiGraphics);
+                itemTooltipProvider.extractHoveredItemTooltip(guiGraphics);
                 break;
             }
         }

@@ -68,16 +68,16 @@ public abstract class TextOverlay extends DynamicOverlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderTemplate(guiGraphics, cachedLines, getTextScale());
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractTemplate(guiGraphics, cachedLines, getTextScale());
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderTemplate(guiGraphics, calculateTemplateValue(getPreviewTemplate()), getTextScale());
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractTemplate(guiGraphics, calculateTemplateValue(getPreviewTemplate()), getTextScale());
     }
 
-    protected void renderTemplate(GuiGraphicsExtractor guiGraphics, StyledText[] lines, float textScale) {
+    protected void extractTemplate(GuiGraphicsExtractor guiGraphics, StyledText[] lines, float textScale) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
         FontRenderer.getInstance()

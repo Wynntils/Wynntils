@@ -12,7 +12,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
 import com.wynntils.utils.mc.McUtils;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -29,7 +29,7 @@ public class WynntilsCosmeticsFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onCapeRender(PlayerRenderLayerEvent.Cape event) {
+    public void onCapeSubmit(PlayerLayerSubmitEvent.Cape event) {
         if (!isEnabled() || !Managers.Connection.onServer()) return;
 
         Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).getEntity();
@@ -43,7 +43,7 @@ public class WynntilsCosmeticsFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onElytraRender(PlayerRenderLayerEvent.Elytra event) {
+    public void onElytraSubmit(PlayerLayerSubmitEvent.Elytra event) {
         if (!isEnabled() || !Managers.Connection.onServer()) return;
 
         Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).getEntity();

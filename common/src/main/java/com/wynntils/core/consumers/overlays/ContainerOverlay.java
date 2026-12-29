@@ -76,18 +76,18 @@ public abstract class ContainerOverlay<T extends Overlay> extends Overlay {
     protected abstract List<T> getPreviewChildren();
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
-        children.forEach(o -> o.render(guiGraphics, window));
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        children.forEach(o -> o.extractOverlay(guiGraphics, window));
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         List<T> previewChildren = getPreviewChildren();
         Map<T, OverlaySize> previewSize =
                 previewChildren.stream().collect(Collectors.toMap(Function.identity(), Overlay::getSize));
 
         updateLayout(previewChildren, previewSize);
-        previewChildren.forEach(o -> o.renderPreview(guiGraphics, window));
+        previewChildren.forEach(o -> o.extractOverlayPreview(guiGraphics, window));
     }
 
     @Override

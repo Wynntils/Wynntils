@@ -212,12 +212,12 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             }
 
             if (overlayList.size() > MAX_OVERLAYS_PER_PAGE) {
-                renderOverlayScroll(guiGraphics);
+                extractOverlayScroll(guiGraphics);
             }
 
             if (selectedOverlay != null
                     && selectedOverlay.getVisibleConfigOptions().size() > CONFIGS_PER_PAGE) {
-                renderConfigScroll(guiGraphics);
+                extractConfigScroll(guiGraphics);
             }
 
             if (draggingOverlayScroll || draggingConfigScroll) {
@@ -240,7 +240,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             }
 
-            renderTooltips(guiGraphics);
+            extractTooltips(guiGraphics);
         } else {
             if (selectedOverlay == null) {
                 renderPreview = false;
@@ -973,7 +973,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderOverlayScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractOverlayScroll(GuiGraphicsExtractor guiGraphics) {
         overlayScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -986,7 +986,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, overlayScrollY);
     }
 
-    private void renderConfigScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractConfigScroll(GuiGraphicsExtractor guiGraphics) {
         configScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -999,7 +999,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // The option buttons have a slight bit rendered underneath the background, we don't want to render the tooltip
         // when hovering that bit.
         if (MathUtils.isInside(

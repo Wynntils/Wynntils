@@ -103,26 +103,26 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
-        renderTitle(guiGraphics, I18n.get("screens.wynntils.statistics.name"));
+        extractTitle(guiGraphics, I18n.get("screens.wynntils.statistics.name"));
 
-        renderVersion(guiGraphics);
+        extractVersion(guiGraphics);
 
         extractWidgetRenderStates(guiGraphics);
 
         if (elements.isEmpty()) {
-            renderNoElementsHelper(guiGraphics, I18n.get("screens.wynntils.statistics.noStatistics"));
+            extractNoElementsHelper(guiGraphics, I18n.get("screens.wynntils.statistics.noStatistics"));
         }
 
-        renderDescription(guiGraphics);
+        extractDescription(guiGraphics);
 
-        renderPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
+        extractPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
-    private void renderDescription(GuiGraphicsExtractor guiGraphics) {
+    private void extractDescription(GuiGraphicsExtractor guiGraphics) {
         if (highlightedStatisticKind == null) {
             FontRenderer.getInstance()
                     .renderText(
@@ -158,12 +158,12 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
 
         // Statistics
         switch (highlightedStatisticKind.getType()) {
-            case COUNT -> renderCountStatistics(guiGraphics, highlightedStatisticKind, entry);
-            case ADVANCED -> renderAdvancedStatistics(guiGraphics, highlightedStatisticKind, entry);
+            case COUNT -> extractCountStatistics(guiGraphics, highlightedStatisticKind, entry);
+            case ADVANCED -> extractAdvancedStatistics(guiGraphics, highlightedStatisticKind, entry);
         }
     }
 
-    private void renderCountStatistics(
+    private void extractCountStatistics(
             GuiGraphicsExtractor guiGraphics, StatisticKind statisticKind, StatisticEntry entry) {
         FontRenderer.getInstance()
                 .renderText(
@@ -179,7 +179,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
                         TextShadow.NONE);
     }
 
-    private void renderAdvancedStatistics(
+    private void extractAdvancedStatistics(
             GuiGraphicsExtractor guiGraphics, StatisticKind statisticKind, StatisticEntry entry) {
         FontRenderer.getInstance()
                 .renderText(

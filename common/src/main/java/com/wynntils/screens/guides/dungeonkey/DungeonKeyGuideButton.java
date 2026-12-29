@@ -21,9 +21,9 @@ public class DungeonKeyGuideButton extends GuideButton {
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor color = getColor();
-        renderBaseItem(guiGraphics, color);
+        extractBaseItem(guiGraphics, color);
 
-        renderTextOverlay(
+        extractTextOverlay(
                 guiGraphics,
                 guideDungeonKeyItemStack.getDungeon().getInitials(),
                 -1,
@@ -32,10 +32,10 @@ public class DungeonKeyGuideButton extends GuideButton {
                 color,
                 HorizontalAlignment.LEFT);
 
-        renderFavoriteIcon(guiGraphics);
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics);
+            extractTooltip(guiGraphics);
         }
     }
 
