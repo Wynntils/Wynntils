@@ -37,7 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
-public class IngredientTooltipBuilder extends TooltipBuilder {
+public final class IngredientTooltipBuilder extends TooltipBuilder {
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.SQUARE, 4);
 
     private static final int EFFECTIVENESS_DESCRIPTION_LENGTH = 160;
@@ -148,10 +148,8 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
     }
 
     private List<TooltipElement> buildStatLines() {
-        List<TooltipElement> lines = new ArrayList<>();
-
         List<TooltipElement> effectLines = buildEffectsAndRequirements();
-        lines.addAll(effectLines);
+        List<TooltipElement> lines = new ArrayList<>(effectLines);
 
         if (!effectLines.isEmpty()) {
             lines.add(TooltipLine.empty());
@@ -283,9 +281,7 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
 
     @Override
     protected void buildTooltip() {
-        List<TooltipElement> lines = new ArrayList<>();
-
-        lines.addAll(buildHeaderLines());
+        List<TooltipElement> lines = new ArrayList<>(buildHeaderLines());
         lines.add(TooltipLine.empty());
 
         if (sourceType != ItemSourceType.GUIDE || currentPage == 0) {

@@ -11,7 +11,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.TooltipRenderEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.TooltipUtils;
 import java.util.List;
@@ -39,7 +39,7 @@ public class TooltipFittingFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onTooltipRenderPre(TooltipRenderEvent.Pre e) {
+    public void onTooltipExtractPre(TooltipExtractEvent.Pre e) {
         Window window = McUtils.mc().getWindow();
 
         // calculate scale factor
@@ -65,7 +65,7 @@ public class TooltipFittingFeature extends Feature {
 
     // Ensure that other features that manage their own positioner aren't affected by this
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onTooltipRenderPosition(TooltipRenderEvent.Position event) {
+    public void onTooltipExtractPosition(TooltipExtractEvent.Position event) {
         if (lastScaleFactor == 1f || event.getPositioner() != null) return;
 
         // push pose before scaling, so we can pop it afterwards
@@ -79,7 +79,7 @@ public class TooltipFittingFeature extends Feature {
 
     // highest priority to reset pose before other features start rendering
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onTooltipRenderPost(TooltipRenderEvent.Post e) {
+    public void onTooltipExtractPost(TooltipExtractEvent.Post e) {
         if (!scaledLast) return;
 
         e.getGuiGraphics().pose().popMatrix();

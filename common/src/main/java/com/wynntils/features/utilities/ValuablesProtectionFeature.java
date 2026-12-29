@@ -18,7 +18,7 @@ import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerCloseEvent;
 import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.mc.event.SetSlotEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.containers.Container;
 import com.wynntils.models.containers.containers.BlacksmithSellContainer;
@@ -107,7 +107,7 @@ public class ValuablesProtectionFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onRenderSlot(SlotRenderEvent.Pre e) {
+    public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre e) {
         Container currentContainer = Models.Container.getCurrentContainer();
         if (currentContainerType != null && !currentContainerType.isInstance(currentContainer)) return;
         if (!slotsToWarn.contains(e.getSlot().index)) return;
@@ -341,8 +341,7 @@ public class ValuablesProtectionFeature extends Feature {
             emphasizeAnimationFrame += emphasizeDirection;
             if (emphasizeAnimationFrame == 4 || emphasizeAnimationFrame == -1) {
                 emphasizeDirection *= -1;
-                emphasizeAnimationFrame =
-                        Math.max(0, Math.min(3, emphasizeAnimationFrame)); // Keeps the frame within bounds
+                emphasizeAnimationFrame = Math.clamp(emphasizeAnimationFrame, 0, 3); // Keeps the frame within bounds
             }
         }
     }
@@ -400,7 +399,7 @@ public class ValuablesProtectionFeature extends Feature {
         @Override
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
 
-        protected void setTextColor(CustomColor textColor) {
+        private void setTextColor(CustomColor textColor) {
             this.textColor = textColor;
         }
     }

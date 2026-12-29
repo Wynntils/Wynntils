@@ -194,31 +194,33 @@ public final class PartStyle {
             }
             if (type.includeFonts()) {
                 if (font != null) {
-                    if (font instanceof FontDescription.Resource resource
-                            && resource.id() != null
-                            && !resource.id().toString().equals("minecraft:default")) {
-                        String fontCode = FontLookup.getFontCodeFromFont(resource);
-                        styleString
-                                .append(STYLE_PREFIX)
-                                .append("{fr:")
-                                .append(fontCode)
-                                .append("}");
-                    } else if (font instanceof FontDescription.AtlasSprite(Identifier atlasId, Identifier spriteId)) {
-                        styleString
-                                .append(STYLE_PREFIX)
-                                .append("{fas:")
-                                .append(atlasId)
-                                .append(";")
-                                .append(spriteId)
-                                .append("}");
-                    } else if (font instanceof FontDescription.PlayerSprite(ResolvableProfile profile, boolean hat)) {
-                        styleString
-                                .append(STYLE_PREFIX)
-                                .append("{fps:")
-                                .append(profile.partialProfile().id())
-                                .append(";")
-                                .append(hat)
-                                .append("}");
+                    switch (font) {
+                        case FontDescription.Resource resource
+                        when resource.id() != null && !resource.id().toString().equals("minecraft:default") -> {
+                            String fontCode = FontLookup.getFontCodeFromFont(resource);
+                            styleString
+                                    .append(STYLE_PREFIX)
+                                    .append("{fr:")
+                                    .append(fontCode)
+                                    .append("}");
+                        }
+                        case FontDescription.AtlasSprite(Identifier atlasId, Identifier spriteId) ->
+                            styleString
+                                    .append(STYLE_PREFIX)
+                                    .append("{fas:")
+                                    .append(atlasId)
+                                    .append(";")
+                                    .append(spriteId)
+                                    .append("}");
+                        case FontDescription.PlayerSprite(ResolvableProfile profile, boolean hat) ->
+                            styleString
+                                    .append(STYLE_PREFIX)
+                                    .append("{fps:")
+                                    .append(profile.partialProfile().id())
+                                    .append(";")
+                                    .append(hat)
+                                    .append("}");
+                        default -> {}
                     }
                 }
             }
@@ -539,23 +541,26 @@ public final class PartStyle {
         if (type.includeFonts() && !Objects.equals(oldStyle.font, this.font)) {
             if (oldStyle.font != null && this.font == null) return null;
             if (this.font != null) {
-                if (this.font instanceof FontDescription.Resource resource) {
-                    String fontCode = FontLookup.getFontCodeFromFont(resource);
-                    add.append(STYLE_PREFIX).append("{fr:").append(fontCode).append("}");
-                } else if (this.font instanceof FontDescription.AtlasSprite(Identifier atlasId, Identifier spriteId)) {
-                    add.append(STYLE_PREFIX)
-                            .append("{fas:")
-                            .append(atlasId)
-                            .append(";")
-                            .append(spriteId)
-                            .append("}");
-                } else if (this.font instanceof FontDescription.PlayerSprite(ResolvableProfile profile, boolean hat)) {
-                    add.append(STYLE_PREFIX)
-                            .append("{fps:")
-                            .append(profile.partialProfile().id())
-                            .append(";")
-                            .append(hat)
-                            .append("}");
+                switch (this.font) {
+                    case FontDescription.Resource resource -> {
+                        String fontCode = FontLookup.getFontCodeFromFont(resource);
+                        add.append(STYLE_PREFIX).append("{fr:").append(fontCode).append("}");
+                    }
+                    case FontDescription.AtlasSprite(Identifier atlasId, Identifier spriteId) ->
+                        add.append(STYLE_PREFIX)
+                                .append("{fas:")
+                                .append(atlasId)
+                                .append(";")
+                                .append(spriteId)
+                                .append("}");
+                    case FontDescription.PlayerSprite(ResolvableProfile profile, boolean hat) ->
+                        add.append(STYLE_PREFIX)
+                                .append("{fps:")
+                                .append(profile.partialProfile().id())
+                                .append(";")
+                                .append(hat)
+                                .append("}");
+                    default -> {}
                 }
             }
         }

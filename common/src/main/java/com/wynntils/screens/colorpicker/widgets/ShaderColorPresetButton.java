@@ -23,7 +23,7 @@ public final class ShaderColorPresetButton extends PresetColorButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        WynntilsColorSwatchFont.render(guiGraphics, getX(), getY(), getWidth(), getHeight(), shader.color);
+        WynntilsColorSwatchFont.extractSwatch(guiGraphics, getX(), getY(), getWidth(), getHeight(), shader.color);
 
         if (isHovered) {
             guiGraphics.setTooltipForNextFrame(getMessage(), guiGraphics.mouseX(), guiGraphics.mouseY());

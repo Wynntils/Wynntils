@@ -295,7 +295,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         this.addRenderableWidget(searchInput);
 
-        setFocusedTextInput(searchInput);
+        wynntils$setFocusedTextInput(searchInput);
         // endregion
 
         // region sort buttons
@@ -379,7 +379,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         if (Services.Waypoints.getWaypoints().isEmpty()) {
             FontRenderer.getInstance()
@@ -505,7 +505,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(waypointsScrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(waypointsScrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return true;
@@ -613,7 +613,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         return Collections.unmodifiableList(waypoints);
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         if (waypoints.size() <= MAX_WIDGETS_PER_PAGE) return;
 
         scrollY = getTranslationY()

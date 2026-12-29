@@ -21,7 +21,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 
-public class GearSharingSettingsScreen extends WynntilsScreen {
+public final class GearSharingSettingsScreen extends WynntilsScreen {
     private final Screen previousScreen;
 
     private int offsetX;

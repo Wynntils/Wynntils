@@ -49,7 +49,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
     private float scrollBarY;
     private float verticalButtonLength;
 
-    public ScrollBarWidget(int x, int y, int width, int height) {
+    protected ScrollBarWidget(int x, int y, int width, int height) {
         super(x, y, width, height, Component.literal("Scroll Bar Widget"));
         this.x = x;
         this.y = y;
@@ -89,12 +89,12 @@ public abstract class ScrollBarWidget extends AbstractWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int oldOffset = scrollOffsetY;
-        scrollOffsetY = Math.max(0, Math.min(scrollOffsetY, getMaxScrollOffsetY()));
+        scrollOffsetY = Math.clamp(scrollOffsetY, 0, getMaxScrollOffsetY());
         if (oldOffset != scrollOffsetY) {
             onScrollOffsetChanged();
         }
 
-        renderBackground(guiGraphics);
+        extractBackground(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -103,11 +103,11 @@ public abstract class ScrollBarWidget extends AbstractWidget {
                 getViewportWidth(),
                 getViewportHeight());
 
-        renderWidgets(guiGraphics);
+        extractWidgets(guiGraphics);
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderVerticalScroll(guiGraphics);
+        extractVerticalScroll(guiGraphics);
 
         if (draggingScrollY) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -119,14 +119,14 @@ public abstract class ScrollBarWidget extends AbstractWidget {
         }
     }
 
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
     }
 
-    protected abstract void renderWidgets(GuiGraphicsExtractor guiGraphics);
+    protected abstract void extractWidgets(GuiGraphicsExtractor guiGraphics);
 
-    private void renderVerticalScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractVerticalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isVerticalScrollNeeded()) {
             verticalButtonLength = 0;
             scrollBarY = this.y;
@@ -183,7 +183,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
                     0,
                     getMaxScrollOffsetY()));
 
-            scrollOffsetY = Math.max(0, Math.min(newOffset, getMaxScrollOffsetY()));
+            scrollOffsetY = Math.clamp(newOffset, 0, getMaxScrollOffsetY());
             onScrollOffsetChanged();
 
             return true;
@@ -227,7 +227,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
-        scrollOffsetY = Math.max(0, Math.min(scrollOffsetY + scrollAmount, getMaxScrollOffsetY()));
+        scrollOffsetY = Math.clamp(scrollOffsetY + scrollAmount, 0, getMaxScrollOffsetY());
         onScrollOffsetChanged();
 
         return true;

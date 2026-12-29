@@ -130,7 +130,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                     populateConfigurables();
                 },
                 this);
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
 
         // Get all categories, sort a-z
         sortedCategories = Arrays.asList(Category.values());
@@ -362,9 +362,9 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
             return;
         }
 
-        renderTags(guiGraphics);
+        extractTags(guiGraphics);
 
-        renderBg(guiGraphics);
+        extractBookBackground(guiGraphics);
 
         String categoryName = getCategoryTitle(selectedCategory);
 
@@ -437,14 +437,14 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         }
 
         if (configurables.size() > CONFIGURABLES_PER_PAGE) {
-            renderConfigurableScroll(guiGraphics);
+            extractConfigurableScroll(guiGraphics);
         }
 
         if (hoveredConfigurable == null && configs.size() > CONFIGS_PER_PAGE) {
-            renderSelectedConfigScroll(guiGraphics);
+            extractSelectedConfigScroll(guiGraphics);
         } else if (hoveredConfigurable != null
                 && configurableMap.get(hoveredConfigurable).size() > CONFIGS_PER_PAGE) {
-            renderHoveredConfigScroll(guiGraphics);
+            extractHoveredConfigScroll(guiGraphics);
         }
 
         if (configurables.isEmpty()) {
@@ -464,13 +464,13 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                             TextShadow.NORMAL,
                             1.25f);
         } else {
-            renderConfigurables(guiGraphics);
+            extractConfigurables(guiGraphics);
         }
 
         if (hoveredConfigurable == null) {
-            renderSelectedConfigs(guiGraphics);
+            extractSelectedConfigs(guiGraphics);
         } else {
-            renderHoveredConfigs(guiGraphics);
+            extractHoveredConfigs(guiGraphics);
         }
 
         if (draggingConfigScroll || draggingConfigurableScroll) {
@@ -494,7 +494,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
     @Override
@@ -664,11 +664,11 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         if (mouseY <= offsetY) {
             scrollCategories((int) -Math.signum(deltaY));
         } else if (mouseX <= Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + offsetX) {
-            int newOffset =
-                    Math.max(0, Math.min(configurablesScrollOffset + scrollAmount, getMaxConfigurableScrollOffset()));
+            int newOffset = Math.clamp(
+                    configurablesScrollOffset + scrollAmount, 0, Math.max(0, getMaxConfigurableScrollOffset()));
             scrollConfigurables(newOffset);
         } else if (configs.size() > CONFIGS_PER_PAGE) {
-            int newOffset = Math.max(0, Math.min(configScrollOffset + scrollAmount, getMaxConfigScrollOffset()));
+            int newOffset = Math.clamp(configScrollOffset + scrollAmount, 0, Math.max(0, getMaxConfigScrollOffset()));
             scrollConfigs(newOffset);
         }
 
@@ -677,7 +677,8 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return getFocusedTextInput() != null && getFocusedTextInput().charTyped(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     @Override
@@ -687,7 +688,8 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
             return true;
         }
 
-        return getFocusedTextInput() != null && getFocusedTextInput().keyPressed(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().keyPressed(event);
     }
 
     public void populateConfigurables() {
@@ -1011,11 +1013,10 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         // Find a config that matches current search query and get scroll offset to make that config visible
         for (Config<?> config : configsOptions) {
             if (StringUtils.containsIgnoreCase(config.getDisplayName(), searchWidget.getTextBoxInput())) {
-                int newOffset = Math.max(
+                int newOffset = Math.clamp(
+                        (configsOptions.indexOf(config) - (CONFIGS_PER_PAGE - 1)) * 46,
                         0,
-                        Math.min(
-                                (configsOptions.indexOf(config) - (CONFIGS_PER_PAGE - 1)) * 46,
-                                getMaxConfigScrollOffset()));
+                        Math.max(0, getMaxConfigScrollOffset()));
                 scrollConfigs(newOffset);
                 return;
             }
@@ -1065,17 +1066,17 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         return StringUtils.partialMatch(translatable.getTranslatedName(), searchWidget.getTextBoxInput());
     }
 
-    private void renderBg(GuiGraphicsExtractor guiGraphics) {
+    private void extractBookBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.CONFIG_BOOK_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderTags(GuiGraphicsExtractor guiGraphics) {
+    private void extractTags(GuiGraphicsExtractor guiGraphics) {
         for (Renderable renderable : renderables) {
             renderable.extractRenderState(guiGraphics);
         }
     }
 
-    private void renderConfigurables(GuiGraphicsExtractor guiGraphics) {
+    private void extractConfigurables(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.enableScissor(guiGraphics, 12 + offsetX, 21 + offsetY, 170, CONFIGURABLES_PER_PAGE * 12 - 3);
 
         hoveredConfigurable = null;
@@ -1093,7 +1094,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderConfigurableScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractConfigurableScroll(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics,
                 CommonColors.GRAY,
@@ -1120,7 +1121,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                 RenderDirection.VERTICAL);
     }
 
-    private void renderSelectedConfigs(GuiGraphicsExtractor guiGraphics) {
+    private void extractSelectedConfigs(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.enableScissor(
                 guiGraphics,
                 (int) (Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + 10 + offsetX),
@@ -1135,7 +1136,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderHoveredConfigs(GuiGraphicsExtractor guiGraphics) {
+    private void extractHoveredConfigs(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.enableScissor(
                 guiGraphics,
                 (int) (Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + 10 + offsetX),
@@ -1150,7 +1151,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderSelectedConfigScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractSelectedConfigScroll(GuiGraphicsExtractor guiGraphics) {
         if (configs.size() <= CONFIGS_PER_PAGE) return;
 
         RenderUtils.drawRect(
@@ -1179,7 +1180,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                 RenderDirection.VERTICAL);
     }
 
-    private void renderHoveredConfigScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractHoveredConfigScroll(GuiGraphicsExtractor guiGraphics) {
         if (configurableMap.get(hoveredConfigurable).size() <= CONFIGS_PER_PAGE) return;
 
         RenderUtils.drawRect(
@@ -1199,7 +1200,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                 RenderDirection.VERTICAL);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // The tags have a slight bit rendered underneath the book, we don't want to render the tooltip
         // when hovering that bit.
         if (guiGraphics.mouseX() >= offsetX && guiGraphics.mouseY() >= offsetY) return;

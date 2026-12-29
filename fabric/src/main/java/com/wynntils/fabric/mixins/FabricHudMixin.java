@@ -5,7 +5,7 @@
 package com.wynntils.fabric.mixins;
 
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.type.RenderElementType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,7 +24,8 @@ public abstract class FabricHudMixin {
     private Minecraft minecraft;
 
     @Inject(method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
-    private void onExtractHotbarAndDecorationsPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        MixinHelper.post(new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.HOTBAR));
+    private void onExtractHotbarAndDecorationsPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.HOTBAR));
     }
 }

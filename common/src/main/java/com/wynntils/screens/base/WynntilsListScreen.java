@@ -82,7 +82,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
         }
     }
 
-    protected void renderPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
+    protected void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
@@ -96,7 +96,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
                         TextShadow.NONE);
     }
 
-    protected void renderNoElementsHelper(GuiGraphicsExtractor guiGraphics, String key) {
+    protected void extractNoElementsHelper(GuiGraphicsExtractor guiGraphics, String key) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
@@ -112,7 +112,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
                         TextShadow.NONE);
     }
 
-    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         List<Component> tooltipLines = List.of();
 
         if (this.hovered instanceof TooltipProvider tooltipWidget) {
@@ -254,13 +254,13 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return this.searchWidget;
     }
 
     // Dummy impl
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {}
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {}
 
     protected int getElementsPerPage() {
         return 13;

@@ -178,6 +178,7 @@ import com.wynntils.features.wynntils.CommandsFeature;
 import com.wynntils.features.wynntils.DataCrowdSourcingFeature;
 import com.wynntils.features.wynntils.DownloadProgressFeature;
 import com.wynntils.features.wynntils.FixPacketBugsFeature;
+import com.wynntils.features.wynntils.ToggleWarningFeature;
 import com.wynntils.features.wynntils.UpdatesFeature;
 import com.wynntils.features.wynntils.WeeklyConfigBackupFeature;
 import com.wynntils.features.wynntils.WynntilsHintMessagesFeature;
@@ -437,10 +438,11 @@ public final class FeatureManager extends Manager {
         registerFeature(new DataCrowdSourcingFeature());
         registerFeature(new DownloadProgressFeature());
         registerFeature(new FixPacketBugsFeature());
-        registerFeature(new WynntilsTelemetryFeature());
+        registerFeature(new ToggleWarningFeature());
         registerFeature(new UpdatesFeature());
         registerFeature(new WeeklyConfigBackupFeature());
         registerFeature(new WynntilsHintMessagesFeature());
+        registerFeature(new WynntilsTelemetryFeature());
         // endregion
 
         // region uncategorized

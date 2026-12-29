@@ -32,7 +32,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
     private final int maxWidgetsPerPage;
     private float scrollY;
 
-    public ScrollListWidget(
+    protected ScrollListWidget(
             int x,
             int y,
             int width,
@@ -93,7 +93,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
         if (!isScrollBarVisible()) return;
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -102,7 +102,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
         }
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         int maxScrollOffset = getMaxScrollOffset();
         scrollY = maxScrollOffset <= 0
                 ? getScrollTrackTop()
@@ -160,7 +160,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return true;

@@ -338,7 +338,7 @@ public final class LootChestModel extends Model {
                 .anyMatch(tier -> tier.getWaypointName().equals(customPoi.getName()));
         boolean colorIsLootChest = customPoi.getColor().equals(CommonColors.WHITE);
         boolean iconIsLootChest = Arrays.stream(LootChestTier.values())
-                .anyMatch(tier -> tier.getWaypointTexture().equals(customPoi.getIcon()));
+                .anyMatch(tier -> tier.getWaypointTexture() == customPoi.getIcon());
         boolean visibilityIsLootChest = customPoi.getVisibility() == CustomPoi.Visibility.DEFAULT;
 
         return nameIsLootChest && colorIsLootChest && iconIsLootChest && visibilityIsLootChest;

@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public abstract class ScreenMixin implements ScreenExtension {
     @Unique
-    private TextInputBoxWidget wynntilsFocusedTextInput;
+    private TextInputBoxWidget wynntils$wynntilsFocusedTextInput;
 
     @Inject(method = "init(II)V", at = @At("HEAD"))
     private void initPre(int width, int height, CallbackInfo info) {
@@ -86,15 +86,15 @@ public abstract class ScreenMixin implements ScreenExtension {
 
     @Override
     @Unique
-    public TextInputBoxWidget getFocusedTextInput() {
-        return wynntilsFocusedTextInput;
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
+        return wynntils$wynntilsFocusedTextInput;
     }
 
     @Override
     @Unique
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
-        TextboxScreen.updateFocus(this.wynntilsFocusedTextInput, focusedTextInput);
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+        TextboxScreen.updateFocus(this.wynntils$wynntilsFocusedTextInput, focusedTextInput);
 
-        this.wynntilsFocusedTextInput = focusedTextInput;
+        this.wynntils$wynntilsFocusedTextInput = focusedTextInput;
     }
 }

@@ -166,15 +166,15 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         List<Component> lines =
                 tooltipBuilder == null ? errorTooltip : tooltipBuilder.getTooltipLines(Models.Character.getClassType());
         Identifier background =
                 tooltipBuilder == null ? null : tooltipBuilder.getTier().getTooltipStyle(false);
 
-        parent.renderInRealSpace(
+        parent.extractInRealSpace(
                 guiGraphics,
-                () -> RenderUtils.renderTooltip(
+                () -> RenderUtils.extractTooltip(
                         guiGraphics, lines, guiGraphics.mouseX(), guiGraphics.mouseY(), background));
     }
 }

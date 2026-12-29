@@ -17,7 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public class AmplifierTooltipBuilder extends AugmentTooltipBuilder {
+public final class AmplifierTooltipBuilder extends AugmentTooltipBuilder {
     private final AmplifierInfo amplifierInfo;
 
     private AmplifierTooltipBuilder(AmplifierInfo amplifierInfo, ItemSourceType sourceType, String source) {

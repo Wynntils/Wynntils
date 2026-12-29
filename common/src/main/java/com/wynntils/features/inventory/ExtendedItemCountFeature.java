@@ -12,9 +12,9 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.ItemCountOverlayRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
+import com.wynntils.mc.event.ItemCountOverlayExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.properties.CountedItemProperty;
 import com.wynntils.models.items.properties.LeveledItemProperty;
@@ -41,17 +41,17 @@ public class ExtendedItemCountFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderSlotPre(SlotRenderEvent.Pre e) {
+    public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre e) {
         isInventory = true;
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlotPre(HotbarSlotRenderEvent.Pre e) {
+    public void onHotbarSlotExtractPre(HotbarSlotExtractEvent.Pre e) {
         isInventory = false;
     }
 
     @SubscribeEvent
-    public void onItemCountOverlay(ItemCountOverlayRenderEvent event) {
+    public void onItemCountOverlayExtract(ItemCountOverlayExtractEvent event) {
         if (isInventory && !inventoryTextOverlayEnabled.get()) return;
         if (!isInventory && !hotbarTextOverlayEnabled.get()) return;
 
@@ -60,18 +60,22 @@ public class ExtendedItemCountFeature extends Feature {
 
         WynnItem wynnItem = wynnItemOpt.get();
 
-        if (showLevel.get()
-                && wynnItem instanceof LeveledItemProperty leveledItem
-                && KeyboardUtils.isKeyDown(InputConstants.KEY_LCONTROL)
-                && isInventory) {
-            event.setCountString(String.valueOf(leveledItem.getLevel()));
-        } else if (wynnItem instanceof UsesItemProperty usesItem && usesItem.hasCount()) {
-            event.setCountString(
-                    String.valueOf(usesItem.getCount() * event.getItemStack().getCount()));
-            event.setCountColor(usesItem.getCountColor().asInt());
-        } else if (wynnItem instanceof CountedItemProperty countedItem && countedItem.hasCount()) {
-            event.setCountString(String.valueOf(countedItem.getCount()));
-            event.setCountColor(countedItem.getCountColor().asInt());
+        switch (wynnItem) {
+            case LeveledItemProperty leveledItem
+            when showLevel.get() && KeyboardUtils.isKeyDown(InputConstants.KEY_LCONTROL) && isInventory ->
+                event.setCountString(String.valueOf(leveledItem.getLevel()));
+            case UsesItemProperty usesItem
+            when usesItem.hasCount() -> {
+                event.setCountString(String.valueOf(
+                        usesItem.getCount() * event.getItemStack().getCount()));
+                event.setCountColor(usesItem.getCountColor().asInt());
+            }
+            case CountedItemProperty countedItem
+            when countedItem.hasCount() -> {
+                event.setCountString(String.valueOf(countedItem.getCount()));
+                event.setCountColor(countedItem.getCountColor().asInt());
+            }
+            default -> {}
         }
     }
 }

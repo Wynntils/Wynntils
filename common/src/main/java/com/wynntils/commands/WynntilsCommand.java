@@ -19,6 +19,7 @@ import com.wynntils.screens.downloads.DownloadScreen;
 import com.wynntils.screens.maps.GuildMapScreen;
 import com.wynntils.screens.maps.MainMapScreen;
 import com.wynntils.screens.playerviewer.GearSharingSettingsScreen;
+import com.wynntils.screens.queryprogress.QueryProgressScreen;
 import com.wynntils.screens.secrets.SecretsScreen;
 import com.wynntils.screens.wynntilsmenu.WynntilsMenuScreen;
 import com.wynntils.services.athena.type.UpdateResult;
@@ -38,6 +39,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -430,26 +432,44 @@ public class WynntilsCommand extends Command {
     }
 
     private int rescan(CommandContext<CommandSourceStack> context) {
-        McUtils.sendWynntilsPrefixMessage(
-                Component.translatable("command.wynntils.rescan.startText").withColor(CommonColors.YELLOW.asInt()));
+        return openScreen(QueryProgressScreen.create(
+                Component.translatable("command.wynntils.rescan.title"),
+                Component.translatable("command.wynntils.rescan.startText"),
+                4,
+                this::rescanCharacterInfo));
+    }
 
-        // This should probably be changed to a function interface if more were to be added to it.
-        Managers.TickScheduler.scheduleNextTick(() -> {
-            Models.Character.scanCharacterInfo(() -> {
-                Models.Account.scanRankInfo(true, () -> {
-                    Models.Aspect.clearEquippedAspectsAndRescan(
-                            WynntilsMod::info,
-                            McUtils::sendErrorToClient,
-                            aspectComplete -> Models.AbilityTree.clearUnlockedAbilitesAndRescan(
-                                    WynntilsMod::info,
-                                    McUtils::sendErrorToClient,
-                                    onComplete -> McUtils.sendWynntilsPrefixMessage(
-                                            Component.translatable("command.wynntils.rescan.endText")
-                                                    .withColor(CommonColors.GREEN.asInt()))));
+    private void rescanCharacterInfo(QueryProgressScreen progressScreen) {
+        Models.Character.scanCharacterInfo(() -> progressScreen.completeStep(() -> rescanRankInfo(progressScreen)));
+    }
+
+    private void rescanRankInfo(QueryProgressScreen progressScreen) {
+        Models.Account.scanRankInfo(true, () -> progressScreen.completeStep(() -> rescanAspects(progressScreen)));
+    }
+
+    private void rescanAspects(QueryProgressScreen progressScreen) {
+        Models.Aspect.clearEquippedAspectsAndRescan(
+                progressScreen::setStatus, error -> onRescanFailed(progressScreen, error), message -> {
+                    progressScreen.setStatus(message);
+                    progressScreen.completeStep(() -> rescanAbilityTree(progressScreen));
                 });
-            });
-        });
-        return 1;
+    }
+
+    private void rescanAbilityTree(QueryProgressScreen progressScreen) {
+        Models.AbilityTree.clearUnlockedAbilitesAndRescan(
+                progressScreen::setStatus,
+                error -> onRescanFailed(progressScreen, error),
+                message -> progressScreen.completeStep(() -> finishRescan(progressScreen)));
+    }
+
+    private void onRescanFailed(QueryProgressScreen progressScreen, String error) {
+        progressScreen.fail(I18n.get("command.wynntils.rescan.failed", error));
+    }
+
+    private void finishRescan(QueryProgressScreen progressScreen) {
+        progressScreen.finish();
+        McUtils.sendWynntilsPrefixMessage(
+                Component.translatable("command.wynntils.rescan.endText").withColor(CommonColors.GREEN.asInt()));
     }
 
     private int help(CommandContext<CommandSourceStack> context) {

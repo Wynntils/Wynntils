@@ -13,7 +13,7 @@ public enum RuneType {
     TOL(CustomColor.fromInt(0xb8fcb3)),
     EK(CustomColor.fromInt(0xffd39e));
 
-    private CustomColor color;
+    private final CustomColor color;
 
     RuneType(CustomColor color) {
         this.color = color;

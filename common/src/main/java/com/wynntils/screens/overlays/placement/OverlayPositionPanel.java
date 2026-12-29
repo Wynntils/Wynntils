@@ -54,8 +54,8 @@ public final class OverlayPositionPanel {
             TextboxScreen screen,
             Consumer<Boolean> placementLockChanged) {
         this.overlay = overlay;
-        x = Math.max(0, Math.min(mouseX + 8, screenWidth - WIDTH));
-        y = Math.max(0, Math.min(mouseY + 8, screenHeight - HEIGHT));
+        x = Math.clamp(mouseX + 8, 0, Math.max(0, screenWidth - WIDTH));
+        y = Math.clamp(mouseY + 8, 0, Math.max(0, screenHeight - HEIGHT));
 
         addNumber(
                 screen, "x", x + 8, y + 32, overlay.getRenderX(), false, value -> moveTo(value, overlay.getRenderY()));
@@ -141,7 +141,7 @@ public final class OverlayPositionPanel {
         placementLockButton.setTooltip(Tooltip.create(lockLabel()));
     }
 
-    public void render(GuiGraphicsExtractor graphics) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
         FontRenderer.getInstance()

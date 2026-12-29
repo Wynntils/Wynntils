@@ -106,7 +106,7 @@ public class SocialFunctions {
         public Boolean getValue(FunctionArguments arguments) {
             PartyMember member =
                     Models.Party.getSbPartyMember(arguments.getArgument("index").getIntegerValue());
-            return member != PartyMember.EMPTY ? member.online() : false;
+            return member != PartyMember.EMPTY && member.online();
         }
 
         @Override
@@ -120,7 +120,7 @@ public class SocialFunctions {
         public Boolean getValue(FunctionArguments arguments) {
             PartyMember member =
                     Models.Party.getSbPartyMember(arguments.getArgument("index").getIntegerValue());
-            return member != PartyMember.EMPTY ? member.alive() : false;
+            return member != PartyMember.EMPTY && member.alive();
         }
 
         @Override

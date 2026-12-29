@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
 
-public class CustomGuiPipelines {
+public final class CustomGuiPipelines {
     public static final GuiPipeline POSITION_COLOR_QUAD_PIPELINE = GuiPipeline.of(() -> RenderPipelines.dynamicPipeline(
             null,
             "wynntils_gui_position_color_quad",

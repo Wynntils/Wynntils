@@ -64,7 +64,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, collapsedHeight);
 
-        renderArrow(guiGraphics);
+        extractArrow(guiGraphics);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -86,11 +86,11 @@ public class OverrideSelectionWidget extends AbstractWidget {
                     this.width,
                     getOptionsAreaHeight());
 
-            renderOptions(guiGraphics);
+            extractOptions(guiGraphics);
         }
     }
 
-    private void renderOptions(GuiGraphicsExtractor guiGraphics) {
+    private void extractOptions(GuiGraphicsExtractor guiGraphics) {
         for (int i = 0; i < OVERRIDE_TYPES.length; i++) {
             OverrideType overrideType = OVERRIDE_TYPES[i];
 
@@ -127,7 +127,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
     }
 
     // Render this as a polygon, otherwise it looks bad.
-    private void renderArrow(GuiGraphicsExtractor guiGraphics) {
+    private void extractArrow(GuiGraphicsExtractor guiGraphics) {
         float cx = x + ARROW_PADDING + ARROW_WIDTH / 2f;
         float cy = y + collapsedHeight / 2f;
         float half = 3.2f;

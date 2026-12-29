@@ -143,7 +143,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 .rememberMapMode(mapMode);
 
         renderAreaWidgets.clear();
-        setFocusedTextInput(null);
+        wynntils$setFocusedTextInput(null);
 
         rebuildWidgets();
     }
@@ -502,16 +502,16 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (!this.mapMode) {
-            renderListScreen(guiGraphics);
+            extractListScreen(guiGraphics);
         } else {
-            renderMapScreen(guiGraphics);
+            extractMapScreen(guiGraphics);
         }
 
         // Render widget tooltip
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
-    private void renderListScreen(GuiGraphicsExtractor guiGraphics) {
+    private void extractListScreen(GuiGraphicsExtractor guiGraphics) {
         // Screen background
         RenderUtils.drawTexturedRect(guiGraphics, Texture.TERRITORY_MANAGEMENT_BACKGROUND, getRenderX(), getRenderY());
         RenderUtils.drawTexturedRect(guiGraphics, Texture.TERRITORY_SIDEBAR, getRenderX() - 22, getRenderY());
@@ -529,17 +529,17 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         TextShadow.NONE);
 
         // Render the widgets
-        renderWidgets(guiGraphics);
+        extractWidgets(guiGraphics);
 
         // Render scroll button
-        renderScrollButton(guiGraphics);
+        extractScrollButton(guiGraphics);
 
         // Render quick filters
-        renderQuickFiltersAndSorts(guiGraphics);
+        extractQuickFiltersAndSorts(guiGraphics);
     }
 
-    private void renderMapScreen(GuiGraphicsExtractor guiGraphics) {
-        renderMap(guiGraphics);
+    private void extractMapScreen(GuiGraphicsExtractor guiGraphics) {
+        extractMap(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -548,13 +548,13 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderTerritoryAreaPaths(guiGraphics);
+        extractTerritoryAreaPaths(guiGraphics);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
-        renderTerritoryDecorations(guiGraphics);
+        extractTerritoryDecorations(guiGraphics);
 
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 1.5f,
                 Managers.Feature.getFeatureInstance(GuildMapFeature.class)
@@ -566,15 +566,15 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics);
+        extractCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics);
+        extractMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics);
+        extractZoomWidgets(guiGraphics);
 
-        renderHoveredTerritoryInfo(guiGraphics);
+        extractHoveredTerritoryInfo(guiGraphics);
 
         if (isPanning) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
@@ -585,7 +585,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         }
     }
 
-    private void renderTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {
+    private void extractTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {
         List<ManageTerritoryArea> territoryAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof ManageTerritoryArea)
                 .map(f -> (ManageTerritoryArea) f)
@@ -639,7 +639,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 guiGraphics.scissorStack.peek()));
     }
 
-    private void renderTerritoryDecorations(GuiGraphicsExtractor guiGraphics) {
+    private void extractTerritoryDecorations(GuiGraphicsExtractor guiGraphics) {
         List<ManageTerritoryArea> territoryAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof ManageTerritoryArea)
                 .map(f -> (ManageTerritoryArea) f)
@@ -771,7 +771,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 Services.MapData.getFeaturesForCategory("wynntils:personal:user-marker"));
     }
 
-    private void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+    private void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         // Render territory widgets in the render area
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -791,7 +791,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
-    private void renderScrollButton(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollButton(GuiGraphicsExtractor guiGraphics) {
         float renderY = MathUtils.map(
                 scrollOffset,
                 0,
@@ -809,7 +809,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 renderY - Texture.SCROLLBAR_BUTTON.height() / 2f);
     }
 
-    private void renderQuickFiltersAndSorts(GuiGraphicsExtractor guiGraphics) {
+    private void extractQuickFiltersAndSorts(GuiGraphicsExtractor guiGraphics) {
         int xOffset = getRenderX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() + 5;
 
         RenderUtils.drawRect(
@@ -878,7 +878,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     }
 
     @Override
-    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         AbstractWidget hoveredWidget = getHoveredWidget(guiGraphics.mouseX(), guiGraphics.mouseY());
         if (hoveredWidget == null) return;
         if (!(hoveredWidget instanceof TooltipProvider tooltipProvider)) return;
@@ -1087,12 +1087,12 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         scrollAreaWidgets(scrollOffset);
     }
 
-    private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
+    private void extractHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof ManageTerritoryArea territoryArea)) return;
 
         TerritoryItem item = territoryArea.getTerritoryItem();
 
-        renderInfoTooltip(guiGraphics, StyledText.fromString(item.getName()), getTerritoryTooltipLines(item));
+        extractInfoTooltip(guiGraphics, StyledText.fromString(item.getName()), getTerritoryTooltipLines(item));
     }
 
     private static List<StyledText> getTerritoryTooltipLines(TerritoryItem item) {

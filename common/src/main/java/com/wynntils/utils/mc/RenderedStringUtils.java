@@ -161,17 +161,9 @@ public final class RenderedStringUtils {
 
         StringBuilder insideText = new StringBuilder(foregroundColor.toString());
         if (displayRawCount) {
-            insideText
-                    .append("|".repeat(tickCount))
-                    .append(count)
-                    .append(amountSuffix)
-                    .append("|".repeat(tickCount));
+            insideText.repeat("|", tickCount).append(count).append(amountSuffix).repeat("|", tickCount);
         } else {
-            insideText
-                    .append("|".repeat(tickCount))
-                    .append(percentage)
-                    .append("%")
-                    .append("|".repeat(tickCount));
+            insideText.repeat("|", tickCount).append(percentage).append("%").repeat("|", tickCount);
         }
         int insertAt =
                 Math.min(insideText.length(), Math.round((insideText.length() - 2) * (float) count / totalCount) + 2);

@@ -41,7 +41,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 
-public class CraftedGearTooltipBuilder extends TooltipBuilder {
+public final class CraftedGearTooltipBuilder extends TooltipBuilder {
     private static final Pattern ITEM_NAME_PATTERN =
             Pattern.compile("§f\uDAFF\uDFF0.\uDAFF\uDFCF§#00eb1cff.§f\uDB00\uDC05§3(?<itemName>.+)");
 

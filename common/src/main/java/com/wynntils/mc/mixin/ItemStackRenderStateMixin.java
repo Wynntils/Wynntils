@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2025.
+ * Copyright © Wynntils 2024-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -13,17 +13,17 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(ItemStackRenderState.class)
 public class ItemStackRenderStateMixin implements ItemStackRenderStateExtension {
     @Unique
-    private ItemStack itemStack;
+    private ItemStack wynntils$itemStack;
 
     @Unique
     @Override
-    public void setItemStack(ItemStack itemStack) {
-        this.itemStack = itemStack;
+    public void wynntils$setItemStack(ItemStack itemStack) {
+        this.wynntils$itemStack = itemStack;
     }
 
     @Unique
     @Override
-    public ItemStack getItemStack() {
-        return this.itemStack;
+    public ItemStack wynntils$getItemStack() {
+        return this.wynntils$itemStack;
     }
 }

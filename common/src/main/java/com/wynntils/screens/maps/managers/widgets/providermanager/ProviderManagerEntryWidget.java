@@ -20,7 +20,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class ProviderManagerEntryWidget extends ProviderEntryWidget {
+public final class ProviderManagerEntryWidget extends ProviderEntryWidget {
     private static final int BUTTON_PADDING = 5;
 
     private final ProviderType providerType;
@@ -68,7 +68,7 @@ public class ProviderManagerEntryWidget extends ProviderEntryWidget {
     }
 
     @Override
-    protected void renderExtras(GuiGraphicsExtractor guiGraphics) {
+    protected void extractExtras(GuiGraphicsExtractor guiGraphics) {
         if (toggleable) {
             RenderUtils.drawTexturedRect(
                     guiGraphics,

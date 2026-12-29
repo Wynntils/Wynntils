@@ -20,10 +20,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin {
     @Inject(method = "keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z", at = @At("HEAD"), cancellable = true)
-    private void onKeyPressed(KeyEvent keyEvent, CallbackInfoReturnable<Boolean> cir) {
-        ChatScreenKeyTypedEvent event = new ChatScreenKeyTypedEvent(keyEvent);
-        MixinHelper.post(event);
-        if (event.isCanceled()) {
+    private void onKeyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        ChatScreenKeyTypedEvent chatScreenKeyTypedEvent = new ChatScreenKeyTypedEvent(event);
+        MixinHelper.post(chatScreenKeyTypedEvent);
+        if (chatScreenKeyTypedEvent.isCanceled()) {
             cir.setReturnValue(true);
             cir.cancel();
         }
@@ -50,8 +50,8 @@ public abstract class ChatScreenMixin {
                             target =
                                     "Lnet/minecraft/client/multiplayer/ClientPacketListener;sendChat(Ljava/lang/String;)V"),
             cancellable = true)
-    private void onPlayerChatSend(String message, boolean addToRecentChat, CallbackInfo ci) {
-        ChatScreenSendEvent event = new ChatScreenSendEvent(message, addToRecentChat);
+    private void onPlayerChatSend(String msg, boolean addToRecent, CallbackInfo ci) {
+        ChatScreenSendEvent event = new ChatScreenSendEvent(msg, addToRecent);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

@@ -27,7 +27,8 @@ public class AbstractContainerMenuMixin {
                     "doClick(IILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void doClickPre(int slotId, int button, ContainerInput containerInput, Player player, CallbackInfo ci) {
+    private void doClickPre(
+            int slotIndex, int buttonNum, ContainerInput containerInput, Player player, CallbackInfo ci) {
         if (containerInput == ContainerInput.SWAP) {
             ItemSwapHandsEvent event = new ItemSwapHandsEvent();
             MixinHelper.post(event);
@@ -39,7 +40,7 @@ public class AbstractContainerMenuMixin {
     }
 
     @Inject(method = "setCarried(Lnet/minecraft/world/item/ItemStack;)V", at = @At("HEAD"))
-    private void setCarriedPre(ItemStack stack, CallbackInfo ci) {
-        MixinHelper.post(new SetCarriedItemEvent(carried, stack));
+    private void setCarriedPre(ItemStack carried, CallbackInfo ci) {
+        MixinHelper.post(new SetCarriedItemEvent(this.carried, carried));
     }
 }

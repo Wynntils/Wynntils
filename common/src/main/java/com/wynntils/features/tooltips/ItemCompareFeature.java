@@ -19,11 +19,11 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerCloseEvent;
-import com.wynntils.mc.event.ContainerRenderEvent;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
-import com.wynntils.mc.event.TooltipRenderEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.models.inventory.type.InventoryAccessory;
 import com.wynntils.models.inventory.type.InventoryArmor;
 import com.wynntils.models.items.WynnItem;
@@ -116,24 +116,24 @@ public class ItemCompareFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onTooltipRenderEvent(TooltipRenderEvent.Position event) {
+    public void onTooltipExtractPosition(TooltipExtractEvent.Position event) {
         if (!changePositioner) return;
 
         event.setPositioner(PassiveTooltipPositioner.INSTANCE);
     }
 
     @SubscribeEvent
-    public void onSlotRenderEvent(SlotRenderEvent.Pre event) {
-        drawSelectionArc(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
+    public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre event) {
+        extractSelectionArc(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
     }
 
     @SubscribeEvent
-    public void onHotbarSlotRenderEvent(HotbarSlotRenderEvent.Pre event) {
-        drawSelectionArc(event.getGuiGraphics(), event.getItemStack(), event.getX(), event.getY());
+    public void onHotbarSlotExtractPre(HotbarSlotExtractEvent.Pre event) {
+        extractSelectionArc(event.getGuiGraphics(), event.getItemStack(), event.getX(), event.getY());
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void onItemTooltipRenderEvent(ItemTooltipRenderEvent event) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent event) {
         if (holdToCompareKeyBind.getKeyMapping().isUnbound()) return;
         if (!KeyboardUtils.isKeyDown(holdToCompareKeyBind.getKeyMapping().key.getValue())) return;
         if (McUtils.screen() == null
@@ -335,7 +335,7 @@ public class ItemCompareFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onContainerRender(ContainerRenderEvent event) {
+    public void onContainerContentsExtract(ContainerContentsExtractEvent event) {
         if (queuedTooltips.isEmpty()) return;
 
         GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
@@ -346,7 +346,7 @@ public class ItemCompareFeature extends Feature {
             guiGraphics.pose().pushMatrix();
             float scaleFactor = tooltip.getScaleFactor();
             guiGraphics.pose().scale(scaleFactor, scaleFactor);
-            RenderUtils.renderTooltip(
+            RenderUtils.extractTooltip(
                     guiGraphics,
                     font,
                     tooltip.getLines(),
@@ -369,7 +369,9 @@ public class ItemCompareFeature extends Feature {
 
     private boolean isMatchingType(ItemStack itemStack, GearTypeItemProperty gearItemReference) {
         Optional<GearTypeItemProperty> gearOpt = Models.Item.asWynnItemProperty(itemStack, GearTypeItemProperty.class);
-        return gearOpt.isEmpty() ? false : gearOpt.get().getGearType() == gearItemReference.getGearType();
+        return gearOpt.filter(
+                        gearTypeItemProperty -> gearTypeItemProperty.getGearType() == gearItemReference.getGearType())
+                .isPresent();
     }
 
     private void onSelectKeyPress(SlotWidget hoveredSlot) {
@@ -419,7 +421,7 @@ public class ItemCompareFeature extends Feature {
         return I18n.get(key);
     }
 
-    private void drawSelectionArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractSelectionArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
         if (isItemStackSelected(itemStack)) {

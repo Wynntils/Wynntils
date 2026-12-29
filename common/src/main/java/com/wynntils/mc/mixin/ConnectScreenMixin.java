@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2025.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -24,12 +24,12 @@ public abstract class ConnectScreenMixin {
             at = @At("HEAD"))
     private void connectPre(
             Minecraft minecraft,
-            ServerAddress serverAddress,
-            ServerData serverData,
+            ServerAddress hostAndPort,
+            ServerData server,
             TransferState transferState,
             CallbackInfo ci) {
         if (transferState != null) return;
 
-        MixinHelper.postAlways(new ConnectionEvent.ConnectingEvent(serverAddress.getHost(), serverAddress.getPort()));
+        MixinHelper.postAlways(new ConnectionEvent.ConnectingEvent(hostAndPort.getHost(), hostAndPort.getPort()));
     }
 }

@@ -24,10 +24,10 @@ public class AugmentGuideButton extends GuideButton {
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor color = getColor();
-        renderBaseItem(guiGraphics, color);
+        extractBaseItem(guiGraphics, color);
 
         if (augmentItemStack.getTier() > 0) {
-            renderTextOverlay(
+            extractTextOverlay(
                     guiGraphics,
                     MathUtils.toRoman(augmentItemStack.getTier()),
                     4,
@@ -37,10 +37,10 @@ public class AugmentGuideButton extends GuideButton {
                     HorizontalAlignment.CENTER);
         }
 
-        renderFavoriteIcon(guiGraphics);
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics);
+            extractTooltip(guiGraphics);
         }
     }
 

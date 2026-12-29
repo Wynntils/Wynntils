@@ -28,6 +28,7 @@
     "EntityMixin",
     "EntityRenderStateMixin",
     "EntityRendererMixin",
+    "FeatureRenderDispatcherMixin",
     "GameRendererMixin",
     "GuiGraphicsExtractorMixin",
     "GuiMessageLineMixin",

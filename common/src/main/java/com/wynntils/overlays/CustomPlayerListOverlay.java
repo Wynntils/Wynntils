@@ -10,7 +10,7 @@ import com.wynntils.core.consumers.overlays.OverlayPosition;
 import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
@@ -67,7 +67,7 @@ public class CustomPlayerListOverlay extends Overlay {
     }
 
     @SubscribeEvent
-    public void onRender(RenderEvent.Pre event) {
+    public void onExtractPlayerListRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (event.getType() == RenderElementType.PLAYER_TAB_LIST) {
             event.setCanceled(true);
         }
@@ -84,13 +84,13 @@ public class CustomPlayerListOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderPlayerList(guiGraphics, animationPercentage.getAnimation());
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractPlayerList(guiGraphics, animationPercentage.getAnimation());
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderPlayerList(guiGraphics, 1);
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractPlayerList(guiGraphics, 1);
     }
 
     private static List<StyledText> getAvailablePlayers() {
@@ -106,7 +106,7 @@ public class CustomPlayerListOverlay extends Overlay {
                 .toList();
     }
 
-    private void renderPlayerList(GuiGraphicsExtractor guiGraphics, double animation) {
+    private void extractPlayerList(GuiGraphicsExtractor guiGraphics, double animation) {
         if (animation < 1) {
             RenderUtils.enableScissor(
                     guiGraphics,
@@ -116,23 +116,23 @@ public class CustomPlayerListOverlay extends Overlay {
                     McUtils.mc().getWindow().getScreenHeight());
         }
 
-        renderBackground(guiGraphics);
+        extractBackground(guiGraphics);
 
-        renderPlayerNames(guiGraphics, availablePlayers.get());
+        extractPlayerNames(guiGraphics, availablePlayers.get());
 
         if (animation < 1) {
             RenderUtils.disableScissor(guiGraphics);
         }
 
         float middle = getRenderX() + HALF_WIDTH + ROLL_WIDTH;
-        renderRoll(guiGraphics, (float) (middle - ROLL_WIDTH + 11 - HALF_WIDTH * animation), 0);
-        renderRoll(
+        extractRoll(guiGraphics, (float) (middle - ROLL_WIDTH + 11 - HALF_WIDTH * animation), 0);
+        extractRoll(
                 guiGraphics,
                 (float) (middle - 11 + HALF_WIDTH * animation),
                 Texture.PLAYER_LIST_OVERLAY.width() - ROLL_WIDTH);
     }
 
-    private void renderRoll(GuiGraphicsExtractor guiGraphics, float xPos, int uOffset) {
+    private void extractRoll(GuiGraphicsExtractor guiGraphics, float xPos, int uOffset) {
         RenderUtils.drawTexturedRect(
                 guiGraphics,
                 Texture.PLAYER_LIST_OVERLAY.identifier(),
@@ -148,7 +148,7 @@ public class CustomPlayerListOverlay extends Overlay {
                 Texture.PLAYER_LIST_OVERLAY.height());
     }
 
-    private void renderPlayerNames(GuiGraphicsExtractor guiGraphics, List<StyledText> players) {
+    private void extractPlayerNames(GuiGraphicsExtractor guiGraphics, List<StyledText> players) {
         for (int i = 0; i < players.size(); i++) {
             int x = i / 20;
             int y = i % 20;
@@ -175,7 +175,7 @@ public class CustomPlayerListOverlay extends Overlay {
         }
     }
 
-    private void renderBackground(GuiGraphicsExtractor guiGraphics) {
+    private void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(
                 guiGraphics,
                 Texture.PLAYER_LIST_OVERLAY.identifier(),

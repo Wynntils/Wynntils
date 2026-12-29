@@ -50,7 +50,7 @@ public class ManaBankBarOverlay extends ManaBarOverlay {
     }
 
     @Override
-    protected void renderBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
         int textureY1 = getTextureY1();
         int textureY2 = getTextureY2();
 

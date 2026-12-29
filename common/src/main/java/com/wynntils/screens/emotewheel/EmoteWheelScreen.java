@@ -126,7 +126,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
                         guiGraphics, buttonTexture, color, buttonX, buttonY, buttonSize, buttonSize);
             } else {
                 if (buttonStyle == WheelButtonStyle.WHEEL) {
-                    renderWheelStyle(guiGraphics, color, i);
+                    extractWheelStyle(guiGraphics, color, i);
                 } else {
                     RenderUtils.drawRoundedRect(guiGraphics, color, buttonX, buttonY, buttonSize, buttonSize, 0, (int)
                             (buttonRadius * scale));
@@ -229,7 +229,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
         return hoveredEmoji == index ? textHoverColor : textColor;
     }
 
-    private void renderWheelStyle(GuiGraphicsExtractor guiGraphics, CustomColor color, int buttonNum) {
+    private void extractWheelStyle(GuiGraphicsExtractor guiGraphics, CustomColor color, int buttonNum) {
         float segmentFillPercent = ((float) 1 / numOfEmotes);
         double segmentAngleDegrees = (360.0 / numOfEmotes);
         int innerRadius = (int) ((DIST_FROM_CENTER - 5 - (double) BUTTON_SIZE / 2) * scale);

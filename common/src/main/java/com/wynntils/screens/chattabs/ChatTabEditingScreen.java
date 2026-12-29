@@ -117,7 +117,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
             if (edited != null) {
                 nameInput.setTextBoxInput(edited.name());
             }
-            setFocusedTextInput(nameInput);
+            wynntils$setFocusedTextInput(nameInput);
         }
         // endregion
 

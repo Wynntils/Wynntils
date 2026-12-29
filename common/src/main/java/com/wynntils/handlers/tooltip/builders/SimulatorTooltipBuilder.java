@@ -15,7 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public class SimulatorTooltipBuilder extends AugmentTooltipBuilder {
+public final class SimulatorTooltipBuilder extends AugmentTooltipBuilder {
     private SimulatorTooltipBuilder(GearTier gearTier, ItemSourceType sourceType, String source) {
         super(Component.literal("Corkian Simulator").withColor(gearTier.getTextColor()), gearTier, sourceType, source);
     }

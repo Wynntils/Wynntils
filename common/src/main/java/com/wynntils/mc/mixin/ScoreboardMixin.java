@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2021-2023.
+ * Copyright © Wynntils 2021-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -35,8 +35,8 @@ public abstract class ScoreboardMixin {
             method = "removePlayerFromTeam(Ljava/lang/String;Lnet/minecraft/world/scores/PlayerTeam;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void removePlayerFromTeamPre(String username, PlayerTeam playerTeam, CallbackInfo ci) {
-        PlayerTeamEvent.Removed event = new PlayerTeamEvent.Removed(username, playerTeam);
+    private void removePlayerFromTeamPre(String player, PlayerTeam team, CallbackInfo ci) {
+        PlayerTeamEvent.Removed event = new PlayerTeamEvent.Removed(player, team);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();
@@ -44,7 +44,7 @@ public abstract class ScoreboardMixin {
     }
 
     @Inject(method = "addPlayerToTeam(Ljava/lang/String;Lnet/minecraft/world/scores/PlayerTeam;)Z", at = @At("RETURN"))
-    private void addPlayerToTeamPost(String username, PlayerTeam playerTeam, CallbackInfoReturnable<Boolean> cir) {
-        MixinHelper.post(new PlayerTeamEvent.Added(username, playerTeam));
+    private void addPlayerToTeamPost(String player, PlayerTeam team, CallbackInfoReturnable<Boolean> cir) {
+        MixinHelper.post(new PlayerTeamEvent.Added(player, team));
     }
 }

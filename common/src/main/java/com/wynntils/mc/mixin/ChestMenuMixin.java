@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2023.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -19,7 +19,7 @@ public abstract class ChestMenuMixin {
     @Inject(
             method = "quickMoveStack(Lnet/minecraft/world/entity/player/Player;I)Lnet/minecraft/world/item/ItemStack;",
             at = @At("HEAD"))
-    private void onQuickMoveStack(Player player, int index, CallbackInfoReturnable<ItemStack> cir) {
+    private void onQuickMoveStack(Player player, int slotIndex, CallbackInfoReturnable<ItemStack> cir) {
         MixinHelper.post(new ChestMenuQuickMoveEvent(((ChestMenu) (Object) this).containerId));
     }
 }

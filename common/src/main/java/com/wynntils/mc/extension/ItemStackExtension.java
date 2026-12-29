@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2023.
+ * Copyright © Wynntils 2022-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.extension;
@@ -8,11 +8,11 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.item.ItemAnnotation;
 
 public interface ItemStackExtension {
-    ItemAnnotation getAnnotation();
+    ItemAnnotation wynntils$getAnnotation();
 
-    void setAnnotation(ItemAnnotation annotation);
+    void wynntils$setAnnotation(ItemAnnotation annotation);
 
-    StyledText getOriginalName();
+    StyledText wynntils$getOriginalName();
 
-    void setOriginalName(StyledText name);
+    void wynntils$setOriginalName(StyledText name);
 }

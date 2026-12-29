@@ -174,19 +174,19 @@ public final class ProviderManagementScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
-        renderNewProviderMenu(guiGraphics);
+        extractNewProviderMenu(guiGraphics);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
-    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+    private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderNewProviderMenu(GuiGraphicsExtractor guiGraphics) {
+    private void extractNewProviderMenu(GuiGraphicsExtractor guiGraphics) {
         if (providerManagerMode == ProviderManagerMode.NEW_PROVIDER) {
             // Local provider
             RenderUtils.drawNineSliceScalingTexturedRect(
@@ -287,7 +287,7 @@ public final class ProviderManagementScreen extends WynntilsScreen {
         return lines;
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : children()) {
             if (!child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) continue;
 
@@ -317,12 +317,12 @@ public final class ProviderManagementScreen extends WynntilsScreen {
 
     @Override
     public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        TextInputBoxWidget focusedBefore = getFocusedTextInput();
+        TextInputBoxWidget focusedBefore = wynntils$getFocusedTextInput();
         boolean handled = super.doMouseClicked(event, isDoubleClick);
 
-        TextInputBoxWidget focusedAfter = getFocusedTextInput();
+        TextInputBoxWidget focusedAfter = wynntils$getFocusedTextInput();
         if (focusedAfter != null && focusedAfter == focusedBefore && !focusedAfter.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;

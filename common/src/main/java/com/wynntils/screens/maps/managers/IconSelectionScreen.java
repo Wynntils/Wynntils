@@ -43,7 +43,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class IconSelectionScreen extends WynntilsScreen {
+public final class IconSelectionScreen extends WynntilsScreen {
     private static final int WIDTH_OFFSET = 15;
     private static final int HEIGHT_OFFSET = 18;
 
@@ -260,7 +260,7 @@ public class IconSelectionScreen extends WynntilsScreen {
         providerListScrollWidget.syncSelection();
         iconGridScrollWidget.refreshIcons(true);
 
-        setFocusedTextInput(mode == Mode.CREATE ? iconNameInput : null);
+        wynntils$setFocusedTextInput(mode == Mode.CREATE ? iconNameInput : null);
 
         updateModeVisibility();
         updateBrowseButtons();
@@ -269,7 +269,7 @@ public class IconSelectionScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (mode == Mode.CREATE) {
-            renderCreateForm(guiGraphics);
+            extractCreateForm(guiGraphics);
         } else {
             RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
         }
@@ -277,7 +277,7 @@ public class IconSelectionScreen extends WynntilsScreen {
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
     }
 
-    private void renderCreateForm(GuiGraphicsExtractor guiGraphics) {
+    private void extractCreateForm(GuiGraphicsExtractor guiGraphics) {
         FontRenderer fontRenderer = FontRenderer.getInstance();
 
         int cardX = offsetX + WIDTH_OFFSET + 93;
@@ -405,12 +405,12 @@ public class IconSelectionScreen extends WynntilsScreen {
 
     @Override
     public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        TextInputBoxWidget focusedBefore = getFocusedTextInput();
+        TextInputBoxWidget focusedBefore = wynntils$getFocusedTextInput();
         boolean handled = super.doMouseClicked(event, isDoubleClick);
 
-        TextInputBoxWidget focusedAfter = getFocusedTextInput();
+        TextInputBoxWidget focusedAfter = wynntils$getFocusedTextInput();
         if (focusedAfter != null && focusedAfter == focusedBefore && !focusedAfter.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
         return handled;
     }
@@ -432,8 +432,8 @@ public class IconSelectionScreen extends WynntilsScreen {
             }
 
             if (!inputs.isEmpty()) {
-                int index = inputs.indexOf(getFocusedTextInput());
-                setFocusedTextInput(inputs.get((index + 1) % inputs.size()));
+                int index = inputs.indexOf(wynntils$getFocusedTextInput());
+                wynntils$setFocusedTextInput(inputs.get((index + 1) % inputs.size()));
             }
             return true;
         }
@@ -572,9 +572,9 @@ public class IconSelectionScreen extends WynntilsScreen {
         mode = newMode;
         updateModeVisibility();
         if (newMode == Mode.CREATE) {
-            setFocusedTextInput(iconNameInput);
+            wynntils$setFocusedTextInput(iconNameInput);
         } else {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
             updateBrowseButtons();
         }
     }

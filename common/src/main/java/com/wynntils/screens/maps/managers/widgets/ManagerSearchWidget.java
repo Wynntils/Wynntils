@@ -25,7 +25,7 @@ public class ManagerSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
@@ -42,7 +42,7 @@ public class ManagerSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderText(
+    protected void extractText(
             GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
@@ -94,7 +94,7 @@ public class ManagerSearchWidget extends SearchWidget {
                             TextShadow.NORMAL);
         }
 
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 this.getX()
                         + font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length())))

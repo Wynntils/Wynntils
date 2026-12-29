@@ -31,7 +31,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
-public class WaypointVisibilityScreen extends AbstractMapScreen {
+public final class WaypointVisibilityScreen extends AbstractMapScreen {
     // Constants
     private static final float GRID_DIVISIONS = 64.0f;
 
@@ -199,7 +199,7 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
         RenderUtils.enableScissor(
                 guiGraphics,
                 (int) (renderX + renderedBorderXOffset),
@@ -207,11 +207,11 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
         super.doExtractRenderState(guiGraphics);
 
         FontRenderer.getInstance()
@@ -307,7 +307,7 @@ public class WaypointVisibilityScreen extends AbstractMapScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        renderZoomText(guiGraphics);
+        extractZoomText(guiGraphics);
 
         if (isPanning) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);

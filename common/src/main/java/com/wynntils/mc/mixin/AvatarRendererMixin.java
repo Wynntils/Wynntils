@@ -6,7 +6,7 @@ package com.wynntils.mc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.PlayerNametagRenderEvent;
+import com.wynntils.mc.event.PlayerNameDisplaySubmitEvent;
 import com.wynntils.services.cosmetics.CosmeticsService;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -32,7 +32,7 @@ public abstract class AvatarRendererMixin
     @Inject(
             method = "<init>(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;Z)V",
             at = @At("RETURN"))
-    private void onCtor(EntityRendererProvider.Context context, boolean bl, CallbackInfo ci) {
+    private void onCtor(EntityRendererProvider.Context context, boolean slimSteve, CallbackInfo ci) {
         // Note: This is needed because constructor is called in a static context, where class loading is unpredictable.
         //       This makes it so events can't be used here, since this might happen before initializing features.
         CosmeticsService.getRegisteredLayers()
@@ -45,13 +45,13 @@ public abstract class AvatarRendererMixin
             at = @At("HEAD"),
             cancellable = true)
     private void onSubmitNameDisplayPre(
-            AvatarRenderState avatarRenderState,
+            AvatarRenderState state,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
-            CameraRenderState cameraRenderState,
+            CameraRenderState camera,
             CallbackInfo ci) {
-        PlayerNametagRenderEvent event =
-                new PlayerNametagRenderEvent(avatarRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        PlayerNameDisplaySubmitEvent event =
+                new PlayerNameDisplaySubmitEvent(state, poseStack, submitNodeCollector, camera);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

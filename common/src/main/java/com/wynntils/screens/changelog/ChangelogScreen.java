@@ -113,17 +113,17 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
         RenderUtils.disableScissor(guiGraphics);
 
         if (getMaxScrollOffset() != 0) {
-            renderScrollBar(guiGraphics);
+            extractScrollBar(guiGraphics);
         }
 
-        renderPageInfo(guiGraphics, getCurrentPage() + 1, getMaxPage() + 1);
+        extractPageInfo(guiGraphics, getCurrentPage() + 1, getMaxPage() + 1);
 
         for (Renderable renderable : this.renderables) {
             renderable.extractRenderState(guiGraphics);
         }
     }
 
-    private void renderPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
+    private void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
@@ -137,7 +137,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
                         TextShadow.OUTLINE);
     }
 
-    private void renderScrollBar(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,
@@ -190,7 +190,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
                     0,
                     getMaxScrollOffset()));
 
-            newOffset = Math.max(0, Math.min(newOffset, getMaxScrollOffset()));
+            newOffset = Math.clamp(newOffset, 0, getMaxScrollOffset());
 
             scroll(newOffset);
 
@@ -211,7 +211,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, getMaxScrollOffset());
         scroll(newOffset);
 
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);

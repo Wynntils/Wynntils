@@ -15,7 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public class InsulatorTooltipBuilder extends AugmentTooltipBuilder {
+public final class InsulatorTooltipBuilder extends AugmentTooltipBuilder {
     private InsulatorTooltipBuilder(GearTier gearTier, ItemSourceType sourceType, String source) {
         super(Component.literal("Corkian Insulator").withColor(gearTier.getTextColor()), gearTier, sourceType, source);
     }

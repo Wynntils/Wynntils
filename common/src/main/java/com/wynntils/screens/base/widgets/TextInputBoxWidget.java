@@ -194,7 +194,7 @@ public class TextInputBoxWidget extends AbstractWidget {
                             TextShadow.NORMAL);
         }
 
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length()))),
                 (textPadding + this.height - textPadding) / 2,
@@ -294,13 +294,13 @@ public class TextInputBoxWidget extends AbstractWidget {
                 setCursorAndHighlightPositions(getIndexAtPosition(event.x()));
             }
             isDragging = true;
-            textboxScreen.setFocusedTextInput(this);
+            textboxScreen.wynntils$setFocusedTextInput(this);
             return true;
         }
         if (isFocused()) {
             McUtils.playSoundUI(SoundEvents.UI_BUTTON_CLICK.value());
             setCursorAndHighlightPositions(cursorPosition); // remove highlights when clicking off
-            textboxScreen.setFocusedTextInput(null);
+            textboxScreen.wynntils$setFocusedTextInput(null);
         }
 
         return false;
@@ -532,7 +532,7 @@ public class TextInputBoxWidget extends AbstractWidget {
 
     @Override
     public boolean isFocused() {
-        return textboxScreen.getFocusedTextInput() == this;
+        return textboxScreen.wynntils$getFocusedTextInput() == this;
     }
 
     @Override
@@ -557,7 +557,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         setCursorAndHighlightPositions(0);
     }
 
-    protected void drawCursor(
+    protected void extractCursor(
             GuiGraphicsExtractor guiGraphics,
             float x,
             float y,
@@ -586,7 +586,7 @@ public class TextInputBoxWidget extends AbstractWidget {
     }
 
     protected void removeFocus() {
-        textboxScreen.setFocusedTextInput(null);
+        textboxScreen.wynntils$setFocusedTextInput(null);
     }
 
     /**

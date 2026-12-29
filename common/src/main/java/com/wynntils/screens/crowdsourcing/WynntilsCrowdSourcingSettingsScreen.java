@@ -17,7 +17,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
-public class WynntilsCrowdSourcingSettingsScreen
+public final class WynntilsCrowdSourcingSettingsScreen
         extends WynntilsListScreen<CrowdSourcedDataType, CrowdSourcedDataWidget> {
     private WynntilsCrowdSourcingSettingsScreen() {
         super(Component.translatable("screens.wynntils.wynntilsCrowdSourcing.name"));
@@ -59,19 +59,19 @@ public class WynntilsCrowdSourcingSettingsScreen
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
-        renderTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.name"));
+        extractTitle(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.name"));
 
-        renderVersion(guiGraphics);
+        extractVersion(guiGraphics);
 
         extractWidgetRenderStates(guiGraphics);
 
-        renderDescription(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.screenDescription"), "");
+        extractDescription(guiGraphics, I18n.get("screens.wynntils.wynntilsCrowdSourcing.screenDescription"), "");
 
-        renderPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
+        extractPageInfo(guiGraphics, currentPage + 1, maxPage + 1);
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override

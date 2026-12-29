@@ -24,7 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
-public class RuneTooltipBuilder extends TooltipBuilder {
+public final class RuneTooltipBuilder extends TooltipBuilder {
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.SQUARE, 4);
 
     private static final int MINIMUM_WIDTH = 134;

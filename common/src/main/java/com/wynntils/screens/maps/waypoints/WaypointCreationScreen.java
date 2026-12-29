@@ -187,7 +187,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                 labelShadow = oldAttributes.labelShadow();
             }
 
-            setFocusedTextInput(labelInput);
+            wynntils$setFocusedTextInput(labelInput);
         }
 
         labelShadowButton = new OptionButton(
@@ -474,7 +474,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
         RenderUtils.enableScissor(
                 guiGraphics,
                 (int) (renderX + renderedBorderXOffset),
@@ -483,10 +483,10 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                 (int) mapHeight);
 
         if (waypoint != null) {
-            renderMapFeatures(guiGraphics);
+            extractMapFeatures(guiGraphics);
         }
 
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 1.5f,
                 Managers.Feature.getFeatureInstance(MainMapFeature.class)
@@ -498,7 +498,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
         super.doExtractRenderState(guiGraphics);
 
         FontRenderer.getInstance()
@@ -678,7 +678,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
         }
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override
@@ -722,7 +722,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
             // From index - end
             for (int i = actualIndex; i < children().size(); i++) {
                 if (children().get(i) instanceof TextInputBoxWidget textInputBoxWidget) {
-                    setFocusedTextInput(textInputBoxWidget);
+                    wynntils$setFocusedTextInput(textInputBoxWidget);
                     return true;
                 }
             }
@@ -730,7 +730,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
             // From 0 - index
             for (int i = 0; i < Math.min(actualIndex, children().size()); i++) {
                 if (children().get(i) instanceof TextInputBoxWidget textInputBoxWidget) {
-                    setFocusedTextInput(textInputBoxWidget);
+                    wynntils$setFocusedTextInput(textInputBoxWidget);
                     return true;
                 }
             }
@@ -740,12 +740,12 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return focusedTextInput;
     }
 
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
         this.focusedTextInput = focusedTextInput;
     }
 

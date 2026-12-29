@@ -44,7 +44,7 @@ public final class MapFeatureRenderer {
     // Generally <0.1f -> 0f, >0.9f -> 1f
     private static final float MINIMUM_RENDER_ALPHA = 0.1f;
 
-    public static void renderMapFeature(
+    public static void extractMapFeature(
             GuiGraphicsExtractor guiGraphics,
             MapFeature feature,
             ResolvedMapAttributes attributes,
@@ -56,53 +56,54 @@ public final class MapFeatureRenderer {
             float featureRenderScale,
             boolean hovered,
             boolean fullscreenMap) {
-        if (feature instanceof MapLocation location) {
-            renderMapLocation(
-                    guiGraphics,
-                    location,
-                    attributes,
-                    mapCenter,
-                    screenCenter,
-                    rotationVector,
-                    zoomLevel,
-                    zoomRenderScale,
-                    featureRenderScale,
-                    hovered,
-                    fullscreenMap);
-        } else if (feature instanceof MapArea area) {
-            renderMapArea(
-                    guiGraphics,
-                    area,
-                    attributes,
-                    mapCenter,
-                    screenCenter,
-                    rotationVector,
-                    zoomLevel,
-                    zoomRenderScale,
-                    featureRenderScale,
-                    hovered,
-                    fullscreenMap);
-        } else if (feature instanceof MapPath path) {
-            renderMapPath(
-                    guiGraphics,
-                    path,
-                    attributes,
-                    mapCenter,
-                    screenCenter,
-                    rotationVector,
-                    zoomLevel,
-                    zoomRenderScale,
-                    featureRenderScale,
-                    hovered,
-                    fullscreenMap);
-        } else {
-            WynntilsMod.warn(
-                    "Could not render feature of type " + feature.getClass().getSimpleName() + " with ID "
-                            + feature.getCategoryId() + ":" + feature.getFeatureId() + "!");
+        switch (feature) {
+            case MapLocation location ->
+                extractMapLocation(
+                        guiGraphics,
+                        location,
+                        attributes,
+                        mapCenter,
+                        screenCenter,
+                        rotationVector,
+                        zoomLevel,
+                        zoomRenderScale,
+                        featureRenderScale,
+                        hovered,
+                        fullscreenMap);
+            case MapArea area ->
+                extractMapArea(
+                        guiGraphics,
+                        area,
+                        attributes,
+                        mapCenter,
+                        screenCenter,
+                        rotationVector,
+                        zoomLevel,
+                        zoomRenderScale,
+                        featureRenderScale,
+                        hovered,
+                        fullscreenMap);
+            case MapPath path ->
+                extractMapPath(
+                        guiGraphics,
+                        path,
+                        attributes,
+                        mapCenter,
+                        screenCenter,
+                        rotationVector,
+                        zoomLevel,
+                        zoomRenderScale,
+                        featureRenderScale,
+                        hovered,
+                        fullscreenMap);
+            default ->
+                WynntilsMod.warn(
+                        "Could not render feature of type " + feature.getClass().getSimpleName() + " with ID "
+                                + feature.getCategoryId() + ":" + feature.getFeatureId() + "!");
         }
     }
 
-    public static void renderMapLocation(
+    public static void extractMapLocation(
             GuiGraphicsExtractor guiGraphics,
             MapLocation location,
             ResolvedMapAttributes attributes,
@@ -206,13 +207,13 @@ public final class MapFeatureRenderer {
         // Draw decoration, if applicable
         MapDecoration decoration = attributes.iconDecoration();
         if (decoration.isVisible()) {
-            decoration.render(guiGraphics, hovered, fullscreenMap, zoomLevel);
+            decoration.extractRenderState(guiGraphics, hovered, fullscreenMap, zoomLevel);
         }
 
         guiGraphics.pose().popMatrix();
     }
 
-    private static void renderMapArea(
+    private static void extractMapArea(
             GuiGraphicsExtractor guiGraphics,
             MapArea area,
             ResolvedMapAttributes attributes,
@@ -278,7 +279,7 @@ public final class MapFeatureRenderer {
         }
     }
 
-    private static void renderMapPath(
+    private static void extractMapPath(
             GuiGraphicsExtractor guiGraphics,
             MapPath path,
             ResolvedMapAttributes attributes,

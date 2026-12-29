@@ -9,7 +9,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import com.wynntils.mc.event.RenderTranslucentCheckEvent;
 import com.wynntils.utils.colors.CommonColors;
 import net.minecraft.client.model.Model;
@@ -32,22 +32,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(CapeLayer.class)
 public abstract class CapeLayerMixin {
     @Unique
-    private float wynntilsTranslucence;
+    private float wynntils$wynntilsTranslucence;
 
     @Inject(
             method =
                     "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void render(
+    private void onSubmitPre(
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector,
-            int packedLight,
-            AvatarRenderState renderState,
+            SubmitNodeCollector submitNodeCollector,
+            int lightCoords,
+            AvatarRenderState state,
             float yRot,
             float xRot,
             CallbackInfo ci) {
-        PlayerRenderLayerEvent.Cape event = new PlayerRenderLayerEvent.Cape(renderState);
+        PlayerLayerSubmitEvent.Cape event = new PlayerLayerSubmitEvent.Cape(state);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();
@@ -63,7 +63,7 @@ public abstract class CapeLayerMixin {
                             target =
                                     "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;III)V"))
     private RenderType setTranslucenceCapeRenderType(
-            RenderType original, @Local(argsOnly = true) AvatarRenderState avatarRenderState) {
+            RenderType original, @Local(argsOnly = true, name = "state") AvatarRenderState avatarRenderState) {
         // Always set default translucence value to 1.0f, because cape layer doesn't rendered same as ghost player.
         // It hidden by checking if player is invisible or cape model part is turned off
         RenderTranslucentCheckEvent.Cape event = new RenderTranslucentCheckEvent.Cape(false, avatarRenderState, 1.0f);
@@ -71,7 +71,7 @@ public abstract class CapeLayerMixin {
 
         float translucence = event.getTranslucence();
 
-        wynntilsTranslucence = translucence;
+        wynntils$wynntilsTranslucence = translucence;
 
         return event.isTranslucent()
                 ? RenderTypes.entityTranslucent(avatarRenderState.skin.cape().texturePath())
@@ -97,7 +97,7 @@ public abstract class CapeLayerMixin {
             int outlineColor,
             Operation<Void> original) {
         // If translucence is 1.0f, then call original method
-        if (wynntilsTranslucence == 1f) {
+        if (wynntils$wynntilsTranslucence == 1f) {
             original.call(
                     instance, model, renderState, poseStack, renderType, packedLight, packedOverlay, outlineColor);
             return;
@@ -111,7 +111,7 @@ public abstract class CapeLayerMixin {
                 renderType,
                 packedLight,
                 packedOverlay,
-                CommonColors.WHITE.withAlpha(wynntilsTranslucence).asInt(),
+                CommonColors.WHITE.withAlpha(wynntils$wynntilsTranslucence).asInt(),
                 null,
                 outlineColor);
     }

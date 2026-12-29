@@ -299,7 +299,7 @@ public final class LootrunBeaconModel extends Model {
         if (hideBeacons) {
             // Only set this once they are added.
             // This is cleaner than posting an event on render
-            entity.setRendered(false);
+            entity.wynntils$setRendered(false);
         }
 
         activeBeacons.add(Pair.of(beacon, entity));
@@ -315,7 +315,7 @@ public final class LootrunBeaconModel extends Model {
         if (hideBeacons) {
             // Only set this once they are added.
             // This is cleaner than posting an event on render
-            entity.setRendered(false);
+            entity.wynntils$setRendered(false);
         }
 
         // This will happen when getting close to the beacon so if we are close to the marker then we know why
@@ -323,7 +323,7 @@ public final class LootrunBeaconModel extends Model {
         if (beaconMarker.distance().isEmpty()) {
             if (event.getEntity().position().distanceTo(McUtils.player().position()) >= MARKER_DISTANCE_THRESHOLD) {
                 WynntilsMod.warn("Lootrun beacon has no distance");
-                entity.setRendered(true);
+                entity.wynntils$setRendered(true);
             }
 
             return;
@@ -331,7 +331,7 @@ public final class LootrunBeaconModel extends Model {
 
         if (beaconMarker.color().isEmpty()) {
             WynntilsMod.warn("Lootrun beacon has no color");
-            entity.setRendered(true);
+            entity.wynntils$setRendered(true);
             return;
         }
 
@@ -349,7 +349,7 @@ public final class LootrunBeaconModel extends Model {
         }
 
         if (beaconPair == null) {
-            entity.setRendered(true);
+            entity.wynntils$setRendered(true);
             return;
         }
 
@@ -359,8 +359,8 @@ public final class LootrunBeaconModel extends Model {
                         beaconPair.a(), lootrunMarker, beaconMarker.distance().get())
                 || beacons.containsKey(beaconPair.a().beaconKind());
 
-        entity.setRendered(!foundBeacon || !hideBeacons);
-        beaconPair.b().setRendered(!foundBeacon || !hideBeacons);
+        entity.wynntils$setRendered(!foundBeacon || !hideBeacons);
+        beaconPair.b().wynntils$setRendered(!foundBeacon || !hideBeacons);
     }
 
     @SubscribeEvent
@@ -605,7 +605,7 @@ public final class LootrunBeaconModel extends Model {
         for (Pair<Beacon<LootrunBeaconKind>, EntityExtension> beaconPair : activeBeacons) {
             // Only change visibility if it has been found, otherwise we need to keep the vanilla beacon
             if (beacons.containsKey(beaconPair.a().beaconKind())) {
-                beaconPair.b().setRendered(!hideBeacons);
+                beaconPair.b().wynntils$setRendered(!hideBeacons);
             }
         }
     }

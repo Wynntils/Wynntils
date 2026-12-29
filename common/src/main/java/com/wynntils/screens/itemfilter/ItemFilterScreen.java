@@ -162,7 +162,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         this.itemSearchWidget.setTextBoxInput(previousSearchWidget.getTextBoxInput());
         // endregion
 
-        setFocusedTextInput(providerSearchWidget);
+        wynntils$setFocusedTextInput(providerSearchWidget);
 
         presets = Services.ItemFilter.presets.get();
     }
@@ -443,11 +443,11 @@ public final class ItemFilterScreen extends WynntilsScreen {
         }
 
         if (itemStatProviders.size() > MAX_PROVIDERS_PER_PAGE) {
-            renderProvidersScroll(guiGraphics);
+            extractProvidersScroll(guiGraphics);
         }
 
         if (sortMode && sorts.size() > MAX_SORTS_PER_PAGE) {
-            renderSortScroll(guiGraphics);
+            extractSortScroll(guiGraphics);
         }
 
         if (draggingProviderScroll || draggingSortScroll) {
@@ -462,7 +462,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltips(guiGraphics);
+        extractTooltips(guiGraphics);
     }
 
     @Override
@@ -611,10 +611,11 @@ public final class ItemFilterScreen extends WynntilsScreen {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
         if (sortMode && mouseX >= 150 + offsetX) {
-            int newOffset = Math.max(0, Math.min(sortScrollOffset + scrollAmount, getMaxSortsScrollOffset()));
+            int newOffset = Math.clamp(sortScrollOffset + scrollAmount, 0, Math.max(0, getMaxSortsScrollOffset()));
             scrollSorts(newOffset);
         } else {
-            int newOffset = Math.max(0, Math.min(providersScrollOffset + scrollAmount, getMaxProviderScrollOffset()));
+            int newOffset =
+                    Math.clamp(providersScrollOffset + scrollAmount, 0, Math.max(0, getMaxProviderScrollOffset()));
             scrollProviders(newOffset);
         }
 
@@ -623,7 +624,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return getFocusedTextInput() != null && getFocusedTextInput().charTyped(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     @Override
@@ -636,7 +638,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
             applyButton.active = false;
         }
 
-        return getFocusedTextInput() != null && getFocusedTextInput().keyPressed(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().keyPressed(event);
     }
 
     public void setFiltersForProvider(ItemStatProvider<?> provider, List<StatProviderAndFilterPair> filterPairs) {
@@ -1081,7 +1084,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
                 && !itemSearchWidget.getTextBoxInput().isEmpty();
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // Preset and filter buttons have a small bit rendered underneath the background, that shouldn't show tooltip
         if (hovered instanceof PresetButton || hovered instanceof FilterOptionsButton) {
             if (MathUtils.isInside(
@@ -1109,7 +1112,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
                 guiGraphics.mouseY());
     }
 
-    private void renderProvidersScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractProvidersScroll(GuiGraphicsExtractor guiGraphics) {
         providerScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -1122,7 +1125,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, providerScrollY);
     }
 
-    private void renderSortScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractSortScroll(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics, CommonColors.LIGHT_GRAY, 330 + offsetX, 30 + offsetY, 6, MAX_SORTS_PER_PAGE * 21);
 

@@ -32,7 +32,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class OverlayOrderingScreen extends WynntilsScreen {
+public final class OverlayOrderingScreen extends WynntilsScreen {
     private static final float SCROLL_FACTOR = 10f;
     private static final int WIDGETS_PER_PAGE = 9;
 
@@ -92,7 +92,7 @@ public class OverlayOrderingScreen extends WynntilsScreen {
         super.doExtractRenderState(guiGraphics);
         RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         RenderUtils.enableScissor(guiGraphics, offsetX + 9, offsetY + 15, 200, 181);
         widgets.forEach(widget -> widget.extractRenderState(guiGraphics));
@@ -138,7 +138,7 @@ public class OverlayOrderingScreen extends WynntilsScreen {
         }
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         scrollY = 14
                 + offsetY
                 + MathUtils.map(
@@ -205,7 +205,7 @@ public class OverlayOrderingScreen extends WynntilsScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return true;

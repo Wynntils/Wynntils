@@ -48,12 +48,12 @@ public class ShamanMaskOverlay extends TextOverlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         ShamanMaskType currentMaskType = Models.ShamanMask.getCurrentMaskType();
 
         if (currentMaskType == ShamanMaskType.NONE && !displayNone.get()) return;
 
-        super.render(guiGraphics, window);
+        super.extractOverlay(guiGraphics, window);
     }
 
     @Override

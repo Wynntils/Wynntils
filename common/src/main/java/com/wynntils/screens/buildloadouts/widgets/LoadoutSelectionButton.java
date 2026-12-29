@@ -84,11 +84,11 @@ public class LoadoutSelectionButton extends AbstractWidget implements TooltipPro
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON.height() / 2f);
         } else if (menuCategory == MenuCategory.SKILL_POINT_LOADOUT) {
             float baseY = this.y + this.height / 2f - 6;
-            renderSkillIcons(guiGraphics, this.x + 10, baseY, new int[] {0, 1, 2, 3, 4});
+            extractSkillIcons(guiGraphics, this.x + 10, baseY, new int[] {0, 1, 2, 3, 4});
         } else if (menuCategory == MenuCategory.ASPECT_LOADOUT) {
-            renderAspect(guiGraphics, Texture.ASPECT_ARCHER, Texture.ASPECT_ARCHER_FLAME, this.x + 5, this.y);
+            extractAspect(guiGraphics, Texture.ASPECT_ARCHER, Texture.ASPECT_ARCHER_FLAME, this.x + 5, this.y);
 
-            renderAspect(guiGraphics, Texture.ASPECT_ASSASSIN, Texture.ASPECT_ASSASSIN_FLAME, this.x + 25, this.y);
+            extractAspect(guiGraphics, Texture.ASPECT_ASSASSIN, Texture.ASPECT_ASSASSIN_FLAME, this.x + 25, this.y);
         }
     }
 

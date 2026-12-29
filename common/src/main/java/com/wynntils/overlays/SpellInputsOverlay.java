@@ -107,7 +107,7 @@ public class SpellInputsOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (spellText.isEmpty()) return;
 
         FontRenderer.getInstance()
@@ -127,7 +127,7 @@ public class SpellInputsOverlay extends Overlay {
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,

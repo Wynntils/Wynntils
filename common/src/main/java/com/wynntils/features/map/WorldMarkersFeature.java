@@ -15,10 +15,11 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.mc.event.RenderLevelEvent;
 import com.wynntils.mc.event.SubmitCustomGeometryEvent;
 import com.wynntils.mc.event.TickEvent;
+import com.wynntils.services.hades.type.PlayerPingLocation;
 import com.wynntils.services.mapdata.attributes.resolving.ResolvedMapAttributes;
 import com.wynntils.services.mapdata.attributes.resolving.ResolvedMarkerOptions;
 import com.wynntils.services.mapdata.features.type.MapArea;
@@ -267,7 +268,7 @@ public class WorldMarkersFeature extends Feature {
 
     // Rendering the icons and labels/distance happens here (screen-space rendering)
     @SubscribeEvent
-    public void onRenderGuiPost(RenderEvent.Pre event) {
+    public void onExtractHotbarRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (Models.Cutscene.isCutsceneActive()) return;
         if (event.getType() != RenderElementType.HOTBAR) return;
 
@@ -298,6 +299,11 @@ public class WorldMarkersFeature extends Feature {
             float displayPositionY;
 
             Vec2 intersectPoint = getBoundingIntersectPoint(renderedMapLocation.screenCoordinates, event.getWindow());
+
+            if (renderedMapLocation.mapLocation instanceof PlayerPingLocation pingLocation
+                    && isPingMarkerRedundant(pingLocation.getLocation(), intersectPoint == null)) {
+                continue;
+            }
 
             MapIcon icon = Services.MapData.getIconOrFallback(resolvedMapAttributes.iconId());
             CustomColor iconColor = resolvedMapAttributes.iconColor();
@@ -418,6 +424,14 @@ public class WorldMarkersFeature extends Feature {
                 guiGraphics.pose().popMatrix();
             }
         }
+    }
+
+    private boolean isPingMarkerRedundant(Location location, boolean onScreen) {
+        if (Services.UserMarker.isMarkerAtLocation(location)) return true;
+
+        // PlayerPingFeature already renders a marker, but it is too small to notice outside of loaded chunks.
+        // ClientLevel#hasChunk always returns true, so it can't be used to check that.
+        return onScreen && McUtils.mc().level.isLoaded(location.toBlockPos());
     }
 
     private Vec3 worldToScreen(Vector3f delta, Matrix4f projection) {

@@ -160,7 +160,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         RenderUtils.disableScissor(guiGraphics);
 
         if (isScrollable()) {
-            renderScrollBar(guiGraphics);
+            extractScrollBar(guiGraphics);
         }
 
         if (draggingScroll) {
@@ -262,7 +262,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         if (isScrollable()) {
             int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
-            int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+            int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, getMaxScrollOffset());
             scroll(newOffset);
 
             return true;
@@ -444,7 +444,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         numericChoiceButton.setMessage(Component.literal(EnumUtils.toNiceString(numericChoice)));
     }
 
-    private void renderScrollBar(GuiGraphicsExtractor guiGraphics) {
+    private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.drawRect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,

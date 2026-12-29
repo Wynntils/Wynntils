@@ -53,7 +53,7 @@ public class LootrunLocationProvider extends BuiltInProvider {
 
     private record BeaconState(TaskLocation taskLocation, LootrunBeaconKind beaconKind) {}
 
-    public static class LootrunLocation extends MapLocationImpl {
+    public static final class LootrunLocation extends MapLocationImpl {
         private final TaskLocation taskLocation;
         private final LootrunBeaconKind beaconKind;
 

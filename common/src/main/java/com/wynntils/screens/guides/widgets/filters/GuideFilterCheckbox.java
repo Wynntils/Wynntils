@@ -9,7 +9,6 @@ import com.wynntils.screens.base.widgets.WynntilsCheckbox;
 import com.wynntils.services.itemfilter.type.ItemSearchQuery;
 import com.wynntils.services.itemfilter.type.ItemStatProvider;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
 public abstract class GuideFilterCheckbox<T extends ItemStatProvider<?>> extends WynntilsCheckbox {
@@ -20,7 +19,4 @@ public abstract class GuideFilterCheckbox<T extends ItemStatProvider<?>> extends
     protected abstract void updateStateFromQuery(ItemSearchQuery searchQuery);
 
     protected abstract StatProviderAndFilterPair getFilterPair(T provider);
-
-    @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
 }

@@ -57,8 +57,8 @@ public class GuideFilterPanel extends AbstractWidget {
         }
         RenderUtils.disableScissor(guiGraphics);
 
-        renderCategoryShortcuts(guiGraphics);
-        renderScroll(guiGraphics);
+        extractCategoryShortcuts(guiGraphics);
+        extractScroll(guiGraphics);
     }
 
     public void updateLayout() {
@@ -112,7 +112,7 @@ public class GuideFilterPanel extends AbstractWidget {
                         getScrollAreaHeight() - Texture.SCROLL_BUTTON.height());
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
         updateScrollY();
@@ -126,7 +126,7 @@ public class GuideFilterPanel extends AbstractWidget {
         }
     }
 
-    private void renderCategoryShortcuts(GuiGraphicsExtractor guiGraphics) {
+    private void extractCategoryShortcuts(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
         boolean overScrollBar = isOverScrollBar(guiGraphics.mouseX(), guiGraphics.mouseY());
@@ -146,7 +146,7 @@ public class GuideFilterPanel extends AbstractWidget {
 
             if (!overScrollBar && isOverShortcut(shortcut, guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
-                RenderUtils.renderTooltip(
+                RenderUtils.extractTooltip(
                         guiGraphics, shortcut.getTooltip(), guiGraphics.mouseX(), guiGraphics.mouseY());
             }
         }
@@ -208,7 +208,7 @@ public class GuideFilterPanel extends AbstractWidget {
         int newOffset = Math.round(MathUtils.map(
                 thumbTop, scrollAreaStartY, scrollAreaStartY + scrollAreaHeight, 0, getMaxScrollOffset()));
 
-        newOffset = Math.max(0, Math.min(newOffset, getMaxScrollOffset()));
+        newOffset = Math.clamp(newOffset, 0, getMaxScrollOffset());
 
         scroll(newOffset);
 

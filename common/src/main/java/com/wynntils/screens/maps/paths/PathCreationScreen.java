@@ -100,7 +100,7 @@ public final class PathCreationScreen extends WynntilsScreen {
         int mapScroll = mapOptions == null ? 0 : mapOptions.scrollOffsetY;
         bindings.clear();
         recordChests = null;
-        setFocusedTextInput(null);
+        wynntils$setFocusedTextInput(null);
         x = (width - Texture.MANAGER_BACKGROUND.width()) / 2;
         y = (height - Texture.MANAGER_BACKGROUND.height()) / 2;
         int left = x + 15;
@@ -403,15 +403,15 @@ public final class PathCreationScreen extends WynntilsScreen {
 
             for (AbstractOptionWidget<?> widget : panel.getWidgets()) {
                 if (widget.isVisible() && widget.isMouseOverTextBox(event.x(), event.y())) {
-                    setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
+                    wynntils$setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
                 }
             }
         }
 
         boolean handled = super.doMouseClicked(event, isDoubleClick);
-        TextInputBoxWidget focused = getFocusedTextInput();
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;

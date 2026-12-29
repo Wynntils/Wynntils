@@ -19,6 +19,7 @@ import com.wynntils.screens.maps.waypoints.GatheringNodeFilterScreen;
 import com.wynntils.screens.maps.waypoints.WaypointCreationScreen;
 import com.wynntils.screens.maps.waypoints.WaypointManagementScreen;
 import com.wynntils.screens.maps.widgets.MapButton;
+import com.wynntils.services.hades.type.PlayerPingLocation;
 import com.wynntils.services.mapdata.attributes.resolving.ResolvedMapAttributes;
 import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
 import com.wynntils.services.mapdata.features.builtin.WaypointLocation;
@@ -264,7 +265,7 @@ public final class MainMapScreen extends AbstractMapScreen {
             return;
         }
 
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -273,16 +274,16 @@ public final class MainMapScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
         if (Models.WorldState.onWorld()
                 && Managers.Feature.getFeatureInstance(MappingProgressFeature.class)
                         .isEnabled()) {
-            renderChunkBorders(guiGraphics);
+            extractChunkBorders(guiGraphics);
         }
 
         // Cursor
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 Managers.Feature.getFeatureInstance(MainMapFeature.class)
                         .playerPointerScale
@@ -296,15 +297,15 @@ public final class MainMapScreen extends AbstractMapScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics);
+        extractCoordinates(guiGraphics);
 
-        renderZoomText(guiGraphics);
+        extractZoomText(guiGraphics);
 
-        renderMapButtons(guiGraphics);
+        extractMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics);
+        extractZoomWidgets(guiGraphics);
 
         if (isPanning) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
@@ -314,7 +315,7 @@ public final class MainMapScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
     @Override
@@ -398,7 +399,18 @@ public final class MainMapScreen extends AbstractMapScreen {
                     Services.UserMarker.removeAllUserMarkedFeatures();
                 }
 
-                Services.UserMarker.addUserMarkedFeature(hoveredLocation);
+                if (hoveredLocation instanceof PlayerPingLocation) {
+                    // Pings expire quickly, so the marker can't depend on the ping still being there
+                    String label = Services.MapData.resolveMapAttributes(hoveredLocation)
+                            .label();
+                    if (label.isEmpty()) {
+                        Services.UserMarker.addMarkerAtLocation(hoveredLocation.getLocation());
+                    } else {
+                        Services.UserMarker.addMarkerAtLocation(hoveredLocation.getLocation(), label);
+                    }
+                } else {
+                    Services.UserMarker.addUserMarkedFeature(hoveredLocation);
+                }
 
                 return true;
             } else if (hoveredFeature instanceof MapArea mapArea) {

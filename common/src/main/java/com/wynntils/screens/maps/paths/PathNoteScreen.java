@@ -94,7 +94,7 @@ public final class PathNoteScreen extends WynntilsScreen {
     @Override
     protected void doInit() {
         super.doInit();
-        setFocusedTextInput(null);
+        wynntils$setFocusedTextInput(null);
         x = (width - WIDTH) / 2;
         y = (height - HEIGHT) / 2;
         int scroll = noteList == null ? 0 : noteList.scrollOffsetY;
@@ -159,14 +159,14 @@ public final class PathNoteScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
         if (editingNote) {
-            renderNoteOptions(guiGraphics);
+            extractNoteOptions(guiGraphics);
         }
 
         updateButtons();
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
 
         if (editingNote) {
-            renderPreview(guiGraphics);
+            extractPreview(guiGraphics);
         }
 
         if (!error.getString().isEmpty()) {
@@ -202,15 +202,15 @@ public final class PathNoteScreen extends WynntilsScreen {
         if (editingNote) {
             for (ColorOptionWidget widget : List.of(colorWidget, shadowWidget)) {
                 if (widget.isMouseOverTextBox(event.x(), event.y())) {
-                    setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
+                    wynntils$setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
                 }
             }
         }
 
         boolean handled = super.doMouseClicked(event, isDoubleClick);
-        TextInputBoxWidget focused = getFocusedTextInput();
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;
@@ -300,7 +300,7 @@ public final class PathNoteScreen extends WynntilsScreen {
         addRenderableWidget(inputZ);
     }
 
-    private void renderNoteOptions(GuiGraphicsExtractor graphics) {
+    private void extractNoteOptions(GuiGraphicsExtractor graphics) {
         RenderUtils.drawNineSliceScalingTexturedRect(
                 graphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
@@ -362,7 +362,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
     }
 
-    private void renderPreview(GuiGraphicsExtractor graphics) {
+    private void extractPreview(GuiGraphicsExtractor graphics) {
         int previewTop = OPTIONS_BOTTOM + 5;
         int previewTextX = x + OPTIONS_X + PREVIEW_PADDING;
         int previewTextWidth = OPTIONS_WIDTH - 2 * PREVIEW_PADDING;

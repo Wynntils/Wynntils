@@ -7,9 +7,9 @@ package com.wynntils.screens.base;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 
 public interface TextboxScreen {
-    TextInputBoxWidget getFocusedTextInput();
+    TextInputBoxWidget wynntils$getFocusedTextInput();
 
-    void setFocusedTextInput(TextInputBoxWidget focusedTextInput);
+    void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput);
 
     static void updateFocus(TextInputBoxWidget oldInput, TextInputBoxWidget newInput) {
         if (oldInput == newInput) return;

@@ -245,7 +245,7 @@ public final class PlayerViewerScreen extends WynntilsContainerScreen<PlayerView
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        renderPlayerModel(guiGraphics);
+        extractPlayerModel(guiGraphics);
 
         interactionButtons.forEach(button -> button.extractRenderState(guiGraphics));
         settingsButton.extractRenderState(guiGraphics);
@@ -255,7 +255,7 @@ public final class PlayerViewerScreen extends WynntilsContainerScreen<PlayerView
         infoButton.extractRenderState(guiGraphics);
     }
 
-    private void renderPlayerModel(GuiGraphicsExtractor guiGraphics) {
+    private void extractPlayerModel(GuiGraphicsExtractor guiGraphics) {
         int renderX = (this.width - Texture.PLAYER_VIEWER_BACKGROUND.width()) / 2 + 13;
         int renderY = (this.height - Texture.PLAYER_VIEWER_BACKGROUND.height()) / 2 - 4;
 

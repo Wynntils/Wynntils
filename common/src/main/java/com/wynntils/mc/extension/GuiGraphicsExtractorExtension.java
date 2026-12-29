@@ -5,5 +5,5 @@
 package com.wynntils.mc.extension;
 
 public interface GuiGraphicsExtractorExtension {
-    void setContentScale(double contentScale);
+    void wynntils$setContentScale(double contentScale);
 }

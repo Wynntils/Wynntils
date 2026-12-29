@@ -15,7 +15,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-public class DungeonKeyTooltipBuilder extends TooltipBuilder {
+public final class DungeonKeyTooltipBuilder extends TooltipBuilder {
     private final Dungeon dungeon;
     private final boolean corrupted;
     private final boolean broken;

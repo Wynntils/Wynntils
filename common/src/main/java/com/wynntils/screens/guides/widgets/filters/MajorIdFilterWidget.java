@@ -10,7 +10,7 @@ import com.wynntils.services.itemfilter.statproviders.MajorIdStatProvider;
 import com.wynntils.services.itemfilter.type.ItemSearchQuery;
 import java.util.Optional;
 
-public class MajorIdFilterWidget extends AnyStatGuideFilterWidget<MajorIdStatProvider> {
+public final class MajorIdFilterWidget extends AnyStatGuideFilterWidget<MajorIdStatProvider> {
     private MajorIdFilterWidget(
             GuideContainerWidget<?> containerWidget, ItemSearchQuery searchQuery, MajorIdStatProvider provider) {
         super(containerWidget, searchQuery, provider);
