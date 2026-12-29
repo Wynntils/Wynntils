@@ -61,18 +61,16 @@ public class AspectContainerQueries {
     private static final int LAST_POSSIBLE_ASPECT_SLOT = 53;
 
     public void dumpAspectContainer(
-            Consumer<SavableAspectSet> supplier,
-            Consumer<String> onStatus,
-            Consumer<String> onError,
-            Consumer<String> onComplete) {
-        queryAspectContainer(new AspectContainerQueries.AspectContainerDumper(supplier), onStatus, onError, onComplete);
+            Consumer<String> onStatus, Consumer<String> onError, Consumer<Optional<SavableAspectSet>> onComplete) {
+        AspectContainerDumper dumper = new AspectContainerDumper();
+        queryAspectContainer(dumper, onStatus, onError, () -> onComplete.accept(dumper.getResult()));
     }
 
     private void queryAspectContainer(
             AspectContainerProcessor processor,
             Consumer<String> onStatus,
             Consumer<String> onError,
-            Consumer<String> onComplete) {
+            Runnable onComplete) {
         QueryBuilder builder = ScriptedContainerQuery.builder("Aspect Container Dumper")
                 .onError(msg -> {
                     onError.accept(msg);
@@ -86,22 +84,20 @@ public class AspectContainerQueries {
                 // Open ability menu
                 .then(QueryStep.clickOnSlot(ABILITY_TREE_SLOT).expectContainer(AbilityTreeContainer.class))
                 .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.abilityTreeMenu")))
-                .reprocess(container -> {
-                    ItemStack aspectItem = container.items().get(ASPECTS_BUTTON_SLOT);
-                    if (aspectItem.equals(ItemStack.EMPTY)) {
-                        throw new ContainerQueryException(I18n.get("model.wynntils.aspect.notUnlocked"));
-                    }
-                })
 
-                // Open aspects menu
-                .then(QueryStep.clickOnSlot(ASPECTS_BUTTON_SLOT)
-                        .expectContainer(AbilityTreeContainer.class, AspectsContainer.class)
-                        .verifyContentChange((container, changes, changeType) ->
-                                Models.Container.getCurrentContainer() instanceof AspectsContainer)
-                        .processIncomingContainer(processor::processContainer))
-                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.aspectsMenu")));
+                // Open aspects menu, if aspects are unlocked
+                .conditionalThen(
+                        container -> !container.items().get(ASPECTS_BUTTON_SLOT).isEmpty(),
+                        QueryStep.clickOnSlot(ASPECTS_BUTTON_SLOT)
+                                .expectContainer(AbilityTreeContainer.class, AspectsContainer.class)
+                                .verifyContentChange((container, changes, changeType) ->
+                                        Models.Container.getCurrentContainer() instanceof AspectsContainer)
+                                .processIncomingContainer(container -> {
+                                    processor.processContainer(container);
+                                    onStatus.accept(I18n.get("model.wynntils.aspect.aspectsMenu"));
+                                }));
 
-        builder.execute(() -> onComplete.accept(I18n.get("model.wynntils.aspect.finishedDumping")));
+        builder.execute(onComplete);
         builder.build().executeQuery();
     }
 
@@ -437,14 +433,11 @@ public class AspectContainerQueries {
         protected abstract void processContainer(ContainerContent content);
     }
 
-    /**
-     * Reads the equipped aspect slots from the container and emits a SavableAspectLoadout.
-     */
     private static class AspectContainerDumper extends AspectContainerProcessor {
-        private final Consumer<SavableAspectSet> supplier;
+        private SavableAspectSet result = null;
 
-        protected AspectContainerDumper(Consumer<SavableAspectSet> supplier) {
-            this.supplier = supplier;
+        private Optional<SavableAspectSet> getResult() {
+            return Optional.ofNullable(result);
         }
 
         @Override
@@ -479,7 +472,7 @@ public class AspectContainerQueries {
                 classType = Models.Character.getClassType();
             }
 
-            supplier.accept(new SavableAspectSet(currentAspects, classType));
+            result = new SavableAspectSet(currentAspects, classType);
         }
     }
 

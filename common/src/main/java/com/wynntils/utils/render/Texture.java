@@ -626,6 +626,11 @@ public enum Texture {
     LEADERBOARD_BADGES("players/leaderboard_badges.png", 855, 54),
     // endregion
 
+    // region Progress Bar
+    PROGRESS_BAR("progress_bar/progress_bar.png", 17, 7, 0, 0, 3, 2),
+    PROGRESS_BAR_BACKGROUND("progress_bar/progress_bar_background.png", 26, 15, 4, 5, 6, 4),
+    // endregion
+
     // region Render
     WHITE_PIXEL("render/white_pixel.png", 1, 1),
     // endregion

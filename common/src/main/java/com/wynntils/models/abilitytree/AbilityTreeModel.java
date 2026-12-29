@@ -6,7 +6,6 @@ package com.wynntils.models.abilitytree;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.WynntilsMod;
-import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
@@ -18,8 +17,6 @@ import com.wynntils.core.text.type.StyleType;
 import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerSetContentEvent;
 import com.wynntils.mc.event.ContainerSetSlotEvent;
-import com.wynntils.mc.event.KeyMappingEvent;
-import com.wynntils.mc.event.MouseScrollEvent;
 import com.wynntils.mc.event.ScreenClosedEvent;
 import com.wynntils.models.abilitytree.parser.AbilityTreeParser;
 import com.wynntils.models.abilitytree.type.AbilityPointProgression;
@@ -36,8 +33,6 @@ import com.wynntils.models.items.items.gui.AbilityTreeNodeItem;
 import com.wynntils.models.items.items.gui.AbilityTreeResetItem;
 import com.wynntils.models.statuseffects.type.StatusEffect;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
-import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.wynn.ContainerUtils;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -55,10 +50,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Options;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -70,7 +62,6 @@ public final class AbilityTreeModel extends Model {
     public static final AbilityTreeContainerQueries ABILITY_TREE_CONTAINER_QUERIES = new AbilityTreeContainerQueries();
     private final AbilityTreeInfoRegistry abilityTreeInfoRegistry = new AbilityTreeInfoRegistry();
 
-    private boolean disableKeys = false;
     private boolean cancelScreenClosing = false;
     private boolean rescanInProgress = false;
     private List<String> pendingScanResult = null;
@@ -274,40 +265,6 @@ public final class AbilityTreeModel extends Model {
         unlockedAbilities.touched();
     }
 
-    private void releaseKeys() {
-        Options options = McUtils.options();
-
-        for (KeyMapping keyMapping : options.keyMappings) {
-            KeyMapping.set(keyMapping.key, false);
-        }
-    }
-
-    @SubscribeEvent
-    public void onKey(KeyMappingEvent event) {
-        if (!disableKeys) return;
-
-        if (event.getKey().getValue() != InputConstants.KEY_ESCAPE) {
-            Handlers.ContainerQuery.endAllQueries();
-
-            McUtils.sendWynntilsPrefixMessage(
-                    Component.translatable("command.wynntils.rescan.abortText").withColor(CommonColors.RED.asInt()));
-
-            disableKeys = false;
-        }
-    }
-
-    @SubscribeEvent
-    public void onMouseScroll(MouseScrollEvent event) {
-        if (!disableKeys) return;
-
-        Handlers.ContainerQuery.endAllQueries();
-
-        McUtils.sendWynntilsPrefixMessage(
-                Component.translatable("command.wynntils.rescan.abortText").withColor(CommonColors.RED.asInt()));
-
-        disableKeys = false;
-    }
-
     @SubscribeEvent
     public void onScreenClose(ScreenClosedEvent.Pre e) {
         if (!cancelScreenClosing || !(e.getScreen() instanceof BuildLoadoutsScreen)) return;
@@ -345,9 +302,6 @@ public final class AbilityTreeModel extends Model {
         rescanInProgress = true;
         pendingScanResult = null;
 
-        disableKeys = true;
-        releaseKeys();
-
         Managers.TickScheduler.scheduleNextTick(() ->
                 Models.AbilityTree.ABILITY_TREE_CONTAINER_QUERIES.getUnlockedAbilityTree(
                         treeInfo -> pendingScanResult = treeInfo.nodes().stream()
@@ -357,13 +311,11 @@ public final class AbilityTreeModel extends Model {
                         (error) -> {
                             rescanInProgress = false;
                             pendingScanResult = null;
-                            disableKeys = false;
                             onError.accept(error);
                         },
                         (complete) -> {
                             if (pendingScanResult == null) {
                                 rescanInProgress = false;
-                                disableKeys = false;
                                 onError.accept(I18n.get("model.wynntils.abilityTree.scanNoResult"));
                                 return;
                             }
@@ -379,7 +331,6 @@ public final class AbilityTreeModel extends Model {
 
                                     rescanInProgress = false;
                                     pendingScanResult = null;
-                                    disableKeys = false;
                                     return;
                                 }
 
@@ -401,67 +352,65 @@ public final class AbilityTreeModel extends Model {
 
                             rescanInProgress = false;
                             pendingScanResult = null;
-                            disableKeys = false;
                             onComplete.accept(I18n.get("model.wynntils.abilityTree.rescanned"));
                         }));
     }
 
     public void saveCurrentAbilityTree(
             String name, Consumer<String> onStatus, Consumer<String> onError, Consumer<String> onComplete) {
-        saveCurrentAbilityTree(name, onStatus, onError, onComplete, 0);
+        readCurrentAbilityTree(onStatus, onError, abilityTree -> {
+            Services.loadout.saveAbilityTreeLoadout(name, abilityTree);
+            WynntilsMod.info("Saved ability tree loadout: " + name);
+            onComplete.accept(I18n.get("model.wynntils.abilityTree.finishedDumping"));
+        });
     }
 
-    private void saveCurrentAbilityTree(
-            String name,
-            Consumer<String> onStatus,
-            Consumer<String> onError,
-            Consumer<String> onComplete,
-            int attempt) {
+    public void readCurrentAbilityTree(
+            Consumer<String> onStatus, Consumer<String> onError, Consumer<SavableAbilityTree> onComplete) {
+        readCurrentAbilityTree(onStatus, onError, onComplete, 0);
+    }
+
+    private void readCurrentAbilityTree(
+            Consumer<String> onStatus, Consumer<String> onError, Consumer<SavableAbilityTree> onComplete, int attempt) {
         cancelScreenClosing = true;
 
+        List<String> abilityNames = new ArrayList<>();
         ABILITY_TREE_CONTAINER_QUERIES.getUnlockedAbilityTree(
-                treeInfo -> {
-                    List<String> abilityNames = treeInfo.nodes().stream()
-                            .map(AbilityTreeSkillNode::name)
-                            .toList();
-
-                    Set<String> seen = new HashSet<>();
-                    boolean hasDuplicates = abilityNames.stream().anyMatch(n -> !seen.add(n));
-
-                    if (hasDuplicates) {
-                        if (attempt >= MAX_ABILITY_TREE_RESCAN_ATTEMPTS) {
-                            WynntilsMod.warn("Duplicate ability names still present after " + attempt
-                                    + " rescans while saving loadout \"" + name + "\": " + abilityNames);
-                            onError.accept(I18n.get("model.wynntils.abilityTree.scanFailed"));
-
-                            cancelScreenClosing = false;
-                            return;
-                        }
-
-                        WynntilsMod.warn("Duplicate ability names found while saving loadout \"" + name + "\" (attempt "
-                                + (attempt + 1) + "), rescanning: " + abilityNames);
-                        onStatus.accept(I18n.get(
-                                "model.wynntils.abilityTree.duplicateAbility",
-                                attempt + 1,
-                                MAX_ABILITY_TREE_RESCAN_ATTEMPTS));
-
-                        Managers.TickScheduler.scheduleNextTick(
-                                () -> saveCurrentAbilityTree(name, onStatus, onError, onComplete, attempt + 1));
-                        return;
-                    }
-
-                    ClassType classType = Models.Character.getClassType();
-                    Services.loadout.saveAbilityTreeLoadout(name, new SavableAbilityTree(abilityNames, classType));
-                    WynntilsMod.info("Saved ability tree loadout: " + name);
-                },
+                treeInfo -> treeInfo.nodes().stream()
+                        .map(AbilityTreeSkillNode::name)
+                        .forEach(abilityNames::add),
                 onStatus,
                 (error) -> {
                     onError.accept(error);
                     cancelScreenClosing = false;
                 },
                 (complete) -> {
-                    onComplete.accept(complete);
-                    cancelScreenClosing = false;
+                    Set<String> seen = new HashSet<>();
+                    boolean hasDuplicates = abilityNames.stream().anyMatch(n -> !seen.add(n));
+
+                    if (!hasDuplicates) {
+                        onComplete.accept(new SavableAbilityTree(abilityNames, Models.Character.getClassType()));
+                        cancelScreenClosing = false;
+                        return;
+                    }
+
+                    if (attempt >= MAX_ABILITY_TREE_RESCAN_ATTEMPTS) {
+                        WynntilsMod.warn("Duplicate ability names still present after " + attempt
+                                + " rescans while reading the current ability tree: " + abilityNames);
+                        onError.accept(I18n.get("model.wynntils.abilityTree.scanFailed"));
+                        cancelScreenClosing = false;
+                        return;
+                    }
+
+                    WynntilsMod.warn("Duplicate ability names found while reading the current ability tree (attempt "
+                            + (attempt + 1) + "), rescanning: " + abilityNames);
+                    onStatus.accept(I18n.get(
+                            "model.wynntils.abilityTree.duplicateAbility",
+                            attempt + 1,
+                            MAX_ABILITY_TREE_RESCAN_ATTEMPTS));
+
+                    Managers.TickScheduler.scheduleNextTick(
+                            () -> readCurrentAbilityTree(onStatus, onError, onComplete, attempt + 1));
                 });
     }
 

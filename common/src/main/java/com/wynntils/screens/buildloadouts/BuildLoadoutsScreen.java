@@ -122,7 +122,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         if (firstInit) {
             firstInit = false;
             // closes the background container and gets skillpoints.
-            Models.SkillPoint.populateSkillPoints();
+            Models.SkillPoint.populateSkillPoints(error -> {}, () -> {});
         }
 
         offsetX = (int) ((this.width - Texture.BUILD_LOADOUTS_BACKGROUND.width()) / 2f);

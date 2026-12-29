@@ -38,6 +38,7 @@ import com.wynntils.utils.wynn.ContainerUtils;
 import com.wynntils.utils.wynn.InventoryUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -69,36 +70,22 @@ public final class SkillPointModel extends Model {
         super(List.of());
     }
 
-    public void saveSkillPoints(String name, int[] skillPoints) {
-        SavableSkillPointSet assignedSkillPointSet = new SavableSkillPointSet(skillPoints);
-        Services.loadout.saveSkillPointLoadoutAndTomes(
-                name, assignedSkillPointSet, Models.Character.getCurrentTomeSet());
-        WynntilsMod.info("Saved skill point loadout: " + name + " " + assignedSkillPointSet);
-    }
-
-    /**
-     * Saves only the current assigned skill points to the loadout list.
-     */
-    public void saveCurrentSkillPoints(String name) {
-        saveSkillPoints(name, new int[] {
-            getAssignedSkillPoints(Skill.STRENGTH),
-            getAssignedSkillPoints(Skill.DEXTERITY),
-            getAssignedSkillPoints(Skill.INTELLIGENCE),
-            getAssignedSkillPoints(Skill.DEFENCE),
-            getAssignedSkillPoints(Skill.AGILITY)
-        });
-    }
-
     @SubscribeEvent
     public void onScreenClose(ScreenClosedEvent.Pre e) {
         if (!cancelScreenClosing || !(e.getScreen() instanceof BuildLoadoutsScreen)) return;
         e.setCanceled(true);
     }
 
-    /**
-     * Saves the current equipped gear and provided skill points.
-     */
-    public void saveSkillPointsAndItems(String name, int[] skillPoints) {
+    public void saveCurrentSkillPointsAndItems(String name) {
+        SavableSkillPointSet skillPointSet = getCurrentSkillPointsAndItems();
+        Services.loadout.saveSkillPointLoadoutAndTomes(name, skillPointSet, Models.Character.getCurrentTomeSet());
+        WynntilsMod.info("Saved skill point build: " + name + " " + skillPointSet);
+    }
+
+    public SavableSkillPointSet getCurrentSkillPointsAndItems() {
+        int[] skillPoints = Arrays.stream(Skill.values())
+                .mapToInt(this::getAssignedSkillPoints)
+                .toArray();
         // Empty slots have to be saved too, as the position of an item determines its slot
         List<SavableGear> armourSavableGears = InventoryUtils.getArmor(McUtils.player()).stream()
                 .map(itemStack -> toSavableGear(itemStack).orElseGet(SavableGear::new))
@@ -110,21 +97,7 @@ public final class SkillPointModel extends Model {
                 .flatMap(this::toSavableGear)
                 .orElse(null);
 
-        SavableSkillPointSet assignedSkillPointSet =
-                new SavableSkillPointSet(skillPoints, weaponSavableGear, armourSavableGears, accessorySavableGears);
-        Services.loadout.saveSkillPointLoadoutAndTomes(
-                name, assignedSkillPointSet, Models.Character.getCurrentTomeSet());
-        WynntilsMod.info("Saved skill point build: " + name + " " + assignedSkillPointSet);
-    }
-
-    public void saveCurrentSkillPointsAndItems(String name) {
-        saveSkillPointsAndItems(name, new int[] {
-            getAssignedSkillPoints(Skill.STRENGTH),
-            getAssignedSkillPoints(Skill.DEXTERITY),
-            getAssignedSkillPoints(Skill.INTELLIGENCE),
-            getAssignedSkillPoints(Skill.DEFENCE),
-            getAssignedSkillPoints(Skill.AGILITY)
-        });
+        return new SavableSkillPointSet(skillPoints, weaponSavableGear, armourSavableGears, accessorySavableGears);
     }
 
     public void loadLoadout(String name, Consumer<String> onError, Runnable onComplete) {
@@ -194,14 +167,14 @@ public final class SkillPointModel extends Model {
      * Closes any open containers (but not the screen shown) then queries compass (and tome menus) depending on if
      * tomes have been unlocked.
      */
-    public void populateSkillPoints() {
+    public void populateSkillPoints(Consumer<String> onError, Runnable onComplete) {
         ContainerUtils.closeBackgroundContainer();
 
         Managers.TickScheduler.scheduleNextTick(() -> {
             assignedSkillPoints = new EnumMap<>(Skill.class);
             calculateGearSkillPoints();
             calculateStatusEffectSkillPoints();
-            Models.Character.queryAssignedAndTomeSkillPoints();
+            Models.Character.queryAssignedAndTomeSkillPoints(onError, onComplete);
         });
     }
 
