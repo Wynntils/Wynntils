@@ -110,6 +110,18 @@ public enum Texture {
     BUILD_LOADOUTS_WYNN_BUILDER_ICON("build_loadouts/wynnbuilder_icon_filled.png", 12, 13),
     // endregion
 
+    // region Character Info
+    CHARACTER_INFO_SCROLL("character_info/scroll.png", 256, 274),
+    CHARACTER_INFO_BUTTON_LEFT("character_info/button_left.png", 23, 21),
+    CHARACTER_INFO_BUTTON_LEFT_HOVERED("character_info/button_left_hovered.png", 23, 21),
+    CHARACTER_INFO_BUTTON_RIGHT("character_info/button_right.png", 23, 21),
+    CHARACTER_INFO_BUTTON_RIGHT_HOVERED("character_info/button_right_hovered.png", 23, 21),
+    CHARACTER_INFO_CENTER_BUTTON("character_info/center_button.png", 113, 21),
+    CHARACTER_INFO_CENTER_BUTTON_HOVERED("character_info/center_button_hovered.png", 113, 21),
+    CHARACTER_INFO_APPLY_SKILL_POINT_ICON("character_info/apply_skill_point_icon.png", 23, 21),
+    CHARACTER_INFO_REFRESH_ICON("character_info/refresh_icon.png", 23, 21),
+    // endregion
+
     // region Emote Wheel
     EMOTE_CONFIG_GUI("emote_wheel/config_gui.png", 149, 215),
     EMOTE_CONFIG_BUTTON("emote_wheel/config_button.png", 58, 58),

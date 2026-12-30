@@ -175,6 +175,8 @@
   "feature.wynntils.arrowShieldTrackerOverlay.overlay.arrowShieldTracker.textColor.name": "Text Color",
   "feature.wynntils.autoApplyResourcePack.description": "Adds the ability to automatically apply the Wynntils resource pack on startup.",
   "feature.wynntils.autoApplyResourcePack.name": "Auto Apply Resource Pack",
+  "feature.wynntils.autoApplySkillPoints.description": "Adds a button to the compass menu to automatically apply your skill points.",
+  "feature.wynntils.autoApplySkillPoints.name": "Auto Apply Skill Points",
   "feature.wynntils.autoAttack.adaptiveLagCorrection.description": "Should auto attack add a small adaptive settle delay when observed melee feedback is lagging behind your current weapon timings?",
   "feature.wynntils.autoAttack.adaptiveLagCorrection.name": "Adaptive Lag Correction",
   "feature.wynntils.autoAttack.description": "Automatically continues melee attacking while holding down the normal attack input.",
