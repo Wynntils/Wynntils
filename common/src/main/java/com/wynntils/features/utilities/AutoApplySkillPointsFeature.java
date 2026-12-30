@@ -13,6 +13,7 @@ import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.models.containers.containers.CharacterInfoContainer;
 import com.wynntils.screens.container.widgets.CharacterInfoButton;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
@@ -58,8 +59,12 @@ public class AutoApplySkillPointsFeature extends Feature {
             RenderUtils.drawTexturedRect(guiGraphics, Texture.CHARACTER_INFO_APPLY_SKILL_POINT_ICON, getX(), getY());
         }
 
-        // TODO: Implement applying skill points
         @Override
-        public void onPress(InputWithModifiers input) {}
+        public void onPress(InputWithModifiers input) {
+            Models.SkillPoint.applyForEquipment(
+                    McUtils::sendErrorToClient,
+                    message -> McUtils.sendWynntilsPrefixMessage(
+                            Component.literal(message).withStyle(ChatFormatting.GREEN)));
+        }
     }
 }

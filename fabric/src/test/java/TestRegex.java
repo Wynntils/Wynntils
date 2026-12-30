@@ -34,6 +34,7 @@ import com.wynntils.models.items.annotators.gui.ArchetypeAbilitiesAnnotator;
 import com.wynntils.models.items.annotators.gui.CharacterAnnotator;
 import com.wynntils.models.items.annotators.gui.GambitAnnotator;
 import com.wynntils.models.items.annotators.gui.LeaderboardSeasonAnnotator;
+import com.wynntils.models.items.annotators.gui.SkillCrystalAnnotator;
 import com.wynntils.models.items.annotators.gui.SkillPointAnnotator;
 import com.wynntils.models.items.annotators.gui.TerritoryUpgradeAnnotator;
 import com.wynntils.models.lootrun.LootrunBeaconModel;
@@ -944,6 +945,12 @@ public class TestRegex {
         p.shouldMatch("§bShadowCat117's §7Totem\n§c+1644❤§7/s §5\uE011 §763.1k §d\uE01F §753s");
         // Timer + regen + summons attack speed
         p.shouldMatch("§bShadowCat117's §7Totem\n§c+986❤§7/s §e\uE013 §71s §d\uE01F §750s");
+    }
+
+    @Test
+    public void SkillCrystalAnnotator_NOT_IN_TOWN_PATTERN() {
+        PatternTester p = new PatternTester(SkillCrystalAnnotator.class, "NOT_IN_TOWN_PATTERN");
+        p.shouldMatch("§cYou need to be inside a town");
     }
 
     @Test

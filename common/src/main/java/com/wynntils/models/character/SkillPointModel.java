@@ -4,22 +4,17 @@
  */
 package com.wynntils.models.character;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Managers;
 import com.wynntils.core.components.Model;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
-import com.wynntils.handlers.container.scriptedquery.QueryBuilder;
-import com.wynntils.handlers.container.scriptedquery.QueryStep;
-import com.wynntils.handlers.container.scriptedquery.ScriptedContainerQuery;
 import com.wynntils.handlers.container.type.ContainerContent;
-import com.wynntils.handlers.container.type.ContainerContentChangeType;
 import com.wynntils.mc.event.ScreenClosedEvent;
-import com.wynntils.models.character.type.ClickAction;
+import com.wynntils.models.character.type.MenuSkillPoints;
 import com.wynntils.models.character.type.SavableGear;
 import com.wynntils.models.character.type.SavableSkillPointSet;
-import com.wynntils.models.containers.containers.CharacterInfoContainer;
+import com.wynntils.models.character.type.SkillPointGear;
 import com.wynntils.models.elements.type.Skill;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.encoding.type.EncodingSettings;
@@ -27,16 +22,17 @@ import com.wynntils.models.items.encoding.type.ItemType;
 import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.items.items.game.GearItem;
 import com.wynntils.models.items.items.game.TomeItem;
-import com.wynntils.models.items.items.gui.SkillPointItem;
 import com.wynntils.models.stats.type.SkillStatType;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
+import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.ErrorOr;
 import com.wynntils.utils.wynn.ContainerUtils;
 import com.wynntils.utils.wynn.InventoryUtils;
-import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
+import com.wynntils.utils.wynn.ItemUtils;
+import com.wynntils.utils.wynn.WynnUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -45,18 +41,19 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class SkillPointModel extends Model {
-    private static final int[] SKILL_POINT_TOTAL_SLOTS = {11, 12, 13, 14, 15};
     private static final int SKILL_POINT_TOME_SLOT = 4;
-    private static final int CONTENT_BOOK_SLOT = 62;
     private static final Pattern SANITIZE_PATTERN = Pattern.compile("[^a-zA-Z0-9'\\-.,!?\\s]");
+    public static final SkillPointContainerQueries SKILL_POINT_CONTAINER_QUERIES = new SkillPointContainerQueries();
 
     private boolean cancelScreenClosing = false;
+    private boolean applyingToOpenMenu = false;
 
     private Map<Skill, Integer> totalSkillPoints = new EnumMap<>(Skill.class);
     private Map<Skill, Integer> gearSkillPoints = new EnumMap<>(Skill.class);
@@ -111,56 +108,128 @@ public final class SkillPointModel extends Model {
             return;
         }
 
-        List<ClickAction> clickActions = calculateClickActions(target.getSkillPointsAsArray());
-        int batchSize = 5; // tune this if needed (5 clicks = 1 packet burst)
+        int[] assigned = Arrays.stream(Skill.values())
+                .mapToInt(this::getAssignedSkillPoints)
+                .toArray();
 
         cancelScreenClosing = true;
 
-        QueryBuilder builder = ScriptedContainerQuery.builder("Loading Skill Point Loadout Query")
-                .onError(msg -> {
-                    WynntilsMod.warn("Failed to load skill point loadout: " + msg);
+        SKILL_POINT_CONTAINER_QUERIES.loadSkillPoints(
+                assigned,
+                target.getSkillPointsAsArray(),
+                msg -> {
                     if (onError != null) {
                         onError.accept(msg);
                     }
                     cancelScreenClosing = false;
-                })
-                .then(QueryStep.useItemInHotbar(InventoryUtils.COMPASS_SLOT_NUM)
-                        .expectContainer(CharacterInfoContainer.class)
-                        .verifyContentChange((container, changes, changeType) ->
-                                verifyChange(container, changes, changeType, CONTENT_BOOK_SLOT))
-                        .processIncomingContainer(c -> {}));
+                },
+                () -> {
+                    // Update local cache directly instead of running a conflicting container query
+                    for (int i = 0; i < Skill.values().length; i++) {
+                        assignedSkillPoints.put(Skill.values()[i], target.getSkillPointsAsArray()[i]);
+                    }
 
-        for (int i = 0; i < clickActions.size(); i += batchSize) {
-            List<ClickAction> batch = clickActions.subList(i, Math.min(i + batchSize, clickActions.size()));
-            builder.then(QueryStep.runInSameContainer(container -> {
-                        for (ClickAction click : batch) {
-                            if (click.shift()) {
-                                ContainerUtils.shiftClickOnSlot(
-                                        click.slot(), container.containerId(), click.button(), container.items());
-                            } else {
-                                ContainerUtils.clickOnSlot(
-                                        click.slot(), container.containerId(), click.button(), container.items());
-                            }
-                        }
-                        return false;
-                    })
-                    .withNextOperationDelay(1));
+                    calculateTotalSkillPoints();
+
+                    if (onComplete != null) {
+                        onComplete.run();
+                    }
+
+                    cancelScreenClosing = false;
+                });
+    }
+
+    public void applyForEquipment(Consumer<String> onError, Consumer<String> onComplete) {
+        if (applyingToOpenMenu) return;
+
+        AbstractContainerMenu menu = McUtils.containerMenu();
+        Optional<MenuSkillPoints> menuPoints = SkillPointContainerQueries.getMenuSkillPoints(menu.getItems());
+        if (menuPoints.isEmpty()) {
+            onError.accept(I18n.get("model.wynntils.skillPoint.unreadableMenu"));
+            return;
         }
 
-        builder.execute(() -> {
-            // Update local cache directly instead of running a conflicting container query
-            for (int i = 0; i < Skill.values().length; i++) {
-                assignedSkillPoints.put(Skill.values()[i], target.getSkillPointsAsArray()[i]);
-            }
-            calculateTotalSkillPoints();
+        ErrorOr<List<SkillPointGear>> wornGear = getWornSkillPointGear();
+        if (wornGear.hasError()) {
+            onError.accept(wornGear.getError());
+            return;
+        }
 
-            if (onComplete != null) {
-                onComplete.run();
-            }
-            cancelScreenClosing = false;
-        });
+        Optional<SkillPointGear> weapon = getSkillPointWeapon();
 
-        builder.build().executeQuery();
+        ErrorOr<int[]> target = SkillPointCalculator.calculateTarget(
+                menuPoints.get(),
+                wornGear.getValue().stream().map(SkillPointGear::skillPoints).toList(),
+                weapon.map(SkillPointGear::skillPoints).orElse(WynnBuilderItemSkillPoints.EMPTY));
+        if (target.hasError()) {
+            WynntilsMod.warn("Failed to calculate skill points for "
+                    + wornGear.getValue().stream().map(SkillPointGear::name).toList() + " and weapon "
+                    + weapon.map(SkillPointGear::name).orElse("none") + " with "
+                    + Arrays.toString(menuPoints.get().gear()) + " from gear: " + target.getError());
+            onError.accept(target.getError());
+            return;
+        }
+
+        if (Arrays.equals(menuPoints.get().assigned(), target.getValue())) {
+            onComplete.accept(I18n.get("model.wynntils.skillPoint.alreadyEnough"));
+            return;
+        }
+
+        // Without any assigned points there is nothing to reset
+        boolean needsReset = Arrays.stream(menuPoints.get().assigned()).anyMatch(points -> points != 0);
+        if (needsReset && !menuPoints.get().canReset()) {
+            onError.accept(I18n.get("model.wynntils.skillPoint.notInTown"));
+            return;
+        }
+
+        String result = weapon.map(gear -> I18n.get("model.wynntils.skillPoint.appliedWithWeapon", gear.name()))
+                .orElseGet(() -> I18n.get("model.wynntils.skillPoint.applied"));
+
+        applyingToOpenMenu = true;
+        Consumer<String> finishWithError = error -> {
+            applyingToOpenMenu = false;
+            onError.accept(error);
+        };
+        SKILL_POINT_CONTAINER_QUERIES.resetOpenMenu(
+                menu,
+                finishWithError,
+                () -> SKILL_POINT_CONTAINER_QUERIES.applyToOpenMenu(menu, target.getValue(), finishWithError, () -> {
+                    applyingToOpenMenu = false;
+                    onComplete.accept(result);
+                }));
+    }
+
+    // Only contains gear that can be used with enough skill points
+    private static ErrorOr<List<SkillPointGear>> getWornSkillPointGear() {
+        List<ItemStack> wornItems = Stream.concat(
+                        InventoryUtils.getArmor(McUtils.player()).stream(),
+                        InventoryUtils.getAccessories(McUtils.player()).stream())
+                .filter(itemStack -> !itemStack.isEmpty() && !ItemUtils.isEmptyAccessorySlot(itemStack))
+                .toList();
+
+        List<SkillPointGear> gear = new ArrayList<>();
+        for (ItemStack itemStack : wornItems) {
+            Optional<SkillPointGear> item = SkillPointGear.fromItemStack(itemStack);
+            if (item.isEmpty()) {
+                return ErrorOr.error(I18n.get(
+                        "model.wynntils.skillPoint.unreadableItem",
+                        WynnUtils.stripItemNameMarkers(itemStack.getHoverName().getString(), false)));
+            }
+            if (item.get().requirements().meetsNonSkillRequirements()) {
+                gear.add(item.get());
+            }
+        }
+
+        return ErrorOr.of(gear);
+    }
+
+    private static Optional<SkillPointGear> getSkillPointWeapon() {
+        return Models.Inventory.getHeldAndHotbarItems()
+                .filter(ItemUtils::isWeapon)
+                .map(SkillPointGear::fromItemStack)
+                .flatMap(Optional::stream)
+                .filter(weapon -> weapon.requirements().meetsNonSkillRequirements())
+                .findFirst();
     }
 
     /**
@@ -306,28 +375,9 @@ public final class SkillPointModel extends Model {
         }
     }
 
-    private boolean verifyChange(
-            ContainerContent content,
-            Int2ObjectFunction<ItemStack> changes,
-            ContainerContentChangeType changeType,
-            int contentBookSlot) {
-        // soul points resent last for both containers
-        return changeType == ContainerContentChangeType.SET_CONTENT
-                && changes.containsKey(contentBookSlot)
-                && (content.items().get(contentBookSlot).getItem() == Items.POTION);
-    }
-
     public void processAssignedSkillPoints(ContainerContent content) {
-        for (Integer slot : SKILL_POINT_TOTAL_SLOTS) {
-            Optional<WynnItem> wynnItemOptional =
-                    Models.Item.getWynnItem(content.items().get(slot));
-            if (wynnItemOptional.isPresent() && wynnItemOptional.get() instanceof SkillPointItem skillPoint) {
-                assignedSkillPoints.merge(skillPoint.getSkill(), skillPoint.getAssignedAmount(), Integer::sum);
-            } else {
-                WynntilsMod.warn("Skill Point Model failed to parse skill point item: "
-                        + LoreUtils.getStringLore(content.items().get(slot)));
-            }
-        }
+        SkillPointContainerQueries.getSkillPointItems(content.items())
+                .forEach(item -> assignedSkillPoints.merge(item.getSkill(), item.getAssignedAmount(), Integer::sum));
     }
 
     public void processTomeSkillPoints(ContainerContent content) {
@@ -377,59 +427,5 @@ public final class SkillPointModel extends Model {
     public void resetAssignedAndTomeSkillPoints() {
         assignedSkillPoints = new EnumMap<>(Skill.class);
         tomeSkillPoints = new EnumMap<>(Skill.class);
-    }
-
-    private List<ClickAction> calculateClickActions(int[] targetSkillPoints) {
-        List<ClickAction> actions = new ArrayList<>();
-        Map<Skill, Integer> negatives = new EnumMap<>(Skill.class);
-        Map<Skill, Integer> positives = new EnumMap<>(Skill.class);
-
-        for (int i = 0; i < Skill.values().length; i++) {
-            int difference = targetSkillPoints[i] - getAssignedSkillPoints(Skill.values()[i]);
-            if (difference > 0) {
-                positives.put(Skill.values()[i], difference);
-            } else if (difference < 0) {
-                negatives.put(Skill.values()[i], difference);
-            }
-        }
-
-        boolean confirmationCompleted = false;
-        for (Map.Entry<Skill, Integer> entry : negatives.entrySet()) {
-            int slot = SKILL_POINT_TOTAL_SLOTS[entry.getKey().ordinal()];
-            int diff = Math.abs(entry.getValue());
-            int fives = diff / 5;
-            int ones = diff % 5;
-
-            for (int i = 0; i < fives; i++) {
-                actions.add(new ClickAction(slot, InputConstants.MOUSE_BUTTON_RIGHT, true));
-                if (!confirmationCompleted) {
-                    actions.add(new ClickAction(slot, InputConstants.MOUSE_BUTTON_RIGHT, true));
-                    confirmationCompleted = true;
-                }
-            }
-            for (int i = 0; i < ones; i++) {
-                actions.add(new ClickAction(slot, InputConstants.MOUSE_BUTTON_RIGHT, false));
-                if (!confirmationCompleted) {
-                    actions.add(new ClickAction(slot, InputConstants.MOUSE_BUTTON_RIGHT, false));
-                    confirmationCompleted = true;
-                }
-            }
-        }
-
-        for (Map.Entry<Skill, Integer> entry : positives.entrySet()) {
-            int slot = SKILL_POINT_TOTAL_SLOTS[entry.getKey().ordinal()];
-            int diff = Math.abs(entry.getValue());
-            int fives = diff / 5;
-            int ones = diff % 5;
-
-            for (int i = 0; i < fives; i++) {
-                actions.add(new ClickAction(slot, InputConstants.MOUSE_BUTTON_LEFT, true));
-            }
-            for (int i = 0; i < ones; i++) {
-                actions.add(new ClickAction(slot, InputConstants.MOUSE_BUTTON_LEFT, false));
-            }
-        }
-
-        return actions;
     }
 }

@@ -20,7 +20,6 @@ import java.util.stream.Stream;
 
 // Links contain the total skill points, including the bonuses from items. To get the points assigned by the player,
 // the items have to be equipped in the same order as in WynnBuilder, which is the one that needs the fewest points.
-// This could also be used in the future for a equip skillpoints for current build feature in character info.
 //
 // This is based on
 // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/skillpoints.js#L54
@@ -31,6 +30,31 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
     public static WynnBuilderSkillPoints calculate(
             List<WynnBuilderItemSkillPoints> equipment, WynnBuilderItemSkillPoints weapon) {
         return new SkillPointSolver(equipment, weapon).solve();
+    }
+
+    public static int[] getTotalBonuses(List<WynnBuilderItemSkillPoints> items) {
+        int[] bonuses = new int[SKILL_COUNT];
+
+        items.forEach(item -> addTo(bonuses, item.bonuses()));
+        items.stream()
+                .map(WynnBuilderItemSkillPoints::setInfo)
+                .flatMap(Optional::stream)
+                .collect(Collectors.groupingBy(setInfo -> setInfo, Collectors.counting()))
+                .forEach((setInfo, count) -> {
+                    SetBonus setBonus = setInfo.bonuses().getOrDefault(count.intValue(), SetBonus.EMPTY);
+                    addTo(bonuses, WynnBuilderItemSkillPoints.getSetBonuses(setBonus));
+                });
+
+        return bonuses;
+    }
+
+    private static void addTo(int[] points, Collection<Integer> bonuses) {
+        int skill = 0;
+
+        for (int bonus : bonuses) {
+            points[skill] += bonus;
+            skill++;
+        }
     }
 
     private static final class SkillPointSolver {
@@ -78,21 +102,11 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
             withoutRequirements.forEach(item -> addTo(start.total, item.bonuses()));
             searchGroup(0, start);
 
-            int[] total = best.total.clone();
-            // Crafted items only give their bonuses after everything is equipped
-            equipment.stream()
-                    .filter(WynnBuilderItemSkillPoints::crafted)
-                    .forEach(item -> addTo(total, item.bonuses()));
-            addTo(total, weapon.bonuses());
-
-            Stream.concat(equipment.stream(), Stream.of(weapon))
-                    .map(WynnBuilderItemSkillPoints::setInfo)
-                    .flatMap(Optional::stream)
-                    .collect(Collectors.groupingBy(setInfo -> setInfo, Collectors.counting()))
-                    .forEach((setInfo, count) -> {
-                        SetBonus setBonus = setInfo.bonuses().getOrDefault(count.intValue(), SetBonus.EMPTY);
-                        addTo(total, WynnBuilderItemSkillPoints.getSetBonuses(setBonus));
-                    });
+            int[] total = getTotalBonuses(
+                    Stream.concat(equipment.stream(), Stream.of(weapon)).toList());
+            for (int skill = 0; skill < SKILL_COUNT; skill++) {
+                total[skill] += best.assigned[skill];
+            }
 
             return new WynnBuilderSkillPoints(best.assigned, total);
         }
@@ -208,13 +222,6 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
                                     .flatMap(setInfo -> setInfo.bonuses().values().stream())
                                     .map(WynnBuilderItemSkillPoints::getSetBonuses)
                                     .anyMatch(bonuses -> bonuses.get(skill) > 0));
-        }
-
-        private static void addTo(int[] points, Collection<Integer> bonuses) {
-            int skill = 0;
-            for (int bonus : bonuses) {
-                points[skill++] += bonus;
-            }
         }
     }
 
