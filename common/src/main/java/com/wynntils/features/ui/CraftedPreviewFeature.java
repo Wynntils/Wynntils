@@ -120,7 +120,7 @@ public class CraftedPreviewFeature extends Feature {
             graphics.pose().translate(x, y);
             graphics.pose().scale(scale, scale);
             graphics.tooltip(
-                    TextRenderer.getFont(),
+                    McUtils.mc().font,
                     cachedTooltip,
                     0,
                     0,

@@ -106,7 +106,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         String highlightedPortion = renderedText.substring(startIndex, endIndex);
         String lastPortion = renderedText.substring(endIndex);
 
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
 
         int firstWidth = font.width(firstPortion);
         int highlightedWidth = font.width(highlightedPortion);
@@ -218,7 +218,7 @@ public class TextInputBoxWidget extends AbstractWidget {
      * @return The text to render, and the starting position of the text within the entire text
      */
     private Pair<String, Integer> getRenderedText(float maxTextWidth) {
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
 
         if (font.width(textBoxInput) < maxTextWidth) {
             return Pair.of(textBoxInput, 0);
@@ -327,7 +327,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         String renderedText = renderedTextDetails.a();
         int shift = renderedTextDetails.b();
 
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
 
         if (font.width(renderedText) < mouseX) {
             return renderedText.length() + shift;
@@ -570,7 +570,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         if (!renderCursor) return;
 
         if (isFocused() || forceUnfocusedCursor) {
-            Font font = TextRenderer.getFont();
+            Font font = McUtils.mc().font;
 
             float cursorRenderY = switch (verticalAlignment) {
                 case TOP -> y - (CURSOR_PADDING - 1);

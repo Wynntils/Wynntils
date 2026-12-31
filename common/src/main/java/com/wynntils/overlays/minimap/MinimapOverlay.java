@@ -386,7 +386,7 @@ public class MinimapOverlay extends Overlay {
             guiGraphics.pose().scale(0.8f, 0.8f);
             guiGraphics.pose().translate(-centerX, -centerZ);
 
-            Font font = TextRenderer.getFont();
+            Font font = McUtils.mc().font;
 
             String text = StringUtils.integerToShortString(Math.round(distance * currentZoom)) + "m";
             float w = font.width(text) / 2f, h = font.lineHeight / 2f;

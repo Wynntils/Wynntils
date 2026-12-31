@@ -35,7 +35,6 @@ import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.TooltipUtils;
 import com.wynntils.utils.render.RenderUtils;
-import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.wynn.InventoryUtils;
 import com.wynntils.utils.wynn.ItemUtils;
@@ -214,7 +213,7 @@ public class ItemCompareFeature extends Feature {
         if (itemsToCompare.isEmpty()) return;
 
         Window window = McUtils.mc().getWindow();
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
         float universalScale = Managers.Feature.getFeatureInstance(TooltipFittingFeature.class)
                 .universalScale
                 .get();
@@ -339,7 +338,7 @@ public class ItemCompareFeature extends Feature {
         if (queuedTooltips.isEmpty()) return;
 
         GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
         guiGraphics.nextStratum();
         changePositioner = true;
         for (Tooltip tooltip : queuedTooltips) {
@@ -438,7 +437,7 @@ public class ItemCompareFeature extends Feature {
     }
 
     private MutableComponent getPaddedComponent(String string, int tooltipWidth) {
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
         // This is not the exact center, but good enough
         int count = Math.round((tooltipWidth - font.width(string)) / 2.0f / font.width(" "));
         return Component.literal(" ".repeat(count) + string);

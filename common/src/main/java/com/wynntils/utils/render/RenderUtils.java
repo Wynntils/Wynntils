@@ -1259,7 +1259,7 @@ public final class RenderUtils {
     }
 
     public static void tooltip(GuiGraphicsExtractor guiGraphics, List<Component> tooltipLines, int mouseX, int mouseY) {
-        tooltip(guiGraphics, TextRenderer.getFont(), tooltipLines, Optional.empty(), mouseX, mouseY);
+        tooltip(guiGraphics, McUtils.mc().font, tooltipLines, Optional.empty(), mouseX, mouseY);
     }
 
     public static void tooltip(
@@ -1268,13 +1268,13 @@ public final class RenderUtils {
             int mouseX,
             int mouseY,
             Identifier background) {
-        tooltip(guiGraphics, TextRenderer.getFont(), tooltipLines, Optional.empty(), mouseX, mouseY, background);
+        tooltip(guiGraphics, McUtils.mc().font, tooltipLines, Optional.empty(), mouseX, mouseY, background);
     }
 
     public static void tooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
         tooltip(
                 guiGraphics,
-                TextRenderer.getFont(),
+                McUtils.mc().font,
                 Screen.getTooltipFromItem(McUtils.mc(), itemStack),
                 itemStack.getTooltipImage(),
                 mouseX,

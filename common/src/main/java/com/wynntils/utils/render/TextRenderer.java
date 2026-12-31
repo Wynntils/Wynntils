@@ -5,7 +5,6 @@
 package com.wynntils.utils.render;
 
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.mixin.accessors.MinecraftAccessor;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
@@ -17,7 +16,6 @@ import com.wynntils.utils.type.IterationDecision;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -26,16 +24,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 public final class TextRenderer {
-    private static final Font FONT = ((MinecraftAccessor) McUtils.mc()).getFont();
-
     private static final CustomColor SHADOW_COLOR = CommonColors.BLACK;
     private static final double HALF_PI = 1.5707963267948966;
     private static final double TWO_PI = 6.283185307179586;
     private static final int NEWLINE_OFFSET = 10;
-
-    public static Font getFont() {
-        return FONT;
-    }
 
     public static void text(
             GuiGraphicsExtractor guiGraphics,
@@ -54,14 +46,14 @@ public final class TextRenderer {
 
         renderX = switch (horizontalAlignment) {
             case LEFT -> x;
-            case CENTER -> x - (FONT.width(text.getComponent()) / 2f * textScale);
-            case RIGHT -> x - FONT.width(text.getComponent()) * textScale;
+            case CENTER -> x - (McUtils.mc().font.width(text.getComponent()) / 2f * textScale);
+            case RIGHT -> x - McUtils.mc().font.width(text.getComponent()) * textScale;
         };
 
         renderY = switch (verticalAlignment) {
             case TOP -> y;
-            case MIDDLE -> y - (FONT.lineHeight / 2f * textScale);
-            case BOTTOM -> y - FONT.lineHeight * textScale;
+            case MIDDLE -> y - (McUtils.mc().font.lineHeight / 2f * textScale);
+            case BOTTOM -> y - McUtils.mc().font.lineHeight * textScale;
         };
 
         guiGraphics.pose().pushMatrix();
@@ -69,8 +61,8 @@ public final class TextRenderer {
         guiGraphics.pose().scale(textScale, textScale);
 
         switch (shadow) {
-            case NONE -> guiGraphics.text(FONT, text.getComponent(), 0, 0, customColor.asInt(), false);
-            case NORMAL -> guiGraphics.text(FONT, text.getComponent(), 0, 0, customColor.asInt(), true);
+            case NONE -> guiGraphics.text(McUtils.mc().font, text.getComponent(), 0, 0, customColor.asInt(), false);
+            case NORMAL -> guiGraphics.text(McUtils.mc().font, text.getComponent(), 0, 0, customColor.asInt(), true);
             case OUTLINE -> {
                 int shadowColor = SHADOW_COLOR.withAlpha(customColor.a()).asInt();
                 Component strippedComponent = text.iterate((part, changes) -> {
@@ -80,11 +72,11 @@ public final class TextRenderer {
                         })
                         .getComponent();
 
-                guiGraphics.text(FONT, strippedComponent, -1, 0, shadowColor, false);
-                guiGraphics.text(FONT, strippedComponent, 1, 0, shadowColor, false);
-                guiGraphics.text(FONT, strippedComponent, 0, -1, shadowColor, false);
-                guiGraphics.text(FONT, strippedComponent, 0, 1, shadowColor, false);
-                guiGraphics.text(FONT, text.getComponent(), 0, 0, customColor.asInt(), false);
+                guiGraphics.text(McUtils.mc().font, strippedComponent, -1, 0, shadowColor, false);
+                guiGraphics.text(McUtils.mc().font, strippedComponent, 1, 0, shadowColor, false);
+                guiGraphics.text(McUtils.mc().font, strippedComponent, 0, -1, shadowColor, false);
+                guiGraphics.text(McUtils.mc().font, strippedComponent, 0, 1, shadowColor, false);
+                guiGraphics.text(McUtils.mc().font, text.getComponent(), 0, 0, customColor.asInt(), false);
             }
         }
 
@@ -115,7 +107,7 @@ public final class TextRenderer {
             VerticalAlignment verticalAlignment,
             TextShadow textShadow,
             float textScale) {
-        int lineHeight = FONT.lineHeight;
+        int lineHeight = McUtils.mc().font.lineHeight;
         float calculatedTextHeight = (adjustedLines.size() - 1) * lineHeight * textScale;
         float renderX = switch (horizontalAlignment) {
             case LEFT -> x1;
@@ -160,11 +152,13 @@ public final class TextRenderer {
             float textScale) {
         List<StyledText> adjustedLines = new ArrayList<>();
         for (StyledText line : lines) {
-            if (maxWidth == 0 || FONT.width(line.getComponent()) < maxWidth / textScale) {
+            if (maxWidth == 0 || McUtils.mc().font.width(line.getComponent()) < maxWidth / textScale) {
                 adjustedLines.add(line);
             } else {
-                List<FormattedText> parts =
-                        FONT.getSplitter().splitLines(line.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
+                List<FormattedText> parts = McUtils.mc()
+                        .font
+                        .getSplitter()
+                        .splitLines(line.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
                 StyledText lastPart = StyledText.EMPTY;
                 for (FormattedText part : parts) {
                     Style lastStyle = ComponentUtils.getLastPartCodes(lastPart);
@@ -272,8 +266,8 @@ public final class TextRenderer {
 
         float cursorRenderY = switch (verticalAlignment) {
             case TOP -> renderY - 2;
-            case MIDDLE -> renderY - (FONT.lineHeight / 2f) - 2;
-            case BOTTOM -> renderY - FONT.lineHeight + 2;
+            case MIDDLE -> renderY - (McUtils.mc().font.lineHeight / 2f) - 2;
+            case BOTTOM -> renderY - McUtils.mc().font.lineHeight + 2;
         };
 
         RenderUtils.rect(
@@ -281,8 +275,8 @@ public final class TextRenderer {
                 backgroundColor,
                 renderX,
                 cursorRenderY,
-                FONT.width(text.getComponent()),
-                FONT.lineHeight + 2);
+                McUtils.mc().font.width(text.getComponent()),
+                McUtils.mc().font.lineHeight + 2);
 
         alignedTextInBox(
                 guiGraphics,
@@ -316,11 +310,13 @@ public final class TextRenderer {
             float textScale) {
         List<StyledText> adjustedLines = new ArrayList<>();
         for (StyledText line : lines) {
-            if (maxWidth == 0 || FONT.width(line.getComponent()) < maxWidth / textScale) {
+            if (maxWidth == 0 || McUtils.mc().font.width(line.getComponent()) < maxWidth / textScale) {
                 adjustedLines.add(line);
             } else {
-                List<FormattedText> parts =
-                        FONT.getSplitter().splitLines(line.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
+                List<FormattedText> parts = McUtils.mc()
+                        .font
+                        .getSplitter()
+                        .splitLines(line.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
                 StyledText lastPart = StyledText.EMPTY;
                 for (FormattedText part : parts) {
                     Style lastStyle = ComponentUtils.getLastPartCodes(lastPart);
@@ -334,11 +330,11 @@ public final class TextRenderer {
         }
 
         if (backgroundColor.a() != 0) {
-            int lineHeight = FONT.lineHeight;
+            int lineHeight = McUtils.mc().font.lineHeight;
             float calculatedTextHeight = (adjustedLines.size()) * lineHeight * textScale;
             float calculatedTextWidth = adjustedLines.stream()
                             .filter(line -> !line.getComponent().getString().isBlank())
-                            .map(line -> (float) FONT.width(line.getComponent()))
+                            .map(line -> (float) McUtils.mc().font.width(line.getComponent()))
                             .reduce(0f, Math::max)
                     * textScale;
 
@@ -470,13 +466,15 @@ public final class TextRenderer {
             float textScale) {
         if (text == null) return;
 
-        if (maxWidth == 0 || FONT.width(text.getComponent()) * textScale < maxWidth) {
+        if (maxWidth == 0 || McUtils.mc().font.width(text.getComponent()) * textScale < maxWidth) {
             text(guiGraphics, text, x, y, customColor, horizontalAlignment, verticalAlignment, shadow, textScale);
             return;
         }
 
-        List<FormattedText> parts =
-                FONT.getSplitter().splitLines(text.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
+        List<FormattedText> parts = McUtils.mc()
+                .font
+                .getSplitter()
+                .splitLines(text.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
 
         StyledText lastPart = StyledText.EMPTY;
         for (int i = 0; i < parts.size(); i++) {
@@ -491,7 +489,7 @@ public final class TextRenderer {
                     guiGraphics,
                     part,
                     x,
-                    y + (i * FONT.lineHeight * textScale),
+                    y + (i * McUtils.mc().font.lineHeight * textScale),
                     customColor,
                     horizontalAlignment,
                     verticalAlignment,
@@ -524,7 +522,7 @@ public final class TextRenderer {
             VerticalAlignment verticalAlignment,
             TextShadow shadow,
             float textScale) {
-        int textLength = (int) ((FONT.width(styledText.getComponent()) + 1) * textScale);
+        int textLength = (int) ((McUtils.mc().font.width(styledText.getComponent()) + 1) * textScale);
 
         if (textLength > renderWidth) {
             float maxScrollOffset = switch (horizontalAlignment) {
@@ -554,12 +552,13 @@ public final class TextRenderer {
 
             float scissorY = switch (verticalAlignment) {
                 case TOP -> y;
-                case MIDDLE -> y - (FONT.lineHeight / 2f) - 1;
-                case BOTTOM -> y - FONT.lineHeight - 1;
+                case MIDDLE -> y - (McUtils.mc().font.lineHeight / 2f) - 1;
+                case BOTTOM -> y - McUtils.mc().font.lineHeight - 1;
             };
 
             RenderUtils.enableScissor(guiGraphics, (int) scissorX, (int) scissorY, (int) renderWidth, (int)
-                    ((FONT.lineHeight + 1) * textScale)); // + 1 to account for letters that sit lower, eg y
+                    ((McUtils.mc().font.lineHeight + 1)
+                            * textScale)); // + 1 to account for letters that sit lower, eg y
             text(
                     guiGraphics,
                     styledText,
@@ -781,7 +780,7 @@ public final class TextRenderer {
 
         for (TextRenderTask textRenderTask : toRender) {
             if (textRenderTask.getSetting().maxWidth() == 0) {
-                height += FONT.lineHeight;
+                height += McUtils.mc().font.lineHeight;
             } else {
                 height += calculateTextHeight(
                         textRenderTask.getText(), textRenderTask.getSetting().maxWidth());
@@ -790,7 +789,7 @@ public final class TextRenderer {
         }
 
         // Add additional height for different render tasks, but not for same render task split into multiple lines
-        height += (totalLineCount - 1) * (NEWLINE_OFFSET - FONT.lineHeight);
+        height += (totalLineCount - 1) * (NEWLINE_OFFSET - McUtils.mc().font.lineHeight);
 
         return height;
     }
@@ -804,14 +803,14 @@ public final class TextRenderer {
             height += calculateTextHeight(textRenderTask, textScale);
         }
 
-        height += (toRender.size() - 1) * (NEWLINE_OFFSET - FONT.lineHeight) * textScale;
+        height += (toRender.size() - 1) * (NEWLINE_OFFSET - McUtils.mc().font.lineHeight) * textScale;
 
         return height;
     }
 
     private static float calculateTextHeight(TextRenderTask textRenderTask, float textScale) {
         if (textRenderTask.getSetting().maxWidth() == 0) {
-            return FONT.lineHeight * textScale;
+            return McUtils.mc().font.lineHeight * textScale;
         }
 
         return calculateTextHeight(
@@ -831,8 +830,10 @@ public final class TextRenderer {
 
     public static float calculateTextHeight(StyledText line, float maxWidth) {
         // If we ask Mojang code the line height of an empty line we get 0 back so replace with space
-        return FONT.wordWrapHeight(
-                line.isEmpty() ? Component.literal(" ") : line.getComponent(),
-                maxWidth == 0 ? Integer.MAX_VALUE : (int) maxWidth);
+        return McUtils.mc()
+                .font
+                .wordWrapHeight(
+                        line.isEmpty() ? Component.literal(" ") : line.getComponent(),
+                        maxWidth == 0 ? Integer.MAX_VALUE : (int) maxWidth);
     }
 }

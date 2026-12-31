@@ -391,7 +391,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                         MapIconImpl.MAX_ICON_SIZE)),
                 cardX + 90,
                 cardX + 360 - 14,
-                tileY + 2 + TextRenderer.getFont().lineHeight + 4,
+                tileY + 2 + McUtils.mc().font.lineHeight + 4,
                 cardY + 146 - 16,
                 360 - 90 - 14,
                 CommonColors.WHITE,

@@ -39,7 +39,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
     private static final int WIDGET_HEIGHT_PADDING = 5;
     private static final int PADDING = 5;
     private static final int LINE_GAP = 2;
-    private static final Font FONT = TextRenderer.getFont();
+    private static final Font FONT = McUtils.mc().font;
     private static final int LINE_HEIGHT = FONT.lineHeight;
     private static final CustomColor TITLE_COLOR = CustomColor.fromInt(0x524030);
 

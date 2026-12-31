@@ -13,6 +13,7 @@ import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
@@ -145,8 +146,7 @@ public final class OverlayPositionPanel {
         RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
         TextRenderer.text(
                 graphics,
-                StyledText.fromString(
-                        TextRenderer.getFont().plainSubstrByWidth(overlay.getTranslatedName(), WIDTH - 36)),
+                StyledText.fromString(McUtils.mc().font.plainSubstrByWidth(overlay.getTranslatedName(), WIDTH - 36)),
                 x + 8,
                 y + 7,
                 TEXT_COLOR,

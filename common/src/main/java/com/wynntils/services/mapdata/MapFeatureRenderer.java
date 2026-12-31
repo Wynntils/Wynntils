@@ -17,6 +17,7 @@ import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.PathStrokeGeometry;
 import com.wynntils.utils.render.RenderUtils;
@@ -116,7 +117,7 @@ public final class MapFeatureRenderer {
             boolean hovered,
             boolean fullscreenMap) {
         float renderScale = hovered ? featureRenderScale * 1.05f : featureRenderScale;
-        int labelHeight = (int) (TextRenderer.getFont().lineHeight * renderScale * TEXT_SCALE);
+        int labelHeight = (int) (McUtils.mc().font.lineHeight * renderScale * TEXT_SCALE);
 
         int yOffset = 0;
 
@@ -240,7 +241,7 @@ public final class MapFeatureRenderer {
         BoundingPolygon boundingPolygon = BoundingPolygon.fromVertices(screenVertices);
         Vector2f centroid = boundingPolygon.centroid();
 
-        float labelWidth = TextRenderer.getFont().width(attributes.label()) * TEXT_SCALE * featureRenderScale;
+        float labelWidth = McUtils.mc().font.width(attributes.label()) * TEXT_SCALE * featureRenderScale;
         float maxLabelWidth = area.getBoundingPolygon().maxWidth() * zoomRenderScale * featureRenderScale;
         float labelScaleModifier = Math.max(1f, labelWidth / maxLabelWidth);
         float textScale = TEXT_SCALE * featureRenderScale / labelScaleModifier;
@@ -264,7 +265,7 @@ public final class MapFeatureRenderer {
                     guiGraphics,
                     StyledText.fromString(attributes.description()),
                     centroid.x(),
-                    centroid.y() + TextRenderer.getFont().lineHeight * textScale,
+                    centroid.y() + McUtils.mc().font.lineHeight * textScale,
                     0f,
                     CommonColors.WHITE,
                     HorizontalAlignment.CENTER,
@@ -319,7 +320,7 @@ public final class MapFeatureRenderer {
                 attributes.labelShadow(),
                 TEXT_SCALE * featureRenderScale);
         if (hovered) {
-            float y = midpoint.y() + TextRenderer.getFont().lineHeight * TEXT_SCALE * featureRenderScale;
+            float y = midpoint.y() + McUtils.mc().font.lineHeight * TEXT_SCALE * featureRenderScale;
             if (attributes.level() > 0) {
                 TextRenderer.text(
                         guiGraphics,
@@ -331,7 +332,7 @@ public final class MapFeatureRenderer {
                         VerticalAlignment.MIDDLE,
                         attributes.labelShadow(),
                         TEXT_SCALE * featureRenderScale);
-                y += TextRenderer.getFont().lineHeight * TEXT_SCALE * featureRenderScale;
+                y += McUtils.mc().font.lineHeight * TEXT_SCALE * featureRenderScale;
             }
 
             if (!attributes.description().isEmpty()) {
@@ -383,7 +384,7 @@ public final class MapFeatureRenderer {
             float renderX = screenCenter.x() + dX;
             float renderZ = screenCenter.y() + dZ;
 
-            int labelHeight = (int) (TextRenderer.getFont().lineHeight * featureRenderScale * TEXT_SCALE);
+            int labelHeight = (int) (McUtils.mc().font.lineHeight * featureRenderScale * TEXT_SCALE);
 
             int yOffset = 0;
 
@@ -410,7 +411,7 @@ public final class MapFeatureRenderer {
             float labelAlpha = Services.MapData.calculateVisibility(attributes.labelVisibility(), zoomLevel);
             boolean drawLabel = labelAlpha > MINIMUM_RENDER_ALPHA;
             if (!attributes.label().isEmpty() && drawLabel) {
-                int labelWidth = (int) (TextRenderer.getFont().width(attributes.label()) * featureRenderScale);
+                int labelWidth = (int) (McUtils.mc().font.width(attributes.label()) * featureRenderScale);
                 return MathUtils.isInside(
                         mousePos.x(),
                         mousePos.y(),

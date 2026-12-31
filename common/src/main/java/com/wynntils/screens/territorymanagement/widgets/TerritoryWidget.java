@@ -156,7 +156,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
                     .collect(Collectors.joining());
 
             int maxTextWidth = (int) (this.getWidth() * 0.85f);
-            int textWidth = TextRenderer.getFont().width(shortTerritoryName);
+            int textWidth = McUtils.mc().font.width(shortTerritoryName);
 
             float textScale = Math.min(0.95f, maxTextWidth / (float) textWidth);
 

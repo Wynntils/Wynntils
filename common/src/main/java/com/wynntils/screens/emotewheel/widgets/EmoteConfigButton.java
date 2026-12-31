@@ -11,6 +11,7 @@ import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.screens.emotewheel.EmoteWheelConfigScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -66,7 +67,7 @@ public class EmoteConfigButton extends WynntilsButton {
             TextRenderer.text(
                     guiGraphics,
                     StyledText.fromString(emoteNumber),
-                    (getX() + width + 1) - TextRenderer.getFont().width(emoteNumber),
+                    (getX() + width + 1) - McUtils.mc().font.width(emoteNumber),
                     getY() + (height / 2f),
                     CommonColors.WHITE,
                     HorizontalAlignment.RIGHT,

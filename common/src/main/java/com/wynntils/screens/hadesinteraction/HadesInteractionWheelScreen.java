@@ -246,7 +246,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                 guiGraphics,
                 StyledText.fromComponent(targetName),
                 wheelX + WHEEL_CENTER_X,
-                wheelY + PING_TARGET_Y + TextRenderer.getFont().lineHeight / 2f,
+                wheelY + PING_TARGET_Y + McUtils.mc().font.lineHeight / 2f,
                 PING_TARGET_MAX_WIDTH,
                 CommonColors.WHITE,
                 HorizontalAlignment.CENTER,
@@ -485,7 +485,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         }
 
         private int width() {
-            return mouseWidth() + TextRenderer.getFont().width(text.getComponent());
+            return mouseWidth() + McUtils.mc().font.width(text.getComponent());
         }
     }
 }

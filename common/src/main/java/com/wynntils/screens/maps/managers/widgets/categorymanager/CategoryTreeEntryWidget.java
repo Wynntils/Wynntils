@@ -11,6 +11,7 @@ import com.wynntils.screens.maps.managers.type.CategoryTreeNode;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
@@ -119,13 +120,13 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
     }
 
     public int getContentWidth() {
-        int textWidth = TextRenderer.getFont().width(node.getName());
+        int textWidth = McUtils.mc().font.width(node.getName());
         int base = ICON_SIZE + ICON_TEXT_GAP + textWidth;
         return node.isLeaf() ? base : ARROW_WIDTH + ARROW_ICON_GAP + base;
     }
 
     public int computeContentWidth() {
-        int textWidth = TextRenderer.getFont().width(node.getName());
+        int textWidth = McUtils.mc().font.width(node.getName());
         return ARROW_WIDTH + ARROW_ICON_GAP + ICON_SIZE + ICON_TEXT_GAP + textWidth;
     }
 

@@ -9,7 +9,6 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.StyledTextPart;
 import com.wynntils.core.text.type.StyleType;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.type.IterationDecision;
 import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
@@ -227,7 +226,7 @@ public final class StyledTextUtils {
             StyledText line = lines[i];
 
             for (StyledTextPart part : line) {
-                int displayLength = TextRenderer.getFont().width(part.getComponent());
+                int displayLength = McUtils.mc().font.width(part.getComponent());
 
                 // If the currentPart is short enough to fit into the current line
                 // add the whole part at once
@@ -260,7 +259,7 @@ public final class StyledTextUtils {
         for (StyledText splitText : split) {
             if (splitText.getPartCount() == 0) {
                 // If orignal part started with space
-                currentWidth += TextRenderer.getFont().width(" ");
+                currentWidth += McUtils.mc().font.width(" ");
                 newParts.add(new StyledTextPart(" ", partStyle, null, null));
                 continue;
             }
@@ -273,7 +272,7 @@ public final class StyledTextUtils {
 
             StyledTextPart splitPart = splitText.getFirstPart();
             int splitDisplayLength =
-                    TextRenderer.getFont().width(splitPart.getComponent().append(" "));
+                    McUtils.mc().font.width(splitPart.getComponent().append(" "));
 
             // If word fits into the current line - append it including a space
             if (currentWidth + splitDisplayLength <= maxWidth) {
@@ -286,7 +285,7 @@ public final class StyledTextUtils {
             if (currentWidth <= 0) {
                 currentWidth = wrapPartAsChars(splitPart, maxWidth, currentWidth, newParts);
                 newParts.add(new StyledTextPart(" ", partStyle, null, null));
-                currentWidth += TextRenderer.getFont().width(" ");
+                currentWidth += McUtils.mc().font.width(" ");
                 continue;
             }
 
@@ -312,7 +311,7 @@ public final class StyledTextUtils {
             }
 
             StyledTextPart splitPart = splitText.getFirstPart();
-            int splitDisplayLength = TextRenderer.getFont().width(splitPart.getComponent());
+            int splitDisplayLength = McUtils.mc().font.width(splitPart.getComponent());
 
             // If char fits into the current line - append it including a space
             if (currentWidth + splitDisplayLength <= maxWidth) {
@@ -338,7 +337,8 @@ public final class StyledTextUtils {
      */
     public static StyledText addWynntilsPrefix(StyledText styledText) {
         int maxWidth = McUtils.getChatWidth()
-                - TextRenderer.getFont()
+                - McUtils.mc()
+                        .font
                         .width(Component.literal(CHAT_PREFIX_FIRST_LINE).setStyle(CHAT_PREFIX_STYLE));
 
         StyledText text = softWrap(styledText, maxWidth)

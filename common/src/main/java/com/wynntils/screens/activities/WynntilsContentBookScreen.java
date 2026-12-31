@@ -409,7 +409,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
                     String numberText = StringUtils.integerToShortString(Long.parseLong(matcher.group(1)))
                             + (type == ActivityRewardType.XP ? " XP" : "²");
                     renderedText = StyledText.fromString(numberText);
-                    int textWidth = TextRenderer.getFont().width(numberText);
+                    int textWidth = McUtils.mc().font.width(numberText);
 
                     widgetWidth += 2 + textWidth;
                 } else {
@@ -425,8 +425,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
             x -= 2;
         }
 
-        trackedRewardsX =
-                (int) (x - TextRenderer.getFont().width(I18n.get("screens.wynntils.contentBook.rewards")) * 0.9f);
+        trackedRewardsX = (int) (x - McUtils.mc().font.width(I18n.get("screens.wynntils.contentBook.rewards")) * 0.9f);
     }
 
     private void scrollPage(int direction) {

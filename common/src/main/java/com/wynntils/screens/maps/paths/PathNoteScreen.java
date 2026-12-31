@@ -376,7 +376,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                 TextShadow.NONE);
         Identifier font = resolveFont();
         if (font != null && !content.isBlank()) {
-            int bodyY = previewTop + PREVIEW_PADDING + TextRenderer.getFont().lineHeight + 2;
+            int bodyY = previewTop + PREVIEW_PADDING + McUtils.mc().font.lineHeight + 2;
             RenderUtils.enableScissor(
                     graphics, previewTextX, y + bodyY, previewTextWidth, CONTENT_BOTTOM - PREVIEW_PADDING - bodyY);
             TextRenderer.scrollingText(

@@ -10,6 +10,7 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
@@ -92,7 +93,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
                     StyledText.fromString(RenderedStringUtils.getMaxFittingText(
                             this.text.getStringWithoutFormatting(),
                             (this.width - TEXT_WIDTH_PADDING * 3 - 20) * 3,
-                            TextRenderer.getFont())),
+                            McUtils.mc().font)),
                     this.x + TEXT_WIDTH_PADDING + 20 + ((this.width - TEXT_WIDTH_PADDING * 2 - 20) / 2f),
                     this.y + TEXT_HEIGHT_PADDING,
                     this.y + this.height - TEXT_HEIGHT_PADDING,
@@ -113,7 +114,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
                     StyledText.fromString(RenderedStringUtils.getMaxFittingText(
                             this.text.getStringWithoutFormatting(),
                             (this.width - TEXT_WIDTH_PADDING * 2 - 36) * 3,
-                            TextRenderer.getFont())),
+                            McUtils.mc().font)),
                     this.x + TEXT_WIDTH_PADDING + 36 + ((this.width - TEXT_WIDTH_PADDING * 2 - 36) / 2f),
                     this.y + TEXT_HEIGHT_PADDING,
                     this.y + this.height - TEXT_HEIGHT_PADDING,

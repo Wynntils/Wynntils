@@ -14,6 +14,7 @@ import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
@@ -74,7 +75,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
                             StyledText.fromString(parent.getSelectedLoadout().name())
                                     .getStringWithoutFormatting(),
                             this.width - textPadding * 2 - EDIT_BUTTON_WIDTH,
-                            TextRenderer.getFont())),
+                            McUtils.mc().font)),
                     this.getX() + textPadding,
                     this.getX() + this.width - EDIT_BUTTON_WIDTH,
                     this.getY() + VERTICAL_OFFSET,

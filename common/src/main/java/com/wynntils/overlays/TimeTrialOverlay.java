@@ -20,6 +20,7 @@ import com.wynntils.core.text.fonts.wynnfonts.WynntilsTimeTrialsFont;
 import com.wynntils.models.timetrials.type.TimeTrialInfo;
 import com.wynntils.models.timetrials.type.TimeTrialState;
 import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -70,7 +71,7 @@ public class TimeTrialOverlay extends Overlay {
 
         float scale = fontScale.get();
         float lineSpacing = LINE_SPACING * scale;
-        float totalHeight = (lines.size() - 1) * lineSpacing + TextRenderer.getFont().lineHeight * scale;
+        float totalHeight = (lines.size() - 1) * lineSpacing + McUtils.mc().font.lineHeight * scale;
 
         HorizontalAlignment horizontalAlignment = this.getRenderHorizontalAlignment();
         float renderX = switch (horizontalAlignment) {
@@ -128,7 +129,7 @@ public class TimeTrialOverlay extends Overlay {
 
         float scale = fontScale.get();
         float lineSpacing = LINE_SPACING * scale;
-        float totalHeight = (previewLines.size() - 1) * lineSpacing + TextRenderer.getFont().lineHeight * scale;
+        float totalHeight = (previewLines.size() - 1) * lineSpacing + McUtils.mc().font.lineHeight * scale;
 
         HorizontalAlignment horizontalAlignment = this.getRenderHorizontalAlignment();
         float renderX = switch (horizontalAlignment) {

@@ -13,6 +13,7 @@ import com.wynntils.screens.territorymanagement.TerritoryManagementHolder;
 import com.wynntils.screens.territorymanagement.highlights.TerritoryBonusEffectHighlighter;
 import com.wynntils.screens.territorymanagement.highlights.TerritoryTypeHighlighter;
 import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
@@ -82,7 +83,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                 TerritoryTypeHighlighter.HEADQUARTERS_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 32,
-                this.getX() + 7 + TextRenderer.getFont().width(hqText.getComponent()),
+                this.getX() + 7 + McUtils.mc().font.width(hqText.getComponent()),
                 this.getY() + 46,
                 1f);
 
@@ -102,7 +103,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                 TerritoryTypeHighlighter.HEADQUARTERS_CONNECTION_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 53,
-                this.getX() + 7 + TextRenderer.getFont().width(hqConnText.getComponent()),
+                this.getX() + 7 + McUtils.mc().font.width(hqConnText.getComponent()),
                 this.getY() + 66,
                 1f);
 
@@ -122,7 +123,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                 TerritoryTypeHighlighter.NO_ROUTE_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 73,
-                this.getX() + 7 + TextRenderer.getFont().width(unconnectedText.getComponent()),
+                this.getX() + 7 + McUtils.mc().font.width(unconnectedText.getComponent()),
                 this.getY() + 86,
                 1f);
 

@@ -17,6 +17,7 @@ import com.wynntils.handlers.scoreboard.event.ScoreboardUpdatedEvent;
 import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -78,7 +79,7 @@ public class ScoreboardOverlay extends Overlay {
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (linesToRender.isEmpty()) return;
 
-        float totalUnscaledHeight = TextRenderer.getFont().lineHeight + contentHeight;
+        float totalUnscaledHeight = McUtils.mc().font.lineHeight + contentHeight;
         float scaledContentWidth = longestLineWidth * fontScale.get();
         float scaledTotalHeight = totalUnscaledHeight * fontScale.get();
 
@@ -99,7 +100,7 @@ public class ScoreboardOverlay extends Overlay {
             case BOTTOM -> y2 - scaledTotalHeight;
         };
 
-        float headerBoxHeight = TextRenderer.getFont().lineHeight * fontScale.get();
+        float headerBoxHeight = McUtils.mc().font.lineHeight * fontScale.get();
         if (renderHeader.get()) {
             RenderUtils.rect(
                     guiGraphics,
@@ -146,7 +147,7 @@ public class ScoreboardOverlay extends Overlay {
                     VerticalAlignment.TOP,
                     textShadow.get(),
                     fontScale.get());
-            currentY += TextRenderer.getFont().lineHeight * fontScale.get();
+            currentY += McUtils.mc().font.lineHeight * fontScale.get();
         }
     }
 
@@ -196,7 +197,7 @@ public class ScoreboardOverlay extends Overlay {
     private void updateLines() {
         linesToRender = new ArrayList<>(scoreboardLines);
 
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
 
         if (!renderHeader.get() && !linesToRender.isEmpty()) {
             String firstLine = linesToRender.getFirst().getString();

@@ -24,6 +24,7 @@ import com.wynntils.models.stats.type.StatType;
 import com.wynntils.screens.guides.widgets.GuideButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -134,7 +135,7 @@ public class SetGuideButton extends GuideButton {
         }
 
         guiGraphics.setTooltipForNextFrame(
-                TextRenderer.getFont(),
+                McUtils.mc().font,
                 Lists.transform(generatedTooltip, Component::getVisualOrderText),
                 guiGraphics.mouseX(),
                 guiGraphics.mouseY(),

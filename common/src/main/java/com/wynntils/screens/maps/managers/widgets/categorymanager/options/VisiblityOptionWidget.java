@@ -413,8 +413,8 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
             }
         }
 
-        int textWidth = TextRenderer.getFont().width(getMessage().getString());
-        int textHeight = TextRenderer.getFont().lineHeight;
+        int textWidth = McUtils.mc().font.width(getMessage().getString());
+        int textHeight = McUtils.mc().font.lineHeight;
         int labelY = getY() + (TOP_ROW_HEIGHT - textHeight) / 2;
 
         boolean isTextHovered =
@@ -496,7 +496,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
 
     @Override
     protected boolean isMouseOverLabel(double mouseX, double mouseY) {
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
         int textWidth = font.width(getMessage().getString());
         int textHeight = font.lineHeight;
         int textY = getY() + (TOP_ROW_HEIGHT - textHeight) / 2;

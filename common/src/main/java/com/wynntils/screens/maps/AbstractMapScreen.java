@@ -609,7 +609,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     }
 
     protected void extractInfoTooltip(GuiGraphicsExtractor guiGraphics, StyledText name, List<StyledText> lines) {
-        Font font = TextRenderer.getFont();
+        Font font = McUtils.mc().font;
 
         int tooltipWidth =
                 Math.max(INFO_TOOLTIP_MIN_WIDTH, font.width(name.getComponent()) + 2 * INFO_TOOLTIP_NAME_PADDING);

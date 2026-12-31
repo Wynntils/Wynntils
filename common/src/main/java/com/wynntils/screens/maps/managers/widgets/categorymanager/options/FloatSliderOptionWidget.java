@@ -257,7 +257,7 @@ public class FloatSliderOptionWidget extends AbstractOptionWidget<Float> {
     }
 
     private int getTrackLeft() {
-        int labelWidth = TextRenderer.getFont().width(getMessage().getString());
+        int labelWidth = McUtils.mc().font.width(getMessage().getString());
         return getX() + labelWidth + LABEL_PADDING;
     }
 

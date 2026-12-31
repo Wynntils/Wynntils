@@ -285,11 +285,11 @@ public class WorldMarkersFeature extends Feature {
 
             String renderedDistanceText = Math.round((float) renderedMapLocation.distance) + "m";
             float backgroundWidth = Math.max(
-                    resolvedMarkerOptions.hasDistance() ? TextRenderer.getFont().width(renderedDistanceText) : 0,
-                    resolvedMarkerOptions.hasLabel() ? TextRenderer.getFont().width(resolvedMapAttributes.label()) : 0);
+                    resolvedMarkerOptions.hasDistance() ? McUtils.mc().font.width(renderedDistanceText) : 0,
+                    resolvedMarkerOptions.hasLabel() ? McUtils.mc().font.width(resolvedMapAttributes.label()) : 0);
             float backgroundHeight =
                     ((resolvedMarkerOptions.hasDistance() ? 1 : 0) + (resolvedMarkerOptions.hasLabel() ? 1 : 0))
-                            * TextRenderer.getFont().lineHeight;
+                            * McUtils.mc().font.lineHeight;
 
             float displayPositionX;
             float displayPositionY;

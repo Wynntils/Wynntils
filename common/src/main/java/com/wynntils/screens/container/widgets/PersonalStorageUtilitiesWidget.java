@@ -13,6 +13,7 @@ import com.wynntils.models.containers.containers.personal.PersonalStorageContain
 import com.wynntils.models.containers.type.QuickJumpButtonIcon;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
@@ -56,7 +57,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
         editButton = new PersonalStorageEditModeButton(x + 86, y + 9, 14, 14, this);
 
         editInput = new TextInputBoxWidget(
-                getX() + 2, getY() + 10, getWidth() - 18, TextRenderer.getFont().lineHeight + 2, null, (ScreenExtension)
+                getX() + 2, getY() + 10, getWidth() - 18, McUtils.mc().font.lineHeight + 2, null, (ScreenExtension)
                         screen);
         editInput.setTextBoxInput(
                 Models.Bank.getPageCustomization(Models.Bank.getCurrentPage()).getName());

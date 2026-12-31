@@ -5,7 +5,6 @@
 package com.wynntils.utils.mc;
 
 import com.wynntils.core.text.StyledText;
-import com.wynntils.utils.render.TextRenderer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -80,8 +79,8 @@ public final class RenderedStringUtils {
     }
 
     public static StyledText trySplitOptimally(StyledText line, float maxWidth) {
-        String maxFitting = RenderedStringUtils.getMaxFittingText(
-                line.getStringWithoutFormatting(), maxWidth, TextRenderer.getFont());
+        String maxFitting =
+                RenderedStringUtils.getMaxFittingText(line.getStringWithoutFormatting(), maxWidth, McUtils.mc().font);
 
         if (maxFitting.contains("[") && !maxFitting.contains("]")) { // Detail line did not appear to fit, force break
             String color = "";

@@ -79,7 +79,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
         boolean isNoneIcon = value == null || value.equals(MapIcon.NO_ICON_ID);
 
         if (isNoneIcon) {
-            Font font = TextRenderer.getFont();
+            Font font = McUtils.mc().font;
             Component noneText = getNoneText();
             int textWidth = font.width(noneText);
             int textHeight = font.lineHeight;
