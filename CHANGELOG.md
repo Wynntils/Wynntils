@@ -1,20 +1,28 @@
+Auto Apply Skill Points
+- New feature, adds a button to the compass menu to automatically apply the skill points needed for your current equipment, enabled for default, lite and minimal profiles
+
 Build Loadouts
-- Added support to import build loadouts from WynnBuilder links, this can be done from the new loadout button when a WynnBuilder link is copied to your clipboard
-- Added a button to existing loadouts to open in WynnBuilder
+- Changed the visual style of the button in the compass menu, the Auto Apply Skill Points and Character Info Indicator features are also included in this new style
 
-Guides
-- Weapons no longer render their 3D models, improving performance
+Character Info Indicator
+- Made a sub-feature of Build Loadouts, changed button style and location
 
-Player Pings
-- Redesigned wheel to feature icons for ping types and more clearly display selected type and usage
-  - A one time popup will now display explaining how viewing players now works the first time you open the wheel
-- Removed button style configs
-- New config Wheel Mode, how should an option in the interaction wheel be selected. Click keeps the wheel open until you click an option. Hold keeps the wheel open while the keybind is held, and selects the hovered option when it is released, default Hold
-- Ping chat message will now mention player name if the ping targeted a specific player
-- Added a new marker style Wheel Icon, set this as default
-- Added a new map provider for player pings so they will display as temporary markers unless the ping is visible from current location
+Item Screenshots
+- Saving to clipboard is now support on MacOS and Linux running Wayland
+
+Territory Management Screen
+- Net production is now always displayed
+
+Toggle Warning
+- New feature, warns you when disabling Wynncraft features with /toggle that break Wynntils functionality, enabled for default, new player, lite and minimal profiles
+
+WynnBuilder Link Preview
+- New feature, shows a tooltip with the build when hovering over WynnBuilder links in chat, enabled for default, new player, lite and minimal profiles
+
+Build Command
+- export argument, generates a WynnBuilder link for your current build
 
 Fixes
-- Fixed item upgraders not showing on the map
-- Fixed party info not syncing when joining a party in the same world
-- Fixed log spam on death
+- Fix class type not being parsed from character selection if the container query fails
+- Fixed screenshot tooltip being briefly visible when taking an item screenshot
+- Fix shift right click to open territory management on guild map not requiring shift
