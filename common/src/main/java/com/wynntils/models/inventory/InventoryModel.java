@@ -72,11 +72,13 @@ public final class InventoryModel extends Model {
     }
 
     public Optional<ItemStack> getHeldOrHotbarWeapon() {
+        return getHeldAndHotbarItems().filter(ItemUtils::isUsableWeapon).findFirst();
+    }
+
+    public Stream<ItemStack> getHeldAndHotbarItems() {
         Stream<ItemStack> hotbar =
                 IntStream.range(0, Inventory.getSelectionSize()).mapToObj(McUtils.inventory()::getItem);
-        return Stream.concat(Stream.of(InventoryUtils.getItemInHand()), hotbar)
-                .filter(ItemUtils::isUsableWeapon)
-                .findFirst();
+        return Stream.concat(Stream.of(InventoryUtils.getItemInHand()), hotbar);
     }
 
     /**

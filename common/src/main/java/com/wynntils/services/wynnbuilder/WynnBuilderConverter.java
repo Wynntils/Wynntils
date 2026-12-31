@@ -9,7 +9,9 @@ import com.wynntils.models.abilitytree.type.AbilityTreeSkillNode;
 import com.wynntils.models.abilitytree.type.SavableAbilityTree;
 import com.wynntils.models.aspects.type.AspectInfo;
 import com.wynntils.models.aspects.type.SavableAspectSet;
+import com.wynntils.models.character.EquipmentSkillPoints;
 import com.wynntils.models.character.type.ClassType;
+import com.wynntils.models.character.type.ItemSkillPoints;
 import com.wynntils.models.character.type.SavableGear;
 import com.wynntils.models.character.type.SavableSkillPointSet;
 import com.wynntils.models.character.type.SavableTome;
@@ -39,7 +41,6 @@ import com.wynntils.services.wynnbuilder.type.WynnBuilderCraft;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderCustomItem;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderEquipment;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderItemKind;
-import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderResult;
 import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.type.ErrorOr;
@@ -374,7 +375,7 @@ public final class WynnBuilderConverter {
                 .filter(gearInfo -> gearInfo.type().getClassReq() == classType)
                 .filter(gearInfo -> gearInfo.setInfo().isEmpty())
                 .filter(gearInfo -> {
-                    WynnBuilderItemSkillPoints skillPoints = WynnBuilderItemSkillPoints.fromGearInfo(gearInfo);
+                    ItemSkillPoints skillPoints = ItemSkillPoints.fromGearInfo(gearInfo);
                     return !skillPoints.hasRequirements() && !skillPoints.hasBonuses();
                 })
                 .sorted(Comparator.comparingInt(
@@ -410,9 +411,9 @@ public final class WynnBuilderConverter {
     }
 
     private static int[] getAssignedSkillPoints(WynnBuilderBuild build, WynnBuilderData data, List<String> warnings) {
-        WynnBuilderSkillPoints calculated = calculateSkillPoints(build.equipment(), build.tomes(), data);
+        EquipmentSkillPoints calculated = calculateSkillPoints(build.equipment(), build.tomes(), data);
 
-        int[] assigned = IntStream.range(0, WynnBuilderSkillPoints.SKILL_COUNT)
+        int[] assigned = IntStream.range(0, EquipmentSkillPoints.SKILL_COUNT)
                 .map(skill -> {
                     int total = calculated.total()[skill];
                     int manuallyAdded = build.skillPoints().get(skill).orElse(total) - total;
@@ -432,13 +433,13 @@ public final class WynnBuilderConverter {
             List<WynnBuilderEquipment> equipment,
             List<Optional<Integer>> tomes,
             WynnBuilderData data) {
-        if (skillPoints == null) return Collections.nCopies(WynnBuilderSkillPoints.SKILL_COUNT, Optional.empty());
+        if (skillPoints == null) return Collections.nCopies(EquipmentSkillPoints.SKILL_COUNT, Optional.empty());
 
-        WynnBuilderSkillPoints calculated = calculateSkillPoints(equipment, tomes, data);
+        EquipmentSkillPoints calculated = calculateSkillPoints(equipment, tomes, data);
         int[] assigned = skillPoints.getSkillPointsAsArray();
 
         List<Optional<Integer>> totals = new ArrayList<>();
-        for (int skill = 0; skill < WynnBuilderSkillPoints.SKILL_COUNT; skill++) {
+        for (int skill = 0; skill < EquipmentSkillPoints.SKILL_COUNT; skill++) {
             int manuallyAdded = assigned[skill] - calculated.assigned()[skill];
             totals.add(
                     manuallyAdded == 0
@@ -448,40 +449,42 @@ public final class WynnBuilderConverter {
         return totals;
     }
 
-    private static WynnBuilderSkillPoints calculateSkillPoints(
+    // Links contain the total skill points, including the bonuses from items, so the points assigned by the player have
+    // to be calculated
+    private static EquipmentSkillPoints calculateSkillPoints(
             List<WynnBuilderEquipment> equipment, List<Optional<Integer>> tomes, WynnBuilderData data) {
-        IntFunction<WynnBuilderItemSkillPoints> getSkillPoints = slot -> {
+        IntFunction<ItemSkillPoints> getSkillPoints = slot -> {
             WynnBuilderEquipment item = equipment.get(slot);
             return switch (item.kind()) {
-                case EMPTY -> WynnBuilderItemSkillPoints.EMPTY;
+                case EMPTY -> ItemSkillPoints.EMPTY;
                 case NORMAL ->
                     data.getGearInfo(item.id())
-                            .map(WynnBuilderItemSkillPoints::fromGearInfo)
-                            .orElse(WynnBuilderItemSkillPoints.EMPTY);
+                            .map(ItemSkillPoints::fromGearInfo)
+                            .orElse(ItemSkillPoints.EMPTY);
                 case CRAFTED -> {
                     ErrorOr<CraftedItemRecipe> errorOrRecipe = WynnBuilderCrafter.craft(item.craft(), data);
                     yield errorOrRecipe.hasError()
-                            ? WynnBuilderItemSkillPoints.EMPTY
-                            : WynnBuilderItemSkillPoints.fromRecipe(errorOrRecipe.getValue());
+                            ? ItemSkillPoints.EMPTY
+                            : ItemSkillPoints.fromRecipe(errorOrRecipe.getValue());
                 }
                 case CUSTOM ->
                     item.customItem()
-                            .map(WynnBuilderItemSkillPoints::fromCustomItem)
-                            .orElse(WynnBuilderItemSkillPoints.EMPTY);
+                            .map(custom -> ItemSkillPoints.fromCraftedGear(custom.item(), custom.craftedTier()))
+                            .orElse(ItemSkillPoints.EMPTY);
             };
         };
 
         // WynnBuilder equips armor from boots to helmet, then accessories, and finally the guild tome, see
         // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/builder/builder_graph.js#L552-L562
-        List<WynnBuilderItemSkillPoints> equipOrder = Stream.concat(
+        List<ItemSkillPoints> equipOrder = Stream.concat(
                         IntStream.of(3, 2, 1, 0, 4, 5, 6, 7).mapToObj(getSkillPoints),
                         tomes
                                 .get(GUILD_TOME_SLOT)
                                 .flatMap(id -> data.getTomeInfo(id, TomeType.GUILD_TOME))
-                                .map(WynnBuilderItemSkillPoints::fromTomeInfo)
+                                .map(ItemSkillPoints::fromTomeInfo)
                                 .stream())
                 .toList();
-        return WynnBuilderSkillPoints.calculate(equipOrder, getSkillPoints.apply(WynnBuilderBuild.WEAPON_SLOT));
+        return EquipmentSkillPoints.calculate(equipOrder, getSkillPoints.apply(WynnBuilderBuild.WEAPON_SLOT));
     }
 
     private static List<Optional<Integer>> getTomeIds(Loadout loadout, WynnBuilderData data, List<String> warnings) {

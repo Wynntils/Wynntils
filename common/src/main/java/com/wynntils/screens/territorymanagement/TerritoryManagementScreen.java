@@ -247,16 +247,9 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                             .screenTerritoryProductionTooltip;
                     screenTerritoryProductionTooltip.store(!screenTerritoryProductionTooltip.get());
                 },
-                List.of(
-                        Component.translatable(
-                                        "feature.wynntils.customTerritoryManagementScreen.disableTerritoryProductionTooltip")
-                                .withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD),
-                        Component.translatable(
-                                        "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper1")
-                                .withStyle(ChatFormatting.GRAY),
-                        Component.translatable(
-                                        "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper2")
-                                .withStyle(ChatFormatting.GRAY)),
+                List.of(Component.translatable(
+                                "feature.wynntils.customTerritoryManagementScreen.disableTerritoryProductionTooltip")
+                        .withStyle(ChatFormatting.GRAY, ChatFormatting.BOLD)),
                 false));
 
         // Switch to map mode button
@@ -406,26 +399,21 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         .withStyle(ChatFormatting.GREEN)
                         .append(Component.translatable(
                                 "feature.wynntils.customTerritoryManagementScreen.switchToListDisplay")))));
-        addMapButton(new MapButton(
-                Texture.DEFENSE_FILTER_ICON,
-                (button) -> {
-                    Storage<Boolean> screenTerritoryProductionTooltip = Managers.Feature.getFeatureInstance(
-                                    CustomTerritoryManagementScreenFeature.class)
-                            .screenTerritoryProductionTooltip;
-                    screenTerritoryProductionTooltip.store(!screenTerritoryProductionTooltip.get());
-                },
-                List.of(
-                        Component.literal("[>] ")
-                                .withStyle(ChatFormatting.BLUE)
-                                .append(
-                                        Component.translatable(
-                                                "feature.wynntils.customTerritoryManagementScreen.disableTerritoryProductionTooltip")),
-                        Component.translatable(
-                                        "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper1")
-                                .withStyle(ChatFormatting.GRAY),
-                        Component.translatable(
-                                        "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper2")
-                                .withStyle(ChatFormatting.GRAY))));
+        addMapButton(
+                new MapButton(
+                        Texture.DEFENSE_FILTER_ICON,
+                        (button) -> {
+                            Storage<Boolean> screenTerritoryProductionTooltip = Managers.Feature.getFeatureInstance(
+                                            CustomTerritoryManagementScreenFeature.class)
+                                    .screenTerritoryProductionTooltip;
+                            screenTerritoryProductionTooltip.store(!screenTerritoryProductionTooltip.get());
+                        },
+                        List.of(
+                                Component.literal("[>] ")
+                                        .withStyle(ChatFormatting.BLUE)
+                                        .append(
+                                                Component.translatable(
+                                                        "feature.wynntils.customTerritoryManagementScreen.disableTerritoryProductionTooltip")))));
         infoTypeButton = new MapButton(
                 Texture.OVERLAY_EXTRA_ICON,
                 (b) -> {

@@ -2,10 +2,8 @@
  * Copyright © Wynntils 2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
-package com.wynntils.features.wynntils;
+package com.wynntils.features.utilities;
 
-import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Managers;
@@ -17,8 +15,6 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.core.text.StyledText;
-import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.mc.event.ScreenInitEvent;
@@ -30,28 +26,21 @@ import com.wynntils.models.character.type.ClassType;
 import com.wynntils.models.containers.containers.CharacterInfoContainer;
 import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.models.worlds.type.WorldState;
-import com.wynntils.screens.base.TooltipProvider;
+import com.wynntils.screens.container.widgets.CharacterInfoButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.TextRenderer;
-import com.wynntils.utils.render.type.HorizontalAlignment;
-import com.wynntils.utils.render.type.TextShadow;
-import com.wynntils.utils.render.type.VerticalAlignment;
+import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.wynn.InventoryUtils;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -59,7 +48,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
-@ConfigCategory(Category.WYNNTILS)
+@ConfigCategory(Category.UTILITIES)
 public class CharacterInfoIndicatorFeature extends Feature {
     private boolean compassScanPending = false;
     private int compassSettleTicks = -1;
@@ -84,92 +73,7 @@ public class CharacterInfoIndicatorFeature extends Feature {
         if (!(e.getScreen() instanceof ContainerScreen screen)) return;
         if (!(Models.Container.getCurrentContainer() instanceof CharacterInfoContainer)) return;
 
-        screen.addRenderableWidget(
-                new InfoIndicatorButton(screen.leftPos + screen.imageWidth + 26, screen.topPos, this));
-    }
-
-    private static final class InfoIndicatorButton extends AbstractButton implements TooltipProvider {
-        private static final int BUTTON_WIDTH = 20;
-        private static final int BUTTON_HEIGHT = 20;
-        private final CharacterInfoIndicatorFeature parent;
-
-        private List<Component> generatedTooltip = new ArrayList<>();
-
-        public InfoIndicatorButton(int x, int y, CharacterInfoIndicatorFeature parent) {
-            super(x, y, BUTTON_WIDTH, BUTTON_HEIGHT, Component.literal("Info Indicator Button"));
-            this.parent = parent;
-            buildTooltip();
-        }
-
-        @Override
-        public void onPress(InputWithModifiers input) {}
-
-        @Override
-        protected void extractContents(GuiGraphicsExtractor guiGraphics) {
-            extractDefaultSprite(guiGraphics);
-
-            TextRenderer.text(
-                    guiGraphics,
-                    StyledText.fromComponent(
-                            Component.literal("\uE027").withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT))),
-                    (this.getX() + this.width / 2f),
-                    (this.getY() + this.height / 2f),
-                    CommonColors.WHITE,
-                    HorizontalAlignment.CENTER,
-                    VerticalAlignment.MIDDLE,
-                    TextShadow.NORMAL);
-
-            if (isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-                guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(getTooltipLines(), Component::getVisualOrderText),
-                        guiGraphics.mouseX(),
-                        guiGraphics.mouseY());
-            }
-        }
-
-        @Override
-        public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-            if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
-
-            this.playDownSound(McUtils.mc().getSoundManager());
-
-            McUtils.player().closeContainer();
-            Managers.TickScheduler.scheduleNextTick(() -> {
-                Handlers.Command.sendCommandImmediately("wynntils rescan");
-            });
-
-            return true;
-        }
-
-        @Override
-        protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
-
-        @Override
-        public List<Component> getTooltipLines() {
-            return Collections.unmodifiableList(this.generatedTooltip);
-        }
-
-        private void buildTooltip() {
-            this.generatedTooltip = new ArrayList<>();
-
-            this.generatedTooltip.add(Component.translatable("feature.wynntils.characterInfoIndicator.tooltip.title")
-                    .withStyle(ChatFormatting.GOLD));
-
-            this.generatedTooltip.add(Component.empty());
-
-            this.generatedTooltip.add(Component.literal("- ")
-                    .withStyle(ChatFormatting.GOLD)
-                    .append(Component.translatable("feature.wynntils.characterInfoIndicator.tooltip.update")
-                            .withStyle(ChatFormatting.WHITE)));
-
-            this.generatedTooltip.add(Component.empty());
-
-            this.generatedTooltip.add(Component.empty()
-                    .append(WynnFont.asFont("left_click", WynncraftKeybindsFont.class))
-                    .append(" ")
-                    .append(Component.translatable("feature.wynntils.characterInfoIndicator.tooltip.leftClick")
-                            .withStyle(ChatFormatting.GREEN)));
-        }
+        screen.addRenderableWidget(new RefreshButton(screen));
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -258,5 +162,45 @@ public class CharacterInfoIndicatorFeature extends Feature {
                         .withStyle(Style.EMPTY.withColor(CommonColors.RED.asInt())));
 
         McUtils.sendWynntilsPrefixMessage(fullMessage);
+    }
+
+    private static final class RefreshButton extends CharacterInfoButton {
+        private RefreshButton(ContainerScreen screen) {
+            super(
+                    screen,
+                    RIGHT_X,
+                    Texture.CHARACTER_INFO_BUTTON_RIGHT,
+                    Component.translatable("feature.wynntils.characterInfoIndicator.tooltip.title"),
+                    createTooltip());
+        }
+
+        @Override
+        public void extractContents(GuiGraphicsExtractor guiGraphics) {
+            super.extractContents(guiGraphics);
+            RenderUtils.blit(guiGraphics, Texture.CHARACTER_INFO_REFRESH_ICON, getX(), getY());
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            McUtils.player().closeContainer();
+            Managers.TickScheduler.scheduleNextTick(() -> Handlers.Command.sendCommandImmediately("wynntils rescan"));
+        }
+
+        private static List<Component> createTooltip() {
+            return List.of(
+                    Component.translatable("feature.wynntils.characterInfoIndicator.tooltip.title")
+                            .withStyle(ChatFormatting.GOLD),
+                    Component.empty(),
+                    Component.literal("- ")
+                            .withStyle(ChatFormatting.GOLD)
+                            .append(Component.translatable("feature.wynntils.characterInfoIndicator.tooltip.update")
+                                    .withStyle(ChatFormatting.WHITE)),
+                    Component.empty(),
+                    Component.empty()
+                            .append(WynnFont.asFont("left_click", WynncraftKeybindsFont.class))
+                            .append(" ")
+                            .append(Component.translatable("feature.wynntils.characterInfoIndicator.tooltip.leftClick")
+                                    .withStyle(ChatFormatting.GREEN)));
+        }
     }
 }
