@@ -17,8 +17,8 @@ import com.wynntils.services.itemfilter.type.StatFilter;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -123,18 +123,17 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(provider.getDisplayName())
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX(),
-                        getY(),
-                        getWidth(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(provider.getDisplayName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX(),
+                getY(),
+                getWidth(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         enabledCheckbox.extractRenderState(guiGraphics);
         if (!enabledCheckbox.selected) return;
@@ -332,7 +331,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         }
     }
 
-    private class ModeButton extends AbstractWidget {
+    private final class ModeButton extends AbstractWidget {
         private ModeButton() {
             super(0, 0, 128, 20, Component.empty());
             updateMessage();
@@ -340,7 +339,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     (isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY).withAlpha(0.5f),
                     getX(),
@@ -348,16 +347,15 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
                     getWidth(),
                     getHeight());
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(getMessage()),
-                            getX() + 4,
-                            getY() + 10,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(getMessage()),
+                    getX() + 4,
+                    getY() + 10,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (isHovered) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
@@ -402,7 +400,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
     }
 
-    private class StatSlider extends GuideFilterSlider<T> {
+    private final class StatSlider extends GuideFilterSlider<T> {
         private final boolean minSlider;
         private int statValue;
 

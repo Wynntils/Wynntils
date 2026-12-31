@@ -38,7 +38,7 @@ public class PersonalStorageEditModeButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.EDIT_NAME_ICON.identifier(),
                 this.getX(),

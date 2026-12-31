@@ -9,8 +9,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -42,7 +42,7 @@ public abstract class GeneralSettingsButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRoundedRectWithBorder(
+        RenderUtils.roundedRectWithBorder(
                 guiGraphics,
                 CommonColors.BLACK,
                 getBackgroundColor(),
@@ -55,19 +55,18 @@ public abstract class GeneralSettingsButton extends WynntilsButton {
                 4);
         // outerRadius should usually be innerRadius + lineWidth
 
-        FontRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(getMessage()),
-                        this.getX(),
-                        this.getX() + this.width,
-                        this.getY(),
-                        this.getY() + this.height,
-                        this.width - 2,
-                        getTextColor(),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(getMessage()),
+                this.getX(),
+                this.getX() + this.width,
+                this.getY(),
+                this.getY() + this.height,
+                this.width - 2,
+                getTextColor(),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         // Don't want to display tooltip when the tile is outside the mask from the screen
         if (isHovered && (guiGraphics.mouseY() <= maskTopY || guiGraphics.mouseY() >= maskBottomY)) {

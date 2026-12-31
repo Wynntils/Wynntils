@@ -22,8 +22,8 @@ import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -159,7 +159,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                     updateSearchFromQuickFilters();
                 },
                 this);
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
 
         favoriteActionButtons = new ArrayList<>();
 
@@ -204,47 +204,44 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_BACKGROUND, getX(), getY() + 28, getBackgroundWidth(), getHeight() - 28);
 
-        RenderUtils.drawTexturedRect(
-                guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
+        RenderUtils.blit(guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f - 56,
-                        this.width / 2f + 56,
-                        9,
-                        8 + Texture.GUIDE_TITLE.height() - 16,
-                        112,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f - 56,
+                this.width / 2f + 56,
+                9,
+                8 + Texture.GUIDE_TITLE.height() - 16,
+                112,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(String.valueOf(getItemCount()))
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f - 56,
-                        this.width / 2f + 56,
-                        8 + 19,
-                        8 + Texture.GUIDE_TITLE.height() - 2,
-                        112,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(String.valueOf(getItemCount())).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f - 56,
+                this.width / 2f + 56,
+                8 + 19,
+                8 + Texture.GUIDE_TITLE.height() - 2,
+                112,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         RenderUtils.enableScissor(guiGraphics, getX(), getY() + 42, getWidth(), getHeight());
         guideButtons.forEach(guideButton -> guideButton.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         if (searchWidget != null) {
             searchWidget.extractRenderState(guiGraphics);
@@ -300,7 +297,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         rebuildWidgets();
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
         scrollY = getScrollAreaStartY()
@@ -311,7 +308,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                         0,
                         getScrollAreaHeight() - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -384,7 +381,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         int newOffset = Math.round(MathUtils.map(
                 thumbTop, scrollAreaStartY, scrollAreaStartY + scrollAreaHeight, 0, getMaxScrollOffset()));
 
-        newOffset = Math.max(0, Math.min(newOffset, getMaxScrollOffset()));
+        newOffset = Math.clamp(newOffset, 0, getMaxScrollOffset());
 
         scroll(newOffset);
 
@@ -417,7 +414,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         }
 
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, getMaxScrollOffset());
         scroll(newOffset);
 
         return true;
@@ -450,12 +447,12 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return focusedTextInput;
     }
 
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
         TextboxScreen.updateFocus(this.focusedTextInput, focusedTextInput);
 
         this.focusedTextInput = focusedTextInput;
@@ -545,7 +542,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
             }
         }
 
-        scroll(Math.max(0, Math.min(scrollOffset, getMaxScrollOffset())));
+        scroll(Math.clamp(scrollOffset, 0, getMaxScrollOffset()));
     }
 
     protected List<T> getGuideItems() {

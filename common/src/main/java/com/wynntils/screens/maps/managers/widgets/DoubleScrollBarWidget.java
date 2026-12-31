@@ -61,7 +61,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
     private float verticalButtonLength;
     private float horizontalButtonLength;
 
-    public DoubleScrollBarWidget(int x, int y, int width, int height) {
+    protected DoubleScrollBarWidget(int x, int y, int width, int height) {
         super(x, y, width, height, Component.literal("Category Tree Widget"));
         this.x = x;
         this.y = y;
@@ -77,8 +77,8 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         int oldScrollOffsetX = scrollOffsetX;
         int oldScrollOffsetY = scrollOffsetY;
 
-        scrollOffsetX = Math.max(0, Math.min(scrollOffsetX, getMaxScrollOffsetX()));
-        scrollOffsetY = Math.max(0, Math.min(scrollOffsetY, getMaxScrollOffsetY()));
+        scrollOffsetX = Math.clamp(scrollOffsetX, 0, getMaxScrollOffsetX());
+        scrollOffsetY = Math.clamp(scrollOffsetY, 0, getMaxScrollOffsetY());
 
         if (oldScrollOffsetX != scrollOffsetX || oldScrollOffsetY != scrollOffsetY) {
             onScrollOffsetChanged();
@@ -103,8 +103,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -113,12 +112,12 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 getViewportWidth(),
                 getViewportHeight());
 
-        renderCategoryTree(guiGraphics);
+        extractCategoryTree(guiGraphics);
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderVerticalScroll(guiGraphics);
-        renderHorizontalScroll(guiGraphics);
+        extractVerticalScroll(guiGraphics);
+        extractHorizontalScroll(guiGraphics);
 
         if (draggingScrollY) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -135,9 +134,9 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         }
     }
 
-    protected abstract void renderCategoryTree(GuiGraphicsExtractor guiGraphics);
+    protected abstract void extractCategoryTree(GuiGraphicsExtractor guiGraphics);
 
-    private void renderVerticalScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractVerticalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isVerticalScrollNeeded()) {
             verticalButtonLength = 0;
             scrollBarY = this.y;
@@ -148,7 +147,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         float barAreaTop = getVerticalScrollBarY();
         float barAreaHeight = getVerticalScrollBarYBottom() - barAreaTop;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_VERTICAL,
                 barX,
@@ -166,7 +165,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 ? thumbTop
                 : MathUtils.map(scrollOffsetY, 0, maxScrollOffset, thumbTop, thumbBottom);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_BUTTON,
                 barX,
@@ -175,7 +174,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 verticalButtonLength);
     }
 
-    private void renderHorizontalScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractHorizontalScroll(GuiGraphicsExtractor guiGraphics) {
         if (!isHorizontalScrollNeeded()) {
             horizontalButtonLength = 0;
             scrollBarX = this.x;
@@ -186,7 +185,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         float barAreaLeft = getHorizontalScrollBarX();
         float barAreaWidth = getHorizontalScrollBarXRight() - barAreaLeft;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HORIZONTAL,
                 barAreaLeft,
@@ -204,7 +203,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 ? thumbLeft
                 : MathUtils.map(scrollOffsetX, 0, maxScrollOffset, thumbLeft, thumbRight);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_BUTTON,
                 scrollBarX,
@@ -232,7 +231,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                     0,
                     getMaxScrollOffsetY()));
 
-            scrollOffsetY = Math.max(0, Math.min(newOffset, getMaxScrollOffsetY()));
+            scrollOffsetY = Math.clamp(newOffset, 0, getMaxScrollOffsetY());
             onScrollOffsetChanged();
 
             return super.mouseDragged(event, dragX, dragY);
@@ -248,7 +247,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                     0,
                     getMaxScrollOffsetX()));
 
-            scrollOffsetX = Math.max(0, Math.min(newOffset, getMaxScrollOffsetX()));
+            scrollOffsetX = Math.clamp(newOffset, 0, getMaxScrollOffsetX());
             onScrollOffsetChanged();
 
             return super.mouseDragged(event, dragX, dragY);
@@ -316,9 +315,9 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         int scrollAmount = (int) (-scrollY * SCROLL_FACTOR);
 
         if (isOverHorizontalScrollBar(mouseX, mouseY)) {
-            scrollOffsetX = Math.max(0, Math.min(scrollOffsetX + scrollAmount, getMaxScrollOffsetX()));
+            scrollOffsetX = Math.clamp(scrollOffsetX + scrollAmount, 0, getMaxScrollOffsetX());
         } else {
-            scrollOffsetY = Math.max(0, Math.min(scrollOffsetY + scrollAmount, getMaxScrollOffsetY()));
+            scrollOffsetY = Math.clamp(scrollOffsetY + scrollAmount, 0, getMaxScrollOffsetY());
         }
         onScrollOffsetChanged();
 

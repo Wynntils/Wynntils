@@ -10,8 +10,8 @@ import com.wynntils.screens.maps.managers.widgets.providermanager.FeatureEntryWi
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -75,7 +75,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
         int headerX = getX() + 10;
         int headerY = getY() - Texture.MANAGER_SCROLL_BAR_HEADER.height() + 1;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HEADER,
                 headerX,
@@ -83,35 +83,32 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
                 170,
                 Texture.MANAGER_SCROLL_BAR_HEADER.height());
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.features")),
-                        headerX + 10,
-                        headerY + Texture.MANAGER_SCROLL_BAR_HEADER.height() / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.features")),
+                headerX + 10,
+                headerY + Texture.MANAGER_SCROLL_BAR_HEADER.height() / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (registeredWidgets.isEmpty()) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.featureCategory.noFeatures")),
-                            getX() + this.width / 2f,
-                            getY() + this.height / 2f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.noFeatures")),
+                    getX() + this.width / 2f,
+                    getY() + this.height / 2f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 getX(),
@@ -121,7 +118,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
     }
 
     @Override
-    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+    protected void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 

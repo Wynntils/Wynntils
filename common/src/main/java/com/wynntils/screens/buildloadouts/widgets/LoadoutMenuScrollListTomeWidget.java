@@ -7,8 +7,8 @@ package com.wynntils.screens.buildloadouts.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -41,28 +41,27 @@ public class LoadoutMenuScrollListTomeWidget extends AbstractWidget implements I
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, this.x, this.y, this.width, this.height);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        this.text,
-                        this.x + this.width / 2f + 13,
-                        this.y,
-                        this.y + this.height,
-                        this.width - 40,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                this.text,
+                this.x + this.width / 2f + 13,
+                this.y,
+                this.y + this.height,
+                this.width - 40,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        RenderUtils.renderItem(guiGraphics, tomeStack, this.x + 10, this.y + this.height / 2 - 8);
+        RenderUtils.item(guiGraphics, tomeStack, this.x + 10, this.y + this.height / 2 - 8);
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.renderTooltip(guiGraphics, tomeStack, guiGraphics.mouseX(), guiGraphics.mouseY());
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.tooltip(guiGraphics, tomeStack, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     @Override

@@ -10,8 +10,8 @@ import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.screens.buildloadouts.type.MenuCategory;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -45,50 +45,49 @@ public class LoadoutSelectionButton extends AbstractWidget implements TooltipPro
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
         if (parent.getCurrentCategory() != menuCategory) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
         } else {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE, x, y, this.width, this.height);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB,
                     x + this.width - Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB.width() / 2f,
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB.height() / 2f);
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        this.text,
-                        (this.x + this.width / 2f) + 24,
-                        (this.y + this.height / 2f) - 4,
-                        70,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                this.text,
+                (this.x + this.width / 2f) + 24,
+                (this.y + this.height / 2f) - 4,
+                70,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (menuCategory == MenuCategory.BUILD_LOADOUT) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON,
                     this.x + 30 - (Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON.width() / 2f),
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON.height() / 2f);
         } else if (menuCategory == MenuCategory.ABILITY_TREE_LOADOUT) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON,
                     this.x + 28 - (Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON.width() / 2f),
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON.height() / 2f);
         } else if (menuCategory == MenuCategory.SKILL_POINT_LOADOUT) {
             float baseY = this.y + this.height / 2f - 6;
-            renderSkillIcons(guiGraphics, this.x + 10, baseY, new int[] {0, 1, 2, 3, 4});
+            extractSkillIcons(guiGraphics, this.x + 10, baseY, new int[] {0, 1, 2, 3, 4});
         } else if (menuCategory == MenuCategory.ASPECT_LOADOUT) {
-            renderAspect(guiGraphics, Texture.ASPECT_ARCHER, Texture.ASPECT_ARCHER_FLAME, this.x + 5, this.y);
+            extractAspect(guiGraphics, Texture.ASPECT_ARCHER, Texture.ASPECT_ARCHER_FLAME, this.x + 5, this.y);
 
-            renderAspect(guiGraphics, Texture.ASPECT_ASSASSIN, Texture.ASPECT_ASSASSIN_FLAME, this.x + 25, this.y);
+            extractAspect(guiGraphics, Texture.ASPECT_ASSASSIN, Texture.ASPECT_ASSASSIN_FLAME, this.x + 25, this.y);
         }
     }
 

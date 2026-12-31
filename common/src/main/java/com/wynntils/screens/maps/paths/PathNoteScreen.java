@@ -18,8 +18,8 @@ import com.wynntils.services.mapdata.paths.PathNote;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -94,7 +94,7 @@ public final class PathNoteScreen extends WynntilsScreen {
     @Override
     protected void doInit() {
         super.doInit();
-        setFocusedTextInput(null);
+        wynntils$setFocusedTextInput(null);
         x = (width - WIDTH) / 2;
         y = (height - HEIGHT) / 2;
         int scroll = noteList == null ? 0 : noteList.scrollOffsetY;
@@ -145,42 +145,39 @@ public final class PathNoteScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(getTitle()),
-                        x + 35,
-                        y + 26,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(getTitle()),
+                x + 35,
+                y + 26,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
         if (editingNote) {
-            renderNoteOptions(guiGraphics);
+            extractNoteOptions(guiGraphics);
         }
 
         updateButtons();
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
 
         if (editingNote) {
-            renderPreview(guiGraphics);
+            extractPreview(guiGraphics);
         }
 
         if (!error.getString().isEmpty()) {
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(error),
-                            x + 561,
-                            y + 26,
-                            341,
-                            CommonColors.RED,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(error),
+                    x + 561,
+                    y + 26,
+                    341,
+                    CommonColors.RED,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         if (!editingNote) return;
@@ -202,15 +199,15 @@ public final class PathNoteScreen extends WynntilsScreen {
         if (editingNote) {
             for (ColorOptionWidget widget : List.of(colorWidget, shadowWidget)) {
                 if (widget.isMouseOverTextBox(event.x(), event.y())) {
-                    setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
+                    wynntils$setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
                 }
             }
         }
 
         boolean handled = super.doMouseClicked(event, isDoubleClick);
-        TextInputBoxWidget focused = getFocusedTextInput();
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;
@@ -300,8 +297,8 @@ public final class PathNoteScreen extends WynntilsScreen {
         addRenderableWidget(inputZ);
     }
 
-    private void renderNoteOptions(GuiGraphicsExtractor graphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+    private void extractNoteOptions(GuiGraphicsExtractor graphics) {
+        RenderUtils.blitNineSlice(
                 graphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 x + OPTIONS_X,
@@ -310,71 +307,65 @@ public final class PathNoteScreen extends WynntilsScreen {
                 OPTIONS_BOTTOM - CONTENT_TOP);
         int optionsLeft = x + OPTIONS_X + OPTIONS_PADDING;
 
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(text("text")),
-                        optionsLeft,
-                        y + 49,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(text("font")),
-                        optionsLeft,
-                        y + 187,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(Component.literal("X")),
-                        optionsLeft,
-                        y + 203,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(Component.literal("Y")),
-                        optionsLeft + COORDINATE_STEP,
-                        y + 203,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(Component.literal("Z")),
-                        optionsLeft + 2 * COORDINATE_STEP,
-                        y + 203,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(text("text")),
+                optionsLeft,
+                y + 49,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(text("font")),
+                optionsLeft,
+                y + 187,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.literal("X")),
+                optionsLeft,
+                y + 203,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.literal("Y")),
+                optionsLeft + COORDINATE_STEP,
+                y + 203,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.literal("Z")),
+                optionsLeft + 2 * COORDINATE_STEP,
+                y + 203,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
-    private void renderPreview(GuiGraphicsExtractor graphics) {
+    private void extractPreview(GuiGraphicsExtractor graphics) {
         int previewTop = OPTIONS_BOTTOM + 5;
         int previewTextX = x + OPTIONS_X + PREVIEW_PADDING;
         int previewTextWidth = OPTIONS_WIDTH - 2 * PREVIEW_PADDING;
-        FontRenderer fontRenderer = FontRenderer.getInstance();
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 graphics,
                 Texture.MANAGER_TEXT_BOX_BACKGROUND,
                 x + OPTIONS_X,
                 y + previewTop,
                 OPTIONS_WIDTH,
                 CONTENT_BOTTOM - previewTop);
-        fontRenderer.renderText(
+        TextRenderer.text(
                 graphics,
                 StyledText.fromComponent(text("preview").copy().withStyle(ChatFormatting.BOLD)),
                 previewTextX,
@@ -385,10 +376,10 @@ public final class PathNoteScreen extends WynntilsScreen {
                 TextShadow.NONE);
         Identifier font = resolveFont();
         if (font != null && !content.isBlank()) {
-            int bodyY = previewTop + PREVIEW_PADDING + fontRenderer.getFont().lineHeight + 2;
+            int bodyY = previewTop + PREVIEW_PADDING + McUtils.mc().font.lineHeight + 2;
             RenderUtils.enableScissor(
                     graphics, previewTextX, y + bodyY, previewTextWidth, CONTENT_BOTTOM - PREVIEW_PADDING - bodyY);
-            fontRenderer.renderScrollingText(
+            TextRenderer.scrollingText(
                     graphics,
                     StyledText.fromComponent(component(font)),
                     previewTextX,

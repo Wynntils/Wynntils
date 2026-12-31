@@ -29,18 +29,18 @@ public class HeldItemCooldownOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float cooldownPercent = Models.CharacterStats.getItemCooldown();
         if (cooldownPercent <= 0f) return;
-        renderOverlay(guiGraphics, cooldownPercent);
+        extractOverlay(guiGraphics, cooldownPercent);
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        renderOverlay(guiGraphics, 1F);
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractOverlay(guiGraphics, 1F);
     }
 
-    private void renderOverlay(GuiGraphicsExtractor guiGraphics, float cooldownPercent) {
+    private void extractOverlay(GuiGraphicsExtractor guiGraphics, float cooldownPercent) {
         float width = getWidth();
         float x1 = getRenderX();
         float x2 = x1 + width;
@@ -50,13 +50,13 @@ public class HeldItemCooldownOverlay extends Overlay {
 
         // Draw guidelines
         float ym = y + height / 2f;
-        RenderUtils.drawLine(guiGraphics, color, x1, ym, x1 + width * 0.4f, ym, 1f);
-        RenderUtils.drawLine(guiGraphics, color, x2 - width * 0.4f, ym, x2, ym, 1f);
+        RenderUtils.line(guiGraphics, color, x1, ym, x1 + width * 0.4f, ym, 1f);
+        RenderUtils.line(guiGraphics, color, x2 - width * 0.4f, ym, x2, ym, 1f);
 
         // Draw bars
         float barWidth = 3f;
         float offset = (1f - cooldownPercent) * (width - barWidth) / 2f;
-        RenderUtils.drawRect(guiGraphics, color, x1 + offset, y, barWidth, height);
-        RenderUtils.drawRect(guiGraphics, color, x2 - barWidth - offset, y, barWidth, height);
+        RenderUtils.rect(guiGraphics, color, x1 + offset, y, barWidth, height);
+        RenderUtils.rect(guiGraphics, color, x2 - barWidth - offset, y, barWidth, height);
     }
 }

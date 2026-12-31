@@ -12,7 +12,7 @@ import com.wynntils.screens.territorymanagement.TerritoryManagementScreen;
 import com.wynntils.services.itemfilter.type.SortDirection;
 import com.wynntils.services.itemfilter.type.SortInfo;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -41,22 +41,18 @@ public abstract class TerritoryQuickSortWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         boolean isHovered = this.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY());
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(getSortName())
-                                .withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)
-                                .append(" ")
-                                .append(
-                                        sortDirection == null
-                                                ? "-"
-                                                : sortDirection == SortDirection.ASCENDING ? "▲" : "▼")),
-                        this.getX() + 5,
-                        this.getY() + 5,
-                        getSortColor(),
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(getSortName())
+                        .withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)
+                        .append(" ")
+                        .append(sortDirection == null ? "-" : sortDirection == SortDirection.ASCENDING ? "▲" : "▼")),
+                this.getX() + 5,
+                this.getY() + 5,
+                getSortColor(),
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
         if (isHovered) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);

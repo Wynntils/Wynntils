@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
 
 public abstract class GuideFilterSlider<T extends ItemStatProvider<?>> extends AbstractSliderButton {
-    public GuideFilterSlider(int x, int y, int width, int height, Component message, double value) {
+    protected GuideFilterSlider(int x, int y, int width, int height, Component message, double value) {
         super(x, y, width, height, message, value);
     }
 

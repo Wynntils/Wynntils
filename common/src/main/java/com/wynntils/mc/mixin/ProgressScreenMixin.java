@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023.
+ * Copyright © Wynntils 2023-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ProgressScreen.class)
 public abstract class ProgressScreenMixin {
     @Inject(method = "progressStart(Lnet/minecraft/network/chat/Component;)V", at = @At("RETURN"))
-    private void progressStartPost(Component header, CallbackInfo info) {
-        MixinHelper.post(new LoadingProgressEvent(header.getString()));
+    private void progressStartPost(Component string, CallbackInfo info) {
+        MixinHelper.post(new LoadingProgressEvent(string.getString()));
     }
 }

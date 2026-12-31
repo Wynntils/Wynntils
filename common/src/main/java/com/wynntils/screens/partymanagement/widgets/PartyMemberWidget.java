@@ -9,7 +9,7 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -87,16 +87,15 @@ public class PartyMemberWidget extends AbstractPlayerListEntryWidget {
 
         StyledText formattedPlayerName = StyledText.fromString(prefix + playerName);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        formattedPlayerName,
-                        this.getX() + (this.width / gridDivisions * 3),
-                        this.getY() + this.height / 2,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                formattedPlayerName,
+                this.getX() + (this.width / gridDivisions * 3),
+                this.getY() + this.height / 2,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         moveUpButton.extractRenderState(guiGraphics);
         moveDownButton.extractRenderState(guiGraphics);

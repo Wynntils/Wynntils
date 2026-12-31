@@ -18,9 +18,9 @@ import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.handlers.tooltip.builders.CraftedItemRecipeTooltipBuilder;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.mc.event.ContainerClickEvent;
-import com.wynntils.mc.event.ContainerRenderEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.mc.event.MouseScrollEvent;
-import com.wynntils.mc.event.TooltipRenderEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
 import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.models.gear.type.GearTier;
@@ -28,7 +28,7 @@ import com.wynntils.models.profession.type.CraftedItemRecipe;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.TooltipUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -69,7 +69,7 @@ public class CraftedPreviewFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onContainerRender(ContainerRenderEvent event) {
+    public void onContainerContentsExtract(ContainerContentsExtractEvent event) {
         if (!(event.getScreen() instanceof ContainerScreen screen)) return;
         if (!(Models.Container.getCurrentContainer() instanceof CraftingStationContainer)) return;
 
@@ -94,7 +94,7 @@ public class CraftedPreviewFeature extends Feature {
             int height = TooltipUtils.getTooltipHeight(cachedTooltip);
             float scale = Math.min(1f, (float) availableHeight / height);
             int maxY = screen.height - TOOLTIP_PADDING - (int) Math.ceil(height * scale);
-            int y = Math.max(minY, Math.min(screen.topPos + 12, maxY));
+            int y = Math.clamp(screen.topPos + 12, minY, Math.max(minY, maxY));
 
             if (showHint) {
                 MutableComponent scrollComponent = Component.empty()
@@ -103,16 +103,15 @@ public class CraftedPreviewFeature extends Feature {
                         .append(Component.translatable("feature.wynntils.craftedPreview.changeAttackSpeed")
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
-                FontRenderer.getInstance()
-                        .renderText(
-                                event.getGuiGraphics(),
-                                StyledText.fromComponent(scrollComponent),
-                                x + 6,
-                                y - HINT_OFFSET,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL);
+                TextRenderer.text(
+                        event.getGuiGraphics(),
+                        StyledText.fromComponent(scrollComponent),
+                        x + 6,
+                        y - HINT_OFFSET,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL);
             }
 
             GuiGraphicsExtractor graphics = event.getGuiGraphics();
@@ -121,7 +120,7 @@ public class CraftedPreviewFeature extends Feature {
             graphics.pose().translate(x, y);
             graphics.pose().scale(scale, scale);
             graphics.tooltip(
-                    FontRenderer.getInstance().getFont(),
+                    McUtils.mc().font,
                     cachedTooltip,
                     0,
                     0,
@@ -137,7 +136,7 @@ public class CraftedPreviewFeature extends Feature {
 
     // Even though we render with this positioner we need to set it here so tooltip fitting doesn't replace it
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onTooltipRenderPosition(TooltipRenderEvent.Position event) {
+    public void onTooltipExtractPosition(TooltipExtractEvent.Position event) {
         if (!renderingPreview) return;
 
         event.setPositioner(PREVIEW_POSITIONER);

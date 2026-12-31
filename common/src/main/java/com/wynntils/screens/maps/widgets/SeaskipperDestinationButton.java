@@ -12,8 +12,8 @@ import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.screens.maps.CustomSeaskipperScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -43,7 +43,7 @@ public class SeaskipperDestinationButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingHoverableTexturedRect(
+        RenderUtils.blitScaledHoverable(
                 guiGraphics,
                 Texture.DESTINATION_BUTTON,
                 this.getX(),
@@ -56,20 +56,19 @@ public class SeaskipperDestinationButton extends WynntilsButton {
         float x = this.getX() + this.width * 0.05f;
         float y = this.getY() + this.height * 0.16f;
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.customSeaskipperScreen.destination",
-                                destination.profile().destination(),
-                                destination.profile().combatLevel())),
-                        x,
-                        y + 1,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        this.height * 0.032f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.customSeaskipperScreen.destination",
+                        destination.profile().destination(),
+                        destination.profile().combatLevel())),
+                x,
+                y + 1,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                this.height * 0.032f);
 
         CustomColor priceColor;
 
@@ -79,19 +78,18 @@ public class SeaskipperDestinationButton extends WynntilsButton {
             priceColor = CommonColors.RED;
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.customSeaskipperScreen.cost",
-                                destination.item().getPrice())),
-                        x,
-                        y + 13,
-                        priceColor,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE,
-                        this.height * 0.032f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.customSeaskipperScreen.cost",
+                        destination.item().getPrice())),
+                x,
+                y + 13,
+                priceColor,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE,
+                this.height * 0.032f);
 
         if (isHovered) {
             List<Component> tooltip;

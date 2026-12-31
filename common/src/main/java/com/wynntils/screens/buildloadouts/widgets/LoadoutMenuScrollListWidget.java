@@ -47,7 +47,7 @@ public class LoadoutMenuScrollListWidget extends ScrollListWidget implements Ite
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x - 5, y - 5, this.width + 10, this.height + 10);
 
         super.extractWidgetRenderState(guiGraphics);
@@ -64,10 +64,11 @@ public class LoadoutMenuScrollListWidget extends ScrollListWidget implements Ite
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         for (AbstractWidget widget : getWidgets()) {
             if (widget instanceof ItemTooltipProvider itemTooltipProvider && isWidgetHovered(widget)) {
-                parent.renderInRealSpace(guiGraphics, () -> itemTooltipProvider.renderHoveredItemTooltip(guiGraphics));
+                parent.extractInRealSpace(
+                        guiGraphics, () -> itemTooltipProvider.extractHoveredItemTooltip(guiGraphics));
                 return;
             }
         }

@@ -16,8 +16,8 @@ import com.wynntils.models.objectives.DailyObjectiveScoreboardPart;
 import com.wynntils.models.objectives.WynnObjective;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -61,7 +61,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         List<WynnObjective> objectives = Models.Objectives.getPersonalObjectives();
 
         final int barHeight = this.enableProgressBar.get() ? 5 : 0;
@@ -71,8 +71,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
 
         int tempHeight = 0;
         for (WynnObjective objective : objectives) {
-            tempHeight += FontRenderer.getInstance()
-                    .calculateRenderHeight(objective.asObjectiveString(), (int) this.getWidth());
+            tempHeight += TextRenderer.calculateTextHeight(objective.asObjectiveString(), (int) this.getWidth());
         }
 
         final float fullHeight = renderedHeightWithoutTextHeight * objectives.size() - SPACE_BETWEEN + tempHeight;
@@ -94,26 +93,25 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
             float renderY = offsetY + this.getRenderY();
 
             final String text = objective.asObjectiveString();
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(text),
-                            this.getRenderX(),
-                            this.getRenderX() + this.getWidth(),
-                            renderY,
-                            this.getWidth(),
-                            this.textColor.get(),
-                            this.getRenderHorizontalAlignment(),
-                            this.textShadow.get());
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(text),
+                    this.getRenderX(),
+                    this.getRenderX() + this.getWidth(),
+                    renderY,
+                    this.getWidth(),
+                    this.textColor.get(),
+                    this.getRenderHorizontalAlignment(),
+                    this.textShadow.get());
 
-            final float textHeight = FontRenderer.getInstance().calculateRenderHeight(text, (int) this.getWidth());
+            final float textHeight = TextRenderer.calculateTextHeight(text, (int) this.getWidth());
 
             if (textHeight > 9) {
                 renderY += textHeight - 9;
             }
 
             if (this.enableProgressBar.get()) {
-                RenderUtils.drawProgressBar(
+                RenderUtils.progressBar(
                         guiGraphics,
                         Texture.EXPERIENCE_BAR,
                         this.getRenderX(),

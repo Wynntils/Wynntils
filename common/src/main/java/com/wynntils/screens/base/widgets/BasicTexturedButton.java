@@ -49,7 +49,7 @@ public class BasicTexturedButton extends WynntilsButton implements TooltipProvid
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         if (scaleTexture) {
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     texture.identifier(),
                     this.getX(),
@@ -59,7 +59,7 @@ public class BasicTexturedButton extends WynntilsButton implements TooltipProvid
                     texture.width(),
                     texture.height());
         } else {
-            RenderUtils.drawTexturedRect(guiGraphics, texture, this.getX(), this.getY());
+            RenderUtils.blit(guiGraphics, texture, this.getX(), this.getY());
         }
     }
 

@@ -9,7 +9,7 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -44,17 +44,15 @@ public class StatusWidget extends ScrollListWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         super.extractWidgetRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.buildLoadouts.statusWidget.text")),
-                        getX() + this.width / 2f,
-                        getY() + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.buildLoadouts.statusWidget.text")),
+                getX() + this.width / 2f,
+                getY() + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

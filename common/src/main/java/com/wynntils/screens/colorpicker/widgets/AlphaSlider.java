@@ -38,7 +38,7 @@ public class AlphaSlider extends AbstractSliderButton {
         double exactX = getX() + width * value;
         int handleX = (int) Math.round(exactX);
 
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 CommonColors.DARK_GRAY,
                 (float) (handleX - 1.0),

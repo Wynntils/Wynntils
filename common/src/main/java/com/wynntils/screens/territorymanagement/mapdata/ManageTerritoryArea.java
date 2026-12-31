@@ -98,7 +98,7 @@ public final class ManageTerritoryArea implements MapArea {
 
                 // A checkmark or the headquarters icon is drawn over the area's center instead,
                 // so the initials label would otherwise overlap it. See
-                // TerritoryManagementScreen#renderTerritoryDecorations.
+                // TerritoryManagementScreen#extractTerritoryDecorations.
                 if (territoryItem.isPending() || territoryItem.isSelected() || territoryItem.isHeadquarters()) {
                     return Optional.of("");
                 }

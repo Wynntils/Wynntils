@@ -16,7 +16,7 @@ import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.handlers.bossbar.event.BossBarAddedEvent;
 import com.wynntils.models.abilities.bossbars.DistortionBar;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -54,47 +54,44 @@ public class MageDistortionOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(component),
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(component),
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                0,
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.empty()
-                                .withColor(0xd599ff)
-                                .append(Component.literal("\uE035")
-                                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))
-                                .append(Component.literal(" Distortion: 50"))),
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.empty()
+                        .withColor(0xd599ff)
+                        .append(Component.literal("\uE035").withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))
+                        .append(Component.literal(" Distortion: 50"))),
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                0,
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     @Override

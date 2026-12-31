@@ -83,7 +83,7 @@ public class BuildLoadoutScrollListWidget extends ScrollListWidget implements It
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 x - 5,
@@ -120,10 +120,11 @@ public class BuildLoadoutScrollListWidget extends ScrollListWidget implements It
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         for (AbstractWidget widget : getWidgets()) {
             if (widget instanceof ItemTooltipProvider itemTooltipProvider && isWidgetHovered(widget)) {
-                parent.renderInRealSpace(guiGraphics, () -> itemTooltipProvider.renderHoveredItemTooltip(guiGraphics));
+                parent.extractInRealSpace(
+                        guiGraphics, () -> itemTooltipProvider.extractHoveredItemTooltip(guiGraphics));
                 return;
             }
         }

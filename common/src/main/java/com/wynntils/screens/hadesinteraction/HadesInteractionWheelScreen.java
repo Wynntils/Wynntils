@@ -20,8 +20,8 @@ import com.wynntils.services.hades.HadesUser;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -128,14 +128,14 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         hoveredOption = getHoveredOption(guiGraphics.mouseX(), guiGraphics.mouseY());
 
-        renderBanner(guiGraphics);
-        renderWheel(guiGraphics);
+        extractBanner(guiGraphics);
+        extractWheel(guiGraphics);
 
         for (int i = 0; i < options.size(); i++) {
-            renderOption(guiGraphics, i, i == hoveredOption);
+            extractOption(guiGraphics, i, i == hoveredOption);
         }
 
-        renderPingTargetSelector(guiGraphics);
+        extractPingTargetSelector(guiGraphics);
     }
 
     @Override
@@ -180,16 +180,15 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         selectedPingTarget = 0;
     }
 
-    private void renderWheel(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, layout.background(), wheelX, wheelY);
+    private void extractWheel(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blit(guiGraphics, layout.background(), wheelX, wheelY);
 
         if (hoveredOption != -1) {
-            RenderUtils.drawTexturedRect(
-                    guiGraphics, layout.slots().get(hoveredOption).selectedTexture(), wheelX, wheelY);
+            RenderUtils.blit(guiGraphics, layout.slots().get(hoveredOption).selectedTexture(), wheelX, wheelY);
         }
     }
 
-    private void renderOption(GuiGraphicsExtractor guiGraphics, int index, boolean hovered) {
+    private void extractOption(GuiGraphicsExtractor guiGraphics, int index, boolean hovered) {
         WheelOption option = options.get(index);
         HadesWheelLayout.Slot slot = layout.slots().get(index);
 
@@ -202,7 +201,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
             iconY -= (int) Math.round(SELECTED_SLOT_OFFSET * Math.cos(angle));
         }
 
-        RenderUtils.drawTexturedRect(guiGraphics, option.icon(), iconX, iconY);
+        RenderUtils.blit(guiGraphics, option.icon(), iconX, iconY);
 
         StyledText[] labelLines = Arrays.stream(option.label().getString().split(" "))
                 .map(word ->
@@ -210,34 +209,32 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                 .toArray(StyledText[]::new);
         int labelY = iconY + (labelLines.length == 1 ? SINGLE_LINE_LABEL_OFFSET_Y : LABEL_OFFSET_Y);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        labelLines,
-                        iconX,
-                        iconX + option.icon().width(),
-                        labelY,
-                        labelY,
-                        0,
-                        hovered ? playerPingFeature.textColorHovered.get() : playerPingFeature.textColor.get(),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        playerPingFeature.textShadow.get(),
-                        1f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                labelLines,
+                iconX,
+                iconX + option.icon().width(),
+                labelY,
+                labelY,
+                0,
+                hovered ? playerPingFeature.textColorHovered.get() : playerPingFeature.textColor.get(),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                playerPingFeature.textShadow.get(),
+                1f);
     }
 
-    private void renderPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.hadesInteractionWheel.ping")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        wheelX + WHEEL_CENTER_X,
-                        wheelY + PING_TITLE_Y,
-                        CustomColor.fromHexString("#c5b490"),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+    private void extractPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.hadesInteractionWheel.ping")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                wheelX + WHEEL_CENTER_X,
+                wheelY + PING_TITLE_Y,
+                CustomColor.fromHexString("#c5b490"),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
         String pingTarget = pingTargets.get(selectedPingTarget);
         Component targetName = pingTarget.isEmpty()
@@ -245,30 +242,29 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                         .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
                 : Component.literal(pingTarget).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(targetName),
-                        wheelX + WHEEL_CENTER_X,
-                        wheelY + PING_TARGET_Y + FontRenderer.getInstance().getFont().lineHeight / 2f,
-                        PING_TARGET_MAX_WIDTH,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(targetName),
+                wheelX + WHEEL_CENTER_X,
+                wheelY + PING_TARGET_Y + McUtils.mc().font.lineHeight / 2f,
+                PING_TARGET_MAX_WIDTH,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         // I'm not really a fan of using an icon for this, but otherwise positioning the font relative to the arrows
         // will be annoying. And the mouse icon is slightly different.
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.HADES_WHEEL_MOUSE_CENTER,
                 wheelX + WHEEL_CENTER_X - Texture.HADES_WHEEL_MOUSE_CENTER.width() / 2f,
                 wheelY + MOUSE_Y);
 
-        renderPingTargetIndicators(guiGraphics, wheelX + WHEEL_CENTER_X);
+        extractPingTargetIndicators(guiGraphics, wheelX + WHEEL_CENTER_X);
     }
 
-    private void renderPingTargetIndicators(GuiGraphicsExtractor guiGraphics, float centerX) {
+    private void extractPingTargetIndicators(GuiGraphicsExtractor guiGraphics, float centerX) {
         int pageStart = selectedPingTarget - selectedPingTarget % TARGET_INDICATORS_PER_PAGE;
         int pageEnd = Math.min(pageStart + TARGET_INDICATORS_PER_PAGE, pingTargets.size());
 
@@ -278,7 +274,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
             int row = (rowStart - pageStart) / TARGET_INDICATORS_PER_ROW;
 
             for (int i = 0; i < rowSize; i++) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         rowStart + i == selectedPingTarget
                                 ? Texture.HADES_WHEEL_PLUS_SELECTED
@@ -289,7 +285,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         }
     }
 
-    private void renderBanner(GuiGraphicsExtractor guiGraphics) {
+    private void extractBanner(GuiGraphicsExtractor guiGraphics) {
         List<BannerAction> actions = List.of(
                 isHoldMode()
                         ? new BannerAction(
@@ -314,8 +310,8 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         int bannerX = (int) (wheelX + WHEEL_CENTER_X - bannerWidth / 2f);
         int bannerY = wheelY + BANNER_Y;
 
-        renderVines(guiGraphics, bannerX, bannerWidth);
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        extractVines(guiGraphics, bannerX, bannerWidth);
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.HADES_WHEEL_BOTTOM_BANNER,
                 bannerX,
@@ -325,45 +321,43 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
 
         int actionX = bannerX + BANNER_PADDING;
         for (BannerAction action : actions) {
-            renderBannerAction(guiGraphics, action, actionX, bannerY);
+            extractBannerAction(guiGraphics, action, actionX, bannerY);
             actionX += action.width() + BANNER_ACTION_SPACING;
         }
     }
 
-    private void renderVines(GuiGraphicsExtractor guiGraphics, int bannerX, int bannerWidth) {
+    private void extractVines(GuiGraphicsExtractor guiGraphics, int bannerX, int bannerWidth) {
         int leftVineX = Math.max(bannerX + LEFT_VINE_INSET, wheelX + VINES_MIN_X);
         int rightVineX = Math.min(bannerX + bannerWidth - RIGHT_VINE_INSET, wheelX + VINES_MAX_X)
                 - Texture.HADES_WHEEL_VINE_RIGHT.width();
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.HADES_WHEEL_VINE_LEFT, leftVineX, wheelY + VINES_Y);
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.HADES_WHEEL_VINE_RIGHT, rightVineX, wheelY + VINES_Y);
+        RenderUtils.blit(guiGraphics, Texture.HADES_WHEEL_VINE_LEFT, leftVineX, wheelY + VINES_Y);
+        RenderUtils.blit(guiGraphics, Texture.HADES_WHEEL_VINE_RIGHT, rightVineX, wheelY + VINES_Y);
     }
 
-    private void renderBannerAction(GuiGraphicsExtractor guiGraphics, BannerAction action, int x, int bannerY) {
+    private void extractBannerAction(GuiGraphicsExtractor guiGraphics, BannerAction action, int x, int bannerY) {
         if (action.mouse() != null) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            action.mouse(),
-                            x,
-                            bannerY + BANNER_MOUSE_Y,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NONE,
-                            1.6f);
+            TextRenderer.text(
+                    guiGraphics,
+                    action.mouse(),
+                    x,
+                    bannerY + BANNER_MOUSE_Y,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NONE,
+                    1.6f);
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        action.text(),
-                        x + action.mouseWidth(),
-                        bannerY + BANNER_TEXT_Y,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                action.text(),
+                x + action.mouseWidth(),
+                bannerY + BANNER_TEXT_Y,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
     }
 
     private WheelOption createPingOption(PlayerPingType pingType) {
@@ -491,7 +485,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         }
 
         private int width() {
-            return mouseWidth() + FontRenderer.getInstance().getFont().width(text.getComponent());
+            return mouseWidth() + McUtils.mc().font.width(text.getComponent());
         }
     }
 }

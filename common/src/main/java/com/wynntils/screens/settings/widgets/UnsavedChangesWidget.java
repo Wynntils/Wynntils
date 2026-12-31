@@ -7,8 +7,8 @@ package com.wynntils.screens.settings.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.settings.BaseWynntilsBookSettingsScreen;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -46,23 +46,22 @@ public class UnsavedChangesWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.settingsScreen.saveChanges")
-                                .withStyle(ChatFormatting.BOLD)),
-                        getX() + 5,
-                        getX() + getWidth() - 10,
-                        getY() + 30,
-                        getY() + getHeight() - 30,
-                        Texture.SETTINGS_WARNING_BACKGROUND.width() - 10,
-                        CommonColors.RED,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1.25f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.settingsScreen.saveChanges")
+                        .withStyle(ChatFormatting.BOLD)),
+                getX() + 5,
+                getX() + getWidth() - 10,
+                getY() + 30,
+                getY() + getHeight() - 30,
+                Texture.SETTINGS_WARNING_BACKGROUND.width() - 10,
+                CommonColors.RED,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1.25f);
 
         yesButton.extractRenderState(guiGraphics);
         noButton.extractRenderState(guiGraphics);

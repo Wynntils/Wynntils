@@ -11,8 +11,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.overlays.ordering.OverlayOrderingScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -70,23 +70,22 @@ public class OverlayOrderWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.WIDGET_BACKGROUND_LONG, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.WIDGET_BACKGROUND_LONG, getX(), getY());
 
         textStyle = textStyle.withBold(isHovered);
 
-        FontRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(textToRender).withStyle(textStyle)),
-                        getX(),
-                        getX() + width - 40,
-                        getY(),
-                        getY() + height,
-                        width - 40,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(textToRender).withStyle(textStyle)),
+                getX(),
+                getX() + width - 40,
+                getY(),
+                getY() + height,
+                width - 40,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         downButton.extractRenderState(guiGraphics);
         upButton.extractRenderState(guiGraphics);

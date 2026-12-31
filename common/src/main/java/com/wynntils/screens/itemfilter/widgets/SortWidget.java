@@ -9,8 +9,8 @@ import com.wynntils.screens.itemfilter.ItemFilterScreen;
 import com.wynntils.services.itemfilter.type.SortDirection;
 import com.wynntils.services.itemfilter.type.SortInfo;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -67,7 +67,7 @@ public class SortWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 sortInfo.direction() == SortDirection.DESCENDING ? CommonColors.WHITE : CommonColors.BLACK,
                 getX(),
@@ -76,18 +76,17 @@ public class SortWidget extends AbstractWidget {
                 getY() + height,
                 1);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(sortInfo.provider().getDisplayName()),
-                        getX() + 2,
-                        getY() + (height / 2f),
-                        width - 54,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(sortInfo.provider().getDisplayName()),
+                getX() + 2,
+                getY() + (height / 2f),
+                width - 54,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
         for (Button button : buttons) {
             button.extractRenderState(guiGraphics);

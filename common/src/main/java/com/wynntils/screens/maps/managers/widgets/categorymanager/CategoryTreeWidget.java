@@ -186,7 +186,7 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
     }
 
     @Override
-    protected void renderCategoryTree(GuiGraphicsExtractor guiGraphics) {
+    protected void extractCategoryTree(GuiGraphicsExtractor guiGraphics) {
         if (filteredRoot == null || rowWidgets.isEmpty()) return;
 
         for (CategoryTreeEntryWidget widget : rowWidgets) {
@@ -195,12 +195,12 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
                 continue;
             }
 
-            drawConnectorLines(guiGraphics, widget);
+            extractConnectorLines(guiGraphics, widget);
             widget.extractWidgetRenderState(guiGraphics);
         }
     }
 
-    private void drawConnectorLines(GuiGraphicsExtractor guiGraphics, CategoryTreeEntryWidget widget) {
+    private void extractConnectorLines(GuiGraphicsExtractor guiGraphics, CategoryTreeEntryWidget widget) {
         int column = widget.getColumn();
         if (column == 0) return;
 
@@ -219,11 +219,11 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
             if (c == column) {
                 float endY = continues[column] ? rowY + rowHeight : midY;
 
-                RenderUtils.drawLine(guiGraphics, LINE_COLOR, lineX, rowY, lineX, endY, 1f);
+                RenderUtils.line(guiGraphics, LINE_COLOR, lineX, rowY, lineX, endY, 1f);
             } else if (c < column) { // this will draw the wynntils line.
                 if (!continues[c]) continue;
 
-                RenderUtils.drawLine(guiGraphics, LINE_COLOR, lineX, rowY, lineX, rowY + rowHeight, 1f);
+                RenderUtils.line(guiGraphics, LINE_COLOR, lineX, rowY, lineX, rowY + rowHeight, 1f);
             }
         }
 
@@ -232,7 +232,7 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
                 baseX + (column - 1) * CategoryTreeEntryWidget.INDENT_WIDTH + CategoryTreeEntryWidget.ARROW_WIDTH / 2f;
         float endX = widget.getNode().isLeaf() ? widget.getIconX() - 2 : widget.getArrowX() - 2;
 
-        RenderUtils.drawLine(guiGraphics, LINE_COLOR, parentX, midY, endX, midY, 1f);
+        RenderUtils.line(guiGraphics, LINE_COLOR, parentX, midY, endX, midY, 1f);
     }
 
     @Override

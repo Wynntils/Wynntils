@@ -12,7 +12,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
@@ -50,11 +50,11 @@ public class LowHealthVignetteFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void onRenderGui(RenderEvent.Post event) {
+    public void onExtractRenderStatePost(ExtractRenderStateEvent.Post event) {
         if (!shouldRender || event.getType() != RenderElementType.GUI_POST) return;
         if (!Models.WorldState.onWorld()) return;
 
-        RenderUtils.renderVignetteOverlay(event.getGuiGraphics(), color.get(), value);
+        RenderUtils.vignetteOverlay(event.getGuiGraphics(), color.get(), value);
     }
 
     @SubscribeEvent

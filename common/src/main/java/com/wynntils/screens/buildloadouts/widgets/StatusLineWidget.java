@@ -6,7 +6,7 @@ package com.wynntils.screens.buildloadouts.widgets;
 
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -31,16 +31,15 @@ public class StatusLineWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        text,
-                        alignment == HorizontalAlignment.CENTER ? getX() + this.width / 2f : getX(),
-                        getY(),
-                        color,
-                        alignment,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                text,
+                alignment == HorizontalAlignment.CENTER ? getX() + this.width / 2f : getX(),
+                getY(),
+                color,
+                alignment,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
     @Override

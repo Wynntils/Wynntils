@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023.
+ * Copyright © Wynntils 2023-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EditBox.class)
 public abstract class EditBoxMixin {
     @Inject(method = "insertText(Ljava/lang/String;)V", at = @At("HEAD"), cancellable = true)
-    private void onInsertText(String textToInsert, CallbackInfo ci) {
-        EditBoxInsertEvent event = new EditBoxInsertEvent(textToInsert);
+    private void onInsertText(String input, CallbackInfo ci) {
+        EditBoxInsertEvent event = new EditBoxInsertEvent(input);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

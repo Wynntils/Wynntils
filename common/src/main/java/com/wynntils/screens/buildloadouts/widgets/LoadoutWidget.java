@@ -10,9 +10,10 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -59,7 +60,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
 
         if (parent.getSelectedLoadout() != loadout) {
             if (!loadout.favorited()) {
-                RenderUtils.drawNineSliceScalingTexturedRect(
+                RenderUtils.blitNineSlice(
                         guiGraphics,
                         Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT,
                         this.x,
@@ -67,7 +68,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
                         this.width,
                         this.height);
             } else {
-                RenderUtils.drawNineSliceScalingTexturedRect(
+                RenderUtils.blitNineSlice(
                         guiGraphics,
                         Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_GOLD,
                         this.x,
@@ -76,10 +77,10 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
                         this.height);
             }
         } else {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE, x, y, this.width, this.height);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB,
                     x + this.width - Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB.width() / 2f,
@@ -87,43 +88,41 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
         }
 
         if (loadout.type() != LoadoutType.SKILL_POINT) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(RenderedStringUtils.getMaxFittingText(
-                                    this.text.getStringWithoutFormatting(),
-                                    (this.width - TEXT_WIDTH_PADDING * 3 - 20) * 3,
-                                    FontRenderer.getInstance().getFont())),
-                            this.x + TEXT_WIDTH_PADDING + 20 + ((this.width - TEXT_WIDTH_PADDING * 2 - 20) / 2f),
-                            this.y + TEXT_HEIGHT_PADDING,
-                            this.y + this.height - TEXT_HEIGHT_PADDING,
-                            this.width - TEXT_WIDTH_PADDING * 2 - 20,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(RenderedStringUtils.getMaxFittingText(
+                            this.text.getStringWithoutFormatting(),
+                            (this.width - TEXT_WIDTH_PADDING * 3 - 20) * 3,
+                            McUtils.mc().font)),
+                    this.x + TEXT_WIDTH_PADDING + 20 + ((this.width - TEXT_WIDTH_PADDING * 2 - 20) / 2f),
+                    this.y + TEXT_HEIGHT_PADDING,
+                    this.y + this.height - TEXT_HEIGHT_PADDING,
+                    this.width - TEXT_WIDTH_PADDING * 2 - 20,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         if (archetypeItemStack != null) {
-            RenderUtils.renderItem(guiGraphics, archetypeItemStack, this.x + 5, this.y + this.height / 2 - 8);
+            RenderUtils.item(guiGraphics, archetypeItemStack, this.x + 5, this.y + this.height / 2 - 8);
         } else if (aspectTexture != null && aspectFlameTexture != null && loadout.type() == LoadoutType.ASPECT) {
-            renderAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x, this.y);
+            extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x, this.y);
         } else if (loadout.type() == LoadoutType.SKILL_POINT) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(RenderedStringUtils.getMaxFittingText(
-                                    this.text.getStringWithoutFormatting(),
-                                    (this.width - TEXT_WIDTH_PADDING * 2 - 36) * 3,
-                                    FontRenderer.getInstance().getFont())),
-                            this.x + TEXT_WIDTH_PADDING + 36 + ((this.width - TEXT_WIDTH_PADDING * 2 - 36) / 2f),
-                            this.y + TEXT_HEIGHT_PADDING,
-                            this.y + this.height - TEXT_HEIGHT_PADDING,
-                            this.width - TEXT_WIDTH_PADDING * 2 - 36,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(RenderedStringUtils.getMaxFittingText(
+                            this.text.getStringWithoutFormatting(),
+                            (this.width - TEXT_WIDTH_PADDING * 2 - 36) * 3,
+                            McUtils.mc().font)),
+                    this.x + TEXT_WIDTH_PADDING + 36 + ((this.width - TEXT_WIDTH_PADDING * 2 - 36) / 2f),
+                    this.y + TEXT_HEIGHT_PADDING,
+                    this.y + this.height - TEXT_HEIGHT_PADDING,
+                    this.width - TEXT_WIDTH_PADDING * 2 - 36,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (loadout.hasSkillPoints()) {
                 int[] points = loadout.skillPoints().getSkillPointsAsArray();
@@ -131,7 +130,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
                         IntStream.range(0, 5).filter(i -> points[i] > 0).toArray();
 
                 float baseY = this.y + this.height / 2f - 6;
-                renderSkillIcons(guiGraphics, this.x, baseY, activeElements);
+                extractSkillIcons(guiGraphics, this.x, baseY, activeElements);
             }
         }
     }

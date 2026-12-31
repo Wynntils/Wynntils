@@ -15,10 +15,11 @@ public interface MapDecoration {
         }
 
         @Override
-        public void render(GuiGraphicsExtractor guiGraphics, boolean hovered, boolean fullscreenMap, float zoomLevel) {}
+        public void extractRenderState(
+                GuiGraphicsExtractor guiGraphics, boolean hovered, boolean fullscreenMap, float zoomLevel) {}
     };
 
     boolean isVisible();
 
-    void render(GuiGraphicsExtractor guiGraphics, boolean hovered, boolean fullscreenMap, float zoomLevel);
+    void extractRenderState(GuiGraphicsExtractor guiGraphics, boolean hovered, boolean fullscreenMap, float zoomLevel);
 }

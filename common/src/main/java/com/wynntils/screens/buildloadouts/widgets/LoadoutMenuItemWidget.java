@@ -30,8 +30,8 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -72,7 +72,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
         List<ItemStack> boxItemStacks = getBoxItemStacks();
@@ -83,9 +83,9 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
             int bx = pos[0];
             int by = pos[1];
 
-            RenderUtils.drawRectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
+            RenderUtils.rectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
 
-            renderBoxItem(guiGraphics, boxItemStacks, BOXES_PER_ROW + i, bx, by);
+            extractBoxItem(guiGraphics, boxItemStacks, BOXES_PER_ROW + i, bx, by);
         }
 
         // Top row: 5 boxes (weapon + accessories, indices 0-4)
@@ -94,25 +94,23 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
             int bx = pos[0];
             int by = pos[1];
 
-            RenderUtils.drawRectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
+            RenderUtils.rectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
 
-            renderBoxItem(guiGraphics, boxItemStacks, i, bx, by);
+            extractBoxItem(guiGraphics, boxItemStacks, i, bx, by);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.itemWidget.text")),
-                        this.x + 5 + (this.width - 10) / 2f,
-                        this.y + 11,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.itemWidget.text")),
+                this.x + 5 + (this.width - 10) / 2f,
+                this.y + 11,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override
@@ -134,21 +132,21 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
         return new int[] {bx, by};
     }
 
-    private void renderBoxItem(
+    private void extractBoxItem(
             GuiGraphicsExtractor guiGraphics, List<ItemStack> boxItemStacks, int index, int bx, int by) {
         ItemStack itemStack = index < boxItemStacks.size() ? boxItemStacks.get(index) : ItemStack.EMPTY;
 
         if (itemStack.isEmpty()) {
-            RenderUtils.drawLine(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
-            RenderUtils.drawLine(guiGraphics, BOX_BORDER_COLOR, bx + BOX_SIZE, by, bx, by + BOX_SIZE, 1);
+            RenderUtils.line(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
+            RenderUtils.line(guiGraphics, BOX_BORDER_COLOR, bx + BOX_SIZE, by, bx, by + BOX_SIZE, 1);
             return;
         }
 
-        RenderUtils.renderItem(guiGraphics, itemStack, bx, by);
+        RenderUtils.item(guiGraphics, itemStack, bx, by);
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         List<ItemStack> boxItemStacks = getBoxItemStacks();
 
         int hoveredIndex = getHoveredBoxIndex(guiGraphics.mouseX(), guiGraphics.mouseY());
@@ -159,9 +157,9 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
         handleCursor(guiGraphics);
 
-        parent.renderInRealSpace(
+        parent.extractInRealSpace(
                 guiGraphics,
-                () -> RenderUtils.renderTooltip(guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY()));
+                () -> RenderUtils.tooltip(guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY()));
     }
 
     private int getHoveredBoxIndex(int mouseX, int mouseY) {

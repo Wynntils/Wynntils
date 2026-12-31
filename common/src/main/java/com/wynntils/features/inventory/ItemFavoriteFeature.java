@@ -19,7 +19,7 @@ import com.wynntils.core.persisted.config.HiddenConfig;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.mc.event.ContainerCloseEvent;
 import com.wynntils.mc.event.ScreenOpenedEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.containers.containers.reward.RewardContainer;
 import com.wynntils.models.containers.type.FullscreenContainerProperty;
 import com.wynntils.models.items.WynnItem;
@@ -101,13 +101,13 @@ public class ItemFavoriteFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderSlot(SlotRenderEvent.Post event) {
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post event) {
         if (Models.Container.getCurrentContainer() instanceof FullscreenContainerProperty) return;
 
         ItemStack itemStack = event.getSlot().getItem();
 
         if (isFavorited(itemStack)) {
-            renderFavoriteItem(event);
+            extractFavoriteItemIcon(event);
         }
     }
 
@@ -129,8 +129,8 @@ public class ItemFavoriteFeature extends Feature {
         return isFavorite;
     }
 
-    private static void renderFavoriteItem(SlotRenderEvent.Post event) {
-        RenderUtils.drawScalingTexturedRect(
+    private static void extractFavoriteItemIcon(SlotWidgetExtractEvent.Post event) {
+        RenderUtils.blitScaled(
                 event.getGuiGraphics(),
                 Texture.FAVORITE_ICON.identifier(),
                 event.itemX() + 10,

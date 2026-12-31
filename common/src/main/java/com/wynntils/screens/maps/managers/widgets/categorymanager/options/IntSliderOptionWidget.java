@@ -15,8 +15,8 @@ import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -96,16 +96,15 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
             handleCursor(guiGraphics);
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX(),
-                        getY() + this.height / 2f,
-                        !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX(),
+                getY() + this.height / 2f,
+                !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         valueTextBox.setX(getTextboxX());
         valueTextBox.setY(getY());
@@ -124,16 +123,16 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
         float emptyWidth = Math.max(0f, trackRight - headCenterX);
 
         if (filledWidth > 0f) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_SLIDER_FILLED, trackLeft, trackY, filledWidth, TRACK_HEIGHT);
         }
 
         if (emptyWidth > 0f) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_SLIDER_EMPTY, headCenterX, trackY, emptyWidth, TRACK_HEIGHT);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_BUTTON,
                 headX,
@@ -248,7 +247,7 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
     }
 
     private int getTrackLeft() {
-        int labelWidth = FontRenderer.getInstance().getFont().width(getMessage().getString());
+        int labelWidth = McUtils.mc().font.width(getMessage().getString());
         return getX() + labelWidth + LABEL_PADDING;
     }
 

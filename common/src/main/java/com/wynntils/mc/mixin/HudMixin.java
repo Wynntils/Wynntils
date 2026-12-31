@@ -5,8 +5,8 @@
 package com.wynntils.mc.mixin;
 
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.RenderElementType;
 import net.minecraft.client.Minecraft;
@@ -34,14 +34,14 @@ public abstract class HudMixin {
             at = @At("HEAD"),
             cancellable = true)
     private void extractSlotPre(
-            GuiGraphicsExtractor guiGraphics,
+            GuiGraphicsExtractor graphics,
             int x,
             int y,
             Player player,
             ItemStack itemStack,
-            int i,
+            int seed,
             CallbackInfo info) {
-        HotbarSlotRenderEvent.Pre event = new HotbarSlotRenderEvent.Pre(guiGraphics, itemStack, x, y);
+        HotbarSlotExtractEvent.Pre event = new HotbarSlotExtractEvent.Pre(graphics, itemStack, x, y);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -58,14 +58,14 @@ public abstract class HudMixin {
                             target =
                                     "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V"))
     private void extractSlotCountPre(
-            GuiGraphicsExtractor guiGraphics,
+            GuiGraphicsExtractor graphics,
             int x,
             int y,
             Player player,
             ItemStack itemStack,
-            int i,
+            int seed,
             CallbackInfo info) {
-        MixinHelper.post(new HotbarSlotRenderEvent.CountPre(guiGraphics, itemStack, x, y));
+        MixinHelper.post(new HotbarSlotExtractEvent.CountPre(graphics, itemStack, x, y));
     }
 
     @Inject(
@@ -73,43 +73,45 @@ public abstract class HudMixin {
                     "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V",
             at = @At("RETURN"))
     private void extractSlotPost(
-            GuiGraphicsExtractor guiGraphics,
+            GuiGraphicsExtractor graphics,
             int x,
             int y,
             Player player,
             ItemStack itemStack,
-            int i,
+            int seed,
             CallbackInfo info) {
-        MixinHelper.post(new HotbarSlotRenderEvent.Post(guiGraphics, itemStack, x, y));
+        MixinHelper.post(new HotbarSlotExtractEvent.Post(graphics, itemStack, x, y));
     }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
-    private void onExtractRenderStatePre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void onExtractRenderStatePre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (this.minecraft.gui.screen() instanceof LevelLoadingScreen) return;
         if (McUtils.mc().gui.hud.isHidden()) return;
-        MixinHelper.post(new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.GUI_PRE));
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.GUI_PRE));
     }
 
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
-    private void onExtractRenderStatePost(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void onExtractRenderStatePost(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (this.minecraft.gui.screen() instanceof LevelLoadingScreen) return;
         if (McUtils.mc().gui.hud.isHidden()) return;
-        MixinHelper.post(new RenderEvent.Post(guiGraphics, this.minecraft.getWindow(), RenderElementType.GUI_POST));
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Post(graphics, this.minecraft.getWindow(), RenderElementType.GUI_POST));
     }
 
     @Inject(method = "extractCameraOverlays(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
-    private void onExtractCameraOverlaysPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        MixinHelper.post(
-                new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.CAMERA_OVERLAYS));
+    private void onExtractCameraOverlaysPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(new ExtractRenderStateEvent.Pre(
+                graphics, this.minecraft.getWindow(), RenderElementType.CAMERA_OVERLAYS));
     }
 
     @Inject(
             method = "extractCrosshair(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void onExtractCrosshairPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        RenderEvent.Pre event =
-                new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.CROSSHAIR);
+    private void onExtractCrosshairPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        ExtractRenderStateEvent.Pre event =
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.CROSSHAIR);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();
@@ -120,11 +122,11 @@ public abstract class HudMixin {
             method = "extractSelectedItemName(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void onExtractSelectedItemNamePre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void onExtractSelectedItemNamePre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!MixinHelper.onWynncraft()) return;
 
-        RenderEvent.Pre event =
-                new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.SELECTED_ITEM);
+        ExtractRenderStateEvent.Pre event =
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.SELECTED_ITEM);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -133,19 +135,20 @@ public abstract class HudMixin {
     }
 
     @Inject(method = "extractBossOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
-    private void onExtractBossOverlayPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        MixinHelper.post(new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.BOSS_BARS));
+    private void onExtractBossOverlayPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.BOSS_BARS));
     }
 
     @Inject(
             method = "extractScoreboardSidebar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void onExtractScoreboardSidebarPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+    private void onExtractScoreboardSidebarPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (!MixinHelper.onWynncraft()) return;
 
-        RenderEvent.Pre event =
-                new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.SCOREBOARD);
+        ExtractRenderStateEvent.Pre event =
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.SCOREBOARD);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -154,22 +157,25 @@ public abstract class HudMixin {
     }
 
     @Inject(method = "extractOverlayMessage(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
-    private void onExtractOverlayMessagePre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        MixinHelper.post(new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.ACTION_BAR));
+    private void onExtractOverlayMessagePre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.ACTION_BAR));
     }
 
     @Inject(method = "extractOverlayMessage(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
-    private void onExtractOverlayMessagePost(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        MixinHelper.post(new RenderEvent.Post(guiGraphics, this.minecraft.getWindow(), RenderElementType.ACTION_BAR));
+    private void onExtractOverlayMessagePost(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Post(graphics, this.minecraft.getWindow(), RenderElementType.ACTION_BAR));
     }
 
     @Inject(method = "extractTitle(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
-    private void onExtractTitlePre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        MixinHelper.post(new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.TITLE));
+    private void onExtractTitlePre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.TITLE));
     }
 
     @Inject(method = "extractChat(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
-    private void onExtractChatPre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        MixinHelper.post(new RenderEvent.Pre(guiGraphics, this.minecraft.getWindow(), RenderElementType.CHAT));
+    private void onExtractChatPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.CHAT));
     }
 }

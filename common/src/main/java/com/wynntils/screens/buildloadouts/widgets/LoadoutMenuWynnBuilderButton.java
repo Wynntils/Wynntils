@@ -38,7 +38,7 @@ public class LoadoutMenuWynnBuilderButton extends AbstractWidget implements Tool
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 getX() - 5,
@@ -46,10 +46,10 @@ public class LoadoutMenuWynnBuilderButton extends AbstractWidget implements Tool
                 this.width + 10,
                 this.height + 10);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, getX(), getY(), this.width, this.height);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_WYNN_BUILDER_ICON, getX() + 4, getY() + 4);
+        RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_WYNN_BUILDER_ICON, getX() + 4, getY() + 4);
     }
 
     @Override

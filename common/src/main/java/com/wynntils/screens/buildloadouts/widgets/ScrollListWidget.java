@@ -32,7 +32,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
     private final int maxWidgetsPerPage;
     private float scrollY;
 
-    public ScrollListWidget(
+    protected ScrollListWidget(
             int x,
             int y,
             int width,
@@ -66,11 +66,11 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
         if (isScrollBarVisible()) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR,
                     this.x
@@ -93,7 +93,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
         if (!isScrollBarVisible()) return;
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -102,13 +102,13 @@ public abstract class ScrollListWidget extends AbstractWidget {
         }
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         int maxScrollOffset = getMaxScrollOffset();
         scrollY = maxScrollOffset <= 0
                 ? getScrollTrackTop()
                 : MathUtils.map(scrollOffset, 0, maxScrollOffset, getScrollTrackTop(), getScrollTrackBottom());
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_SCOLL_BAR_BUTTON,
                 this.x + this.width - Texture.BUILD_LOADOUTS_SCOLL_BAR_BUTTON.width() - SCROLL_BAR_BUTTON_WIDTH_PADDING,
@@ -160,7 +160,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return true;

@@ -16,8 +16,8 @@ import com.wynntils.models.objectives.GuildObjectiveScoreboardPart;
 import com.wynntils.models.objectives.WynnObjective;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -60,22 +60,22 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         WynnObjective guildObjective = Models.Objectives.getGuildObjective();
         if (guildObjective == null) return;
-        renderObjective(guiGraphics, guildObjective);
+        extractObjective(guiGraphics, guildObjective);
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         WynnObjective guildObjective = Models.Objectives.getGuildObjective();
         if (guildObjective == null) {
             guildObjective = WynnObjective.DEMO_GUILD;
         }
-        renderObjective(guiGraphics, guildObjective);
+        extractObjective(guiGraphics, guildObjective);
     }
 
-    private void renderObjective(GuiGraphicsExtractor guiGraphics, WynnObjective guildObjective) {
+    private void extractObjective(GuiGraphicsExtractor guiGraphics, WynnObjective guildObjective) {
         if (this.hideOnInactivity.get()) {
             final int maxInactivityMs = 3000;
             if (guildObjective.getUpdatedAt() + maxInactivityMs < System.currentTimeMillis()) {
@@ -87,8 +87,7 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
         final int barWidth = 182;
         final float actualBarHeight = barHeight * (this.getWidth() / barWidth);
         final float renderedHeight =
-                FontRenderer.getInstance().calculateRenderHeight(guildObjective.asObjectiveString(), this.getWidth())
-                        + actualBarHeight;
+                TextRenderer.calculateTextHeight(guildObjective.asObjectiveString(), this.getWidth()) + actualBarHeight;
 
         float renderY = this.getRenderY()
                 + switch (this.getRenderVerticalAlignment()) {
@@ -98,26 +97,25 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
                 };
 
         final String text = guildObjective.asObjectiveString();
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(text),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        this.getWidth(),
-                        this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(text),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                this.getWidth(),
+                this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
 
-        float height = FontRenderer.getInstance().calculateRenderHeight(text, this.getWidth());
+        float height = TextRenderer.calculateTextHeight(text, this.getWidth());
 
         if (height > 9) {
             renderY += height - 9;
         }
 
         if (this.enableProgressBar.get()) {
-            RenderUtils.drawProgressBar(
+            RenderUtils.progressBar(
                     guiGraphics,
                     Texture.BUBBLE_BAR,
                     this.getRenderX(),

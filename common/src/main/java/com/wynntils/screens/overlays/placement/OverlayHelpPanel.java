@@ -8,8 +8,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -32,7 +32,7 @@ final class OverlayHelpPanel {
     private int scrollOffset;
 
     OverlayHelpPanel(List<Component> content, int screenWidth, int screenHeight, boolean buttonsAtBottom) {
-        width = Math.min(270, Math.max(40, screenWidth - 16));
+        width = Math.clamp(screenWidth - 16, 40, 270);
         lines = ComponentUtils.wrapTooltips(content, width - 28);
         visibleLines = Math.min(lines.size(), Math.max(1, (screenHeight - 108) / LINE_HEIGHT));
         height = 44 + visibleLines * LINE_HEIGHT;
@@ -46,51 +46,46 @@ final class OverlayHelpPanel {
     }
 
     void scroll(double delta) {
-        scrollOffset = Math.max(0, Math.min(lines.size() - visibleLines, scrollOffset - (int) Math.signum(delta)));
+        scrollOffset = Math.clamp(scrollOffset - (int) Math.signum(delta), 0, lines.size() - visibleLines);
     }
 
-    void render(GuiGraphicsExtractor graphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(Component.translatable("common.wynntils.help")),
-                        x + 8,
-                        y + 8,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+    void extractRenderState(GuiGraphicsExtractor graphics) {
+        RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.translatable("common.wynntils.help")),
+                x + 8,
+                y + 8,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         for (int i = 0; i < visibleLines; i++) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            graphics,
-                            StyledText.fromComponent(lines.get(scrollOffset + i)),
-                            x + 8,
-                            y + 24 + i * LINE_HEIGHT,
-                            TEXT_COLOR,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NONE);
+            TextRenderer.text(
+                    graphics,
+                    StyledText.fromComponent(lines.get(scrollOffset + i)),
+                    x + 8,
+                    y + 24 + i * LINE_HEIGHT,
+                    TEXT_COLOR,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NONE);
         }
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.overlayManagement.help.closeHint")),
-                        x + 8,
-                        y + height - 13,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.overlayManagement.help.closeHint")),
+                x + 8,
+                y + height - 13,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         if (lines.size() > visibleLines) {
             int trackHeight = visibleLines * LINE_HEIGHT;
             int thumbHeight = Math.max(6, trackHeight * visibleLines / lines.size());
             int thumbY = y + 24 + (trackHeight - thumbHeight) * scrollOffset / (lines.size() - visibleLines);
-            RenderUtils.drawRect(graphics, SCROLLBAR_TRACK_COLOR, x + width - 12, y + 24, 2, trackHeight);
-            RenderUtils.drawRect(graphics, TEXT_COLOR, x + width - 12, thumbY, 2, thumbHeight);
+            RenderUtils.rect(graphics, SCROLLBAR_TRACK_COLOR, x + width - 12, y + 24, 2, trackHeight);
+            RenderUtils.rect(graphics, TEXT_COLOR, x + width - 12, thumbY, 2, thumbHeight);
         }
     }
 }

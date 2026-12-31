@@ -8,8 +8,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.OptionsScrollBarWidget;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.AbstractOptionWidget;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -30,8 +30,8 @@ public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, getX(), getY() - 8, getWidth(), getHeight() + 8);
     }
 
@@ -40,17 +40,16 @@ public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
         super.extractWidgetRenderState(guiGraphics);
         int x = getX() + 10;
         int y = getY() - 15;
-        RenderUtils.drawNineSliceScalingTexturedRect(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x, y, 150, 16);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(getMessage()),
-                        x + 20,
-                        y + 8,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x, y, 150, 16);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(getMessage()),
+                x + 20,
+                y + 8,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     public List<Component> getTooltipLines(double mouseX, double mouseY) {

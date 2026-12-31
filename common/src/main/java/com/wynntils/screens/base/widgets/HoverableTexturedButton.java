@@ -7,8 +7,8 @@ package com.wynntils.screens.base.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -67,7 +67,7 @@ public class HoverableTexturedButton extends BasicTexturedButton {
         }
 
         // When selected or hovered it should use the alternate texture
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 buttonTexture,
                 getX(),
@@ -75,19 +75,18 @@ public class HoverableTexturedButton extends BasicTexturedButton {
                 this.isHovered || this.isSelected,
                 RenderDirection.VERTICAL);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        message,
-                        getX() + 2,
-                        getX() + getWidth() - 4,
-                        getY() + 10,
-                        getY() + getHeight() - 10,
-                        getWidth() - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                message,
+                getX() + 2,
+                getX() + getWidth() - 4,
+                getY() + 10,
+                getY() + getHeight() - 10,
+                getWidth() - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
     public void setIsSelected(boolean isSelected) {

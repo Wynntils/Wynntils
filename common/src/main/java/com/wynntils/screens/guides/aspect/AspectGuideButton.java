@@ -36,9 +36,9 @@ public class AspectGuideButton extends GuideButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        renderBaseItem(guiGraphics, getColor());
+        extractBaseItem(guiGraphics, getColor());
 
-        renderTextOverlay(
+        extractTextOverlay(
                 guiGraphics,
                 MathUtils.toRoman(aspectItemStack.getTier()),
                 4,
@@ -47,10 +47,10 @@ public class AspectGuideButton extends GuideButton {
                 textColor,
                 HorizontalAlignment.CENTER);
 
-        renderFavoriteIcon(guiGraphics);
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics);
+            extractTooltip(guiGraphics);
         }
     }
 

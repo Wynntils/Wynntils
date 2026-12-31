@@ -8,8 +8,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -49,7 +49,7 @@ public final class StyledButton extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 active ? backgroundTexture : inactiveBackgroundTexture,
                 getX(),
@@ -57,17 +57,16 @@ public final class StyledButton extends AbstractWidget {
                 getWidth(),
                 getHeight());
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX() + getWidth() / 2f,
-                        getY() + getHeight() / 2f,
-                        getWidth() - 12,
-                        active ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX() + getWidth() / 2f,
+                getY() + getHeight() / 2f,
+                getWidth() - 12,
+                active ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

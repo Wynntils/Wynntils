@@ -26,9 +26,9 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.PointerType;
@@ -201,7 +201,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         return true;
     }
 
-    protected void renderTooltip(GuiGraphicsExtractor guiGraphics) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         List<GuiEventListener> widgets =
                 Streams.concat(children.stream(), mapButtons.stream()).toList();
         for (GuiEventListener child : widgets) {
@@ -216,12 +216,11 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         }
     }
 
-    protected void renderMapBorder(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(
-                guiGraphics, Texture.FULLSCREEN_MAP_BORDER, renderX, renderY, renderWidth, renderHeight);
+    protected void extractMapBorder(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitScaled(guiGraphics, Texture.FULLSCREEN_MAP_BORDER, renderX, renderY, renderWidth, renderHeight);
     }
 
-    protected void renderMapFeatures(GuiGraphicsExtractor guiGraphics) {
+    protected void extractMapFeatures(GuiGraphicsExtractor guiGraphics) {
         hoveredFeature = null;
 
         final float featureScale = Managers.Feature.getFeatureInstance(MainMapFeature.class)
@@ -274,7 +273,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
             MapFeature feature = renderedFeature.a();
             ResolvedMapAttributes attributes = renderedFeature.b();
 
-            MapFeatureRenderer.renderMapFeature(
+            MapFeatureRenderer.extractMapFeature(
                     guiGraphics,
                     feature,
                     attributes,
@@ -401,39 +400,37 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         return super.keyPressed(event);
     }
 
-    protected void renderCoordinates(GuiGraphicsExtractor guiGraphics) {
+    protected void extractCoordinates(GuiGraphicsExtractor guiGraphics) {
         int gameX = (int) ((guiGraphics.mouseX() - centerX) / zoomRenderScale + mapCenterX);
         int gameZ = (int) ((guiGraphics.mouseY() - centerZ) / zoomRenderScale + mapCenterZ);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(gameX + ", " + gameZ),
-                        this.centerX,
-                        this.renderHeight - this.renderedBorderYOffset - 40,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(gameX + ", " + gameZ),
+                this.centerX,
+                this.renderHeight - this.renderedBorderYOffset - 40,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
     }
 
-    protected void renderZoomText(GuiGraphicsExtractor guiGraphics) {
+    protected void extractZoomText(GuiGraphicsExtractor guiGraphics) {
         if (!KeyboardUtils.isShiftDown()) return;
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString("Zoom " + Math.round(zoomLevel)),
-                        renderX + renderedBorderXOffset + mapWidth - 50,
-                        this.renderHeight - this.renderedBorderYOffset - 9,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString("Zoom " + Math.round(zoomLevel)),
+                renderX + renderedBorderXOffset + mapWidth - 50,
+                this.renderHeight - this.renderedBorderYOffset - 9,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
     }
 
-    protected void renderZoomWidgets(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(
+    protected void extractZoomWidgets(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.ZOOM_BAR,
                 zoomHandleRenderX + 4,
@@ -447,7 +444,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 - 100
                 + MathUtils.map(zoomLevel, MapRenderer.ZOOM_LEVELS, 0, 0, 87 - Texture.ZOOM_HANDLE.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ZOOM_HANDLE, zoomHandleRenderX, zoomHandleRenderY);
+        RenderUtils.blit(guiGraphics, Texture.ZOOM_HANDLE, zoomHandleRenderX, zoomHandleRenderY);
 
         for (Renderable renderable : this.renderables) {
             renderable.extractRenderState(guiGraphics);
@@ -474,7 +471,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         }
     }
 
-    protected void renderMapButtons(GuiGraphicsExtractor guiGraphics) {
+    protected void extractMapButtons(GuiGraphicsExtractor guiGraphics) {
         int buttonBackgroundX;
         int buttonBackgroundY =
                 (int) (this.renderHeight - this.renderedBorderYOffset - Texture.MAP_BUTTONS_BACKGROUND_MIDDLE.height());
@@ -489,21 +486,20 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
 
         for (int i = 0; i < mapButtons.size(); i++) {
             if (i == 0) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         Texture.MAP_BUTTONS_BACKGROUND_LEFT,
                         buttonBackgroundX - Texture.MAP_BUTTONS_BACKGROUND_LEFT.width(),
                         buttonBackgroundY);
             } else if (i == mapButtons.size() - 1) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         Texture.MAP_BUTTONS_BACKGROUND_RIGHT,
                         buttonBackgroundX + Texture.MAP_BUTTONS_BACKGROUND_MIDDLE.width(),
                         buttonBackgroundY);
             }
 
-            RenderUtils.drawTexturedRect(
-                    guiGraphics, Texture.MAP_BUTTONS_BACKGROUND_MIDDLE, buttonBackgroundX, buttonBackgroundY);
+            RenderUtils.blit(guiGraphics, Texture.MAP_BUTTONS_BACKGROUND_MIDDLE, buttonBackgroundX, buttonBackgroundY);
 
             mapButtons.get(i).extractRenderState(guiGraphics);
 
@@ -511,7 +507,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         }
     }
 
-    protected void renderCursor(
+    protected void extractCursor(
             GuiGraphicsExtractor guiGraphics, float pointerScale, CustomColor pointerColor, PointerType pointerType) {
         if (McUtils.player() == null) return;
 
@@ -524,10 +520,10 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         float cursorX = (float) (centerX + distanceX * zoomRenderScale);
         float cursorZ = (float) (centerZ + distanceZ * zoomRenderScale);
 
-        MapRenderer.renderCursor(guiGraphics, cursorX, cursorZ, pointerScale, pointerColor, pointerType, false);
+        MapRenderer.extractCursor(guiGraphics, cursorX, cursorZ, pointerScale, pointerColor, pointerType, false);
     }
 
-    protected void renderMap(GuiGraphicsExtractor guiGraphics) {
+    protected void extractMap(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.enableScissor(
                 guiGraphics,
                 (int) (renderX + renderedBorderXOffset),
@@ -536,7 +532,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 (int) mapHeight);
 
         // Background black void color
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.BLACK,
                 renderX + renderedBorderXOffset,
@@ -548,14 +544,14 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 BoundingBox.centered(mapCenterX, mapCenterZ, mapWidth / zoomRenderScale, mapHeight / zoomRenderScale);
 
         for (MapTexture map : Services.Map.getMapsForBoundingBox(view)) {
-            MapRenderer.renderMapTile(
+            MapRenderer.extractMapTile(
                     guiGraphics, map, mapCenterX, mapCenterZ, centerX, centerZ, zoomRenderScale, view);
         }
 
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    protected void renderChunkBorders(GuiGraphicsExtractor guiGraphics) {
+    protected void extractChunkBorders(GuiGraphicsExtractor guiGraphics) {
         BoundingBox textureBoundingBox =
                 BoundingBox.centered(mapCenterX, mapCenterZ, width / zoomRenderScale, height / zoomRenderScale);
 
@@ -574,7 +570,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         Set<Long> mappedChunks = Managers.Feature.getFeatureInstance(MappingProgressFeature.class)
                 .getMappedChunks();
 
-        MapRenderer.renderChunks(
+        MapRenderer.extractChunks(
                 guiGraphics, chunkBoundingBox, mappedChunks, mapCenterX, centerX, mapCenterZ, centerZ, zoomRenderScale);
     }
 
@@ -612,8 +608,8 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 (int) (zoomHandleRenderY + Texture.ZOOM_HANDLE.height()));
     }
 
-    protected void renderInfoTooltip(GuiGraphicsExtractor guiGraphics, StyledText name, List<StyledText> lines) {
-        Font font = FontRenderer.getInstance().getFont();
+    protected void extractInfoTooltip(GuiGraphicsExtractor guiGraphics, StyledText name, List<StyledText> lines) {
+        Font font = McUtils.mc().font;
 
         int tooltipWidth =
                 Math.max(INFO_TOOLTIP_MIN_WIDTH, font.width(name.getComponent()) + 2 * INFO_TOOLTIP_NAME_PADDING);
@@ -642,42 +638,39 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         guiGraphics.pose().translate((int) tooltipX, (int) tooltipY);
         guiGraphics.pose().scale(scale, scale);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MAP_INFO_TOOLTIP, 0, 0, tooltipWidth, tooltipHeight);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MAP_INFO_TOOLTIP, 0, 0, tooltipWidth, tooltipHeight);
 
         float lineY = Texture.MAP_INFO_TOOLTIP.top();
 
         for (StyledText line : lines) {
             if (!line.isEmpty()) {
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                line,
-                                INFO_TOOLTIP_TEXT_PADDING,
-                                lineY,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.OUTLINE,
-                                1.0f);
+                TextRenderer.text(
+                        guiGraphics,
+                        line,
+                        INFO_TOOLTIP_TEXT_PADDING,
+                        lineY,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.OUTLINE,
+                        1.0f);
             }
 
             lineY += INFO_TOOLTIP_LINE_HEIGHT;
         }
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        name,
-                        INFO_TOOLTIP_NAME_PADDING,
-                        tooltipWidth,
-                        tooltipHeight - nameBoxHeight,
-                        tooltipHeight,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                name,
+                INFO_TOOLTIP_NAME_PADDING,
+                tooltipWidth,
+                tooltipHeight - nameBoxHeight,
+                tooltipHeight,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         guiGraphics.pose().popMatrix();
     }

@@ -7,8 +7,8 @@ package com.wynntils.screens.maps.managers.widgets.categorymanager.options;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.maps.managers.type.OptionCategory;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -27,7 +27,7 @@ public class CategoryHeaderWidget extends AbstractOptionWidget<Void> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HEADER,
                 getX(),
@@ -35,18 +35,17 @@ public class CategoryHeaderWidget extends AbstractOptionWidget<Void> {
                 150,
                 CATEGORY_HEIGHT);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX() + 20,
-                        getY() + this.height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX() + 20,
+                getY() + this.height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HEADER_LINE,
                 getX() + 150 + 5,

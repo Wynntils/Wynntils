@@ -11,8 +11,8 @@ import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -38,16 +38,15 @@ public class TextShadowOptionWidget extends AbstractOptionWidget<TextShadow> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX(),
-                        getY() + this.height / 2f,
-                        !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX(),
+                getY() + this.height / 2f,
+                !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         int elementY = getY() + (this.height - BUTTON_HEIGHT) / 2;
         int buttonX = getX() + getWidth() - BUTTON_WIDTH;
@@ -56,19 +55,18 @@ public class TextShadowOptionWidget extends AbstractOptionWidget<TextShadow> {
             handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, elementY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(TextShadowInternal.from(value).getDisplayName()),
-                        buttonX + BUTTON_WIDTH / 2f,
-                        elementY + BUTTON_HEIGHT / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        value);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(TextShadowInternal.from(value).getDisplayName()),
+                buttonX + BUTTON_WIDTH / 2f,
+                elementY + BUTTON_HEIGHT / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                value);
     }
 
     @Override

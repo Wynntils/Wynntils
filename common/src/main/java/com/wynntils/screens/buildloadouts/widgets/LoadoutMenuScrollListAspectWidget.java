@@ -10,8 +10,8 @@ import com.wynntils.models.aspects.type.AspectInfo;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.screens.buildloadouts.type.AspectItemStack;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -53,30 +53,29 @@ public class LoadoutMenuScrollListAspectWidget extends AbstractWidget implements
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, this.x, this.y, this.width, this.height);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        this.text,
-                        this.x + this.width / 2f + 13,
-                        this.y,
-                        this.y + this.height,
-                        this.width - 40,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                this.text,
+                this.x + this.width / 2f + 13,
+                this.y,
+                this.y + this.height,
+                this.width - 40,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (aspectTexture != null && aspectFlameTexture != null) {
-            renderAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x + 8, this.y - 1);
+            extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x + 8, this.y - 1);
         }
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.renderTooltip(guiGraphics, tooltipItem, guiGraphics.mouseX(), guiGraphics.mouseY());
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.tooltip(guiGraphics, tooltipItem, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     @Override

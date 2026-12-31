@@ -7,8 +7,8 @@ package com.wynntils.screens.bulkbuy.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.features.ui.BulkBuyFeature;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.AnimationPercentage;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -42,92 +42,84 @@ public class BulkBuyWidget extends AbstractWidget {
         this.setX(originalX - (int) (getWidth() * animationPercentage.getAnimation()));
         // Prevent widget from rendering behind highlights
         RenderUtils.enableScissor(guiGraphics, originalX - getWidth(), getY(), getWidth(), getHeight());
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.BULK_BUY_PANEL, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.BULK_BUY_PANEL, getX(), getY());
 
         // bulkBoughtItemStack is null when there is no item being bulk bought
         if (bulkBoughtItem == null) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.bulkBuy")),
-                            getX() + BULK_BUY_WIDGET_CENTER,
-                            getY() + 54,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.idle")),
-                            getX() + BULK_BUY_WIDGET_CENTER,
-                            getY() + 65,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.bulkBuy")),
+                    getX() + BULK_BUY_WIDGET_CENTER,
+                    getY() + 54,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.idle")),
+                    getX() + BULK_BUY_WIDGET_CENTER,
+                    getY() + 65,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
         } else {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.currentlyBuying")),
-                            getX() + BULK_BUY_WIDGET_CENTER,
-                            getY() + 29,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.currentlyBuying")),
+                    getX() + BULK_BUY_WIDGET_CENTER,
+                    getY() + 29,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
 
             // X coordinate is center of widget (BULK_BUY_WIDGET_CENTER) minus half of the item icon width (8)
             guiGraphics.item(bulkBoughtItem.itemStack(), getX() + BULK_BUY_WIDGET_CENTER - 8, getY() + 34);
 
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromString(WynnUtils.stripItemNameMarkers(
-                                    bulkBoughtItem.itemStack().getHoverName().getString())),
-                            getX() + BULK_BUY_WIDGET_CENTER,
-                            getY() + 63,
-                            getWidth() - TEXT_HORIZONTAL_PADDING,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromString(WynnUtils.stripItemNameMarkers(
+                            bulkBoughtItem.itemStack().getHoverName().getString())),
+                    getX() + BULK_BUY_WIDGET_CENTER,
+                    getY() + 63,
+                    getWidth() - TEXT_HORIZONTAL_PADDING,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(
-                                    I18n.get("feature.wynntils.bulkBuy.widget.amount", bulkBoughtItem.amount())),
-                            getX() + BULK_BUY_WIDGET_CENTER,
-                            getY() + 79,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.amount", bulkBoughtItem.amount())),
+                    getX() + BULK_BUY_WIDGET_CENTER,
+                    getY() + 79,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
 
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get(
-                                    "feature.wynntils.bulkBuy.widget.totalPrice", bulkBoughtItem.totalPrice())),
-                            getX() + BULK_BUY_WIDGET_CENTER,
-                            getY() + 89,
-                            getWidth() - TEXT_HORIZONTAL_PADDING,
-                            CommonColors.LIGHT_GREEN,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.closeCancel")),
-                            getX() + BULK_BUY_WIDGET_CENTER,
-                            getY() + 99,
-                            CommonColors.GRAY,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromString(
+                            I18n.get("feature.wynntils.bulkBuy.widget.totalPrice", bulkBoughtItem.totalPrice())),
+                    getX() + BULK_BUY_WIDGET_CENTER,
+                    getY() + 89,
+                    getWidth() - TEXT_HORIZONTAL_PADDING,
+                    CommonColors.LIGHT_GREEN,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.closeCancel")),
+                    getX() + BULK_BUY_WIDGET_CENTER,
+                    getY() + 99,
+                    CommonColors.GRAY,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
         }
 
         RenderUtils.disableScissor(guiGraphics);

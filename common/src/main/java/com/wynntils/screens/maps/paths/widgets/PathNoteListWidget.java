@@ -11,8 +11,8 @@ import com.wynntils.screens.maps.managers.widgets.StyledButton;
 import com.wynntils.services.mapdata.paths.PathNote;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -89,20 +89,18 @@ public final class PathNoteListWidget extends ScrollBarWidget {
     }
 
     @Override
-    protected void renderWidgets(GuiGraphicsExtractor guiGraphics) {
+    protected void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         if (entries.isEmpty()) {
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.map.paths.noteEditor.emptyList")),
-                            getX() + 8,
-                            getY() + 16,
-                            getViewportWidth() - 8,
-                            CommonColors.GRAY,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.map.paths.noteEditor.emptyList")),
+                    getX() + 8,
+                    getY() + 16,
+                    getViewportWidth() - 8,
+                    CommonColors.GRAY,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         for (NoteEntryWidget entry : entries) {
@@ -157,41 +155,39 @@ public final class PathNoteListWidget extends ScrollBarWidget {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics,
                     selected == note ? Texture.MANAGER_WIDGET_BACKGROUND_GREEN : Texture.MANAGER_WIDGET_BACKGROUND,
                     getX(),
                     getY(),
                     getWidth(),
                     getHeight());
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(getMessage()),
-                            getX() + 6,
-                            getY() + 11,
-                            getWidth() - 38,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromString(String.format(
-                                    Locale.ROOT,
-                                    "%.1f, %.1f, %.1f",
-                                    note.position().x(),
-                                    note.position().y(),
-                                    note.position().z())),
-                            getX() + 6,
-                            getY() + 26,
-                            getWidth() - 38,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            0.8f);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(getMessage()),
+                    getX() + 6,
+                    getY() + 11,
+                    getWidth() - 38,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromString(String.format(
+                            Locale.ROOT,
+                            "%.1f, %.1f, %.1f",
+                            note.position().x(),
+                            note.position().y(),
+                            note.position().z())),
+                    getX() + 6,
+                    getY() + 26,
+                    getWidth() - 38,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    0.8f);
             removeButton.setX(getX() + getWidth() - 26);
             removeButton.setY(getY() + 8);
             removeButton.active = editable.getAsBoolean();

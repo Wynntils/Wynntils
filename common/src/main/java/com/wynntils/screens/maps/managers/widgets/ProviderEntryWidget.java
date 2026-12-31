@@ -8,8 +8,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -47,7 +47,7 @@ public class ProviderEntryWidget extends AbstractWidget {
         handleCursor(guiGraphics);
 
         boolean selected = providerId.equals(selectedProviderId.get());
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 selected ? Texture.MANAGER_WIDGET_BACKGROUND_RED : Texture.MANAGER_WIDGET_BACKGROUND,
                 getX(),
@@ -55,26 +55,25 @@ public class ProviderEntryWidget extends AbstractWidget {
                 getWidth(),
                 getHeight());
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(getMessage()),
-                        getX() + TEXT_PADDING,
-                        getY() + getHeight() / 2f,
-                        getTextMaxWidth(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(getMessage()),
+                getX() + TEXT_PADDING,
+                getY() + getHeight() / 2f,
+                getTextMaxWidth(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        renderExtras(guiGraphics);
+        extractExtras(guiGraphics);
     }
 
     protected int getTextMaxWidth() {
         return getWidth() - TEXT_PADDING * 2;
     }
 
-    protected void renderExtras(GuiGraphicsExtractor guiGraphics) {}
+    protected void extractExtras(GuiGraphicsExtractor guiGraphics) {}
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {

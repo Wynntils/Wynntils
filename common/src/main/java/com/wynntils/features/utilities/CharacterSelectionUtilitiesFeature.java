@@ -11,9 +11,9 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.mc.event.InventoryKeyPressEvent;
 import com.wynntils.mc.event.KeyInputEvent;
-import com.wynntils.mc.event.RenderEvent;
 import com.wynntils.models.containers.containers.CharacterSelectionContainer;
 import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.models.worlds.type.WorldState;
@@ -72,7 +72,7 @@ public class CharacterSelectionUtilitiesFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderCrosshair(RenderEvent.Pre event) {
+    public void onExtractCrosshairRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (!hideCrosshair.get()) return;
         if (event.getType() != RenderElementType.CROSSHAIR) return;
         if (Models.WorldState.getCurrentState() != WorldState.CHARACTER_SELECTION) return;

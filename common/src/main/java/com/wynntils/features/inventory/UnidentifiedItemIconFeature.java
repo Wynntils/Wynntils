@@ -13,8 +13,8 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.gear.type.GearType;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.items.game.GearBoxItem;
@@ -22,8 +22,8 @@ import com.wynntils.models.items.properties.GearTypeItemProperty;
 import com.wynntils.models.items.properties.IdentifiableItemProperty;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -80,22 +80,22 @@ public class UnidentifiedItemIconFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onSlotRender(SlotRenderEvent.Post e) {
-        drawIcon(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY());
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post e) {
+        extractIcon(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY());
     }
 
     @SubscribeEvent
-    public void onHotbarSlotRender(HotbarSlotRenderEvent.Post e) {
-        drawIcon(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
+    public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post e) {
+        extractIcon(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
     }
 
-    private void drawIcon(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractIcon(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
 
         WynnItem wynnItem = wynnItemOpt.get();
         if (wynnItem instanceof GearBoxItem box) {
-            texture.get().getIconRenderer().renderIcon(guiGraphics, slotX, slotY, box.getGearType(), Optional.empty());
+            texture.get().getIconRenderer().extractIcon(guiGraphics, slotX, slotY, box.getGearType(), Optional.empty());
             return;
         }
 
@@ -106,7 +106,7 @@ public class UnidentifiedItemIconFeature extends Feature {
             markRevealedItemsLocation
                     .get()
                     .getIconRenderer()
-                    .renderIcon(
+                    .extractIcon(
                             guiGraphics,
                             slotX,
                             slotY,
@@ -117,14 +117,14 @@ public class UnidentifiedItemIconFeature extends Feature {
 
     @FunctionalInterface
     private interface IconRenderer {
-        void renderIcon(
+        void extractIcon(
                 GuiGraphicsExtractor guiGraphics, int x, int y, GearType gearType, Optional<CustomColor> textColor);
 
         static IconRenderer forSpriteSheet(Texture texture, int yOffset, int padding) {
             int paddedDims = 16 - padding - padding;
             return (guiGraphics, x, y, gearType, textColor) -> {
                 Pair<Integer, Integer> textureCoords = TEXTURE_COORDS.get(gearType);
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         texture,
                         x + padding,
@@ -148,19 +148,18 @@ public class UnidentifiedItemIconFeature extends Feature {
             int paddedDims = 16 - padding - padding;
             return (guiGraphics, x, y, gearType, textColor) -> {
                 StyledText text = textMap.apply(gearType);
-                FontRenderer.getInstance()
-                        .renderAlignedTextInBox(
-                                guiGraphics,
-                                text,
-                                x + padding + 1,
-                                x + paddedDims + 1,
-                                y + padding + 1,
-                                y + paddedDims + 1,
-                                paddedDims,
-                                textColor.orElse(DEFAULT_UNID_ICON_COLOR),
-                                horizontalAlignment,
-                                verticalAlignment,
-                                TextShadow.OUTLINE);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        text,
+                        x + padding + 1,
+                        x + paddedDims + 1,
+                        y + padding + 1,
+                        y + paddedDims + 1,
+                        paddedDims,
+                        textColor.orElse(DEFAULT_UNID_ICON_COLOR),
+                        horizontalAlignment,
+                        verticalAlignment,
+                        TextShadow.OUTLINE);
             };
         }
     }

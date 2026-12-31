@@ -9,8 +9,8 @@ import com.wynntils.screens.maps.waypoints.WaypointManagementScreen;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -59,11 +59,11 @@ public class IconButton extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics, CommonColors.BLACK.withAlpha(isHovered ? 0.7f : 0.5f), getX(), getY(), width, height);
 
         if (mapIcon != null) {
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     mapIcon.getIdentifier(),
                     iconRenderX,
@@ -73,24 +73,23 @@ public class IconButton extends AbstractWidget {
                     mapIcon.getWidth(),
                     mapIcon.getHeight());
         } else {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString("No Icon"),
-                            getX(),
-                            getX() + width,
-                            getY(),
-                            getY() + height,
-                            width - 4,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.OUTLINE,
-                            0.5f);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString("No Icon"),
+                    getX(),
+                    getX() + width,
+                    getY(),
+                    getY() + height,
+                    width - 4,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.OUTLINE,
+                    0.5f);
         }
 
         if (selected) {
-            RenderUtils.drawRect(guiGraphics, CommonColors.LIGHT_BLUE.withAlpha(35), getX(), getY(), width, height);
+            RenderUtils.rect(guiGraphics, CommonColors.LIGHT_BLUE.withAlpha(35), getX(), getY(), width, height);
         }
     }
 

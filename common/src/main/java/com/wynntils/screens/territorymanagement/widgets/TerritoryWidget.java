@@ -13,8 +13,8 @@ import com.wynntils.screens.territorymanagement.type.TerritoryColor;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -57,7 +57,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (!territoryColor.backgroundColors().isEmpty()) {
-            RenderUtils.drawMulticoloredRect(
+            RenderUtils.multicoloredRect(
                     guiGraphics,
                     territoryColor.backgroundColors(),
                     this.getX(),
@@ -67,7 +67,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
         }
 
         if (territoryColor.borderColor() != CustomColor.NONE) {
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     territoryColor.borderColor(),
                     this.getX() + 0.75f,
@@ -95,7 +95,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
         int itemRenderY = this.getY() + (this.getHeight() - itemHeight) / 2;
 
         // Render at the center of the widget
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 texture.identifier(),
                 itemRenderX,
@@ -120,34 +120,32 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
                         ? productionTypes.iterator().next().getPrettySymbol().trim()
                         : "";
 
-                FontRenderer.getInstance()
-                        .renderAlignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromString(symbol),
-                                this.getX(),
-                                this.getX() + this.getWidth(),
-                                this.getY(),
-                                this.getY() + this.getHeight(),
-                                0,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromString(symbol),
+                        this.getX(),
+                        this.getX() + this.getWidth(),
+                        this.getY(),
+                        this.getY() + this.getHeight(),
+                        0,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL);
             } else {
                 // Render the production types in two lines, 2 icons per line
                 int i = 0;
                 for (GuildResource productionType : productionTypes) {
                     String symbol = productionType.getPrettySymbol().trim();
-                    FontRenderer.getInstance()
-                            .renderText(
-                                    guiGraphics,
-                                    StyledText.fromString(symbol),
-                                    this.getX() + i % 2 * 8,
-                                    this.getY() + i / 2 * 8,
-                                    CommonColors.WHITE,
-                                    HorizontalAlignment.LEFT,
-                                    VerticalAlignment.TOP,
-                                    TextShadow.NORMAL);
+                    TextRenderer.text(
+                            guiGraphics,
+                            StyledText.fromString(symbol),
+                            this.getX() + i % 2 * 8,
+                            this.getY() + i / 2 * 8,
+                            CommonColors.WHITE,
+                            HorizontalAlignment.LEFT,
+                            VerticalAlignment.TOP,
+                            TextShadow.NORMAL);
                     i++;
                 }
             }
@@ -158,24 +156,23 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
                     .collect(Collectors.joining());
 
             int maxTextWidth = (int) (this.getWidth() * 0.85f);
-            int textWidth = FontRenderer.getInstance().getFont().width(shortTerritoryName);
+            int textWidth = McUtils.mc().font.width(shortTerritoryName);
 
             float textScale = Math.min(0.95f, maxTextWidth / (float) textWidth);
 
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(shortTerritoryName),
-                            this.getX(),
-                            this.getX() + this.getWidth(),
-                            this.getY(),
-                            this.getY() + this.getHeight(),
-                            0,
-                            CommonColors.ORANGE,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.OUTLINE,
-                            textScale);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(shortTerritoryName),
+                    this.getX(),
+                    this.getX() + this.getWidth(),
+                    this.getY(),
+                    this.getY() + this.getHeight(),
+                    0,
+                    CommonColors.ORANGE,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.OUTLINE,
+                    textScale);
         }
     }
 

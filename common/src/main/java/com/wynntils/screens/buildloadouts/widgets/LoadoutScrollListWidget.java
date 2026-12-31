@@ -12,7 +12,7 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -71,18 +71,17 @@ public class LoadoutScrollListWidget extends ScrollListWidget {
         }
 
         if (text != null) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            text,
-                            this.x + this.width / 2f - 5,
-                            this.y + TEXT_HEIGHT_PADDING,
-                            this.y + this.height - TEXT_HEIGHT_PADDING,
-                            this.width - TEXT_WIDTH_PADDING * 2 - 10,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    text,
+                    this.x + this.width / 2f - 5,
+                    this.y + TEXT_HEIGHT_PADDING,
+                    this.y + this.height - TEXT_HEIGHT_PADDING,
+                    this.width - TEXT_WIDTH_PADDING * 2 - 10,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL);
         }
     }
 

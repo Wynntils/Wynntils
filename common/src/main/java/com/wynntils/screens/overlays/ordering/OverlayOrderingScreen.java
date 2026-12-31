@@ -14,8 +14,8 @@ import com.wynntils.screens.overlays.ordering.widgets.OverlayOrderWidget;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -32,7 +32,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class OverlayOrderingScreen extends WynntilsScreen {
+public final class OverlayOrderingScreen extends WynntilsScreen {
     private static final float SCROLL_FACTOR = 10f;
     private static final int WIDGETS_PER_PAGE = 9;
 
@@ -90,17 +90,17 @@ public class OverlayOrderingScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         RenderUtils.enableScissor(guiGraphics, offsetX + 9, offsetY + 15, 200, 181);
         widgets.forEach(widget -> widget.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
 
         int helpWidth = this.width / 2 - Texture.OVERLAY_ORDERING_BACKGROUND.width() / 2 - 10;
-        float renderHeight = FontRenderer.getInstance().calculateRenderHeight(Arrays.asList(helpText), helpWidth - 2);
-        RenderUtils.drawRect(
+        float renderHeight = TextRenderer.calculateTextHeight(Arrays.asList(helpText), helpWidth - 2);
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.BLACK.withAlpha(0.5f),
                 offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 5,
@@ -108,20 +108,19 @@ public class OverlayOrderingScreen extends WynntilsScreen {
                 helpWidth,
                 renderHeight);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        helpText,
-                        offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 6,
-                        offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 5 + helpWidth,
-                        offsetY + 8,
-                        offsetY + 9 + renderHeight,
-                        helpWidth - 2,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                helpText,
+                offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 6,
+                offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 5 + helpWidth,
+                offsetY + 8,
+                offsetY + 9 + renderHeight,
+                helpWidth - 2,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1f);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -138,13 +137,13 @@ public class OverlayOrderingScreen extends WynntilsScreen {
         }
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         scrollY = 14
                 + offsetY
                 + MathUtils.map(
                         scrollOffset, 0, getMaxScrollOffset(), 0, 187 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 217 + offsetX, scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 217 + offsetX, scrollY);
     }
 
     @Override
@@ -205,7 +204,7 @@ public class OverlayOrderingScreen extends WynntilsScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return true;

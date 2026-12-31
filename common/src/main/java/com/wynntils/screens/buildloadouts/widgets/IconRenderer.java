@@ -18,7 +18,7 @@ public interface IconRenderer {
     int SPACING = 12;
     int STAGGER = 6;
 
-    default void renderSkillIcons(GuiGraphicsExtractor guiGraphics, float baseX, float baseY, int[] elements) {
+    default void extractSkillIcons(GuiGraphicsExtractor guiGraphics, float baseX, float baseY, int[] elements) {
         if (elements.length == 0) return;
 
         int min = Math.min(elements.length, 3);
@@ -27,12 +27,12 @@ public interface IconRenderer {
         for (int i = 0; i < elements.length; i++) {
             float x = baseX + 2 + offset + (i % 3) * SPACING + (i >= 3 ? STAGGER : 0);
             float y = baseY + (elements.length > 3 ? (i >= 3 ? STAGGER : -STAGGER) : 0);
-            renderSkillIcon(guiGraphics, x, y, elements[i]);
+            extractSkillIcon(guiGraphics, x, y, elements[i]);
         }
     }
 
-    default void renderSkillIcon(GuiGraphicsExtractor guiGraphics, float x, float y, int index) {
-        RenderUtils.drawTexturedRect(
+    default void extractSkillIcon(GuiGraphicsExtractor guiGraphics, float x, float y, int index) {
+        RenderUtils.blit(
                 guiGraphics,
                 BANNER_TEXTURE,
                 x,
@@ -47,9 +47,9 @@ public interface IconRenderer {
                 ATLAS_HEIGHT);
     }
 
-    default void renderAspect(
+    default void extractAspect(
             GuiGraphicsExtractor guiGraphics, Texture aspectTexture, Texture aspectFlameTexture, float x, float y) {
-        RenderUtils.drawSprite(
+        RenderUtils.blitSprite(
                 guiGraphics,
                 aspectFlameTexture,
                 x - (12 * (3f / 4f)) + 5,
@@ -57,6 +57,6 @@ public interface IconRenderer {
                 aspectFlameTexture.width() * (3f / 4f),
                 aspectFlameTexture.height() * (3f / 4f));
 
-        RenderUtils.drawSprite(guiGraphics, aspectTexture, x - 16 + 6, y - 16 + 12);
+        RenderUtils.blitSprite(guiGraphics, aspectTexture, x - 16 + 6, y - 16 + 12);
     }
 }

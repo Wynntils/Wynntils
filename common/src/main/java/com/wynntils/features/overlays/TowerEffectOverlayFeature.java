@@ -13,7 +13,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.models.war.event.GuildWarTowerEffectEvent;
 import com.wynntils.overlays.TowerAuraTimerOverlay;
 import com.wynntils.overlays.TowerVolleyTimerOverlay;
@@ -91,23 +91,23 @@ public class TowerEffectOverlayFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onRenderGui(RenderEvent.Post event) {
+    public void onExtractRenderStatePost(ExtractRenderStateEvent.Post event) {
         if (event.getType() != RenderElementType.GUI_POST) return;
 
         if (vignetteOnAura.get()) {
-            renderAuraVignette(event.getGuiGraphics());
+            extractAuraVignette(event.getGuiGraphics());
         }
 
         if (vignetteOnVolley.get()) {
-            renderVolleyVignette(event.getGuiGraphics());
+            extractVolleyVignette(event.getGuiGraphics());
         }
     }
 
-    private void renderAuraVignette(GuiGraphicsExtractor guiGraphics) {
+    private void extractAuraVignette(GuiGraphicsExtractor guiGraphics) {
         long remainingTimeUntilAura = Models.GuildWarTower.getRemainingTimeUntilAura();
         if (remainingTimeUntilAura <= 0) return;
 
-        RenderUtils.renderVignetteOverlay(
+        RenderUtils.vignetteOverlay(
                 guiGraphics,
                 auraVignetteColor.get(),
                 MathUtils.map(
@@ -118,11 +118,11 @@ public class TowerEffectOverlayFeature extends Feature {
                         auraVignetteIntensity.get()));
     }
 
-    private void renderVolleyVignette(GuiGraphicsExtractor guiGraphics) {
+    private void extractVolleyVignette(GuiGraphicsExtractor guiGraphics) {
         long remainingTimeUntilVolley = Models.GuildWarTower.getRemainingTimeUntilVolley();
         if (remainingTimeUntilVolley <= 0) return;
 
-        RenderUtils.renderVignetteOverlay(
+        RenderUtils.vignetteOverlay(
                 guiGraphics,
                 volleyVignetteColor.get(),
                 MathUtils.map(

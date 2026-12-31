@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
  * If the design size does not fit at the current GUI scale, the content is scaled down to the largest whole
  * GUI scale where it does. Rendering and mouse input are both converted to the scaled content space.
  *
- * <p>Tooltips drawn directly should go through {@link #renderInRealSpace}, so they keep their normal size and
+ * <p>Tooltips drawn directly should go through {@link #extractInRealSpace}, so they keep their normal size and
  * position instead of being scaled down with the content.
  */
 public abstract class BoundedWynntilsScreen extends WynntilsScreen {
@@ -43,12 +43,12 @@ public abstract class BoundedWynntilsScreen extends WynntilsScreen {
 
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale((float) contentScale, (float) contentScale);
-        extension.setContentScale(contentScale);
+        extension.wynntils$setContentScale(contentScale);
 
         try {
             doBoundedExtractRenderState(guiGraphics);
         } finally {
-            extension.setContentScale(1.0);
+            extension.wynntils$setContentScale(1.0);
             guiGraphics.pose().popMatrix();
         }
     }
@@ -86,16 +86,16 @@ public abstract class BoundedWynntilsScreen extends WynntilsScreen {
         return super.mouseScrolled(mouseX / contentScale, mouseY / contentScale, deltaX, deltaY);
     }
 
-    public void renderInRealSpace(GuiGraphicsExtractor guiGraphics, Runnable draw) {
+    public void extractInRealSpace(GuiGraphicsExtractor guiGraphics, Runnable draw) {
         GuiGraphicsExtractorExtension extension = (GuiGraphicsExtractorExtension) guiGraphics;
 
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale((float) (1.0 / contentScale), (float) (1.0 / contentScale));
-        extension.setContentScale(1.0);
+        extension.wynntils$setContentScale(1.0);
 
         draw.run();
 
-        extension.setContentScale(contentScale);
+        extension.wynntils$setContentScale(contentScale);
         guiGraphics.pose().popMatrix();
     }
 

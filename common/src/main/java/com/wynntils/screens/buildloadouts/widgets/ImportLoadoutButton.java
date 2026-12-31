@@ -16,8 +16,8 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderResult;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -64,19 +64,18 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
         } else if (name.equals(overwriteName)) {
             background = Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_RED;
         }
-        RenderUtils.drawNineSliceScalingTexturedRect(guiGraphics, background, getX(), getY(), this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, background, getX(), getY(), this.width, this.height);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.buildLoadouts.newLoadoutMenu.importLoadout.import")),
-                        getX() + this.width / 2f,
-                        getY() + this.height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.importLoadout.import")),
+                getX() + this.width / 2f,
+                getY() + this.height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override
@@ -144,7 +143,7 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
         if (active) {
             WynnBuilderResult<Loadout> result = errorOrResult.getValue();
             tooltipBuilder = Handlers.Tooltip.buildNew(
-                    result.value(), result.warnings().size(), ItemSourceType.ENCODED, "WynnBuilder");
+                    result.value(), result.warnings().size(), true, ItemSourceType.ENCODED, "WynnBuilder");
         } else {
             tooltipBuilder = null;
             errorTooltip = List.of(
@@ -166,15 +165,14 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         List<Component> lines =
                 tooltipBuilder == null ? errorTooltip : tooltipBuilder.getTooltipLines(Models.Character.getClassType());
         Identifier background =
                 tooltipBuilder == null ? null : tooltipBuilder.getTier().getTooltipStyle(false);
 
-        parent.renderInRealSpace(
+        parent.extractInRealSpace(
                 guiGraphics,
-                () -> RenderUtils.renderTooltip(
-                        guiGraphics, lines, guiGraphics.mouseX(), guiGraphics.mouseY(), background));
+                () -> RenderUtils.tooltip(guiGraphics, lines, guiGraphics.mouseX(), guiGraphics.mouseY(), background));
     }
 }

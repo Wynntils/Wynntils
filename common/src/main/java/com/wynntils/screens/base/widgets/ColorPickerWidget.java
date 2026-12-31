@@ -31,7 +31,7 @@ public class ColorPickerWidget extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY,
                 getX(),
@@ -41,7 +41,7 @@ public class ColorPickerWidget extends WynntilsButton {
                 2);
         CustomColor value = CustomColor.fromHexString(inputWidget.getTextBoxInput());
         if (value.a() > 0) {
-            WynntilsColorSwatchFont.render(guiGraphics, getX(), getY(), getWidth(), getHeight(), value);
+            WynntilsColorSwatchFont.extractSwatch(guiGraphics, getX(), getY(), getWidth(), getHeight(), value);
         }
 
         if (isHovered) {

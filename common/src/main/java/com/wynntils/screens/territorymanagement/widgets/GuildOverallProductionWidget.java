@@ -9,7 +9,6 @@ import com.wynntils.core.components.Models;
 import com.wynntils.features.ui.CustomTerritoryManagementScreenFeature;
 import com.wynntils.models.territories.type.GuildResource;
 import com.wynntils.screens.territorymanagement.TerritoryManagementHolder;
-import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.type.CappedValue;
 import java.util.ArrayList;
@@ -23,11 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 public class GuildOverallProductionWidget extends AbstractWidget {
-    // The screen re-creates this widget on every init, so the toggle state is kept static to
-    // survive a resize or a round trip through the territory container
-    private static boolean showDeltas = false;
-    private static boolean controlWasDown = false;
-
     private final TerritoryManagementHolder holder;
 
     public GuildOverallProductionWidget(int x, int y, int width, int height, TerritoryManagementHolder holder) {
@@ -95,44 +89,26 @@ public class GuildOverallProductionWidget extends AbstractWidget {
 
         lines.add(Component.literal(""));
 
-        // This widget receives no input events of its own, so the control key is polled here
-        if (!controlWasDown && KeyboardUtils.isControlDown()) {
-            showDeltas = !showDeltas;
-            controlWasDown = true;
-        } else if (!KeyboardUtils.isControlDown()) {
-            controlWasDown = false;
-        }
-
-        boolean showDelta = showDeltas || KeyboardUtils.isShiftDown();
-
         // Show overall cost
         lines.add(Component.literal("Overall Cost (per hour):").withStyle(ChatFormatting.GRAY));
-        addOverallCostLine(lines, "", "Emeralds", emeraldUsage, emeraldProduction, ChatFormatting.GREEN, showDelta);
-        addOverallCostLine(lines, "Ⓑ ", "Ore", oreUsage, oreProduction, ChatFormatting.WHITE, showDelta);
-        addOverallCostLine(lines, "Ⓒ ", "Wood", woodUsage, woodProduction, ChatFormatting.GOLD, showDelta);
-        addOverallCostLine(lines, "Ⓚ ", "Fish", fishUsage, fishProduction, ChatFormatting.AQUA, showDelta);
-        addOverallCostLine(lines, "Ⓙ ", "Crops", cropsUsage, cropsProduction, ChatFormatting.YELLOW, showDelta);
+        addOverallCostLine(lines, "", "Emeralds", emeraldUsage, emeraldProduction, ChatFormatting.GREEN);
+        addOverallCostLine(lines, "Ⓑ ", "Ore", oreUsage, oreProduction, ChatFormatting.WHITE);
+        addOverallCostLine(lines, "Ⓒ ", "Wood", woodUsage, woodProduction, ChatFormatting.GOLD);
+        addOverallCostLine(lines, "Ⓚ ", "Fish", fishUsage, fishProduction, ChatFormatting.AQUA);
+        addOverallCostLine(lines, "Ⓙ ", "Crops", cropsUsage, cropsProduction, ChatFormatting.YELLOW);
 
-        RenderUtils.renderTooltip(guiGraphics, lines, this.getX(), this.getY());
+        RenderUtils.tooltip(guiGraphics, lines, this.getX(), this.getY());
     }
 
     private static void addOverallCostLine(
-            List<Component> lines,
-            String symbol,
-            String name,
-            long usage,
-            int production,
-            ChatFormatting color,
-            boolean showDelta) {
+            List<Component> lines, String symbol, String name, long usage, int production, ChatFormatting color) {
         MutableComponent line = Component.literal("%s%.1fk %s (%.1f%%)"
                         .formatted(symbol, usage / 1000d, name, (double) usage / production * 100d))
                 .withStyle(color);
 
-        if (showDelta) {
-            long delta = production - usage;
-            line.append(Component.literal(" [%s%.1fk]".formatted(delta >= 0 ? "+" : "", delta / 1000d))
-                    .withStyle(delta >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED));
-        }
+        long delta = production - usage;
+        line.append(Component.literal(" [%s%.1fk]".formatted(delta >= 0 ? "+" : "", delta / 1000d))
+                .withStyle(delta >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED));
 
         lines.add(line);
     }

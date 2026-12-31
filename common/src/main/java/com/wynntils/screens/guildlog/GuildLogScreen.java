@@ -18,8 +18,8 @@ import com.wynntils.screens.guildlog.widgets.LogEntryWidget;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -102,19 +102,18 @@ public class GuildLogScreen extends WynntilsScreen implements WrappedScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.GUILD_LOG_BACKGROUND, offsetX, offsetY);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(wrappedScreenInfo.screen().getTitle()),
-                        offsetX + 20,
-                        offsetY + 10,
-                        CommonColors.TITLE_GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+        RenderUtils.blit(guiGraphics, Texture.GUILD_LOG_BACKGROUND, offsetX, offsetY);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(wrappedScreenInfo.screen().getTitle()),
+                offsetX + 20,
+                offsetY + 10,
+                CommonColors.TITLE_GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
 
-        renderLogs(guiGraphics);
+        extractLogs(guiGraphics);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -128,7 +127,7 @@ public class GuildLogScreen extends WynntilsScreen implements WrappedScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderScroll(guiGraphics);
+        extractScroll(guiGraphics);
 
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
@@ -181,7 +180,7 @@ public class GuildLogScreen extends WynntilsScreen implements WrappedScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, maxScrollOffset));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, maxScrollOffset));
         scroll(newOffset);
 
         return super.mouseScrolled(mouseX, mouseY, deltaX, deltaY);
@@ -240,17 +239,17 @@ public class GuildLogScreen extends WynntilsScreen implements WrappedScreen {
         }
     }
 
-    private void renderLogs(GuiGraphicsExtractor guiGraphics) {
+    private void extractLogs(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.enableScissor(guiGraphics, offsetX + 108, offsetY + 16, Texture.LOG_ENTRY_MIDDLE.width(), 139);
         logs.forEach(log -> log.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         scrollY =
                 offsetY + 15 + MathUtils.map(scrollOffset, 0, maxScrollOffset, 0, 141 - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, offsetX + 393, scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, offsetX + 393, scrollY);
     }
 
     @Override

@@ -14,7 +14,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.ContainerRenderEvent;
+import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.models.containers.containers.CharacterInfoContainer;
 import com.wynntils.models.containers.containers.EmeraldPouchContainer;
 import com.wynntils.models.containers.containers.personal.PersonalStorageContainer;
@@ -26,8 +26,8 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -74,7 +74,7 @@ public class InventoryEmeraldCountFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onContainerRender(ContainerRenderEvent event) {
+    public void onContainerContentsExtract(ContainerContentsExtractEvent event) {
         Screen screen = McUtils.screen();
         if (!(screen instanceof AbstractContainerScreen<?> containerScreen)) return;
         if (isExcludedContainer(screen)) return;
@@ -137,7 +137,7 @@ public class InventoryEmeraldCountFeature extends Feature {
         if (topEmeralds != 0) {
             int y = isInventory ? containerScreen.topPos - 9 : containerScreen.topPos;
             switch (emeraldCountType.get()) {
-                case TEXT -> renderTextCount(event.getGuiGraphics(), textX, y, topEmeralds);
+                case TEXT -> extractTextCount(event.getGuiGraphics(), textX, y, topEmeralds);
                 case TEXTURE -> {
                     if (displayBottom) { // ensure we don't overlap with bottom textures
                         int topDisplayedTextureCount = (int) Arrays.stream(getRenderableEmeraldAmounts(topEmeralds))
@@ -147,7 +147,7 @@ public class InventoryEmeraldCountFeature extends Feature {
                         int bottomStartY = containerScreen.topPos + containerScreen.imageHeight - TEXTURE_SIZE * 3 - 2;
                         y = Math.min(bottomStartY - textureVerticalSize, y);
                     }
-                    renderTexturedCount(event.getGuiGraphics(), topTextureX, y, topEmeralds);
+                    extractTexturedCount(event.getGuiGraphics(), topTextureX, y, topEmeralds);
                 }
             }
         }
@@ -155,15 +155,15 @@ public class InventoryEmeraldCountFeature extends Feature {
         if (displayBottom) {
             int y = containerScreen.topPos + containerScreen.imageHeight;
             switch (emeraldCountType.get()) {
-                case TEXT -> renderTextCount(event.getGuiGraphics(), textX, y + 11, bottomEmeralds);
+                case TEXT -> extractTextCount(event.getGuiGraphics(), textX, y + 11, bottomEmeralds);
                 case TEXTURE ->
-                    renderTexturedCount(
+                    extractTexturedCount(
                             event.getGuiGraphics(), bottomTextureX, y - TEXTURE_SIZE * 3 - 2, bottomEmeralds);
             }
         }
     }
 
-    private void renderTextCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
+    private void extractTextCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
         final HorizontalAlignment emeraldTextAlignment =
                 textDisplaySide.get() == TextDisplaySide.LEFT ? HorizontalAlignment.LEFT : HorizontalAlignment.RIGHT;
         final int emeraldTextOffsetX = textDisplaySide.get() == TextDisplaySide.LEFT ? 1 : -1;
@@ -175,20 +175,19 @@ public class InventoryEmeraldCountFeature extends Feature {
             emeraldText = Models.Emerald.getFormattedString(emeralds, showZerosInEmeraldCount.get());
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(emeraldText),
-                        x + emeraldTextOffsetX,
-                        y - 10,
-                        0,
-                        CommonColors.WHITE,
-                        emeraldTextAlignment,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(emeraldText),
+                x + emeraldTextOffsetX,
+                y - 10,
+                0,
+                CommonColors.WHITE,
+                emeraldTextAlignment,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
-    private void renderTexturedCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
+    private void extractTexturedCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
         String[] emeraldAmounts = getRenderableEmeraldAmounts(emeralds);
 
         guiGraphics.pose().pushMatrix();
@@ -203,7 +202,7 @@ public class InventoryEmeraldCountFeature extends Feature {
 
             final int renderX = -TEXTURE_SIZE;
             final int renderY = renderedCount * TEXTURE_SIZE;
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics, Texture.EMERALD_COUNT_BACKGROUND, renderX, renderY, TEXTURE_SIZE, TEXTURE_SIZE);
 
             guiGraphics.item(EmeraldUnits.values()[i].getItemStackTemplate().create(), renderX + 6, renderY + 6);
@@ -217,19 +216,18 @@ public class InventoryEmeraldCountFeature extends Feature {
                 guiGraphics.item(EmeraldUnits.values()[i].getItemStackTemplate().create(), renderX + 6, renderY + 6);
             }
 
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(emeraldAmount),
-                            renderX,
-                            renderX + TEXTURE_SIZE - 2,
-                            renderY,
-                            renderY + TEXTURE_SIZE - 2,
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.OUTLINE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(emeraldAmount),
+                    renderX,
+                    renderX + TEXTURE_SIZE - 2,
+                    renderY,
+                    renderY + TEXTURE_SIZE - 2,
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.OUTLINE);
 
             renderedCount++;
         }

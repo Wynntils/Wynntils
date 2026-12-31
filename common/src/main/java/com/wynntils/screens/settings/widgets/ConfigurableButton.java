@@ -22,7 +22,7 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -152,18 +152,17 @@ public class ConfigurableButton extends WynntilsButton {
             textToRender += ChatFormatting.GRAY + " [" + matchingConfigs + "]";
         }
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(textToRender),
-                        this.getX() + indent,
-                        this.getY(),
-                        this.width - indent - 11,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(textToRender),
+                this.getX() + indent,
+                this.getY(),
+                this.width - indent - 11,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1f);
         if (showToggleCheckbox) {
             enabledCheckbox.extractRenderState(guiGraphics);
         }

@@ -9,8 +9,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.models.guild.type.GuildLogType;
 import com.wynntils.screens.base.widgets.BasicTexturedButton;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -33,18 +33,17 @@ public class LogButton extends BasicTexturedButton {
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         super.extractContents(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, logType.getIcon(), getX() + 3, getY() + 3);
+        RenderUtils.blit(guiGraphics, logType.getIcon(), getX() + 3, getY() + 3);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(logType.getDisplayName()),
-                        getX() + width - 2,
-                        getY() + height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(logType.getDisplayName()),
+                getX() + width - 2,
+                getY() + height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (isHovered) {
             guiGraphics.setTooltipForNextFrame(

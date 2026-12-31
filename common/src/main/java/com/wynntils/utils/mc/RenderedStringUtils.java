@@ -5,7 +5,6 @@
 package com.wynntils.utils.mc;
 
 import com.wynntils.core.text.StyledText;
-import com.wynntils.utils.render.FontRenderer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -80,10 +79,8 @@ public final class RenderedStringUtils {
     }
 
     public static StyledText trySplitOptimally(StyledText line, float maxWidth) {
-        String maxFitting = RenderedStringUtils.getMaxFittingText(
-                line.getStringWithoutFormatting(),
-                maxWidth,
-                FontRenderer.getInstance().getFont());
+        String maxFitting =
+                RenderedStringUtils.getMaxFittingText(line.getStringWithoutFormatting(), maxWidth, McUtils.mc().font);
 
         if (maxFitting.contains("[") && !maxFitting.contains("]")) { // Detail line did not appear to fit, force break
             String color = "";
@@ -161,17 +158,9 @@ public final class RenderedStringUtils {
 
         StringBuilder insideText = new StringBuilder(foregroundColor.toString());
         if (displayRawCount) {
-            insideText
-                    .append("|".repeat(tickCount))
-                    .append(count)
-                    .append(amountSuffix)
-                    .append("|".repeat(tickCount));
+            insideText.repeat("|", tickCount).append(count).append(amountSuffix).repeat("|", tickCount);
         } else {
-            insideText
-                    .append("|".repeat(tickCount))
-                    .append(percentage)
-                    .append("%")
-                    .append("|".repeat(tickCount));
+            insideText.repeat("|", tickCount).append(percentage).append("%").repeat("|", tickCount);
         }
         int insertAt =
                 Math.min(insideText.length(), Math.round((insideText.length() - 2) * (float) count / totalCount) + 2);

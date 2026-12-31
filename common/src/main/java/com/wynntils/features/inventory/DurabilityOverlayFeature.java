@@ -14,13 +14,13 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.mc.event.DataComponentGetEvent;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.properties.DurableItemProperty;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -78,26 +78,26 @@ public class DurabilityOverlayFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlot(HotbarSlotRenderEvent.Post event) {
+    public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post event) {
         if (!renderDurabilityOverlayHotbar.get()) return;
-        drawDurability(event.getGuiGraphics(), event.getItemStack(), event.getX(), event.getY());
+        extractDurability(event.getGuiGraphics(), event.getItemStack(), event.getX(), event.getY());
     }
 
     @SubscribeEvent
-    public void onRenderSlot(SlotRenderEvent.Post event) {
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post event) {
         if (!renderDurabilityOverlayInventories.get()) return;
-        drawDurability(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
+        extractDurability(event.getGuiGraphics(), event.getSlot().getItem(), event.itemX(), event.itemY());
     }
 
-    private void drawDurability(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractDurability(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         switch (durabilityRenderMode.get()) {
-            case ARC -> drawDurabilityArc(guiGraphics, itemStack, slotX, slotY);
-            case BAR -> drawDurabilityBar(guiGraphics, itemStack, slotX, slotY);
-            case PERCENTAGE -> drawDurabilityPercentage(guiGraphics, itemStack, slotX, slotY);
+            case ARC -> extractDurabilityArc(guiGraphics, itemStack, slotX, slotY);
+            case BAR -> extractDurabilityBar(guiGraphics, itemStack, slotX, slotY);
+            case PERCENTAGE -> extractDurabilityPercentage(guiGraphics, itemStack, slotX, slotY);
         }
     }
 
-    private void drawDurabilityArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractDurabilityArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<DurableItemProperty> durableItemOpt =
                 Models.Item.asWynnItemProperty(itemStack, DurableItemProperty.class);
         if (durableItemOpt.isEmpty()) return;
@@ -105,11 +105,11 @@ public class DurabilityOverlayFeature extends Feature {
         CappedValue durability = durableItemOpt.get().getDurability();
 
         // draw
-        RenderUtils.drawArc(
+        RenderUtils.arc(
                 guiGraphics, getColor(durability).withAlpha(160), slotX, slotY, (float) durability.getProgress(), 6, 8);
     }
 
-    private void drawDurabilityBar(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractDurabilityBar(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<DurableItemProperty> durableItemProperty =
                 Models.Item.asWynnItemProperty(itemStack, DurableItemProperty.class);
         if (durableItemProperty.isEmpty()) return;
@@ -121,8 +121,8 @@ public class DurabilityOverlayFeature extends Feature {
         // draw
         int x = slotX + 2;
         int y = slotY + 13;
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK, x, y, 13, 2);
-        RenderUtils.drawRect(
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK, x, y, 13, 2);
+        RenderUtils.rect(
                 guiGraphics,
                 getColor(durability),
                 x,
@@ -132,24 +132,24 @@ public class DurabilityOverlayFeature extends Feature {
     }
 
     // Inspiration taken from https://github.com/GTNewHorizons/DuraDisplay
-    private void drawDurabilityPercentage(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractDurabilityPercentage(
+            GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<DurableItemProperty> durableItemOpt =
                 Models.Item.asWynnItemProperty(itemStack, DurableItemProperty.class);
         if (durableItemOpt.isEmpty()) return;
 
         CappedValue durability = durableItemOpt.get().getDurability();
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(Math.round((float) durability.getProgress() * 100) + "%"),
-                        (float) slotX + 8,
-                        (float) slotY + 16,
-                        getColor(durability),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL,
-                        0.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(Math.round((float) durability.getProgress() * 100) + "%"),
+                (float) slotX + 8,
+                (float) slotY + 16,
+                getColor(durability),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL,
+                0.5f);
     }
 
     private CustomColor getColor(CappedValue durability) {

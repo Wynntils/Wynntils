@@ -22,9 +22,9 @@ public class EmoteSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(guiGraphics, FILL_COLOR, this.getX(), this.getY(), this.width, this.height);
-        RenderUtils.drawRectBorders(
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.rect(guiGraphics, FILL_COLOR, this.getX(), this.getY(), this.width, this.height);
+        RenderUtils.rectBorders(
                 guiGraphics,
                 isHovered ? CommonColors.LIGHT_GRAY : BORDER_COLOR,
                 this.getX(),

@@ -37,9 +37,9 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.state.ColoredLineBatchRenderState;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -335,7 +335,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
             return;
         }
 
-        renderMap(guiGraphics);
+        extractMap(guiGraphics);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -344,15 +344,15 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 (int) mapWidth,
                 (int) mapHeight);
 
-        renderTerritoryAreaPaths(guiGraphics);
+        extractTerritoryAreaPaths(guiGraphics);
 
-        renderMapFeatures(guiGraphics);
+        extractMapFeatures(guiGraphics);
 
-        renderHeadquarterIcons(guiGraphics);
+        extractHeadquarterIcons(guiGraphics);
 
-        renderAttackTimers(guiGraphics);
+        extractAttackTimers(guiGraphics);
 
-        renderCursor(
+        extractCursor(
                 guiGraphics,
                 1.5f,
                 Managers.Feature.getFeatureInstance(GuildMapFeature.class)
@@ -364,15 +364,15 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        renderMapBorder(guiGraphics);
+        extractMapBorder(guiGraphics);
 
-        renderCoordinates(guiGraphics);
+        extractCoordinates(guiGraphics);
 
-        renderMapButtons(guiGraphics);
+        extractMapButtons(guiGraphics);
 
-        renderZoomWidgets(guiGraphics);
+        extractZoomWidgets(guiGraphics);
 
-        renderHoveredTerritoryInfo(guiGraphics);
+        extractHoveredTerritoryInfo(guiGraphics);
 
         if (isPanning) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_ALL);
@@ -383,10 +383,10 @@ public final class GuildMapScreen extends AbstractMapScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltip(guiGraphics);
+        extractTooltip(guiGraphics);
     }
 
-    private void renderTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {
+    private void extractTerritoryAreaPaths(GuiGraphicsExtractor guiGraphics) {
         List<TerritoryArea> territoryAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -440,7 +440,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 guiGraphics.scissorStack.peek()));
     }
 
-    private void renderHeadquarterIcons(GuiGraphicsExtractor guiGraphics) {
+    private void extractHeadquarterIcons(GuiGraphicsExtractor guiGraphics) {
         List<TerritoryArea> hqTerritoryAreas = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -452,7 +452,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
             float worldX = MapRenderer.getRenderX((int) centroid.x(), mapCenterX, centerX, zoomRenderScale);
             float worldZ = MapRenderer.getRenderZ((int) centroid.y(), mapCenterZ, centerZ, zoomRenderScale);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.GUILD_HEADQUARTERS,
                     worldX - Texture.GUILD_HEADQUARTERS.width() / 2,
@@ -460,7 +460,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
         }
     }
 
-    private void renderAttackTimers(GuiGraphicsExtractor guiGraphics) {
+    private void extractAttackTimers(GuiGraphicsExtractor guiGraphics) {
         List<Pair<TerritoryArea, Optional<TerritoryAttackTimer>>> attackedTerritories = getRenderedMapFeatures()
                 .filter(f -> f instanceof TerritoryArea)
                 .map(f -> (TerritoryArea) f)
@@ -503,19 +503,18 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 inWorldY2 = temp;
             }
 
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(pair.b().get().timerString()),
-                            inWorldX,
-                            inWorldX2,
-                            inWorldY,
-                            inWorldY2,
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.OUTLINE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(pair.b().get().timerString()),
+                    inWorldX,
+                    inWorldX2,
+                    inWorldY,
+                    inWorldY2,
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.OUTLINE);
         }
     }
 
@@ -542,6 +541,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         // Manage on shift right click
         if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT
+                && KeyboardUtils.isShiftDown()
                 && hoveredFeature instanceof TerritoryArea territoryArea) {
             Handlers.Command.queueCommand(
                     "gu territory " + territoryArea.getTerritoryInfo().getName());
@@ -580,10 +580,10 @@ public final class GuildMapScreen extends AbstractMapScreen {
         McUtils.setScreen(MainMapScreen.create(mapCenterX, mapCenterZ, zoomLevel));
     }
 
-    private void renderHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
+    private void extractHoveredTerritoryInfo(GuiGraphicsExtractor guiGraphics) {
         if (!(hoveredFeature instanceof TerritoryArea territoryArea)) return;
 
-        renderInfoTooltip(
+        extractInfoTooltip(
                 guiGraphics,
                 StyledText.fromString(territoryArea.getTerritoryInfo().getName()),
                 getTerritoryTooltipLines(territoryArea));

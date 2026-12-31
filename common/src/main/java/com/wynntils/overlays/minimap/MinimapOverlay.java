@@ -30,11 +30,11 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.state.MaskedGuiRenderState;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -126,7 +126,7 @@ public class MinimapOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float width = getWidth();
         float height = getHeight();
         float renderX = getRenderX();
@@ -181,7 +181,7 @@ public class MinimapOverlay extends Overlay {
         }
 
         // Always draw a black background to cover transparent map areas
-        RenderUtils.drawRect(mapGraphics, CommonColors.BLACK, renderX, renderY, width, height);
+        RenderUtils.rect(mapGraphics, CommonColors.BLACK, renderX, renderY, width, height);
 
         // enable rotation if necessary
         if (followPlayerRotation.get()) {
@@ -194,7 +194,7 @@ public class MinimapOverlay extends Overlay {
         }
 
         for (MapTexture map : maps) {
-            MapRenderer.renderMapTile(
+            MapRenderer.extractMapTile(
                     mapGraphics,
                     map,
                     (float) playerX,
@@ -210,7 +210,7 @@ public class MinimapOverlay extends Overlay {
             mapGraphics.pose().popMatrix();
         }
 
-        renderMapFeatures(
+        extractMapFeatures(
                 mapGraphics,
                 centerX,
                 centerZ,
@@ -223,7 +223,7 @@ public class MinimapOverlay extends Overlay {
                 visibleWorldBox);
 
         // cursor
-        MapRenderer.renderCursor(
+        MapRenderer.extractCursor(
                 mapGraphics,
                 centerX,
                 centerZ,
@@ -237,17 +237,17 @@ public class MinimapOverlay extends Overlay {
             RenderUtils.disableScissor(guiGraphics);
         }
 
-        renderMapBorder(guiGraphics, renderX, renderY, width, height);
+        extractMapBorder(guiGraphics, renderX, renderY, width, height);
 
         // render always shown players above the map border so they aren't cut off
-        renderAlwaysShownMiniPlayers(
+        extractAlwaysShownMiniPlayers(
                 guiGraphics, centerX, centerZ, width, height, playerX, playerZ, zoomRenderScale, zoomLevel.get());
 
         // Directional Text
-        renderCardinalDirections(guiGraphics, width, height, centerX, centerZ);
+        extractCardinalDirections(guiGraphics, width, height, centerX, centerZ);
     }
 
-    private void renderMapFeatures(
+    private void extractMapFeatures(
             GuiGraphicsExtractor guiGraphics,
             float centerX,
             float centerZ,
@@ -291,7 +291,7 @@ public class MinimapOverlay extends Overlay {
             MapFeature feature = featurePair.a();
             ResolvedMapAttributes attributes = featurePair.b();
 
-            MapFeatureRenderer.renderMapFeature(
+            MapFeatureRenderer.extractMapFeature(
                     guiGraphics,
                     feature,
                     attributes,
@@ -370,7 +370,7 @@ public class MinimapOverlay extends Overlay {
 
                 guiGraphics.pose().pushMatrix();
                 RenderUtils.rotatePose(guiGraphics.pose(), compassRenderX, compassRenderZ, angle);
-                RenderUtils.drawScalingTexturedRect(
+                RenderUtils.blitScaled(
                         guiGraphics,
                         Texture.POINTER,
                         attributes.iconColor().withAlpha(iconAlpha),
@@ -386,20 +386,19 @@ public class MinimapOverlay extends Overlay {
             guiGraphics.pose().scale(0.8f, 0.8f);
             guiGraphics.pose().translate(-centerX, -centerZ);
 
-            FontRenderer fontRenderer = FontRenderer.getInstance();
-            Font font = fontRenderer.getFont();
+            Font font = McUtils.mc().font;
 
             String text = StringUtils.integerToShortString(Math.round(distance * currentZoom)) + "m";
             float w = font.width(text) / 2f, h = font.lineHeight / 2f;
 
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     new CustomColor(0f, 0f, 0f, 0.7f),
                     compassRenderX - w - 3f,
                     compassRenderZ - h - 1f,
                     2 * w + 6,
                     2 * h + 1);
-            fontRenderer.renderText(
+            TextRenderer.text(
                     guiGraphics,
                     StyledText.fromString(text),
                     compassRenderX,
@@ -413,7 +412,7 @@ public class MinimapOverlay extends Overlay {
         }
     }
 
-    private void renderAlwaysShownMiniPlayers(
+    private void extractAlwaysShownMiniPlayers(
             GuiGraphicsExtractor guiGraphics,
             float centerX,
             float centerZ,
@@ -465,7 +464,7 @@ public class MinimapOverlay extends Overlay {
             remotePlayerLocation
                     .getAttributes()
                     .flatMap(MapAttributes::getIconDecoration)
-                    .ifPresent(decoration -> decoration.render(guiGraphics, false, false, zoomLevel));
+                    .ifPresent(decoration -> decoration.extractRenderState(guiGraphics, false, false, zoomLevel));
 
             guiGraphics.pose().popMatrix();
         }
@@ -506,7 +505,7 @@ public class MinimapOverlay extends Overlay {
         return new float[] {renderX, renderZ};
     }
 
-    private void renderCardinalDirections(
+    private void extractCardinalDirections(
             GuiGraphicsExtractor guiGraphics, float width, float height, float centerX, float centerZ) {
         if (showCompass.get() == CompassRenderType.NONE) return;
 
@@ -535,12 +534,8 @@ public class MinimapOverlay extends Overlay {
             northDY = -height / 2;
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        centerX + northDX,
-                        centerZ + northDY,
-                        new TextRenderTask("N", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX + northDX, centerZ + northDY, new TextRenderTask("N", TextRenderSetting.CENTERED));
 
         if (showCompass.get() == CompassRenderType.NORTH) return;
 
@@ -567,27 +562,15 @@ public class MinimapOverlay extends Overlay {
             eastDY = 0;
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        centerX + eastDX,
-                        centerZ + eastDY,
-                        new TextRenderTask("E", TextRenderSetting.CENTERED));
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        centerX - northDX,
-                        centerZ - northDY,
-                        new TextRenderTask("S", TextRenderSetting.CENTERED));
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        centerX - eastDX,
-                        centerZ - eastDY,
-                        new TextRenderTask("W", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX + eastDX, centerZ + eastDY, new TextRenderTask("E", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX - northDX, centerZ - northDY, new TextRenderTask("S", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX - eastDX, centerZ - eastDY, new TextRenderTask("W", TextRenderSetting.CENTERED));
     }
 
-    private void renderMapBorder(
+    private void extractMapBorder(
             GuiGraphicsExtractor guiGraphics, float renderX, float renderY, float width, float height) {
         Texture texture = borderType.get().texture();
         int grooves = borderType.get().groovesSize();
@@ -603,7 +586,7 @@ public class MinimapOverlay extends Overlay {
         float groovesWidth = grooves * width / DEFAULT_SIZE;
         float groovesHeight = grooves * height / DEFAULT_SIZE;
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 texture,
                 renderX - groovesWidth,

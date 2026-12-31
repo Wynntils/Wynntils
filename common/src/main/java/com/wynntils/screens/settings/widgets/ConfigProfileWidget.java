@@ -12,8 +12,8 @@ import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -56,7 +56,7 @@ public class ConfigProfileWidget extends WynntilsButton {
         boolean selectedProfile = profile == Managers.Config.getSelectedProfile();
 
         if (selectedProfile) {
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     CommonColors.ORANGE,
                     getX(),
@@ -66,36 +66,34 @@ public class ConfigProfileWidget extends WynntilsButton {
                     5);
         }
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONFIG_PROFILE_BACKGROUND, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.CONFIG_PROFILE_BACKGROUND, getX(), getY());
 
         // TODO: Background texture for profiles
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(profile))
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX() + Texture.CONFIG_PROFILE_BACKGROUND.width() / 2f,
-                        getY() + 16,
-                        selectedProfile ? CommonColors.PURPLE : CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE,
-                        1.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(EnumUtils.toNiceString(profile)).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX() + Texture.CONFIG_PROFILE_BACKGROUND.width() / 2f,
+                getY() + 16,
+                selectedProfile ? CommonColors.PURPLE : CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE,
+                1.5f);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(profile.getShortDescription())),
-                        getX() + 8,
-                        getX() + getWidth() - 16,
-                        getY() + getHeight() - 80,
-                        getY() + getHeight() - 20,
-                        getWidth() - 24,
-                        CommonColors.DARK_GRAY,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(profile.getShortDescription())),
+                getX() + 8,
+                getX() + getWidth() - 16,
+                getY() + getHeight() - 80,
+                getY() + getHeight() - 20,
+                getWidth() - 24,
+                CommonColors.DARK_GRAY,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NONE);
 
         guiGraphics.pose().popMatrix();
 

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024.
+ * Copyright © Wynntils 2024-2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.extension;
@@ -10,11 +10,11 @@ import java.util.Optional;
 import net.minecraft.network.chat.Component;
 
 public interface GuiMessageLineExtension {
-    LocalDateTime getCreated();
+    LocalDateTime wynntils$getCreated();
 
-    void setCreated(LocalDateTime date);
+    void wynntils$setCreated(LocalDateTime date);
 
-    Optional<Pair<Component, Integer>> getTimestamp();
+    Optional<Pair<Component, Integer>> wynntils$getTimestamp();
 
-    void setTimestamp(Component component);
+    void wynntils$setTimestamp(Component component);
 }

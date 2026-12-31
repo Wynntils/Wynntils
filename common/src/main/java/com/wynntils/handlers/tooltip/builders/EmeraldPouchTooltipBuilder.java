@@ -16,7 +16,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-public class EmeraldPouchTooltipBuilder extends TooltipBuilder {
+public final class EmeraldPouchTooltipBuilder extends TooltipBuilder {
     private final int tier;
 
     private EmeraldPouchTooltipBuilder(int tier, ItemSourceType sourceType, String source) {

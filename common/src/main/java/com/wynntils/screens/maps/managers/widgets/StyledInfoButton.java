@@ -27,11 +27,11 @@ public final class StyledInfoButton extends AbstractWidget implements TooltipPro
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 graphics, Texture.MANAGER_WIDGET_BACKGROUND_RED, getX(), getY(), getWidth(), getHeight());
 
         Texture icon = Texture.MANAGER_QUESTION_MARK_ICON;
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 graphics, icon, getX() + (getWidth() - icon.width()) / 2f, getY() + (getHeight() - icon.height()) / 2f);
     }
 

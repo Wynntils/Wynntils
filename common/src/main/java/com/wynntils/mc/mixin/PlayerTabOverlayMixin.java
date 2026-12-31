@@ -5,7 +5,7 @@
 package com.wynntils.mc.mixin;
 
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.RenderElementType;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,9 +21,9 @@ public class PlayerTabOverlayMixin {
             method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void onExtractRenderStatePre(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
-        RenderEvent.Pre renderEvent =
-                new RenderEvent.Pre(guiGraphics, McUtils.window(), RenderElementType.PLAYER_TAB_LIST);
+    private void onExtractRenderStatePre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        ExtractRenderStateEvent.Pre renderEvent =
+                new ExtractRenderStateEvent.Pre(graphics, McUtils.window(), RenderElementType.PLAYER_TAB_LIST);
         MixinHelper.post(renderEvent);
 
         if (renderEvent.isCanceled()) {

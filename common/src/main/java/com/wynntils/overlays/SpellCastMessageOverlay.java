@@ -16,7 +16,7 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.CommonFonts;
 import com.wynntils.models.spells.event.SpellEvent;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -156,23 +156,22 @@ public class SpellCastMessageOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (spellMessage.isEmpty()) return;
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        spellMessage,
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        this.getRenderY(),
-                        this.getRenderY() + this.getHeight(),
-                        this.getWidth(),
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                spellMessage,
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                this.getRenderY(),
+                this.getRenderY() + this.getHeight(),
+                this.getWidth(),
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     private enum MessageStyle {

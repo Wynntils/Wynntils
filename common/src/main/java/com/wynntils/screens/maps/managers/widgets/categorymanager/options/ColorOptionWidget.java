@@ -17,8 +17,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -78,16 +78,15 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX(),
-                        getY() + this.height / 2f,
-                        !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX(),
+                getY() + this.height / 2f,
+                !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         int elementY = getY() + (this.height - BUTTON_SIZE) / 2;
 
@@ -100,14 +99,14 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
         }
 
         // Swatch
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, swatchX, elementY, BUTTON_SIZE, BUTTON_SIZE);
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics, Texture.MANAGER_SWATCH_BACKGROUND, swatchX + SWATCH_BORDER, elementY + SWATCH_BORDER);
 
         if (value.a() > 0) {
-            WynntilsColorSwatchFont.render(
+            WynntilsColorSwatchFont.extractSwatch(
                     guiGraphics,
                     swatchX + SWATCH_BORDER,
                     elementY + SWATCH_BORDER,
@@ -122,20 +121,19 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
         valueTextBox.extractWidgetRenderState(guiGraphics);
 
         // Edit button
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, editButtonX, elementY, EDIT_BUTTON_WIDTH, BUTTON_SIZE);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.map.managers.categoryManager.colorOptionWidget.editColorText")),
-                        editButtonX + EDIT_BUTTON_WIDTH / 2f,
-                        elementY + BUTTON_SIZE / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.map.managers.categoryManager.colorOptionWidget.editColorText")),
+                editButtonX + EDIT_BUTTON_WIDTH / 2f,
+                elementY + BUTTON_SIZE / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

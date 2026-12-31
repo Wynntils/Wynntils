@@ -21,7 +21,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 
-public class GearSharingSettingsScreen extends WynntilsScreen {
+public final class GearSharingSettingsScreen extends WynntilsScreen {
     private final Screen previousScreen;
 
     private int offsetX;
@@ -55,7 +55,7 @@ public class GearSharingSettingsScreen extends WynntilsScreen {
     public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         super.extractBackground(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.PLAYER_VIEWER_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.PLAYER_VIEWER_BACKGROUND, offsetX, offsetY);
 
         EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 guiGraphics,

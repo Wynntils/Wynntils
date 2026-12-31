@@ -12,8 +12,8 @@ import com.wynntils.screens.maps.managers.type.OverrideType;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -61,24 +61,22 @@ public class OverrideSelectionWidget extends AbstractWidget {
             this.handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, collapsedHeight);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, collapsedHeight);
 
-        renderArrow(guiGraphics);
+        extractArrow(guiGraphics);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(selectedType.getDisplayName()),
-                        x + ARROW_PADDING * 2 + ARROW_WIDTH,
-                        y + collapsedHeight / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(selectedType.getDisplayName()),
+                x + ARROW_PADDING * 2 + ARROW_WIDTH,
+                y + collapsedHeight / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (expanded) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics,
                     Texture.MANAGER_WIDGET_BACKGROUND,
                     x,
@@ -86,11 +84,11 @@ public class OverrideSelectionWidget extends AbstractWidget {
                     this.width,
                     getOptionsAreaHeight());
 
-            renderOptions(guiGraphics);
+            extractOptions(guiGraphics);
         }
     }
 
-    private void renderOptions(GuiGraphicsExtractor guiGraphics) {
+    private void extractOptions(GuiGraphicsExtractor guiGraphics) {
         for (int i = 0; i < OVERRIDE_TYPES.length; i++) {
             OverrideType overrideType = OVERRIDE_TYPES[i];
 
@@ -102,19 +100,17 @@ public class OverrideSelectionWidget extends AbstractWidget {
                     ? Texture.MANAGER_WIDGET_BACKGROUND_RED
                     : Texture.MANAGER_WIDGET_BACKGROUND;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
-                    guiGraphics, backgroundTexture, rowX, rowY, rowWidth, optionHeight);
+            RenderUtils.blitNineSlice(guiGraphics, backgroundTexture, rowX, rowY, rowWidth, optionHeight);
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(overrideType.getDisplayName()),
-                            rowX + rowWidth / 2f,
-                            rowY + optionHeight / 2f,
-                            hasOverride(overrideType) ? CommonColors.WHITE : CommonColors.GRAY,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(overrideType.getDisplayName()),
+                    rowX + rowWidth / 2f,
+                    rowY + optionHeight / 2f,
+                    hasOverride(overrideType) ? CommonColors.WHITE : CommonColors.GRAY,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
     }
 
@@ -127,7 +123,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
     }
 
     // Render this as a polygon, otherwise it looks bad.
-    private void renderArrow(GuiGraphicsExtractor guiGraphics) {
+    private void extractArrow(GuiGraphicsExtractor guiGraphics) {
         float cx = x + ARROW_PADDING + ARROW_WIDTH / 2f;
         float cy = y + collapsedHeight / 2f;
         float half = 3.2f;
@@ -142,7 +138,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
                         new Vector2f(cx - half, cy + half),
                         new Vector2f(cx + half, cy));
 
-        RenderUtils.drawPolygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
+        RenderUtils.polygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
     }
 
     @Override

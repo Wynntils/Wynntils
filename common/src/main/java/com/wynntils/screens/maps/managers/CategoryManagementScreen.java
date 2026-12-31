@@ -527,14 +527,14 @@ public final class CategoryManagementScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderBackgroundTexture(guiGraphics);
+        extractBackgroundTexture(guiGraphics);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
-        renderTooltips(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
+        extractTooltips(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
-    private void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
+    private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
     }
 
     @Override
@@ -546,15 +546,15 @@ public final class CategoryManagementScreen extends WynntilsScreen {
 
         for (AbstractOptionWidget<?> widget : optionsScrollBar.getRegisteredWidgets()) {
             if (widget.isMouseOverTextBox(event.x(), event.y())) {
-                setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
+                wynntils$setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
             }
         }
 
-        TextInputBoxWidget focused = getFocusedTextInput();
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         boolean handled = super.doMouseClicked(event, isDoubleClick);
 
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;
@@ -648,7 +648,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
         return lines;
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
         for (GuiEventListener child : children()) {
             if (child instanceof TooltipProvider tooltipProvider && child.isMouseOver(mouseX, mouseY)) {
                 guiGraphics.setTooltipForNextFrame(

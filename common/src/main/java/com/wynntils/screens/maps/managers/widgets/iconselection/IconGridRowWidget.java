@@ -12,8 +12,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -59,9 +59,9 @@ public class IconGridRowWidget extends AbstractWidget {
                     cellY + CELL_SIZE - 1);
 
             if (selected) {
-                RenderUtils.drawRect(guiGraphics, SELECTED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);
+                RenderUtils.rect(guiGraphics, SELECTED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);
             } else if (hovered) {
-                RenderUtils.drawRect(guiGraphics, HOVERED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);
+                RenderUtils.rect(guiGraphics, HOVERED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);
             }
 
             if (hovered) {
@@ -69,16 +69,15 @@ public class IconGridRowWidget extends AbstractWidget {
             }
 
             if (icon == null) {
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                StyledText.fromComponent(parent.getNoIconText()),
-                                cellX + CELL_SIZE / 2f,
-                                cellY + CELL_SIZE / 2f,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromComponent(parent.getNoIconText()),
+                        cellX + CELL_SIZE / 2f,
+                        cellY + CELL_SIZE / 2f,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL);
                 continue;
             }
 
@@ -88,7 +87,7 @@ public class IconGridRowWidget extends AbstractWidget {
             int drawWidth = Math.max(1, Math.round(iconWidth * scale));
             int drawHeight = Math.max(1, Math.round(iconHeight * scale));
 
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     icon.getIdentifier(),
                     CommonColors.WHITE,

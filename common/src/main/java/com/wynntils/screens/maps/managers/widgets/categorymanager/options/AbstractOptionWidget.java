@@ -15,7 +15,6 @@ import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -196,7 +195,7 @@ public abstract class AbstractOptionWidget<T> extends AbstractWidget {
     }
 
     protected boolean isMouseOverLabel(double mouseX, double mouseY) {
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
         int textWidth = font.width(getMessage().getString());
         int textHeight = font.lineHeight;
         int textY = getY() + (this.height - textHeight) / 2;

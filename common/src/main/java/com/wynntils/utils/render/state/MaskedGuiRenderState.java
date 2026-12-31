@@ -37,7 +37,7 @@ public record MaskedGuiRenderState(
         GuiGraphicsExtractor graphics =
                 new GuiGraphicsExtractor(McUtils.mc(), contents, parent.mouseX(), parent.mouseY());
         graphics.pose().translate(-left, -top);
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 graphics,
                 MinimapStencilPipeline.MASK,
                 mask.identifier(),

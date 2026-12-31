@@ -9,8 +9,8 @@ import com.wynntils.core.consumers.screens.WynntilsScreen;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -45,67 +45,63 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
         McUtils.playSoundUI(BOOK_OPEN_SOUND);
     }
 
-    protected void renderBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
+    protected void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
     }
 
-    protected void renderVersion(GuiGraphicsExtractor guiGraphics) {
+    protected void extractVersion(GuiGraphicsExtractor guiGraphics) {
         String version = WynntilsMod.isDevelopmentBuild() ? "Development Build" : WynntilsMod.getVersion();
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(version),
-                        54 + offsetX,
-                        127 + offsetX,
-                        196 + offsetY,
-                        202 + offsetY,
-                        0,
-                        CommonColors.YELLOW,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        0.7f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(version),
+                54 + offsetX,
+                127 + offsetX,
+                196 + offsetY,
+                202 + offsetY,
+                0,
+                CommonColors.YELLOW,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                0.7f);
     }
 
-    protected void renderTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 30 + offsetY);
+    protected void extractTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
+        RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 30 + offsetY);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(titleString),
-                        10 + offsetX,
-                        36 + offsetY,
-                        CommonColors.YELLOW,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        2f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(titleString),
+                10 + offsetX,
+                36 + offsetY,
+                CommonColors.YELLOW,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                2f);
     }
 
-    protected void renderDescription(GuiGraphicsExtractor guiGraphics, String description, String filterHelper) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(description),
-                        20 + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 10 + offsetX,
-                        80 + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 30,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NONE);
+    protected void extractDescription(GuiGraphicsExtractor guiGraphics, String description, String filterHelper) {
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(description),
+                20 + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 10 + offsetX,
+                80 + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 30,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                TextShadow.NONE);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(filterHelper),
-                        20 + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 10 + offsetY,
-                        105 + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 30,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(filterHelper),
+                20 + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 10 + offsetY,
+                105 + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 30,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                TextShadow.NONE);
     }
 }

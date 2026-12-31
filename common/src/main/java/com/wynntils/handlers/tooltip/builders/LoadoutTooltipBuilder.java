@@ -44,14 +44,15 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
     private final List<LoadoutGear> gear;
     private final Optional<LoadoutGear> weapon;
 
-    private LoadoutTooltipBuilder(Loadout loadout, int warningCount, ItemSourceType sourceType, String source) {
+    private LoadoutTooltipBuilder(
+            Loadout loadout, int warningCount, boolean trustedNames, ItemSourceType sourceType, String source) {
         super(sourceType, source);
 
         this.loadout = loadout;
         this.warningCount = warningCount;
 
         this.gear = loadout.skillPoints().getGear().stream()
-                .map(LoadoutGear::fromSavableGear)
+                .map(savableGear -> LoadoutGear.fromSavableGear(savableGear, trustedNames))
                 .flatMap(Optional::stream)
                 .toList();
         this.weapon =
@@ -59,8 +60,8 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
     }
 
     public static LoadoutTooltipBuilder buildNewLoadout(
-            Loadout loadout, int warningCount, ItemSourceType sourceType, String source) {
-        return new LoadoutTooltipBuilder(loadout, warningCount, sourceType, source);
+            Loadout loadout, int warningCount, boolean trustedNames, ItemSourceType sourceType, String source) {
+        return new LoadoutTooltipBuilder(loadout, warningCount, trustedNames, sourceType, source);
     }
 
     public GearTier getTier() {
@@ -164,12 +165,13 @@ public final class LoadoutTooltipBuilder extends TooltipBuilder {
 
     private record LoadoutGear(
             String name, GearType type, GearTier tier, List<Pair<Powder, Integer>> powders, ItemEmblem emblem) {
-        private static Optional<LoadoutGear> fromSavableGear(SavableGear savableGear) {
+        private static Optional<LoadoutGear> fromSavableGear(SavableGear savableGear, boolean trustedNames) {
             // Empty slots are saved without an item
             if (savableGear.encoded().isEmpty()) return Optional.empty();
 
             ErrorOr<WynnItem> errorOrItem = Models.ItemEncoding.decodeItem(
-                    EncodedByteBuffer.fromBase64String(savableGear.encoded()), savableGear.itemName());
+                    EncodedByteBuffer.fromBase64String(savableGear.encoded()),
+                    trustedNames ? savableGear.itemName() : null);
             if (errorOrItem.hasError()) return Optional.empty();
 
             return switch (errorOrItem.getValue()) {

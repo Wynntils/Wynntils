@@ -14,8 +14,8 @@ import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -158,62 +158,55 @@ public class WaypointManagerWidget extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        renderIcon(guiGraphics);
+        extractIcon(guiGraphics);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(waypointLabel),
-                        getX() + 25,
-                        getY() + 10,
-                        95,
-                        labelColor,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        labelShadow);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(waypointLabel),
+                getX() + 25,
+                getY() + 10,
+                95,
+                labelColor,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                labelShadow);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(
-                                String.valueOf(waypoint.getLocation().x())),
-                        getX() + 140,
-                        getY() + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(String.valueOf(waypoint.getLocation().x())),
+                getX() + 140,
+                getY() + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(
-                                String.valueOf(waypoint.getLocation().y())),
-                        getX() + 170,
-                        getY() + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(String.valueOf(waypoint.getLocation().y())),
+                getX() + 170,
+                getY() + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(
-                                String.valueOf(waypoint.getLocation().z())),
-                        getX() + 200,
-                        getY() + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(String.valueOf(waypoint.getLocation().z())),
+                getX() + 200,
+                getY() + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         // In selection mode we don't want the edit/delete/move buttons
         if (selectionMode) {
             selectButton.extractRenderState(guiGraphics);
 
             // Border to show selected waypoints, orange when selected, white if not
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     selected ? CommonColors.ORANGE : CommonColors.WHITE,
                     getX(),
@@ -281,10 +274,10 @@ public class WaypointManagerWidget extends AbstractWidget {
         }
     }
 
-    private void renderIcon(GuiGraphicsExtractor guiGraphics) {
+    private void extractIcon(GuiGraphicsExtractor guiGraphics) {
         if (mapIcon == null) return;
 
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 mapIcon.getIdentifier(),
                 iconColor,

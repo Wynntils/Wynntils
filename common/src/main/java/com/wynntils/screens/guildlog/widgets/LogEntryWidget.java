@@ -6,8 +6,8 @@ package com.wynntils.screens.guildlog.widgets;
 
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -49,43 +49,41 @@ public class LogEntryWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int renderY = getY();
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_ENTRY_TOP, getX(), renderY);
+        RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_TOP, getX(), renderY);
 
         renderY += Texture.LOG_ENTRY_BOTTOM.height();
 
         for (StyledText logLine : logLines) {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
+            RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            logLine,
-                            getX() + 6,
-                            renderY,
-                            CommonColors.BLACK,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    logLine,
+                    getX() + 6,
+                    renderY,
+                    CommonColors.BLACK,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL);
 
             renderY += Texture.LOG_ENTRY_MIDDLE.height();
         }
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
+        RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        timeText,
-                        getX() + width - 6,
-                        renderY + 1,
-                        CommonColors.LIGHT_GRAY,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                timeText,
+                getX() + width - 6,
+                renderY + 1,
+                CommonColors.LIGHT_GRAY,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         renderY += Texture.LOG_ENTRY_MIDDLE.height();
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_ENTRY_BOTTOM, getX(), renderY);
+        RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_BOTTOM, getX(), renderY);
     }
 
     @Override

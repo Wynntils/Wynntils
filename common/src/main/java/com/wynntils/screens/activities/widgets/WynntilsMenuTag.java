@@ -7,8 +7,8 @@ package com.wynntils.screens.activities.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -39,7 +39,7 @@ public class WynntilsMenuTag extends WynntilsButton {
             offset = Math.max(0, offset - 1);
         }
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.CONTENT_BOOK_TAG,
                 getX(),
@@ -52,16 +52,15 @@ public class WynntilsMenuTag extends WynntilsButton {
                 height,
                 Texture.CONTENT_BOOK_TAG.width(),
                 Texture.CONTENT_BOOK_TAG.height());
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.wynntilsMenu.name")),
-                        getX() + width / 2f + offset,
-                        getY() + height / 2f - 2,
-                        isHovered ? CommonColors.YELLOW : CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.wynntilsMenu.name")),
+                getX() + width / 2f + offset,
+                getY() + height / 2f - 2,
+                isHovered ? CommonColors.YELLOW : CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

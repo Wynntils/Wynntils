@@ -13,8 +13,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -106,7 +106,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         String highlightedPortion = renderedText.substring(startIndex, endIndex);
         String lastPortion = renderedText.substring(endIndex);
 
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
 
         int firstWidth = font.width(firstPortion);
         int highlightedWidth = font.width(highlightedPortion);
@@ -144,57 +144,54 @@ public class TextInputBoxWidget extends AbstractWidget {
 
         guiGraphics.pose().translate(this.getX(), this.getY());
 
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK, 0, 0, this.width, this.height);
-        RenderUtils.drawRectBorders(
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK, 0, 0, this.width, this.height);
+        RenderUtils.rectBorders(
                 guiGraphics, isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY, 0, 0, this.width, this.height, 2);
 
         boolean defaultText = Objects.equals(textBoxInput, "");
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
-                        textPadding,
-                        this.width - lastWidth - highlightedWidth,
-                        textPadding,
-                        this.height - textPadding,
-                        0,
-                        defaultText ? CommonColors.LIGHT_GRAY : renderColor,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
+                textPadding,
+                this.width - lastWidth - highlightedWidth,
+                textPadding,
+                this.height - textPadding,
+                0,
+                defaultText ? CommonColors.LIGHT_GRAY : renderColor,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (!defaultText) {
-            FontRenderer.getInstance()
-                    .renderAlignedHighlightedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(highlightedPortion),
-                            textPadding + firstWidth,
-                            this.width - lastWidth,
-                            textPadding,
-                            this.height - textPadding,
-                            0,
-                            CommonColors.BLUE,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE);
+            TextRenderer.alignedHighlightedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(highlightedPortion),
+                    textPadding + firstWidth,
+                    this.width - lastWidth,
+                    textPadding,
+                    this.height - textPadding,
+                    0,
+                    CommonColors.BLUE,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE);
 
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(lastPortion),
-                            textPadding + firstWidth + highlightedWidth,
-                            this.width,
-                            textPadding,
-                            this.height - textPadding,
-                            0,
-                            renderColor,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(lastPortion),
+                    textPadding + firstWidth + highlightedWidth,
+                    this.width,
+                    textPadding,
+                    this.height - textPadding,
+                    0,
+                    renderColor,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length()))),
                 (textPadding + this.height - textPadding) / 2,
@@ -221,7 +218,7 @@ public class TextInputBoxWidget extends AbstractWidget {
      * @return The text to render, and the starting position of the text within the entire text
      */
     private Pair<String, Integer> getRenderedText(float maxTextWidth) {
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
 
         if (font.width(textBoxInput) < maxTextWidth) {
             return Pair.of(textBoxInput, 0);
@@ -294,13 +291,13 @@ public class TextInputBoxWidget extends AbstractWidget {
                 setCursorAndHighlightPositions(getIndexAtPosition(event.x()));
             }
             isDragging = true;
-            textboxScreen.setFocusedTextInput(this);
+            textboxScreen.wynntils$setFocusedTextInput(this);
             return true;
         }
         if (isFocused()) {
             McUtils.playSoundUI(SoundEvents.UI_BUTTON_CLICK.value());
             setCursorAndHighlightPositions(cursorPosition); // remove highlights when clicking off
-            textboxScreen.setFocusedTextInput(null);
+            textboxScreen.wynntils$setFocusedTextInput(null);
         }
 
         return false;
@@ -330,7 +327,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         String renderedText = renderedTextDetails.a();
         int shift = renderedTextDetails.b();
 
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
 
         if (font.width(renderedText) < mouseX) {
             return renderedText.length() + shift;
@@ -532,7 +529,7 @@ public class TextInputBoxWidget extends AbstractWidget {
 
     @Override
     public boolean isFocused() {
-        return textboxScreen.getFocusedTextInput() == this;
+        return textboxScreen.wynntils$getFocusedTextInput() == this;
     }
 
     @Override
@@ -557,7 +554,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         setCursorAndHighlightPositions(0);
     }
 
-    protected void drawCursor(
+    protected void extractCursor(
             GuiGraphicsExtractor guiGraphics,
             float x,
             float y,
@@ -573,7 +570,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         if (!renderCursor) return;
 
         if (isFocused() || forceUnfocusedCursor) {
-            Font font = FontRenderer.getInstance().getFont();
+            Font font = McUtils.mc().font;
 
             float cursorRenderY = switch (verticalAlignment) {
                 case TOP -> y - (CURSOR_PADDING - 1);
@@ -581,12 +578,12 @@ public class TextInputBoxWidget extends AbstractWidget {
                 case BOTTOM -> y - font.lineHeight - (CURSOR_PADDING - 1);
             };
 
-            RenderUtils.drawRect(guiGraphics, CommonColors.WHITE, x + 1, cursorRenderY, 1, font.lineHeight + 3);
+            RenderUtils.rect(guiGraphics, CommonColors.WHITE, x + 1, cursorRenderY, 1, font.lineHeight + 3);
         }
     }
 
     protected void removeFocus() {
-        textboxScreen.setFocusedTextInput(null);
+        textboxScreen.wynntils$setFocusedTextInput(null);
     }
 
     /**

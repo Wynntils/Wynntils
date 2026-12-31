@@ -14,7 +14,7 @@ import com.wynntils.handlers.bossbar.type.BossBarProgress;
 import com.wynntils.models.abilities.bossbars.MirrorImageBar;
 import com.wynntils.models.abilities.type.MirrorImageClone;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.stream.Collectors;
@@ -51,22 +51,21 @@ public class MirrorImageBarOverlay extends BaseBarOverlay {
     }
 
     @Override
-    protected void renderText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(Models.Ability.mirrorImageBar.getDuration() + "s ")
-                                .append(StyledText.fromComponent(
-                                        Component.literal(Models.Ability.mirrorImageBar.getClones().stream()
-                                                        .map(MirrorImageClone::getString)
-                                                        .collect(Collectors.joining()))
-                                                .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+    protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(Models.Ability.mirrorImageBar.getDuration() + "s ")
+                        .append(StyledText.fromComponent(
+                                Component.literal(Models.Ability.mirrorImageBar.getClones().stream()
+                                                .map(MirrorImageClone::getString)
+                                                .collect(Collectors.joining()))
+                                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 }

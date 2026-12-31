@@ -18,8 +18,8 @@ import com.wynntils.models.abilities.type.AbilityCooldown;
 import com.wynntils.models.statuseffects.event.StatusEffectsChangedEvent;
 import com.wynntils.models.statuseffects.type.StatusEffect;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -117,11 +117,11 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
         }
 
         @Override
-        public void render(GuiGraphicsExtractor guiGraphics, Window window) {
+        public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
             float renderX = Math.round(getRenderX());
             float renderY = Math.round(getRenderY());
 
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.COOLDOWN_BACKGROUND, renderX, renderY);
+            RenderUtils.blit(guiGraphics, Texture.COOLDOWN_BACKGROUND, renderX, renderY);
 
             float remainingSeconds = interpolateTime.get()
                     ? Models.Ability.getInterpolatedCooldown(cooldown)
@@ -140,7 +140,7 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
             float pct = Math.clamp(rate, 0.0f, 1.0f);
             CustomColor color = CustomColor.fromHSV(pct / 3.0f, 1.0f, 1.0f, 1.0f);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.COOLDOWN_TIMERS,
                     color,
@@ -154,7 +154,7 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
                     22,
                     Texture.COOLDOWN_TIMERS.width(),
                     Texture.COOLDOWN_TIMERS.height());
-            RenderUtils.drawTexturedRect(guiGraphics, cooldown.getTexture(), renderX + 2f, renderY + 2f);
+            RenderUtils.blit(guiGraphics, cooldown.getTexture(), renderX + 2f, renderY + 2f);
 
             if (!showTimer.get()) return;
 
@@ -162,20 +162,19 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
                     ? String.format("%.1f", remainingSeconds)
                     : String.valueOf((int) remainingSeconds);
 
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(time + "s"),
-                            renderX,
-                            renderX + 22,
-                            renderY,
-                            renderY + 32,
-                            32,
-                            color,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            textShadow.get(),
-                            0.75f);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(time + "s"),
+                    renderX,
+                    renderX + 22,
+                    renderY,
+                    renderY + 32,
+                    32,
+                    color,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    textShadow.get(),
+                    0.75f);
         }
     }
 }

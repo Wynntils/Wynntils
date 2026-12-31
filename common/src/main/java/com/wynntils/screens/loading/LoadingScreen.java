@@ -10,8 +10,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -92,7 +92,7 @@ public final class LoadingScreen extends WynntilsScreen {
         float scaledHeight = textureHeight * scaleFactor;
 
         // Draw background
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.BACKGROUND_SPLASH.identifier(),
                 (this.width - scaledWidth) / 2f,
@@ -103,65 +103,61 @@ public final class LoadingScreen extends WynntilsScreen {
                 textureHeight);
 
         // Draw notebook background
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
 
         // Draw logo
         int centerX = (int) (Texture.SCROLL_BACKGROUND.width() / 2f + 15 + offsetX);
         Component logoComponent = Services.ResourcePack.isPreloadedPackSelected()
                 ? Component.literal(LOGO_STRING).withStyle(Style.EMPTY.withFont(LOGO_FONT_LOCATION))
                 : Component.literal(TEXT_LOGO_STRING);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(logoComponent),
-                        centerX,
-                        60 + offsetY,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(logoComponent),
+                centerX,
+                60 + offsetY,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
         // Draw loading progress
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(message),
-                        centerX,
-                        100 + offsetY,
-                        MOSS_GREEN,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(message),
+                centerX,
+                100 + offsetY,
+                MOSS_GREEN,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
         // Draw additional messages (typically about queue position)
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(stageTitle),
-                        centerX,
-                        120 + offsetY,
-                        MOSS_GREEN,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(subtitle),
-                        centerX,
-                        130 + offsetY,
-                        MOSS_GREEN,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(stageTitle),
+                centerX,
+                120 + offsetY,
+                MOSS_GREEN,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(subtitle),
+                centerX,
+                130 + offsetY,
+                MOSS_GREEN,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
         // Draw spinner
         boolean state = (System.currentTimeMillis() % SPINNER_SPEED) < SPINNER_SPEED / 2;
-        drawSpinner(guiGraphics, centerX, 150 + offsetY, state);
+        extractSpinner(guiGraphics, centerX, 150 + offsetY, state);
     }
 
-    private void drawSpinner(GuiGraphicsExtractor guiGraphics, float x, float y, boolean state) {
-        RenderUtils.drawHoverableTexturedRect(
+    private void extractSpinner(GuiGraphicsExtractor guiGraphics, float x, float y, boolean state) {
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 Texture.RELOAD_ICON_OFFSET,
                 x - (Texture.RELOAD_ICON_OFFSET.width() / 2f) / 2f,

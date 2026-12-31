@@ -31,8 +31,8 @@ public class BubbleTexturedCustomBarOverlay extends CustomBarOverlayBase {
     }
 
     @Override
-    protected void renderBar(GuiGraphicsExtractor guiGraphics, float renderY, float barHeight, float progress) {
-        RenderUtils.drawProgressBar(
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float barHeight, float progress) {
+        RenderUtils.progressBar(
                 guiGraphics,
                 getTexture(),
                 getRenderX(),

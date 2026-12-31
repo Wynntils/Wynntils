@@ -4,6 +4,7 @@
  */
 package com.wynntils.services.wynnbuilder;
 
+import com.wynntils.models.character.EquipmentSkillPoints;
 import com.wynntils.models.elements.type.Powder;
 import com.wynntils.models.gear.type.GearAttackSpeed;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderAspect;
@@ -84,7 +85,7 @@ public final class WynnBuilderCodec {
 
         boolean automaticSkillPoints = reader.readFlag();
         List<Optional<Integer>> skillPoints = new ArrayList<>();
-        for (int i = 0; i < WynnBuilderSkillPoints.SKILL_COUNT; i++) {
+        for (int i = 0; i < EquipmentSkillPoints.SKILL_COUNT; i++) {
             skillPoints.add(
                     !automaticSkillPoints && reader.readFlag()
                             ? Optional.of(reader.readSigned(constants.skillPointBits()))

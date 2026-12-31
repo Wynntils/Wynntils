@@ -13,8 +13,8 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.mc.event.DataComponentGetEvent;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.WynnItemData;
 import com.wynntils.models.items.items.game.EmeraldPouchItem;
@@ -163,7 +163,7 @@ public class ItemHighlightFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void onRenderSlot(SlotRenderEvent.Pre e) {
+    public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre e) {
         if (!inventoryHighlightEnabled.get()) return;
 
         CustomColor color = getHighlightColor(e.getSlot().getItem(), false);
@@ -174,15 +174,15 @@ public class ItemHighlightFeature extends Feature {
 
         if (selectedItemHighlight.get()
                 && McUtils.inventory().getSelectedItem().equals(e.getSlot().getItem())) {
-            RenderUtils.drawSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
+            RenderUtils.blitSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
             return;
         }
 
-        RenderUtils.drawSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
+        RenderUtils.blitSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlot(HotbarSlotRenderEvent.Pre e) {
+    public void onHotbarSlotExtractPre(HotbarSlotExtractEvent.Pre e) {
         if (!hotbarHighlightEnabled.get()) return;
 
         CustomColor color = getHighlightColor(e.getItemStack(), true);
@@ -192,11 +192,11 @@ public class ItemHighlightFeature extends Feature {
         int y = e.getY() - 8;
 
         if (selectedItemHighlight.get() && McUtils.inventory().getSelectedItem().equals(e.getItemStack())) {
-            RenderUtils.drawSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
+            RenderUtils.blitSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
             return;
         }
 
-        RenderUtils.drawSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
+        RenderUtils.blitSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
     }
 
     @SubscribeEvent

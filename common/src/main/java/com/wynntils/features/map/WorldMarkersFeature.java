@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.mc.event.RenderLevelEvent;
 import com.wynntils.mc.event.SubmitCustomGeometryEvent;
 import com.wynntils.mc.event.TickEvent;
@@ -31,9 +31,9 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.CustomBeaconRenderer;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapAreaBorderRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -268,7 +268,7 @@ public class WorldMarkersFeature extends Feature {
 
     // Rendering the icons and labels/distance happens here (screen-space rendering)
     @SubscribeEvent
-    public void onRenderGuiPost(RenderEvent.Pre event) {
+    public void onExtractHotbarRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (Models.Cutscene.isCutsceneActive()) return;
         if (event.getType() != RenderElementType.HOTBAR) return;
 
@@ -285,15 +285,11 @@ public class WorldMarkersFeature extends Feature {
 
             String renderedDistanceText = Math.round((float) renderedMapLocation.distance) + "m";
             float backgroundWidth = Math.max(
-                    resolvedMarkerOptions.hasDistance()
-                            ? FontRenderer.getInstance().getFont().width(renderedDistanceText)
-                            : 0,
-                    resolvedMarkerOptions.hasLabel()
-                            ? FontRenderer.getInstance().getFont().width(resolvedMapAttributes.label())
-                            : 0);
+                    resolvedMarkerOptions.hasDistance() ? McUtils.mc().font.width(renderedDistanceText) : 0,
+                    resolvedMarkerOptions.hasLabel() ? McUtils.mc().font.width(resolvedMapAttributes.label()) : 0);
             float backgroundHeight =
                     ((resolvedMarkerOptions.hasDistance() ? 1 : 0) + (resolvedMarkerOptions.hasLabel() ? 1 : 0))
-                            * FontRenderer.getInstance().getFont().lineHeight;
+                            * McUtils.mc().font.lineHeight;
 
             float displayPositionX;
             float displayPositionY;
@@ -314,7 +310,7 @@ public class WorldMarkersFeature extends Feature {
                 displayPositionY = (float) renderedMapLocation.screenCoordinates.y;
 
                 if (resolvedMarkerOptions.hasIcon()) {
-                    RenderUtils.drawScalingTexturedRect(
+                    RenderUtils.blitScaled(
                             guiGraphics,
                             icon.getIdentifier(),
                             iconColor.withAlpha((float) renderedMapLocation.visibility),
@@ -329,7 +325,7 @@ public class WorldMarkersFeature extends Feature {
                 }
 
                 if (resolvedMarkerOptions.hasDistance() || resolvedMarkerOptions.hasLabel()) {
-                    RenderUtils.drawRect(
+                    RenderUtils.rect(
                             guiGraphics,
                             CommonColors.BLACK.withAlpha(textBackgroundOpacity.get()),
                             displayPositionX - textRenderScale.get() * (backgroundWidth / 2f + 2f),
@@ -339,39 +335,35 @@ public class WorldMarkersFeature extends Feature {
                 }
 
                 if (resolvedMarkerOptions.hasDistance()) {
-                    FontRenderer.getInstance()
-                            .renderAlignedTextInBox(
-                                    guiGraphics,
-                                    StyledText.fromString(renderedDistanceText),
-                                    displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
-                                    displayPositionX + textRenderScale.get() * (backgroundWidth / 2f),
-                                    displayPositionY - textRenderScale.get() * (backgroundHeight / 2f),
-                                    displayPositionY + textRenderScale.get() * (backgroundHeight / 2f),
-                                    0,
-                                    resolvedMapAttributes.labelColor().withAlpha((float)
-                                            renderedMapLocation.visibility),
-                                    HorizontalAlignment.CENTER,
-                                    VerticalAlignment.TOP,
-                                    textShadow.get(),
-                                    textRenderScale.get());
+                    TextRenderer.alignedTextInBox(
+                            guiGraphics,
+                            StyledText.fromString(renderedDistanceText),
+                            displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
+                            displayPositionX + textRenderScale.get() * (backgroundWidth / 2f),
+                            displayPositionY - textRenderScale.get() * (backgroundHeight / 2f),
+                            displayPositionY + textRenderScale.get() * (backgroundHeight / 2f),
+                            0,
+                            resolvedMapAttributes.labelColor().withAlpha((float) renderedMapLocation.visibility),
+                            HorizontalAlignment.CENTER,
+                            VerticalAlignment.TOP,
+                            textShadow.get(),
+                            textRenderScale.get());
                 }
 
                 if (resolvedMarkerOptions.hasLabel()) {
-                    FontRenderer.getInstance()
-                            .renderAlignedTextInBox(
-                                    guiGraphics,
-                                    StyledText.fromString(resolvedMapAttributes.label()),
-                                    displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
-                                    displayPositionX + textRenderScale.get() * (backgroundWidth / 2f),
-                                    displayPositionY - textRenderScale.get() * (backgroundHeight / 2f),
-                                    displayPositionY + textRenderScale.get() * (backgroundHeight / 2f),
-                                    0,
-                                    resolvedMapAttributes.labelColor().withAlpha((float)
-                                            renderedMapLocation.visibility),
-                                    HorizontalAlignment.CENTER,
-                                    VerticalAlignment.BOTTOM,
-                                    textShadow.get(),
-                                    textRenderScale.get());
+                    TextRenderer.alignedTextInBox(
+                            guiGraphics,
+                            StyledText.fromString(resolvedMapAttributes.label()),
+                            displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
+                            displayPositionX + textRenderScale.get() * (backgroundWidth / 2f),
+                            displayPositionY - textRenderScale.get() * (backgroundHeight / 2f),
+                            displayPositionY + textRenderScale.get() * (backgroundHeight / 2f),
+                            0,
+                            resolvedMapAttributes.labelColor().withAlpha((float) renderedMapLocation.visibility),
+                            HorizontalAlignment.CENTER,
+                            VerticalAlignment.BOTTOM,
+                            textShadow.get(),
+                            textRenderScale.get());
                 }
             } else if (resolvedMarkerOptions.hasIcon()) {
                 displayPositionX = intersectPoint.x;
@@ -390,7 +382,7 @@ public class WorldMarkersFeature extends Feature {
                 float pointerDisplayPositionX = displayPositionX + pointerOffsetX;
                 float pointerDisplayPositionY = displayPositionY + pointerOffsetY;
 
-                RenderUtils.drawScalingTexturedRect(
+                RenderUtils.blitScaled(
                         guiGraphics,
                         icon.getIdentifier(),
                         iconColor.withAlpha((float) renderedMapLocation.visibility),
@@ -413,7 +405,7 @@ public class WorldMarkersFeature extends Feature {
                 guiGraphics.pose().rotate((float) Math.toRadians(angle));
                 guiGraphics.pose().translate(-pointerDisplayPositionX, -pointerDisplayPositionY);
 
-                RenderUtils.drawScalingTexturedRect(
+                RenderUtils.blitScaled(
                         guiGraphics,
                         pointerTexture,
                         pointerDisplayPositionX - pointerTexture.width() / 2f,

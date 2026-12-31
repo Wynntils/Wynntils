@@ -15,9 +15,9 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.models.worlds.type.BombInfo;
 import com.wynntils.models.worlds.type.BombSortOrder;
 import com.wynntils.models.worlds.type.BombType;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -103,39 +103,35 @@ public class BombBellOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor guiGraphics, Window window) {
-        FontRenderer.getInstance()
-                .renderTextsWithAlignment(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        renderTasks,
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                renderTasks,
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override
-    public void renderPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        FontRenderer.getInstance()
-                .renderTextsWithAlignment(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        List.of(
-                                new TextRenderTask(
-                                        StyledText.fromString("§6Combat XP§7 on §fWC32 §6(16m 35s)"),
-                                        textRenderSetting),
-                                new TextRenderTask(
-                                        StyledText.fromString("§6Profession Speed§7 on §fWC1 §6(3m 12s)"),
-                                        textRenderSetting)),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                List.of(
+                        new TextRenderTask(
+                                StyledText.fromString("§6Combat XP§7 on §fWC32 §6(16m 35s)"), textRenderSetting),
+                        new TextRenderTask(
+                                StyledText.fromString("§6Profession Speed§7 on §fWC1 §6(3m 12s)"), textRenderSetting)),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override

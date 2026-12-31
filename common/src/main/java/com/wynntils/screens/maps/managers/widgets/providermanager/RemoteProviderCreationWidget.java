@@ -9,8 +9,8 @@ import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.maps.managers.ProviderManagementScreen;
 import com.wynntils.screens.maps.managers.widgets.TexturedTextInputBoxWidget;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -74,9 +74,9 @@ public class RemoteProviderCreationWidget extends AbstractWidget {
 
         if (visible) return;
 
-        TextInputBoxWidget focused = parent.getFocusedTextInput();
+        TextInputBoxWidget focused = parent.wynntils$getFocusedTextInput();
         if (focused == nameTextBox || focused == urlTextBox) {
-            parent.setFocusedTextInput(null);
+            parent.wynntils$setFocusedTextInput(null);
         }
     }
 
@@ -86,50 +86,44 @@ public class RemoteProviderCreationWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, getX(), getY(), getWidth(), getHeight());
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, getX() + 10, getY() - 7, 150, 16);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, getX() + 10, getY() - 7, 150, 16);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable(
-                                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.remoteProviderText")),
-                        getX() + 30,
-                        getY() + 1,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable(
+                                "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.remoteProviderText")),
+                getX() + 30,
+                getY() + 1,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable(
-                                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.providerNameText")),
-                        getX() + PADDING,
-                        getY() + 23,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.providerNameText")),
+                getX() + PADDING,
+                getY() + 23,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable(
-                                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.providerUrlText")),
-                        getX() + PADDING,
-                        getY() + 63,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.providerUrlText")),
+                getX() + PADDING,
+                getY() + 63,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         children.forEach(c -> c.extractRenderState(guiGraphics));
     }

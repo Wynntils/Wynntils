@@ -23,31 +23,30 @@ public final class PathGeometry {
     }
 
     public static boolean intersectsSegment(BoundingShape shape, float ax, float ay, float bx, float by) {
-        if (shape instanceof BoundingCircle circle) {
-            return distanceSquaredToSegment(circle.x(), circle.z(), ax, ay, bx, by)
-                    <= circle.radius() * circle.radius();
+        if (shape instanceof BoundingCircle(float x, float z, float radius)) {
+            return distanceSquaredToSegment(x, z, ax, ay, bx, by) <= radius * radius;
         }
 
-        if (shape instanceof BoundingBox box) {
+        if (shape instanceof BoundingBox(float x1, float z1, float x2, float z2)) {
             // Clip the segment's parameter interval against each of the box's two axes.
             float enter = 0;
             float exit = 1;
             float dx = bx - ax;
             float dy = by - ay;
             if (dx == 0) {
-                if (ax < box.x1() || ax > box.x2()) return false;
+                if (ax < x1 || ax > x2) return false;
             } else {
-                float t1 = (box.x1() - ax) / dx;
-                float t2 = (box.x2() - ax) / dx;
+                float t1 = (x1 - ax) / dx;
+                float t2 = (x2 - ax) / dx;
                 enter = Math.max(enter, Math.min(t1, t2));
                 exit = Math.min(exit, Math.max(t1, t2));
             }
 
             if (dy == 0) {
-                if (ay < box.z1() || ay > box.z2()) return false;
+                if (ay < z1 || ay > z2) return false;
             } else {
-                float t1 = (box.z1() - ay) / dy;
-                float t2 = (box.z2() - ay) / dy;
+                float t1 = (z1 - ay) / dy;
+                float t2 = (z2 - ay) / dy;
                 enter = Math.max(enter, Math.min(t1, t2));
                 exit = Math.min(exit, Math.max(t1, t2));
             }

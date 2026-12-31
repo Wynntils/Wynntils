@@ -34,8 +34,8 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -110,7 +110,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 },
                 this);
 
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
     }
 
     public static Screen create() {
@@ -156,7 +156,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
 
         if (selectedOverlay != null && !renderPreview) {
             scrollOverlays(
-                    Math.max(0, Math.min(overlayList.indexOf(selectedOverlay) * 21, getMaxOverlayScrollOffset())));
+                    Math.clamp(overlayList.indexOf(selectedOverlay) * 21, 0, Math.max(0, getMaxOverlayScrollOffset())));
         }
 
         this.addRenderableWidget(searchWidget);
@@ -166,7 +166,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         // When not rendering a preview of the selected overlay
         if (!renderPreview) {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_SELECTION_GUI, offsetX, offsetY);
+            RenderUtils.blit(guiGraphics, Texture.OVERLAY_SELECTION_GUI, offsetX, offsetY);
 
             searchWidget.extractRenderState(guiGraphics);
 
@@ -181,43 +181,41 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                     }
                 }
 
-                FontRenderer.getInstance()
-                        .renderAlignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromString(textToRender),
-                                146 + offsetX,
-                                338 + offsetX,
-                                4 + offsetY,
-                                24 + offsetY,
-                                200,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromString(textToRender),
+                        146 + offsetX,
+                        338 + offsetX,
+                        4 + offsetY,
+                        24 + offsetY,
+                        200,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL);
             } else {
-                FontRenderer.getInstance()
-                        .renderAlignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromComponent(
-                                        Component.translatable("screens.wynntils.overlaySettings.unselectedOverlay")),
-                                146 + offsetX,
-                                338 + offsetX,
-                                67 + offsetY,
-                                160 + offsetY,
-                                200,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromComponent(
+                                Component.translatable("screens.wynntils.overlaySettings.unselectedOverlay")),
+                        146 + offsetX,
+                        338 + offsetX,
+                        67 + offsetY,
+                        160 + offsetY,
+                        200,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL);
             }
 
             if (overlayList.size() > MAX_OVERLAYS_PER_PAGE) {
-                renderOverlayScroll(guiGraphics);
+                extractOverlayScroll(guiGraphics);
             }
 
             if (selectedOverlay != null
                     && selectedOverlay.getVisibleConfigOptions().size() > CONFIGS_PER_PAGE) {
-                renderConfigScroll(guiGraphics);
+                extractConfigScroll(guiGraphics);
             }
 
             if (draggingOverlayScroll || draggingConfigScroll) {
@@ -240,7 +238,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             }
 
-            renderTooltips(guiGraphics);
+            extractTooltips(guiGraphics);
         } else {
             if (selectedOverlay == null) {
                 renderPreview = false;
@@ -250,7 +248,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             renderOverlaysCheckbox.extractRenderState(guiGraphics);
             exitPreviewButton.extractRenderState(guiGraphics);
 
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     CommonColors.RED,
                     selectedOverlay.getRenderX(),
@@ -406,10 +404,12 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             // When the mouse is to the left of the config area or no selected overlay, scroll overlays.
             // Otherwise scroll the configs
             if (mouseX < 145 + offsetX || selectedOverlay == null) {
-                int newOffset = Math.max(0, Math.min(overlayScrollOffset + scrollAmount, getMaxOverlayScrollOffset()));
+                int newOffset =
+                        Math.clamp(overlayScrollOffset + scrollAmount, 0, Math.max(0, getMaxOverlayScrollOffset()));
                 scrollOverlays(newOffset);
             } else if (selectedOverlay.getVisibleConfigOptions().size() > CONFIGS_PER_PAGE) {
-                int newOffset = Math.max(0, Math.min(configScrollOffset + scrollAmount, getMaxConfigScrollOffset()));
+                int newOffset =
+                        Math.clamp(configScrollOffset + scrollAmount, 0, Math.max(0, getMaxConfigScrollOffset()));
                 scrollConfigs(newOffset);
             }
         }
@@ -419,7 +419,8 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return getFocusedTextInput() != null && getFocusedTextInput().charTyped(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     @Override
@@ -442,7 +443,8 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             }
         }
 
-        return getFocusedTextInput() != null && getFocusedTextInput().keyPressed(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().keyPressed(event);
     }
 
     public boolean configOptionContains(Config<?> config) {
@@ -973,7 +975,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderOverlayScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractOverlayScroll(GuiGraphicsExtractor guiGraphics) {
         overlayScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -983,10 +985,10 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                         0,
                         177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, overlayScrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, overlayScrollY);
     }
 
-    private void renderConfigScroll(GuiGraphicsExtractor guiGraphics) {
+    private void extractConfigScroll(GuiGraphicsExtractor guiGraphics) {
         configScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -996,10 +998,10 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                         0,
                         177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
     }
 
-    private void renderTooltips(GuiGraphicsExtractor guiGraphics) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // The option buttons have a slight bit rendered underneath the background, we don't want to render the tooltip
         // when hovering that bit.
         if (MathUtils.isInside(

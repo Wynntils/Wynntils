@@ -11,8 +11,8 @@ import com.wynntils.models.profession.type.GatheringNodeType;
 import com.wynntils.screens.maps.waypoints.GatheringNodeFilterScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -65,35 +65,33 @@ public class GatheringNodeFilterWidget extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(guiGraphics, icon, getX() + 2, iconRenderY, iconWidth, iconHeight);
+        RenderUtils.blitScaled(guiGraphics, icon, getX() + 2, iconRenderY, iconWidth, iconHeight);
 
         CustomColor color = Models.Profession.isGatheringNodeTypeVisible(gatheringNodeType)
                 ? CommonColors.WHITE
                 : CommonColors.GRAY;
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(gatheringNodeType.sourceMaterial().name()),
-                        getX() + 25,
-                        getY() + 10,
-                        140,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(gatheringNodeType.sourceMaterial().name()),
+                getX() + 25,
+                getY() + 10,
+                140,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(
-                                "Level " + gatheringNodeType.sourceMaterial().level()),
-                        getX() + 210,
-                        getY() + 10,
-                        color,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(
+                        "Level " + gatheringNodeType.sourceMaterial().level()),
+                getX() + 210,
+                getY() + 10,
+                color,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         toggleButton.setMessage(getToggleText());
         toggleButton.extractRenderState(guiGraphics);

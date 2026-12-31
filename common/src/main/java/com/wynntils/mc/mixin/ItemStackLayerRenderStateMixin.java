@@ -34,17 +34,17 @@ public abstract class ItemStackLayerRenderStateMixin {
                             value = "INVOKE"))
     private void onSubmitItem(
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector,
-            int packedLight,
-            int packedOverlay,
+            SubmitNodeCollector submitNodeCollector,
+            int lightCoords,
+            int overlayCoords,
             int outlineColor,
             CallbackInfo ci) {
         if (this$0.displayContext != ItemDisplayContext.GROUND) return;
 
         if (this$0 instanceof ItemStackRenderStateExtension extension) {
-            if (extension.getItemStack() == null) return;
+            if (extension.wynntils$getItemStack() == null) return;
 
-            MixinHelper.post(new GroundItemEntityTransformEvent(poseStack, extension.getItemStack()));
+            MixinHelper.post(new GroundItemEntityTransformEvent(poseStack, extension.wynntils$getItemStack()));
         }
     }
 }

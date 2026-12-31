@@ -11,8 +11,9 @@ import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.screens.emotewheel.EmoteWheelConfigScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -44,38 +45,35 @@ public class EmoteConfigButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(guiGraphics, getRectColor(), getX(), getY(), width, height);
+        RenderUtils.rect(guiGraphics, getRectColor(), getX(), getY(), width, height);
 
-        RenderUtils.drawRectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
+        RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(emote),
-                        getX() + 4,
-                        getY() + (height / 2f),
-                        width - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(emote),
+                getX() + 4,
+                getY() + (height / 2f),
+                width - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
         if (Models.Emote.isFavorited(emote)) {
             int index = Models.Emote.getEmoteIndex(emote);
             String emoteNumber = index == 9 ? "0" : Integer.toString(index + 1);
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(emoteNumber),
-                            (getX() + width + 1)
-                                    - FontRenderer.getInstance().getFont().width(emoteNumber),
-                            getY() + (height / 2f),
-                            CommonColors.WHITE,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            1.0f);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(emoteNumber),
+                    (getX() + width + 1) - McUtils.mc().font.width(emoteNumber),
+                    getY() + (height / 2f),
+                    CommonColors.WHITE,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    1.0f);
         }
     }
 

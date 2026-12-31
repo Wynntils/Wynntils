@@ -37,14 +37,12 @@ public class MountEnergyDataTransformer extends DataTransformer<MountEnergyData>
     }
 
     private ErrorOr<UnsignedByte[]> encodeEnergyData(MountEnergyData data) {
-        List<UnsignedByte> bytes = new ArrayList<>();
-
         // The first bytes are the current energy bytes, which are assembled into an integer.
         int current = data.energy().current();
         if (current < 0) {
             return ErrorOr.error("Mount current energy cannot be negative: " + current);
         }
-        bytes.addAll(List.of(UnsignedByteUtils.encodeVariableSizedInteger(current)));
+        List<UnsignedByte> bytes = new ArrayList<>(List.of(UnsignedByteUtils.encodeVariableSizedInteger(current)));
 
         // The next bytes are the maximum energy bytes, which are assembled into an integer.
         int max = data.energy().max();

@@ -24,15 +24,13 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.type.StyleType;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
-import com.wynntils.mc.event.TooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.mc.extension.GameRendererExtension;
 import com.wynntils.utils.SystemUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.wynn.ItemUtils;
 import com.wynntils.utils.wynn.WynnUtils;
-import java.awt.HeadlessException;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -80,7 +78,7 @@ public class ItemScreenshotFeature extends Feature {
     @Persisted
     private final Config<Boolean> saveToDisk = new Config<>(false);
 
-    private boolean changePositioner = false;
+    private GuiGraphicsExtractor screenshotGuiGraphics;
     private SlotWidget screenshotSlot = null;
 
     public ItemScreenshotFeature() {
@@ -93,7 +91,7 @@ public class ItemScreenshotFeature extends Feature {
 
     // All other features must be able to update the tooltip first
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void render(ItemTooltipRenderEvent e) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent e) {
         if (!Models.WorldState.onWorld()) return;
         if (screenshotSlot == null || !screenshotSlot.slot().hasItem()) return;
 
@@ -110,8 +108,8 @@ public class ItemScreenshotFeature extends Feature {
 
     // Even though we render with this positioner we need to set it here so tooltip fitting doesn't replace it
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onTooltipRenderEvent(TooltipRenderEvent.Position event) {
-        if (!changePositioner) return;
+    public void onTooltipExtractPosition(TooltipExtractEvent.Position event) {
+        if (event.getGuiGraphics() != screenshotGuiGraphics) return;
 
         event.setPositioner(NO_POSITIONER);
     }
@@ -122,7 +120,7 @@ public class ItemScreenshotFeature extends Feature {
         List<Component> tooltip = new ArrayList<>(itemTooltip);
         removeLoreTooltipLines(tooltip);
 
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
 
         // width calculation
         int width = 0;
@@ -150,21 +148,21 @@ public class ItemScreenshotFeature extends Feature {
                 .map(ClientTooltipComponent::create)
                 .toList();
 
-        changePositioner = true;
         screenshotTooltip(screen, tooltipToRender, tooltipStyle, width, height).whenComplete((nativeImage, err) -> {
-            changePositioner = false;
             if (err != null || nativeImage == null) {
                 WynntilsMod.error("Tooltip screenshot failed", err);
                 McUtils.sendErrorToClient(I18n.get("feature.wynntils.itemScreenshot.copy.error"));
                 return;
             }
 
-            BufferedImage bi = SystemUtils.createScreenshot(nativeImage);
-            handleScreenshotOutput(itemStack, bi);
+            try (nativeImage) {
+                BufferedImage bi = SystemUtils.createScreenshot(nativeImage);
+                McUtils.mc().execute(() -> handleScreenshotOutput(itemStack, bi));
+            }
         });
     }
 
-    private static CompletableFuture<NativeImage> screenshotTooltip(
+    private CompletableFuture<NativeImage> screenshotTooltip(
             Screen screen, List<ClientTooltipComponent> tooltip, Identifier tooltipStyle, int width, int height) {
         TextureTarget framebuffer =
                 new TextureTarget("Wynntils Item Screenshot", width * 2, height * 2, GpuFormat.RGBA8_UNORM, null);
@@ -174,27 +172,28 @@ public class ItemScreenshotFeature extends Feature {
 
         Minecraft mc = McUtils.mc();
 
-        ((GameRendererExtension) mc.gameRenderer).setOverridenRenderTarget(framebuffer);
+        ((GameRendererExtension) mc.gameRenderer).wynntils$setOverridenRenderTarget(framebuffer);
         try {
             GuiRenderState guiRenderState = new GuiRenderState();
 
             GuiRenderer guiRenderer =
                     new GuiRenderer(guiRenderState, mc.gameRenderer.featureRenderDispatcher(), List.of());
 
-            GuiGraphicsExtractor guiGraphics = new GuiGraphicsExtractor(mc, guiRenderState, 0, 0);
+            screenshotGuiGraphics = new GuiGraphicsExtractor(mc, guiRenderState, 0, 0);
 
             float scaleh = (float) screen.height / height;
             float scalew = (float) screen.width / width;
 
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().scale(scalew, scaleh);
-            guiGraphics.tooltip(mc.font, tooltip, 0, 0, NO_POSITIONER, tooltipStyle, 0);
-            guiGraphics.pose().popMatrix();
+            screenshotGuiGraphics.pose().pushMatrix();
+            screenshotGuiGraphics.pose().scale(scalew, scaleh);
+            screenshotGuiGraphics.tooltip(mc.font, tooltip, 0, 0, NO_POSITIONER, tooltipStyle, 0);
+            screenshotGuiGraphics.pose().popMatrix();
 
             guiRenderer.render();
             guiRenderer.close();
         } finally {
-            ((GameRendererExtension) mc.gameRenderer).setOverridenRenderTarget(null);
+            screenshotGuiGraphics = null;
+            ((GameRendererExtension) mc.gameRenderer).wynntils$setOverridenRenderTarget(null);
         }
 
         GpuTexture texture = cloneColorAttachment(framebuffer);
@@ -241,26 +240,13 @@ public class ItemScreenshotFeature extends Feature {
                 McUtils.sendErrorToClient(
                         I18n.get("feature.wynntils.itemScreenshot.save.error", itemStack.getHoverName(), filename));
             }
-
-            // Don't try to copy to clipboard
-            if (SystemUtils.isMac() || SystemUtils.isWayland()) return;
-        } else if (SystemUtils.isMac() || SystemUtils.isWayland()) {
-            McUtils.sendWynntilsPrefixMessage(Component.translatable("feature.wynntils.itemScreenshot.copy.osWarning")
-                    .withStyle(ChatFormatting.GRAY)
-                    .append(Component.translatable("feature.wynntils.itemScreenshot.copy.osWarning2"))
-                    .append(Component.translatable("feature.wynntils.itemScreenshot.copy.osWarning.clickHere")
-                            .withStyle(ChatFormatting.GRAY)
-                            .withStyle(ChatFormatting.UNDERLINE)
-                            .withStyle(style -> style.withClickEvent(new ClickEvent.RunCommand(
-                                    "/wynntils config set ItemScreenshot saveToDisk true")))));
-            return;
         }
 
         try {
             SystemUtils.copyImageToClipboard(bi);
             McUtils.sendWynntilsPrefixMessage(Component.translatable("feature.wynntils.itemScreenshot.copy.message")
                     .withStyle(ChatFormatting.GREEN));
-        } catch (HeadlessException ex) {
+        } catch (IOException ex) {
             WynntilsMod.error("Failed to copy image to clipboard", ex);
             McUtils.sendErrorToClient(I18n.get("feature.wynntils.itemScreenshot.copy.error"));
         }

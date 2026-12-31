@@ -10,8 +10,8 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -36,7 +36,7 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
         Loadout selectedLoadout = parent.getSelectedLoadout();
@@ -45,36 +45,34 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
 
             for (int i = 0; i < 5; i++) {
                 int points = selectedLoadout.skillPoints().getSkillPointsAsArray()[i];
-                renderSkillIcon(guiGraphics, this.x + 10, this.y - 6 + startY, i);
+                extractSkillIcon(guiGraphics, this.x + 10, this.y - 6 + startY, i);
 
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                StyledText.fromString(String.valueOf(points)),
-                                this.x + 30,
-                                this.y + startY,
-                                CustomColor.fromTextColor(Skill.values()[i].getTextColor()),
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromString(String.valueOf(points)),
+                        this.x + 30,
+                        this.y + startY,
+                        CustomColor.fromTextColor(Skill.values()[i].getTextColor()),
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL);
                 startY += 12;
             }
         }
 
         if (selectedLoadout != null && !selectedLoadout.hasSkillPoints()) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable(
-                                    "screens.wynntils.buildLoadouts.loadoutMenu.skillPointWidget.emptyText")),
-                            this.x + this.width / 2f,
-                            this.y + 5,
-                            this.y + this.height - 10,
-                            this.width - 10,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable(
+                            "screens.wynntils.buildLoadouts.loadoutMenu.skillPointWidget.emptyText")),
+                    this.x + this.width / 2f,
+                    this.y + 5,
+                    this.y + this.height - 10,
+                    this.width - 10,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
     }
 

@@ -21,7 +21,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public class AspectTooltipBuilder extends TooltipBuilder {
+public final class AspectTooltipBuilder extends TooltipBuilder {
     private final AspectInfo aspectInfo;
     private final int tier;
 

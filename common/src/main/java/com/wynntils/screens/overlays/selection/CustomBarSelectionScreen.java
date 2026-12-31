@@ -101,7 +101,7 @@ public final class CustomBarSelectionScreen extends WynntilsScreen {
         super.doExtractRenderState(guiGraphics);
 
         // Draw the custom bar centered in the screen with 50% progress
-        RenderUtils.drawProgressBar(
+        RenderUtils.progressBar(
                 guiGraphics,
                 availableBars.get(barTypeIndex).a(),
                 barX,

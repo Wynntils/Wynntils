@@ -172,13 +172,13 @@ public final class ColorPickerScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 showShaderColors ? Texture.COLOR_PICKER_SHADERS_BACKGROUND : Texture.COLOR_PICKER_BACKGROUND,
                 offsetX,
                 offsetY);
 
-        renderSelectedColor(guiGraphics, offsetX + 11, offsetY + 15);
+        extractSelectedColor(guiGraphics, offsetX + 11, offsetY + 15);
 
         this.renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
@@ -246,11 +246,11 @@ public final class ColorPickerScreen extends WynntilsScreen {
         setColor(newColor);
     }
 
-    private void renderSelectedColor(GuiGraphicsExtractor guiGraphics, int x, int y) {
+    private void extractSelectedColor(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (showShaderColors && SHADER_COLORS.stream().anyMatch(shader -> shader.color.equals(color))) {
-            WynntilsColorSwatchFont.render(guiGraphics, x, y, 82, 66, color);
+            WynntilsColorSwatchFont.extractSwatch(guiGraphics, x, y, 82, 66, color);
         } else {
-            RenderUtils.drawRect(guiGraphics, color, x, y, 82, 66);
+            RenderUtils.rect(guiGraphics, color, x, y, 82, 66);
         }
     }
 }
