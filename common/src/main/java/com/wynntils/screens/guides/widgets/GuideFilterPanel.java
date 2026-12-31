@@ -48,8 +48,7 @@ public class GuideFilterPanel extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.GUIDE_BACKGROUND, getX(), getY(), getWidth(), getHeight());
+        RenderUtils.blitNineSlice(guiGraphics, Texture.GUIDE_BACKGROUND, getX(), getY(), getWidth(), getHeight());
 
         RenderUtils.enableScissor(guiGraphics, getX(), getScrollAreaStartY() + 2, 135, getScrollAreaHeight());
         for (AbstractWidget filterWidget : filterWidgets) {
@@ -117,7 +116,7 @@ public class GuideFilterPanel extends AbstractWidget {
 
         updateScrollY();
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -133,7 +132,7 @@ public class GuideFilterPanel extends AbstractWidget {
 
         for (GuideFilterCategoryShortcut shortcut : categoryShortcuts) {
             int shortcutY = getShortcutY(shortcut.getContentOffset());
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     CommonColors.WHITE.withAlpha(
                             !overScrollBar && isOverShortcut(shortcut, guiGraphics.mouseX(), guiGraphics.mouseY())
@@ -146,8 +145,7 @@ public class GuideFilterPanel extends AbstractWidget {
 
             if (!overScrollBar && isOverShortcut(shortcut, guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
-                RenderUtils.extractTooltip(
-                        guiGraphics, shortcut.getTooltip(), guiGraphics.mouseX(), guiGraphics.mouseY());
+                RenderUtils.tooltip(guiGraphics, shortcut.getTooltip(), guiGraphics.mouseX(), guiGraphics.mouseY());
             }
         }
     }

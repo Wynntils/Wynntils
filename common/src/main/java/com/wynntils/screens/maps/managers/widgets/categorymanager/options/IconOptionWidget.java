@@ -14,8 +14,8 @@ import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -47,18 +47,17 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             handleCursor(guiGraphics);
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX(),
-                        getY() + this.height / 2f,
-                        !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX(),
+                getY() + this.height / 2f,
+                !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 getX() + this.width - BUTTON_WIDTH,
@@ -66,22 +65,21 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
                 this.BUTTON_WIDTH,
                 this.BUTTON_HEIGHT);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.map.managers.categoryManager.iconOptionWidget.editIconText")),
-                        getX() + this.width - BUTTON_WIDTH / 2f,
-                        getY() + this.height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.map.managers.categoryManager.iconOptionWidget.editIconText")),
+                getX() + this.width - BUTTON_WIDTH / 2f,
+                getY() + this.height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         boolean isNoneIcon = value == null || value.equals(MapIcon.NO_ICON_ID);
 
         if (isNoneIcon) {
-            Font font = FontRenderer.getInstance().getFont();
+            Font font = McUtils.mc().font;
             Component noneText = getNoneText();
             int textWidth = font.width(noneText);
             int textHeight = font.lineHeight;
@@ -92,19 +90,18 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             int iconBoxX = getX() + this.width - BUTTON_WIDTH - iconBoxWidth - 5;
             int iconBoxY = getY() + (this.height - iconBoxHeight) / 2;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxWidth, iconBoxHeight);
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(noneText),
-                            iconBoxX + iconBoxWidth / 2f,
-                            iconBoxY + iconBoxHeight / 2f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(noneText),
+                    iconBoxX + iconBoxWidth / 2f,
+                    iconBoxY + iconBoxHeight / 2f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         } else {
             MapIcon icon = Services.MapData.getIconOrFallback(value);
             int iconWidth = icon.getWidth();
@@ -118,10 +115,10 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             int iconBoxX = getX() + this.width - BUTTON_WIDTH - iconBoxSize - 5;
             int iconBoxY = getY() + (this.height - iconBoxSize) / 2;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxSize, iconBoxSize);
 
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     icon.getIdentifier(),
                     CommonColors.WHITE,

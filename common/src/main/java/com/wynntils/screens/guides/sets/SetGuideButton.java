@@ -24,8 +24,9 @@ import com.wynntils.models.stats.type.StatType;
 import com.wynntils.screens.guides.widgets.GuideButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -70,7 +71,7 @@ public class SetGuideButton extends GuideButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 isHovered ? BUTTON_COLOR_HOVERED : BUTTON_COLOR,
                 this.getX(),
@@ -78,20 +79,19 @@ public class SetGuideButton extends GuideButton {
                 this.width,
                 this.height);
 
-        FontRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(BannerBoxFont.buildMessage(
-                                setInfo.cleanName(), setTier.getSecondaryColor(), CommonColors.BLACK, "")),
-                        this.getX() + 2,
-                        this.getX() + this.getWidth() - 4,
-                        this.getY() + 1,
-                        this.getY() + this.getHeight() - 2,
-                        this.width - 4,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(BannerBoxFont.buildMessage(
+                        setInfo.cleanName(), setTier.getSecondaryColor(), CommonColors.BLACK, "")),
+                this.getX() + 2,
+                this.getX() + this.getWidth() - 4,
+                this.getY() + 1,
+                this.getY() + this.getHeight() - 2,
+                this.width - 4,
+                CommonColors.BLACK,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
 
         if (isHovered) {
             extractTooltip(guiGraphics);
@@ -135,7 +135,7 @@ public class SetGuideButton extends GuideButton {
         }
 
         guiGraphics.setTooltipForNextFrame(
-                FontRenderer.getInstance().getFont(),
+                McUtils.mc().font,
                 Lists.transform(generatedTooltip, Component::getVisualOrderText),
                 guiGraphics.mouseX(),
                 guiGraphics.mouseY(),

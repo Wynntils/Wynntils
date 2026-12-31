@@ -29,8 +29,8 @@ import com.wynntils.services.mapdata.providers.json.JsonProviderInfo;
 import com.wynntils.services.mapdata.providers.type.MapDataProvider;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -183,13 +183,13 @@ public final class ProviderManagementScreen extends WynntilsScreen {
     }
 
     private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
     }
 
     private void extractNewProviderMenu(GuiGraphicsExtractor guiGraphics) {
         if (providerManagerMode == ProviderManagerMode.NEW_PROVIDER) {
             // Local provider
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics,
                     Texture.MANAGER_WIDGET_BACKGROUND,
                     offsetX + WIDTH_OFFSET + 250 + 5,
@@ -197,7 +197,7 @@ public final class ProviderManagementScreen extends WynntilsScreen {
                     291,
                     100 - 44);
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics,
                     Texture.MANAGER_SCROLL_BAR_HEADER,
                     offsetX + WIDTH_OFFSET + 250 + 5 + 10,
@@ -205,17 +205,16 @@ public final class ProviderManagementScreen extends WynntilsScreen {
                     150,
                     16);
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable(
-                                    "screens.wynntils.map.managers.providerManager.localProviderText")),
-                            offsetX + WIDTH_OFFSET + 250 + 5 + 10 + 20,
-                            offsetY + HEIGHT_OFFSET + 25 + 1,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.translatable("screens.wynntils.map.managers.providerManager.localProviderText")),
+                    offsetX + WIDTH_OFFSET + 250 + 5 + 10 + 20,
+                    offsetY + HEIGHT_OFFSET + 25 + 1,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
             // end region
 
             // The remote provider section is rendered by the RemoteProviderCreationWidget

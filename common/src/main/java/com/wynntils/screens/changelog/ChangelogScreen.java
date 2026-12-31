@@ -14,10 +14,10 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -105,11 +105,10 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
 
         RenderUtils.enableScissor(guiGraphics, offsetX + 40, offsetY + 11, 220, SCISSOR_HEIGHT);
-        FontRenderer.getInstance()
-                .renderTexts(guiGraphics, 45 + offsetX, 15 + offsetY - scrollOffset, changelogTasks.get(currentPage));
+        TextRenderer.textLines(guiGraphics, 45 + offsetX, 15 + offsetY - scrollOffset, changelogTasks.get(currentPage));
         RenderUtils.disableScissor(guiGraphics);
 
         if (getMaxScrollOffset() != 0) {
@@ -124,21 +123,20 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     }
 
     private void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString((currentPage) + " / " + (maxPage)),
-                        80 + offsetX,
-                        Texture.SCROLL_BACKGROUND.width() - 80 + offsetX,
-                        Texture.SCROLL_BACKGROUND.height() - 17 + offsetY,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString((currentPage) + " / " + (maxPage)),
+                80 + offsetX,
+                Texture.SCROLL_BACKGROUND.width() - 80 + offsetX,
+                Texture.SCROLL_BACKGROUND.height() - 17 + offsetY,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                TextShadow.OUTLINE);
     }
 
     private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,
                 offsetX + SCROLLBAR_RENDER_X,
@@ -150,7 +148,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
                 + 14
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, SCROLL_AREA_HEIGHT - SCROLLBAR_HEIGHT));
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 draggingScroll ? CommonColors.BLACK : CommonColors.GRAY,
                 offsetX + SCROLLBAR_RENDER_X,
@@ -222,7 +220,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     }
 
     private int getMaxScrollOffset() {
-        float totalHeight = FontRenderer.getInstance().calculateRenderHeight(changelogTasks.get(currentPage));
+        float totalHeight = TextRenderer.calculateTextHeight(changelogTasks.get(currentPage));
 
         if (totalHeight <= SCISSOR_HEIGHT) return 0;
 

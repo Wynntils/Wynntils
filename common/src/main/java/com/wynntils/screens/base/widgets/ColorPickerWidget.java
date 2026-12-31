@@ -31,7 +31,7 @@ public class ColorPickerWidget extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY,
                 getX(),

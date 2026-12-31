@@ -13,8 +13,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -56,7 +56,7 @@ public final class PlayerViewerPopupScreen extends WynntilsScreen {
 
         description = createDescription();
 
-        int descriptionHeight = (int) FontRenderer.getInstance().calculateRenderHeight(description, TEXT_WIDTH);
+        int descriptionHeight = (int) TextRenderer.calculateTextHeight(description, TEXT_WIDTH);
         popupHeight = PADDING + TITLE_HEIGHT + descriptionHeight + PADDING + BUTTON_HEIGHT + PADDING;
         popupX = (this.width - POPUP_WIDTH) / 2;
         popupY = (this.height - popupHeight) / 2;
@@ -77,32 +77,30 @@ public final class PlayerViewerPopupScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_WIDGET_BACKGROUND, popupX, popupY, POPUP_WIDTH, popupHeight);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.title")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f,
-                        popupY + PADDING,
-                        HIGHLIGHT_COLOR,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.title")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f,
+                popupY + PADDING,
+                HIGHLIGHT_COLOR,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        description,
-                        popupX + PADDING,
-                        popupX + POPUP_WIDTH - PADDING,
-                        popupY + PADDING + TITLE_HEIGHT,
-                        TEXT_WIDTH,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                description,
+                popupX + PADDING,
+                popupX + POPUP_WIDTH - PADDING,
+                popupY + PADDING + TITLE_HEIGHT,
+                TEXT_WIDTH,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                TextShadow.NORMAL);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
     }

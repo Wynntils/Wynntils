@@ -12,8 +12,8 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -61,20 +61,19 @@ public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
                         + " " + getTranslatedName()),
                 StyledText.fromUnformattedString(colorCache.getError())
             };
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            errorMessage,
-                            getRenderX(),
-                            getRenderX() + getWidth(),
-                            getRenderY(),
-                            getRenderY() + getHeight(),
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            1);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    errorMessage,
+                    getRenderX(),
+                    getRenderX() + getWidth(),
+                    getRenderY(),
+                    getRenderY() + getHeight(),
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    1);
 
         } else {
             super.extractOverlayOrErrorMessage(guiGraphics, window);
@@ -83,7 +82,7 @@ public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
 
     @Override
     protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
-        RenderUtils.drawColoredProgressBar(
+        RenderUtils.coloredProgressBar(
                 guiGraphics,
                 Texture.UNIVERSAL_BAR,
                 colorCache.getValue(),

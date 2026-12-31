@@ -14,8 +14,8 @@ import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.AnimationPercentage;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -133,7 +133,7 @@ public class CustomPlayerListOverlay extends Overlay {
     }
 
     private void extractRoll(GuiGraphicsExtractor guiGraphics, float xPos, int uOffset) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.PLAYER_LIST_OVERLAY.identifier(),
                 xPos,
@@ -162,21 +162,20 @@ public class CustomPlayerListOverlay extends Overlay {
                 yPos = getRenderY() + 18 + 14 + (11 * (y - 1));
             }
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            players.get(i),
-                            xPos,
-                            yPos,
-                            CustomColor.fromChatFormatting(ChatFormatting.BLACK),
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            textShadow.get());
+            TextRenderer.text(
+                    guiGraphics,
+                    players.get(i),
+                    xPos,
+                    yPos,
+                    CustomColor.fromChatFormatting(ChatFormatting.BLACK),
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    textShadow.get());
         }
     }
 
     private void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.PLAYER_LIST_OVERLAY.identifier(),
                 getRenderX() + ROLL_WIDTH,

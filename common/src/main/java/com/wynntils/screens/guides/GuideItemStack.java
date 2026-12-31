@@ -8,7 +8,7 @@ import com.wynntils.core.components.Handlers;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.item.ItemAnnotation;
 import com.wynntils.utils.mc.LoreUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,7 +27,7 @@ public abstract class GuideItemStack extends ItemStack {
         List<Component> tooltipLines = new ArrayList<>(LoreUtils.getTooltipLines(this));
 
         guiGraphics.setTooltipForNextFrame(
-                FontRenderer.getInstance().getFont(),
+                McUtils.mc().font,
                 tooltipLines,
                 this.getTooltipImage(),
                 guiGraphics.mouseX(),

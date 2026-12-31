@@ -16,8 +16,8 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.wynnbuilder.type.WynnBuilderResult;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -64,19 +64,18 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
         } else if (name.equals(overwriteName)) {
             background = Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_RED;
         }
-        RenderUtils.drawNineSliceScalingTexturedRect(guiGraphics, background, getX(), getY(), this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, background, getX(), getY(), this.width, this.height);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.buildLoadouts.newLoadoutMenu.importLoadout.import")),
-                        getX() + this.width / 2f,
-                        getY() + this.height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.importLoadout.import")),
+                getX() + this.width / 2f,
+                getY() + this.height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override
@@ -174,7 +173,6 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
 
         parent.extractInRealSpace(
                 guiGraphics,
-                () -> RenderUtils.extractTooltip(
-                        guiGraphics, lines, guiGraphics.mouseX(), guiGraphics.mouseY(), background));
+                () -> RenderUtils.tooltip(guiGraphics, lines, guiGraphics.mouseX(), guiGraphics.mouseY(), background));
     }
 }

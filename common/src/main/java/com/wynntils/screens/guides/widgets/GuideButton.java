@@ -11,8 +11,8 @@ import com.wynntils.models.items.properties.NamedItemProperty;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.screens.guides.GuideItemStack;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -58,18 +58,18 @@ public abstract class GuideButton extends WynntilsButton {
     }
 
     protected void extractBaseItem(GuiGraphicsExtractor guiGraphics, CustomColor color) {
-        RenderUtils.drawSprite(guiGraphics, Texture.HIGHLIGHT_WYNN, color, getX() - 6, getY() - 6);
+        RenderUtils.blitSprite(guiGraphics, Texture.HIGHLIGHT_WYNN, color, getX() - 6, getY() - 6);
         extractIcon(guiGraphics, getX() + 2, getY() + 2);
     }
 
     protected void extractIcon(GuiGraphicsExtractor guiGraphics, int x, int y) {
-        RenderUtils.renderItem(guiGraphics, itemStack, x, y);
+        RenderUtils.item(guiGraphics, itemStack, x, y);
     }
 
     protected void extractFavoriteIcon(GuiGraphicsExtractor guiGraphics) {
         if (!Services.Favorites.isFavorite(itemName)) return;
 
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.FAVORITE_ICON.identifier(),
                 getX(),
@@ -88,17 +88,16 @@ public abstract class GuideButton extends WynntilsButton {
             int yOffset,
             CustomColor color,
             HorizontalAlignment alignment) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(text),
-                        getX() + minXOffset,
-                        getX() + maxXOffset,
-                        getY() + yOffset,
-                        0,
-                        color,
-                        alignment,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(text),
+                getX() + minXOffset,
+                getX() + maxXOffset,
+                getY() + yOffset,
+                0,
+                color,
+                alignment,
+                TextShadow.OUTLINE);
     }
 
     protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {

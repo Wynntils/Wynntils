@@ -11,8 +11,9 @@ import com.wynntils.screens.maps.managers.type.CategoryTreeNode;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -119,13 +120,13 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
     }
 
     public int getContentWidth() {
-        int textWidth = FontRenderer.getInstance().getFont().width(node.getName());
+        int textWidth = McUtils.mc().font.width(node.getName());
         int base = ICON_SIZE + ICON_TEXT_GAP + textWidth;
         return node.isLeaf() ? base : ARROW_WIDTH + ARROW_ICON_GAP + base;
     }
 
     public int computeContentWidth() {
-        int textWidth = FontRenderer.getInstance().getFont().width(node.getName());
+        int textWidth = McUtils.mc().font.width(node.getName());
         return ARROW_WIDTH + ARROW_ICON_GAP + ICON_SIZE + ICON_TEXT_GAP + textWidth;
     }
 
@@ -137,9 +138,9 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
         boolean mouseOverRow = isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY());
 
         if (selected) {
-            RenderUtils.drawRect(guiGraphics, SELECTED_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
+            RenderUtils.rect(guiGraphics, SELECTED_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
         } else if (mouseOverRow) {
-            RenderUtils.drawRect(guiGraphics, HOVER_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
+            RenderUtils.rect(guiGraphics, HOVER_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
         }
 
         if (mouseOverRow) {
@@ -152,18 +153,17 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
 
         extractIcon(guiGraphics, getIconX(), node.isLeaf());
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(node.getName()),
-                        getIconX() + ICON_SIZE + ICON_TEXT_GAP,
-                        y + ROW_HEIGHT / 2f,
-                        node.getFullId() != null && isHighlighted.test(node.getFullId())
-                                ? CommonColors.WHITE
-                                : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(node.getName()),
+                getIconX() + ICON_SIZE + ICON_TEXT_GAP,
+                y + ROW_HEIGHT / 2f,
+                node.getFullId() != null && isHighlighted.test(node.getFullId())
+                        ? CommonColors.WHITE
+                        : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     // Render this as a polygon, otherwise it looks bad.
@@ -182,15 +182,14 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
                         new Vector2f(cx - half, cy + half),
                         new Vector2f(cx + half, cy));
 
-        RenderUtils.drawPolygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
+        RenderUtils.polygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
     }
 
     private void extractIcon(GuiGraphicsExtractor guiGraphics, int iconX, boolean isLeaf) {
         if (isLeaf) {
-            RenderUtils.drawTexturedRect(
-                    guiGraphics, Texture.CATEGORY_MANAGER_FILE_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);
+            RenderUtils.blit(guiGraphics, Texture.CATEGORY_MANAGER_FILE_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);
         } else {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics, Texture.CATEGORY_MANAGER_FOLDER_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);
         }
     }

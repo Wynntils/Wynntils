@@ -18,7 +18,7 @@ import com.wynntils.features.map.MinimapFeature;
 import com.wynntils.handlers.actionbar.event.ActionBarRenderEvent;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -70,20 +70,19 @@ public class CoordinatesOverlay extends Overlay {
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        coordinatesText,
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        TextShadow.NONE,
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                coordinatesText,
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                0,
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                TextShadow.NONE,
+                fontScale.get());
     }
 
     @Override

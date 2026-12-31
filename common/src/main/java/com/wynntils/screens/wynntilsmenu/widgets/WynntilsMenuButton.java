@@ -55,15 +55,14 @@ public class WynntilsMenuButton extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
-                guiGraphics, isHovered ? BUTTON_COLOR_HOVERED : BUTTON_COLOR, getX(), getY(), width, height);
+        RenderUtils.rect(guiGraphics, isHovered ? BUTTON_COLOR_HOVERED : BUTTON_COLOR, getX(), getY(), width, height);
 
         if (isHovered) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
         if (!dynamicTexture) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     buttonTexture,
                     getX() + (width - buttonTexture.width()) / 2f,
@@ -71,7 +70,7 @@ public class WynntilsMenuButton extends AbstractWidget {
             return;
         }
 
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 buttonTexture,
                 getX() + (width - buttonTexture.width()) / 2f,

@@ -15,8 +15,8 @@ import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -134,19 +134,18 @@ public class ProviderFilterListWidget extends AbstractWidget {
         }
 
         if (widgets.isEmpty()) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noFilters")),
-                            getX(),
-                            getX() + getWidth(),
-                            getY(),
-                            getY() + getScrollableArea(),
-                            180,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noFilters")),
+                    getX(),
+                    getX() + getWidth(),
+                    getY(),
+                    getY() + getScrollableArea(),
+                    180,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             return;
         }
@@ -445,7 +444,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
     }
 
     private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,
                 getX() + SCROLLBAR_RENDER_X,
@@ -456,7 +455,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         scrollRenderY = (int) (getY()
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, getScrollbarHeight() - SCROLLBAR_HEIGHT));
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 draggingScroll ? CommonColors.BLACK : CommonColors.GRAY,
                 getX() + SCROLLBAR_RENDER_X,

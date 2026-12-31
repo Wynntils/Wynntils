@@ -22,8 +22,8 @@ import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -204,41 +204,38 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_BACKGROUND, getX(), getY() + 28, getBackgroundWidth(), getHeight() - 28);
 
-        RenderUtils.drawTexturedRect(
-                guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
+        RenderUtils.blit(guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f - 56,
-                        this.width / 2f + 56,
-                        9,
-                        8 + Texture.GUIDE_TITLE.height() - 16,
-                        112,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f - 56,
+                this.width / 2f + 56,
+                9,
+                8 + Texture.GUIDE_TITLE.height() - 16,
+                112,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(String.valueOf(getItemCount()))
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f - 56,
-                        this.width / 2f + 56,
-                        8 + 19,
-                        8 + Texture.GUIDE_TITLE.height() - 2,
-                        112,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(String.valueOf(getItemCount())).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f - 56,
+                this.width / 2f + 56,
+                8 + 19,
+                8 + Texture.GUIDE_TITLE.height() - 2,
+                112,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         RenderUtils.enableScissor(guiGraphics, getX(), getY() + 42, getWidth(), getHeight());
         guideButtons.forEach(guideButton -> guideButton.extractRenderState(guiGraphics));
@@ -311,7 +308,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                         0,
                         getScrollAreaHeight() - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);

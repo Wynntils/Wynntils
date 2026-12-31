@@ -120,8 +120,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
     }
 
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
     }
 
     protected abstract void extractWidgets(GuiGraphicsExtractor guiGraphics);
@@ -137,7 +136,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
         float barAreaTop = getVerticalScrollBarY();
         float barAreaHeight = getVerticalScrollBarYBottom() - barAreaTop;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_VERTICAL,
                 barX,
@@ -155,7 +154,7 @@ public abstract class ScrollBarWidget extends AbstractWidget {
                 ? thumbTop
                 : MathUtils.map(scrollOffsetY, 0, maxScrollOffset, thumbTop, thumbBottom);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_BUTTON,
                 barX,

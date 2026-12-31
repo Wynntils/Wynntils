@@ -147,7 +147,7 @@ public class PlayerProvider extends BuiltInProvider {
 
                 if (!fullscreenMap) {
                     // outline
-                    RenderUtils.drawRectBorders(
+                    RenderUtils.rectBorders(
                             guiGraphics,
                             hadesUser.getRelationColor(),
                             0,
@@ -158,11 +158,11 @@ public class PlayerProvider extends BuiltInProvider {
                 }
 
                 // head
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics, skin, 0, 0, playerHeadRenderSize, playerHeadRenderSize, 8, 8, 8, 8, 64, 64);
 
                 // hat
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics, skin, 0, 0, playerHeadRenderSize, playerHeadRenderSize, 40, 8, 8, 8, 64, 64);
 
                 // health
@@ -170,7 +170,7 @@ public class PlayerProvider extends BuiltInProvider {
                     HealthTexture healthTexture = Managers.Feature.getFeatureInstance(MainMapFeature.class)
                             .remotePlayerHealthTexture
                             .get();
-                    RenderUtils.drawProgressBar(
+                    RenderUtils.progressBar(
                             guiGraphics,
                             Texture.HEALTH_BAR,
                             -10,

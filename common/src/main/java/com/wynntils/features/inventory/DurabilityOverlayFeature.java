@@ -19,8 +19,8 @@ import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.properties.DurableItemProperty;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -105,7 +105,7 @@ public class DurabilityOverlayFeature extends Feature {
         CappedValue durability = durableItemOpt.get().getDurability();
 
         // draw
-        RenderUtils.drawArc(
+        RenderUtils.arc(
                 guiGraphics, getColor(durability).withAlpha(160), slotX, slotY, (float) durability.getProgress(), 6, 8);
     }
 
@@ -121,8 +121,8 @@ public class DurabilityOverlayFeature extends Feature {
         // draw
         int x = slotX + 2;
         int y = slotY + 13;
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK, x, y, 13, 2);
-        RenderUtils.drawRect(
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK, x, y, 13, 2);
+        RenderUtils.rect(
                 guiGraphics,
                 getColor(durability),
                 x,
@@ -140,17 +140,16 @@ public class DurabilityOverlayFeature extends Feature {
 
         CappedValue durability = durableItemOpt.get().getDurability();
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(Math.round((float) durability.getProgress() * 100) + "%"),
-                        (float) slotX + 8,
-                        (float) slotY + 16,
-                        getColor(durability),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL,
-                        0.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(Math.round((float) durability.getProgress() * 100) + "%"),
+                (float) slotX + 8,
+                (float) slotY + 16,
+                getColor(durability),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL,
+                0.5f);
     }
 
     private CustomColor getColor(CappedValue durability) {

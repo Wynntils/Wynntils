@@ -63,7 +63,7 @@ public final class RenderUtils {
     // used to render player nametags as semi-transparent
     private static final int NAMETAG_COLOR = 0x80FFFFFF;
 
-    public static void drawLine(
+    public static void line(
             GuiGraphicsExtractor guiGraphics, CustomColor color, float x1, float y1, float x2, float y2, float width) {
         // Vertical or horizontal line
         if (x1 == x2 || y1 == y2) {
@@ -92,12 +92,12 @@ public final class RenderUtils {
                 guiGraphics.scissorStack.peek()));
     }
 
-    public static void drawRect(
+    public static void rect(
             GuiGraphicsExtractor guiGraphics, CustomColor color, float x, float y, float width, float height) {
         fill(guiGraphics, color, x, y, x + width, y + height);
     }
 
-    public static void drawRectBorders(
+    public static void rectBorders(
             GuiGraphicsExtractor guiGraphics,
             CustomColor color,
             float x1,
@@ -105,13 +105,13 @@ public final class RenderUtils {
             float x2,
             float y2,
             float lineWidth) {
-        drawLine(guiGraphics, color, x1, y1, x2, y1, lineWidth);
-        drawLine(guiGraphics, color, x2, y1, x2, y2, lineWidth);
-        drawLine(guiGraphics, color, x2, y2, x1, y2, lineWidth);
-        drawLine(guiGraphics, color, x1, y2, x1, y1, lineWidth);
+        line(guiGraphics, color, x1, y1, x2, y1, lineWidth);
+        line(guiGraphics, color, x2, y1, x2, y2, lineWidth);
+        line(guiGraphics, color, x2, y2, x1, y2, lineWidth);
+        line(guiGraphics, color, x1, y2, x1, y1, lineWidth);
     }
 
-    public static void drawRotatingBorderSegment(
+    public static void rotatingBorderSegment(
             GuiGraphicsExtractor guiGraphics,
             CustomColor color,
             float x1,
@@ -170,7 +170,7 @@ public final class RenderUtils {
                     float endX = edgeX1 + (edgeX2 - edgeX1) * segmentEdgeEnd;
                     float endY = edgeY1 + (edgeY2 - edgeY1) * segmentEdgeEnd;
 
-                    drawLine(guiGraphics, color, startX, startY, endX, endY, lineWidth);
+                    line(guiGraphics, color, startX, startY, endX, endY, lineWidth);
 
                     remainingLength -= (segmentEdgeEnd - segmentEdgeStart) * edgeLength;
 
@@ -224,7 +224,7 @@ public final class RenderUtils {
                 guiGraphics.scissorStack.peek()));
     }
 
-    public static void drawTexturedRect(
+    public static void blit(
             GuiGraphicsExtractor guiGraphics,
             GuiPipeline pipeline,
             Identifier identifier,
@@ -256,7 +256,7 @@ public final class RenderUtils {
                 guiGraphics.scissorStack.peek()));
     }
 
-    public static void drawTexturedRect(
+    public static void blit(
             GuiGraphicsExtractor guiGraphics,
             Identifier identifier,
             CustomColor color,
@@ -270,7 +270,7 @@ public final class RenderUtils {
             float v,
             int textureWidth,
             int textureHeight) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 GuiPipeline.TEXTURED,
                 identifier,
@@ -287,7 +287,7 @@ public final class RenderUtils {
                 textureHeight);
     }
 
-    public static void drawTexturedRect(
+    public static void blit(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             CustomColor color,
@@ -301,7 +301,7 @@ public final class RenderUtils {
             float v,
             int textureWidth,
             int textureHeight) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture.identifier(),
                 color,
@@ -317,7 +317,7 @@ public final class RenderUtils {
                 textureHeight);
     }
 
-    public static void drawTexturedRect(
+    public static void blit(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             float x,
@@ -330,7 +330,7 @@ public final class RenderUtils {
             float v,
             int textureWidth,
             int textureHeight) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture.identifier(),
                 CustomColor.NONE,
@@ -346,8 +346,8 @@ public final class RenderUtils {
                 textureHeight);
     }
 
-    public static void drawSprite(GuiGraphicsExtractor guiGraphics, Texture texture, float x, float y) {
-        drawSprite(
+    public static void blitSprite(GuiGraphicsExtractor guiGraphics, Texture texture, float x, float y) {
+        blitSprite(
                 guiGraphics,
                 GuiPipeline.TEXTURED,
                 texture.identifier(),
@@ -359,9 +359,9 @@ public final class RenderUtils {
                 texture.height());
     }
 
-    public static void drawSprite(
+    public static void blitSprite(
             GuiGraphicsExtractor guiGraphics, Texture texture, CustomColor color, float x, float y) {
-        drawSprite(
+        blitSprite(
                 guiGraphics,
                 GuiPipeline.TEXTURED,
                 texture.identifier(),
@@ -373,9 +373,9 @@ public final class RenderUtils {
                 texture.height());
     }
 
-    public static void drawSprite(
+    public static void blitSprite(
             GuiGraphicsExtractor guiGraphics, Texture texture, float x, float y, float width, float height) {
-        drawSprite(
+        blitSprite(
                 guiGraphics,
                 GuiPipeline.TEXTURED,
                 texture.identifier(),
@@ -387,7 +387,7 @@ public final class RenderUtils {
                 height);
     }
 
-    public static void drawSprite(
+    public static void blitSprite(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             CustomColor color,
@@ -395,11 +395,11 @@ public final class RenderUtils {
             float y,
             float width,
             float height) {
-        drawSprite(
+        blitSprite(
                 guiGraphics, GuiPipeline.TEXTURED, texture.identifier(), texture.atlas(), color, x, y, width, height);
     }
 
-    public static void drawSprite(
+    public static void blitSprite(
             GuiGraphicsExtractor guiGraphics,
             GuiPipeline pipeline,
             Identifier identifier,
@@ -409,7 +409,7 @@ public final class RenderUtils {
             float y,
             float width,
             float height) {
-        Objects.requireNonNull(atlas, "texture must be an atlas texture; use drawTexturedRect for file-based textures");
+        Objects.requireNonNull(atlas, "texture must be an atlas texture; use blit for file-based textures");
         TextureAtlas textureAtlas = McUtils.mc().getAtlasManager().getAtlasOrThrow(atlas);
         TextureAtlasSprite sprite = textureAtlas.getSprite(identifier);
         guiGraphics.guiRenderState.addGuiElement(new FloatBlitRenderState(
@@ -430,7 +430,7 @@ public final class RenderUtils {
                 guiGraphics.scissorStack.peek()));
     }
 
-    public static void drawTexturedRect(
+    public static void blit(
             GuiGraphicsExtractor guiGraphics,
             Identifier identifier,
             float x,
@@ -443,7 +443,7 @@ public final class RenderUtils {
             float v,
             int textureWidth,
             int textureHeight) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 identifier,
                 CustomColor.NONE,
@@ -459,7 +459,7 @@ public final class RenderUtils {
                 textureHeight);
     }
 
-    public static void drawTexturedRect(
+    public static void blit(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             float x,
@@ -468,7 +468,7 @@ public final class RenderUtils {
             float vOffset,
             float u,
             float v) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 CustomColor.NONE,
@@ -484,9 +484,8 @@ public final class RenderUtils {
                 texture.height());
     }
 
-    public static void drawTexturedRect(
-            GuiGraphicsExtractor guiGraphics, Texture texture, CustomColor color, float x, float y) {
-        drawTexturedRect(
+    public static void blit(GuiGraphicsExtractor guiGraphics, Texture texture, CustomColor color, float x, float y) {
+        blit(
                 guiGraphics,
                 texture,
                 color,
@@ -502,7 +501,7 @@ public final class RenderUtils {
                 texture.height());
     }
 
-    public static void drawTexturedRect(
+    public static void blit(
             GuiGraphicsExtractor guiGraphics,
             Identifier identifier,
             CustomColor color,
@@ -512,7 +511,7 @@ public final class RenderUtils {
             float height,
             int textureWidth,
             int textureHeight) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 identifier,
                 color,
@@ -528,11 +527,11 @@ public final class RenderUtils {
                 textureHeight);
     }
 
-    public static void drawTexturedRect(GuiGraphicsExtractor guiGraphics, Texture texture, float x, float y) {
-        drawTexturedRect(guiGraphics, texture, CustomColor.NONE, x, y);
+    public static void blit(GuiGraphicsExtractor guiGraphics, Texture texture, float x, float y) {
+        blit(guiGraphics, texture, CustomColor.NONE, x, y);
     }
 
-    public static void drawScalingTexturedRect(
+    public static void blitScaled(
             GuiGraphicsExtractor guiGraphics,
             Identifier identifier,
             float x,
@@ -541,7 +540,7 @@ public final class RenderUtils {
             float height,
             int textureWidth,
             int textureHeight) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 identifier,
                 CustomColor.NONE,
@@ -557,7 +556,7 @@ public final class RenderUtils {
                 textureHeight);
     }
 
-    public static void drawScalingTexturedRect(
+    public static void blitScaled(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             CustomColor color,
@@ -565,17 +564,15 @@ public final class RenderUtils {
             float y,
             float width,
             float height) {
-        drawScalingTexturedRect(
-                guiGraphics, texture.identifier(), color, x, y, width, height, texture.width(), texture.height());
+        blitScaled(guiGraphics, texture.identifier(), color, x, y, width, height, texture.width(), texture.height());
     }
 
-    public static void drawScalingTexturedRect(
+    public static void blitScaled(
             GuiGraphicsExtractor guiGraphics, Texture texture, float x, float y, float width, float height) {
-        drawScalingTexturedRect(
-                guiGraphics, texture.identifier(), x, y, width, height, texture.width(), texture.height());
+        blitScaled(guiGraphics, texture.identifier(), x, y, width, height, texture.width(), texture.height());
     }
 
-    public static void drawScalingTexturedRect(
+    public static void blitScaled(
             GuiGraphicsExtractor guiGraphics,
             Identifier identifier,
             CustomColor color,
@@ -585,7 +582,7 @@ public final class RenderUtils {
             float height,
             int textureWidth,
             int textureHeight) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 identifier,
                 color,
@@ -602,10 +599,10 @@ public final class RenderUtils {
     }
 
     // nine slice scalling
-    public static void drawNineSliceScalingTexturedRect(
+    public static void blitNineSlice(
             GuiGraphicsExtractor guiGraphics, Texture texture, float x, float y, float width, float height) {
         if (!texture.isNineSliced()) {
-            WynntilsMod.warn("Tried to render non Nine Sliced Texture via drawNineSliceScalingTexturedRect.");
+            WynntilsMod.warn("Tried to render non Nine Sliced Texture via blitNineSlice.");
             return;
         }
 
@@ -627,14 +624,13 @@ public final class RenderUtils {
         int texCenterHeight = texHeight - top - bottom;
 
         // Top Left
-        drawTexturedRect(guiGraphics, texture, x, y, left, top, 0, 0, left, top, texWidth, texHeight);
+        blit(guiGraphics, texture, x, y, left, top, 0, 0, left, top, texWidth, texHeight);
 
         // Top
-        drawTexturedRect(
-                guiGraphics, texture, x + left, y, centerWidth, top, left, 0, texCenterWidth, top, texWidth, texHeight);
+        blit(guiGraphics, texture, x + left, y, centerWidth, top, left, 0, texCenterWidth, top, texWidth, texHeight);
 
         // Top Right
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 x + left + centerWidth,
@@ -649,22 +645,10 @@ public final class RenderUtils {
                 texHeight);
 
         // Left
-        drawTexturedRect(
-                guiGraphics,
-                texture,
-                x,
-                y + top,
-                left,
-                centerHeight,
-                0,
-                top,
-                left,
-                texCenterHeight,
-                texWidth,
-                texHeight);
+        blit(guiGraphics, texture, x, y + top, left, centerHeight, 0, top, left, texCenterHeight, texWidth, texHeight);
 
         // Center
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 x + left,
@@ -679,7 +663,7 @@ public final class RenderUtils {
                 texHeight);
 
         // Right
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 x + left + centerWidth,
@@ -694,7 +678,7 @@ public final class RenderUtils {
                 texHeight);
 
         // Bottom Left
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 x,
@@ -709,7 +693,7 @@ public final class RenderUtils {
                 texHeight);
 
         // Bottom
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 x + left,
@@ -724,7 +708,7 @@ public final class RenderUtils {
                 texHeight);
 
         // Bottom Right
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 x + left + centerWidth,
@@ -739,7 +723,7 @@ public final class RenderUtils {
                 texHeight);
     }
 
-    public static void drawHoverableTexturedRect(
+    public static void blitHoverable(
             GuiGraphicsExtractor guiGraphics, Texture texture, float x, float y, boolean hovered, RenderDirection dir) {
         int textureWidth = texture.width();
         int textureHeight = texture.height();
@@ -750,7 +734,7 @@ public final class RenderUtils {
         float uOffset = (hovered && dir == RenderDirection.HORIZONTAL ? textureWidth / 2f : 0);
         float vOffset = (hovered && dir == RenderDirection.VERTICAL ? textureHeight / 2f : 0);
 
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 CustomColor.NONE,
@@ -766,7 +750,7 @@ public final class RenderUtils {
                 textureHeight);
     }
 
-    public static void drawScalingHoverableTexturedRect(
+    public static void blitScaledHoverable(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             float x,
@@ -784,7 +768,7 @@ public final class RenderUtils {
         float uOffset = (hovered && dir == RenderDirection.HORIZONTAL ? regionWidth : 0);
         float vOffset = (hovered && dir == RenderDirection.VERTICAL ? regionHeight : 0);
 
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 texture,
                 CustomColor.NONE,
@@ -800,10 +784,10 @@ public final class RenderUtils {
                 textureHeight);
     }
 
-    public static void renderVignetteOverlay(GuiGraphicsExtractor guiGraphics, CustomColor color, float alpha) {
+    public static void vignetteOverlay(GuiGraphicsExtractor guiGraphics, CustomColor color, float alpha) {
         Window window = McUtils.window();
 
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 Texture.VIGNETTE,
                 color.withAlpha(alpha),
@@ -842,7 +826,7 @@ public final class RenderUtils {
                 guiGraphics.scissorStack.peek()));
     }
 
-    public static void drawArc(
+    public static void arc(
             GuiGraphicsExtractor guiGraphics,
             CustomColor color,
             float x,
@@ -850,10 +834,10 @@ public final class RenderUtils {
             float fill,
             int innerRadius,
             int outerRadius) {
-        drawArc(guiGraphics, color, x, y, fill, innerRadius, outerRadius, 0);
+        arc(guiGraphics, color, x, y, fill, innerRadius, outerRadius, 0);
     }
 
-    public static void drawArc(
+    public static void arc(
             GuiGraphicsExtractor guiGraphics,
             CustomColor color,
             float x,
@@ -877,7 +861,7 @@ public final class RenderUtils {
                 guiGraphics.scissorStack.peek()));
     }
 
-    public static void drawArc(
+    public static void arc(
             GuiGraphicsExtractor guiGraphics,
             CustomColor color,
             float x,
@@ -902,7 +886,7 @@ public final class RenderUtils {
                 guiGraphics.scissorStack.peek()));
     }
 
-    public static void drawRoundedRect(
+    public static void roundedRect(
             GuiGraphicsExtractor guiGraphics,
             CustomColor fillColor,
             float x,
@@ -919,27 +903,27 @@ public final class RenderUtils {
         float offset2 = ((float) outerRadius / 2) - 0.5F;
         float rectWidth = width - offset2 * 4;
         float rectHeight = height - offset2 * 4;
-        drawRect(guiGraphics, fillColor, x + offset2 * 2, y + offset2 * 2, rectWidth, rectHeight);
+        rect(guiGraphics, fillColor, x + offset2 * 2, y + offset2 * 2, rectWidth, rectHeight);
 
         // Edges
         offset2 -= 0.4F;
-        drawLine(guiGraphics, fillColor, x + offset, y + offset2, x2 - offset, y + offset2, outerRadius);
-        drawLine(guiGraphics, fillColor, x2 - offset2, y + offset, x2 - offset2, y2 - offset, outerRadius);
-        drawLine(guiGraphics, fillColor, x + offset, y2 - offset2, x2 - offset, y2 - offset2, outerRadius);
-        drawLine(guiGraphics, fillColor, x + offset2, y + offset, x + offset2, y2 - offset, outerRadius);
+        line(guiGraphics, fillColor, x + offset, y + offset2, x2 - offset, y + offset2, outerRadius);
+        line(guiGraphics, fillColor, x2 - offset2, y + offset, x2 - offset2, y2 - offset, outerRadius);
+        line(guiGraphics, fillColor, x + offset, y2 - offset2, x2 - offset, y2 - offset2, outerRadius);
+        line(guiGraphics, fillColor, x + offset2, y + offset, x + offset2, y2 - offset, outerRadius);
 
         // Corners
         offset *= 2;
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(-1, -1);
-        drawRoundedCorner(guiGraphics, fillColor, x, y, innerRadius, outerRadius, Mth.HALF_PI * 3);
-        drawRoundedCorner(guiGraphics, fillColor, x, y2 - offset, innerRadius, outerRadius, (float) Math.PI);
-        drawRoundedCorner(guiGraphics, fillColor, x2 - offset, y2 - offset, innerRadius, outerRadius, Mth.HALF_PI);
-        drawRoundedCorner(guiGraphics, fillColor, x2 - offset, y, innerRadius, outerRadius, 0);
+        roundedCorner(guiGraphics, fillColor, x, y, innerRadius, outerRadius, Mth.HALF_PI * 3);
+        roundedCorner(guiGraphics, fillColor, x, y2 - offset, innerRadius, outerRadius, (float) Math.PI);
+        roundedCorner(guiGraphics, fillColor, x2 - offset, y2 - offset, innerRadius, outerRadius, Mth.HALF_PI);
+        roundedCorner(guiGraphics, fillColor, x2 - offset, y, innerRadius, outerRadius, 0);
         guiGraphics.pose().popMatrix();
     }
 
-    public static void drawRoundedRectWithBorder(
+    public static void roundedRectWithBorder(
             GuiGraphicsExtractor guiGraphics,
             CustomColor borderColor,
             CustomColor fillColor,
@@ -955,41 +939,33 @@ public final class RenderUtils {
 
         // Fill the rect
         final int fillOffset = (int) lineWidth;
-        drawRect(
-                guiGraphics,
-                fillColor,
-                x + fillOffset,
-                y + fillOffset,
-                width - fillOffset * 2,
-                height - fillOffset * 2);
-        drawLine(guiGraphics, fillColor, x + fillOffset, y + fillOffset, x2 - fillOffset, y + fillOffset, lineWidth);
-        drawLine(guiGraphics, fillColor, x2 - fillOffset, y + fillOffset, x2 - fillOffset, y2 - fillOffset, lineWidth);
-        drawLine(guiGraphics, fillColor, x + fillOffset, y2 - fillOffset, x2 - fillOffset, y2 - fillOffset, lineWidth);
-        drawLine(guiGraphics, fillColor, x + fillOffset, y + fillOffset, x + fillOffset, y2 - fillOffset, lineWidth);
+        rect(guiGraphics, fillColor, x + fillOffset, y + fillOffset, width - fillOffset * 2, height - fillOffset * 2);
+        line(guiGraphics, fillColor, x + fillOffset, y + fillOffset, x2 - fillOffset, y + fillOffset, lineWidth);
+        line(guiGraphics, fillColor, x2 - fillOffset, y + fillOffset, x2 - fillOffset, y2 - fillOffset, lineWidth);
+        line(guiGraphics, fillColor, x + fillOffset, y2 - fillOffset, x2 - fillOffset, y2 - fillOffset, lineWidth);
+        line(guiGraphics, fillColor, x + fillOffset, y + fillOffset, x + fillOffset, y2 - fillOffset, lineWidth);
 
         float offset = outerRadius - 1;
 
         // Edges
-        drawLine(guiGraphics, borderColor, x + offset, y, x2 - offset, y, lineWidth);
-        drawLine(guiGraphics, borderColor, x2, y + offset, x2, y2 - offset, lineWidth);
-        drawLine(guiGraphics, borderColor, x + offset, y2, x2 - offset, y2, lineWidth);
-        drawLine(guiGraphics, borderColor, x, y + offset, x, y2 - offset, lineWidth);
+        line(guiGraphics, borderColor, x + offset, y, x2 - offset, y, lineWidth);
+        line(guiGraphics, borderColor, x2, y + offset, x2, y2 - offset, lineWidth);
+        line(guiGraphics, borderColor, x + offset, y2, x2 - offset, y2, lineWidth);
+        line(guiGraphics, borderColor, x, y + offset, x, y2 - offset, lineWidth);
 
         // Corners
         float offset2 = (lineWidth / 2) - 1;
         offset = (offset * 2) - offset2;
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(-1, -1);
-        drawRoundedCorner(
-                guiGraphics, borderColor, x - offset2, y - offset2, innerRadius, outerRadius, Mth.HALF_PI * 3);
-        drawRoundedCorner(
-                guiGraphics, borderColor, x - offset2, y2 - offset, innerRadius, outerRadius, (float) Math.PI);
-        drawRoundedCorner(guiGraphics, borderColor, x2 - offset, y2 - offset, innerRadius, outerRadius, Mth.HALF_PI);
-        drawRoundedCorner(guiGraphics, borderColor, x2 - offset, y - offset2, innerRadius, outerRadius, 0);
+        roundedCorner(guiGraphics, borderColor, x - offset2, y - offset2, innerRadius, outerRadius, Mth.HALF_PI * 3);
+        roundedCorner(guiGraphics, borderColor, x - offset2, y2 - offset, innerRadius, outerRadius, (float) Math.PI);
+        roundedCorner(guiGraphics, borderColor, x2 - offset, y2 - offset, innerRadius, outerRadius, Mth.HALF_PI);
+        roundedCorner(guiGraphics, borderColor, x2 - offset, y - offset2, innerRadius, outerRadius, 0);
         guiGraphics.pose().popMatrix();
     }
 
-    private static void drawRoundedCorner(
+    private static void roundedCorner(
             GuiGraphicsExtractor guiGraphics,
             CustomColor color,
             float x,
@@ -997,11 +973,11 @@ public final class RenderUtils {
             int innerRadius,
             int outerRadius,
             float angleOffset) {
-        drawArc(guiGraphics, color, x, y, 0.25f, innerRadius, outerRadius, angleOffset);
+        arc(guiGraphics, color, x, y, 0.25f, innerRadius, outerRadius, angleOffset);
     }
 
     /**
-     * drawProgressBar
+     * coloredProgressBar
      * Draws a progress bar (textureY1 and textureY2 now specify both textures with background being on top of the bar)
      *
      * @param guiGraphics guiGraphics to use
@@ -1017,7 +993,7 @@ public final class RenderUtils {
      * @param textureY2   texture bottom y for the part (bottom of bar)
      * @param progress    progress of the bar, 0.0f to 1.0f is left to right and 0.0f to -1.0f is right to left
      */
-    public static void drawColoredProgressBar(
+    public static void coloredProgressBar(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             CustomColor customColor,
@@ -1031,8 +1007,8 @@ public final class RenderUtils {
             int textureY2,
             float progress) {
         int half = (textureY1 + textureY2) / 2 + (textureY2 - textureY1) % 2;
-        drawProgressBarBackground(guiGraphics, texture, x1, y1, x2, y2, textureX1, textureY1, textureX2, half);
-        drawProgressBarForegroundWithColor(
+        progressBarBackground(guiGraphics, texture, x1, y1, x2, y2, textureX1, textureY1, textureX2, half);
+        progressBarForegroundWithColor(
                 guiGraphics,
                 texture,
                 customColor,
@@ -1048,7 +1024,7 @@ public final class RenderUtils {
     }
 
     /**
-     * drawProgressBar
+     * progressBar
      * Draws a progress bar (textureY1 and textureY2 now specify both textures with background being on top of the bar)
      *
      * @param guiGraphics guiGraphics to use
@@ -1063,7 +1039,7 @@ public final class RenderUtils {
      * @param textureY2   texture bottom y for the part (bottom of bar)
      * @param progress    progress of the bar, 0.0f to 1.0f is left to right and 0.0f to -1.0f is right to left
      */
-    public static void drawProgressBar(
+    public static void progressBar(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             float x1,
@@ -1076,8 +1052,8 @@ public final class RenderUtils {
             int textureY2,
             float progress) {
         int half = (textureY1 + textureY2) / 2 + (textureY2 - textureY1) % 2;
-        drawProgressBarBackground(guiGraphics, texture, x1, y1, x2, y2, textureX1, textureY1, textureX2, half);
-        drawProgressBarForeground(
+        progressBarBackground(guiGraphics, texture, x1, y1, x2, y2, textureX1, textureY1, textureX2, half);
+        progressBarForeground(
                 guiGraphics,
                 texture,
                 x1,
@@ -1091,7 +1067,7 @@ public final class RenderUtils {
                 progress);
     }
 
-    public static void drawProgressBarForeground(
+    public static void progressBarForeground(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             float x1,
@@ -1131,7 +1107,7 @@ public final class RenderUtils {
             }
         }
 
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 CustomGuiPipelines.PROGRESS_BAR_PIPELINE,
                 texture.identifier(),
@@ -1148,7 +1124,7 @@ public final class RenderUtils {
                 texture.height());
     }
 
-    private static void drawProgressBarForegroundWithColor(
+    private static void progressBarForegroundWithColor(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             CustomColor customColor,
@@ -1189,7 +1165,7 @@ public final class RenderUtils {
             }
         }
 
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 CustomGuiPipelines.PROGRESS_BAR_PIPELINE,
                 texture.identifier(),
@@ -1206,7 +1182,7 @@ public final class RenderUtils {
                 texture.height());
     }
 
-    public static void drawProgressBarBackground(
+    public static void progressBarBackground(
             GuiGraphicsExtractor guiGraphics,
             Texture texture,
             float x1,
@@ -1217,7 +1193,7 @@ public final class RenderUtils {
             int textureY1,
             int textureX2,
             int textureY2) {
-        drawTexturedRect(
+        blit(
                 guiGraphics,
                 CustomGuiPipelines.PROGRESS_BAR_PIPELINE,
                 texture.identifier(),
@@ -1250,11 +1226,11 @@ public final class RenderUtils {
         matrix3x2fStack.translate(-centerX, -centerZ);
     }
 
-    public static void renderItem(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int x, int y) {
+    public static void item(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int x, int y) {
         guiGraphics.item(itemStack, x, y);
     }
 
-    public static void renderScalingItem(
+    public static void scaledItem(
             GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int x, int y, int width, int height) {
         if (itemStack.isEmpty()) return;
 
@@ -1282,32 +1258,23 @@ public final class RenderUtils {
         guiGraphics.pose().popMatrix();
     }
 
-    public static void extractTooltip(
-            GuiGraphicsExtractor guiGraphics, List<Component> tooltipLines, int mouseX, int mouseY) {
-        extractTooltip(
-                guiGraphics, FontRenderer.getInstance().getFont(), tooltipLines, Optional.empty(), mouseX, mouseY);
+    public static void tooltip(GuiGraphicsExtractor guiGraphics, List<Component> tooltipLines, int mouseX, int mouseY) {
+        tooltip(guiGraphics, McUtils.mc().font, tooltipLines, Optional.empty(), mouseX, mouseY);
     }
 
-    public static void extractTooltip(
+    public static void tooltip(
             GuiGraphicsExtractor guiGraphics,
             List<Component> tooltipLines,
             int mouseX,
             int mouseY,
             Identifier background) {
-        extractTooltip(
-                guiGraphics,
-                FontRenderer.getInstance().getFont(),
-                tooltipLines,
-                Optional.empty(),
-                mouseX,
-                mouseY,
-                background);
+        tooltip(guiGraphics, McUtils.mc().font, tooltipLines, Optional.empty(), mouseX, mouseY, background);
     }
 
-    public static void extractTooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
-        extractTooltip(
+    public static void tooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
+        tooltip(
                 guiGraphics,
-                FontRenderer.getInstance().getFont(),
+                McUtils.mc().font,
                 Screen.getTooltipFromItem(McUtils.mc(), itemStack),
                 itemStack.getTooltipImage(),
                 mouseX,
@@ -1315,17 +1282,17 @@ public final class RenderUtils {
                 itemStack.get(DataComponents.TOOLTIP_STYLE));
     }
 
-    public static void extractTooltip(
+    public static void tooltip(
             GuiGraphicsExtractor guiGraphics,
             Font font,
             List<Component> tooltipLines,
             Optional<TooltipComponent> tooltipImage,
             int mouseX,
             int mouseY) {
-        extractTooltip(guiGraphics, font, tooltipLines, tooltipImage, mouseX, mouseY, null);
+        tooltip(guiGraphics, font, tooltipLines, tooltipImage, mouseX, mouseY, null);
     }
 
-    public static void extractTooltip(
+    public static void tooltip(
             GuiGraphicsExtractor guiGraphics,
             Font font,
             List<Component> tooltipLines,
@@ -1434,7 +1401,7 @@ public final class RenderUtils {
         poseStack.popPose();
     }
 
-    public static void drawMulticoloredRectBorders(
+    public static void multicoloredRectBorders(
             GuiGraphicsExtractor guiGraphics,
             List<CustomColor> colors,
             float x,
@@ -1444,7 +1411,7 @@ public final class RenderUtils {
             float externalLineWidth,
             float internalLineWidth) {
         if (colors.size() == 1) {
-            drawRectBorders(guiGraphics, colors.getFirst(), x, y, x + width, y + height, externalLineWidth);
+            rectBorders(guiGraphics, colors.getFirst(), x, y, x + width, y + height, externalLineWidth);
             return;
         }
         float splitX = width / (colors.size() - 1);
@@ -1456,9 +1423,9 @@ public final class RenderUtils {
             float rightX = Math.clamp(x + splitX * (i + 1), x, x + width);
 
             // bottom left to bottom center (always drawn)
-            drawLine(guiGraphics, color, leftX, y + height, centerX, y + height, externalLineWidth);
+            line(guiGraphics, color, leftX, y + height, centerX, y + height, externalLineWidth);
             // bottom center to top right (drawn on i!=colors.size()-1)
-            drawLine(
+            line(
                     guiGraphics,
                     color,
                     centerX,
@@ -1467,23 +1434,16 @@ public final class RenderUtils {
                     y,
                     (i == colors.size() - 1 ? externalLineWidth : internalLineWidth));
             // top right to top center (always drawn)
-            drawLine(guiGraphics, color, rightX, y, centerX, y, externalLineWidth);
+            line(guiGraphics, color, rightX, y, centerX, y, externalLineWidth);
             // top center to bottom left (drawn on i!=0)
-            drawLine(
-                    guiGraphics,
-                    color,
-                    centerX,
-                    y,
-                    leftX,
-                    y + height,
-                    (i != 0 ? internalLineWidth : externalLineWidth));
+            line(guiGraphics, color, centerX, y, leftX, y + height, (i != 0 ? internalLineWidth : externalLineWidth));
         }
     }
 
-    public static void drawMulticoloredRect(
+    public static void multicoloredRect(
             GuiGraphicsExtractor guiGraphics, List<CustomColor> colors, float x, float y, float width, float height) {
         if (colors.size() == 1) {
-            drawRect(guiGraphics, colors.getFirst(), x, y, width, height);
+            rect(guiGraphics, colors.getFirst(), x, y, width, height);
             return;
         }
 
@@ -1500,47 +1460,45 @@ public final class RenderUtils {
                 guiGraphics.scissorStack.peek()));
     }
 
-    public static void renderDebugGrid(
+    public static void debugGrid(
             GuiGraphicsExtractor guiGraphics, float gridDivisions, float dividedWidth, float dividedHeight) {
         for (int i = 1; i <= gridDivisions - 1; i++) {
             double x = dividedWidth * i;
             double y = dividedHeight * i;
-            drawRect(guiGraphics, CommonColors.GRAY, (int) x, 0, 1, (int) (dividedHeight * gridDivisions));
-            drawRect(guiGraphics, CommonColors.GRAY, 0, (int) y, (int) (dividedWidth * gridDivisions), 1);
+            rect(guiGraphics, CommonColors.GRAY, (int) x, 0, 1, (int) (dividedHeight * gridDivisions));
+            rect(guiGraphics, CommonColors.GRAY, 0, (int) y, (int) (dividedWidth * gridDivisions), 1);
             if (i % 2 == 0) continue; // reduce clutter
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(String.valueOf(i)),
-                            (float) x,
-                            dividedHeight * (gridDivisions / 2),
-                            CommonColors.RED,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(String.valueOf(i)),
-                            dividedWidth * (gridDivisions / 2),
-                            (float) y,
-                            CommonColors.CYAN,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(String.valueOf(i)),
+                    (float) x,
+                    dividedHeight * (gridDivisions / 2),
+                    CommonColors.RED,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(String.valueOf(i)),
+                    dividedWidth * (gridDivisions / 2),
+                    (float) y,
+                    CommonColors.CYAN,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
     }
 
-    public static void drawPolygon(
+    public static void polygon(
             GuiGraphicsExtractor guiGraphics,
             CustomColor fillColor,
             CustomColor borderColor,
             float borderWidth,
             List<Vector2f> vertices) {
-        drawPolygon(guiGraphics, List.of(fillColor), List.of(borderColor), borderWidth, vertices);
+        polygon(guiGraphics, List.of(fillColor), List.of(borderColor), borderWidth, vertices);
     }
 
-    public static void drawPolygon(
+    public static void polygon(
             GuiGraphicsExtractor guiGraphics,
             List<CustomColor> fillColors,
             List<CustomColor> borderColors,

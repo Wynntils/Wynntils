@@ -8,8 +8,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.BasicTexturedButton;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -63,21 +63,20 @@ public class PresetButton extends BasicTexturedButton {
         }
 
         // When selected or hovered it should use the alternate texture
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics, Texture.BUTTON_RIGHT, getX(), getY(), this.isHovered, RenderDirection.VERTICAL);
 
-        FontRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
-                        guiGraphics,
-                        message,
-                        getX() + 10,
-                        getX() + getWidth() - 8,
-                        getY() + 10,
-                        getY() + getHeight() - 10,
-                        getWidth() - 8,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                message,
+                getX() + 10,
+                getX() + getWidth() - 8,
+                getY() + 10,
+                getY() + getHeight() - 10,
+                getWidth() - 8,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 }

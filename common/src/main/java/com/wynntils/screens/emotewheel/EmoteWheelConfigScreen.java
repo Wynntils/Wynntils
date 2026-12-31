@@ -101,7 +101,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.EMOTE_CONFIG_GUI, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.EMOTE_CONFIG_GUI, offsetX, offsetY);
 
         searchWidget.extractRenderState(guiGraphics);
 
@@ -159,7 +159,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
                 + MathUtils.map(
                         scrollOffset, 0, getMaxScrollOffset(), 0, 177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 136 + offsetX, scrollWheelY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 136 + offsetX, scrollWheelY);
     }
 
     private int getMaxScrollOffset() {

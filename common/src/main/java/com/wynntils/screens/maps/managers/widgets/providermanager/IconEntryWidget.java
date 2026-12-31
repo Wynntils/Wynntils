@@ -8,8 +8,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -44,14 +44,14 @@ public class IconEntryWidget extends AbstractWidget implements TooltipProvider {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, getX(), getY(), this.width, this.height);
 
         int iconBoxSize = this.height - PADDING * 2;
         int iconBoxX = getX() + PADDING;
         int iconBoxY = getY() + PADDING;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxSize, iconBoxSize);
 
         int iconWidth = mapIcon.getWidth();
@@ -61,7 +61,7 @@ public class IconEntryWidget extends AbstractWidget implements TooltipProvider {
         int drawWidth = Math.max(1, Math.round(iconWidth * scale));
         int drawHeight = Math.max(1, Math.round(iconHeight * scale));
 
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 mapIcon.getIdentifier(),
                 CommonColors.WHITE,
@@ -76,30 +76,28 @@ public class IconEntryWidget extends AbstractWidget implements TooltipProvider {
 
         int maxTextWidth = getX() + this.width - textX - PADDING;
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(iconId),
-                        textX,
-                        getY() + 9,
-                        maxTextWidth,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(iconId),
+                textX,
+                getY() + 9,
+                maxTextWidth,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("%dx%d".formatted(iconWidth, iconHeight))
-                                .withStyle(ChatFormatting.GRAY)),
-                        textX,
-                        getY() + this.height - 9,
-                        maxTextWidth,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("%dx%d".formatted(iconWidth, iconHeight))
+                        .withStyle(ChatFormatting.GRAY)),
+                textX,
+                getY() + this.height - 9,
+                maxTextWidth,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

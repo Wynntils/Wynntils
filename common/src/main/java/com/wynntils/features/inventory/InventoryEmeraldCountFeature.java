@@ -26,8 +26,8 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -175,17 +175,16 @@ public class InventoryEmeraldCountFeature extends Feature {
             emeraldText = Models.Emerald.getFormattedString(emeralds, showZerosInEmeraldCount.get());
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(emeraldText),
-                        x + emeraldTextOffsetX,
-                        y - 10,
-                        0,
-                        CommonColors.WHITE,
-                        emeraldTextAlignment,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(emeraldText),
+                x + emeraldTextOffsetX,
+                y - 10,
+                0,
+                CommonColors.WHITE,
+                emeraldTextAlignment,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
     private void extractTexturedCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
@@ -203,7 +202,7 @@ public class InventoryEmeraldCountFeature extends Feature {
 
             final int renderX = -TEXTURE_SIZE;
             final int renderY = renderedCount * TEXTURE_SIZE;
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics, Texture.EMERALD_COUNT_BACKGROUND, renderX, renderY, TEXTURE_SIZE, TEXTURE_SIZE);
 
             guiGraphics.item(EmeraldUnits.values()[i].getItemStackTemplate().create(), renderX + 6, renderY + 6);
@@ -217,19 +216,18 @@ public class InventoryEmeraldCountFeature extends Feature {
                 guiGraphics.item(EmeraldUnits.values()[i].getItemStackTemplate().create(), renderX + 6, renderY + 6);
             }
 
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(emeraldAmount),
-                            renderX,
-                            renderX + TEXTURE_SIZE - 2,
-                            renderY,
-                            renderY + TEXTURE_SIZE - 2,
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.OUTLINE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(emeraldAmount),
+                    renderX,
+                    renderX + TEXTURE_SIZE - 2,
+                    renderY,
+                    renderY + TEXTURE_SIZE - 2,
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.OUTLINE);
 
             renderedCount++;
         }

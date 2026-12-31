@@ -18,8 +18,8 @@ import com.wynntils.screens.guildlog.widgets.LogEntryWidget;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -102,17 +102,16 @@ public class GuildLogScreen extends WynntilsScreen implements WrappedScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.GUILD_LOG_BACKGROUND, offsetX, offsetY);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(wrappedScreenInfo.screen().getTitle()),
-                        offsetX + 20,
-                        offsetY + 10,
-                        CommonColors.TITLE_GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+        RenderUtils.blit(guiGraphics, Texture.GUILD_LOG_BACKGROUND, offsetX, offsetY);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(wrappedScreenInfo.screen().getTitle()),
+                offsetX + 20,
+                offsetY + 10,
+                CommonColors.TITLE_GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
 
         extractLogs(guiGraphics);
 
@@ -250,7 +249,7 @@ public class GuildLogScreen extends WynntilsScreen implements WrappedScreen {
         scrollY =
                 offsetY + 15 + MathUtils.map(scrollOffset, 0, maxScrollOffset, 0, 141 - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, offsetX + 393, scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, offsetX + 393, scrollY);
     }
 
     @Override

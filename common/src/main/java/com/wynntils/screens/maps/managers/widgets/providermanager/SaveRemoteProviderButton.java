@@ -15,8 +15,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -58,7 +58,7 @@ public class SaveRemoteProviderButton extends AbstractWidget implements TooltipP
         this.active = getValidationError() == null;
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 this.active ? Texture.MANAGER_WIDGET_BACKGROUND_GREEN : Texture.MANAGER_WIDGET_BACKGROUND_DARKGREEN,
                 getX(),
@@ -66,16 +66,15 @@ public class SaveRemoteProviderButton extends AbstractWidget implements TooltipP
                 getWidth(),
                 getHeight());
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("common.wynntils.save")),
-                        getX() + getWidth() / 2f,
-                        getY() + getHeight() / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("common.wynntils.save")),
+                getX() + getWidth() / 2f,
+                getY() + getHeight() / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

@@ -95,7 +95,7 @@ public final class MapRenderer {
         float u2 = (vx2 - x1);
         float v2 = (vz2 - z1);
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 map.identifier(),
                 CommonColors.WHITE,
@@ -133,7 +133,7 @@ public final class MapRenderer {
         float renderedWidth = pointerType.width * pointerScale;
         float renderedHeight = pointerType.height * pointerScale;
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.MAP_POINTERS.identifier(),
                 pointerColor,

@@ -16,8 +16,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -57,20 +57,19 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor backgroundColor = this.isHovered ? BUTTON_COLOR.b() : BUTTON_COLOR.a();
-        RenderUtils.drawRect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
+        RenderUtils.rect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(crowdSourcedDataType.getTranslatedName()),
-                        this.getX() + 14,
-                        this.getY() + 1,
-                        this.width - 15,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(crowdSourcedDataType.getTranslatedName()),
+                this.getX() + 14,
+                this.getY() + 1,
+                this.width - 15,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                1f);
 
         Texture stateTexture = switch (Managers.CrowdSourcedData.getDataCollectionState(crowdSourcedDataType)) {
             case FALSE -> Texture.ACTIVITY_CANNOT_START;
@@ -78,7 +77,7 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
             case NULL -> Texture.QUESTION_MARK;
         };
 
-        RenderUtils.drawTexturedRect(guiGraphics, stateTexture, this.getX() + 1, this.getY() + 1);
+        RenderUtils.blit(guiGraphics, stateTexture, this.getX() + 1, this.getY() + 1);
     }
 
     @Override

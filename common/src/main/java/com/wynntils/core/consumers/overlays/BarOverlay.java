@@ -11,8 +11,8 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -86,20 +86,19 @@ public abstract class BarOverlay extends DynamicOverlay {
                         + getTranslatedName()),
                 StyledText.fromUnformattedString(templateCache.b().getError())
             };
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            errorMessage,
-                            getRenderX(),
-                            getRenderX() + getWidth(),
-                            getRenderY(),
-                            getRenderY() + getHeight(),
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            1);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    errorMessage,
+                    getRenderX(),
+                    getRenderX() + getWidth(),
+                    getRenderY(),
+                    getRenderY() + getHeight(),
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    1);
 
         } else {
             super.extractOverlayOrErrorMessage(guiGraphics, window);
@@ -150,7 +149,7 @@ public abstract class BarOverlay extends DynamicOverlay {
         Texture texture = getTexture();
 
         if (getRenderColor() == CommonColors.WHITE) {
-            RenderUtils.drawProgressBar(
+            RenderUtils.progressBar(
                     guiGraphics,
                     texture,
                     getRenderX(),
@@ -163,7 +162,7 @@ public abstract class BarOverlay extends DynamicOverlay {
                     texture.height(),
                     progress);
         } else {
-            RenderUtils.drawColoredProgressBar(
+            RenderUtils.coloredProgressBar(
                     guiGraphics,
                     texture,
                     getRenderColor(),
@@ -180,17 +179,16 @@ public abstract class BarOverlay extends DynamicOverlay {
     }
 
     private void extractText(GuiGraphicsExtractor guiGraphics, float renderY, StyledText text) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        text,
-                        getRenderX(),
-                        getRenderX() + getWidth(),
-                        renderY,
-                        0,
-                        getRenderColor(),
-                        getRenderHorizontalAlignment(),
-                        textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                text,
+                getRenderX(),
+                getRenderX() + getWidth(),
+                renderY,
+                0,
+                getRenderColor(),
+                getRenderHorizontalAlignment(),
+                textShadow.get());
     }
 
     private float getModifiedRenderY(float renderedHeight) {

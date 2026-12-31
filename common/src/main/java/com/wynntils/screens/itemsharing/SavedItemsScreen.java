@@ -20,8 +20,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -166,7 +166,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
 
     @Override
     public void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ITEM_RECORD, this.leftPos, this.topPos);
+        RenderUtils.blit(guiGraphics, Texture.ITEM_RECORD, this.leftPos, this.topPos);
     }
 
     @Override
@@ -184,23 +184,22 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
         super.doExtractRenderState(guiGraphics);
 
         if (!addingCategory && !editingCategory) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(currentCategory),
-                            this.leftPos + 37,
-                            this.leftPos + 37 + 97,
-                            this.topPos + 10,
-                            this.topPos + 10 + 8,
-                            97,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NONE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(currentCategory),
+                    this.leftPos + 37,
+                    this.leftPos + 37 + 97,
+                    this.topPos + 10,
+                    this.topPos + 10 + 8,
+                    97,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NONE);
         }
 
         for (int selectedSlot : selectedSlots) {
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     CommonColors.WHITE,
                     this.leftPos + this.getMenu().getSlot(selectedSlot).x,
@@ -371,7 +370,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
         float renderY =
                 this.topPos + 18 + MathUtils.map(itemScrollOffset, 0, getMaxScrollOffset(), 0, SCROLL_AREA_HEIGHT);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ITEM_RECORD_SCROLL, renderX, renderY);
+        RenderUtils.blit(guiGraphics, Texture.ITEM_RECORD_SCROLL, renderX, renderY);
     }
 
     private void addCategoryInput() {

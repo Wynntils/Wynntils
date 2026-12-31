@@ -13,7 +13,7 @@ import com.wynntils.handlers.bossbar.TrackedBar;
 import com.wynntils.handlers.bossbar.type.BossBarProgress;
 import com.wynntils.models.abilities.bossbars.OnTheBrinkBar;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import net.minecraft.ChatFormatting;
@@ -51,20 +51,19 @@ public class OnTheBrinkBarOverlay extends BaseBarOverlay {
 
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(Models.Ability.onTheBrinkBar.getOnTheBrink() + " ")
-                                .append(StyledText.fromComponent(Component.literal("\uE008")
-                                        .withStyle(Style.EMPTY
-                                                .withColor(ChatFormatting.WHITE)
-                                                .withFont(CommonFonts.COMMON_FONT)))),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(Models.Ability.onTheBrinkBar.getOnTheBrink() + " ")
+                        .append(StyledText.fromComponent(Component.literal("\uE008")
+                                .withStyle(Style.EMPTY
+                                        .withColor(ChatFormatting.WHITE)
+                                        .withFont(CommonFonts.COMMON_FONT)))),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 }

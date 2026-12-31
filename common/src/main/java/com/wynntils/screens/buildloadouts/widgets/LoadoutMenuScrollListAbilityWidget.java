@@ -10,8 +10,8 @@ import com.wynntils.models.abilitytree.type.AbilityTreeSkillNode;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.screens.buildloadouts.type.AbilityTreeNodeItemStack;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -55,27 +55,26 @@ public class LoadoutMenuScrollListAbilityWidget extends AbstractWidget implement
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, this.x, this.y, this.width, this.height);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        this.text,
-                        this.x + this.width / 2f + 13,
-                        this.y,
-                        this.y + this.height,
-                        this.width - 40,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                this.text,
+                this.x + this.width / 2f + 13,
+                this.y,
+                this.y + this.height,
+                this.width - 40,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (abilityItemStack != null) {
             if (!ultimateAbility) {
-                RenderUtils.renderItem(guiGraphics, abilityItemStack, this.x + 10, this.y + this.height / 2 - 8);
+                RenderUtils.item(guiGraphics, abilityItemStack, this.x + 10, this.y + this.height / 2 - 8);
             } else {
-                RenderUtils.renderScalingItem(
+                RenderUtils.scaledItem(
                         guiGraphics, abilityItemStack, this.x + 13, this.y + this.height / 2 - 6, 32, 32);
             }
         }
@@ -83,7 +82,7 @@ public class LoadoutMenuScrollListAbilityWidget extends AbstractWidget implement
 
     @Override
     public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.extractTooltip(guiGraphics, abilityItemStack, guiGraphics.mouseX(), guiGraphics.mouseY());
+        RenderUtils.tooltip(guiGraphics, abilityItemStack, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     @Override

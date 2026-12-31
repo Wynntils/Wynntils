@@ -32,7 +32,7 @@ public class ManaTexturedCustomBarOverlay extends CustomBarOverlayBase {
 
     @Override
     protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
-        RenderUtils.drawProgressBar(
+        RenderUtils.progressBar(
                 guiGraphics,
                 Texture.MANA_BAR,
                 getRenderX(),

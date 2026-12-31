@@ -11,8 +11,8 @@ import com.wynntils.screens.secrets.widgets.SecretInputWidget;
 import com.wynntils.services.secrets.type.WynntilsSecret;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -63,21 +63,20 @@ public final class SecretsScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SECRETS_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.SECRETS_BACKGROUND, offsetX, offsetY);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.secrets.warning")),
-                        offsetX + 75,
-                        offsetX + 275,
-                        offsetY - 42,
-                        offsetY - 22,
-                        200,
-                        CommonColors.RED,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.secrets.warning")),
+                offsetX + 75,
+                offsetX + 275,
+                offsetY - 42,
+                offsetY - 22,
+                200,
+                CommonColors.RED,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.OUTLINE);
 
         extractSecrets(guiGraphics);
 
@@ -210,6 +209,6 @@ public final class SecretsScreen extends WynntilsScreen {
                 + 7
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, 135 - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, offsetX + 336, scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, offsetX + 336, scrollY);
     }
 }

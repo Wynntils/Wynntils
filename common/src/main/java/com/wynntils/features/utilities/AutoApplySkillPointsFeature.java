@@ -55,7 +55,7 @@ public class AutoApplySkillPointsFeature extends Feature {
         @Override
         public void extractContents(GuiGraphicsExtractor guiGraphics) {
             super.extractContents(guiGraphics);
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.CHARACTER_INFO_APPLY_SKILL_POINT_ICON, getX(), getY());
+            RenderUtils.blit(guiGraphics, Texture.CHARACTER_INFO_APPLY_SKILL_POINT_ICON, getX(), getY());
         }
 
         @Override

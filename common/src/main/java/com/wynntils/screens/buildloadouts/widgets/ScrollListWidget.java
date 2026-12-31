@@ -66,11 +66,11 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
         if (isScrollBarVisible()) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR,
                     this.x
@@ -108,7 +108,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
                 ? getScrollTrackTop()
                 : MathUtils.map(scrollOffset, 0, maxScrollOffset, getScrollTrackTop(), getScrollTrackBottom());
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_SCOLL_BAR_BUTTON,
                 this.x + this.width - Texture.BUILD_LOADOUTS_SCOLL_BAR_BUTTON.width() - SCROLL_BAR_BUTTON_WIDTH_PADDING,

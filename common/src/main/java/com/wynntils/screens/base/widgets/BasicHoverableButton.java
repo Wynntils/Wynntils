@@ -20,7 +20,7 @@ public class BasicHoverableButton extends BasicTexturedButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingHoverableTexturedRect(
+        RenderUtils.blitScaledHoverable(
                 guiGraphics, texture, getX(), getY(), getWidth(), getHeight(), isHovered, RenderDirection.VERTICAL);
     }
 }

@@ -8,8 +8,8 @@ import com.google.common.collect.Lists;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -105,21 +105,19 @@ public class WynntilsCheckbox extends AbstractButton {
             identifier = this.isFocused() || this.isHovered() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
         }
 
-        RenderUtils.drawScalingTexturedRect(
-                guiGraphics, identifier, this.getX(), this.getY(), this.width, this.height, 20, 20);
+        RenderUtils.blitScaled(guiGraphics, identifier, this.getX(), this.getY(), this.width, this.height, 20, 20);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(this.getMessage()),
-                        this.getX() + this.width + 2,
-                        this.getY() + (this.height / 2f),
-                        maxTextWidth,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(this.getMessage()),
+                this.getX() + this.width + 2,
+                this.getY() + (this.height / 2f),
+                maxTextWidth,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1f);
 
         if (isHovered && tooltip != null) {
             guiGraphics.setTooltipForNextFrame(

@@ -14,8 +14,8 @@ import com.wynntils.services.athena.type.UpdateResult;
 import com.wynntils.utils.TaskUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -134,46 +134,43 @@ public final class UpdateScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                        "screens.wynntils.update.title",
-                                        Services.Update.getModUpdateInfo().version())
-                                .withStyle(ChatFormatting.UNDERLINE)),
-                        this.width / 2f,
-                        30,
-                        CommonColors.DARK_AQUA,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        3f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                                "screens.wynntils.update.title",
+                                Services.Update.getModUpdateInfo().version())
+                        .withStyle(ChatFormatting.UNDERLINE)),
+                this.width / 2f,
+                30,
+                CommonColors.DARK_AQUA,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                3f);
 
         if (Services.Update.getUpdateProgress() != -1f) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.update.downloading")),
-                            this.width / 2f,
-                            60,
-                            CommonColors.AQUA,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            1.5f);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.update.downloading")),
+                    this.width / 2f,
+                    60,
+                    CommonColors.AQUA,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    1.5f);
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString((int) (Services.Update.getUpdateProgress() * 100) + "%"),
-                            this.width / 2f,
-                            this.height / 2f - Texture.UNIVERSAL_BAR.height(),
-                            CommonColors.LIGHT_GREEN,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString((int) (Services.Update.getUpdateProgress() * 100) + "%"),
+                    this.width / 2f,
+                    this.height / 2f - Texture.UNIVERSAL_BAR.height(),
+                    CommonColors.LIGHT_GREEN,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
-            RenderUtils.drawColoredProgressBar(
+            RenderUtils.coloredProgressBar(
                     guiGraphics,
                     Texture.UNIVERSAL_BAR,
                     CommonColors.LIGHT_GREEN,
@@ -191,59 +188,53 @@ public final class UpdateScreen extends WynntilsScreen {
 
         if (updateResult != null) {
             if (updateResult == UpdateResult.SUCCESSFUL) {
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                StyledText.fromComponent(Component.translatable("screens.wynntils.update.downloaded")),
-                                this.width / 2f,
-                                60,
-                                CommonColors.GREEN,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL,
-                                1.5f);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromComponent(Component.translatable("screens.wynntils.update.downloaded")),
+                        this.width / 2f,
+                        60,
+                        CommonColors.GREEN,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL,
+                        1.5f);
 
                 if (completionTrigger == CompletionTrigger.CONNECT) {
-                    FontRenderer.getInstance()
-                            .renderText(
-                                    guiGraphics,
-                                    StyledText.fromComponent(Component.translatable(
-                                            "screens.wynntils.update.connecting",
-                                            (int) Math.ceil((completionFinish - System.currentTimeMillis()) / 1000f))),
-                                    this.width / 2f,
-                                    100,
-                                    CommonColors.AQUA,
-                                    HorizontalAlignment.CENTER,
-                                    VerticalAlignment.MIDDLE,
-                                    TextShadow.NORMAL,
-                                    1.5f);
+                    TextRenderer.text(
+                            guiGraphics,
+                            StyledText.fromComponent(Component.translatable("screens.wynntils.update.connecting", (int)
+                                    Math.ceil((completionFinish - System.currentTimeMillis()) / 1000f))),
+                            this.width / 2f,
+                            100,
+                            CommonColors.AQUA,
+                            HorizontalAlignment.CENTER,
+                            VerticalAlignment.MIDDLE,
+                            TextShadow.NORMAL,
+                            1.5f);
                 } else {
-                    FontRenderer.getInstance()
-                            .renderText(
-                                    guiGraphics,
-                                    StyledText.fromComponent(
-                                            Component.translatable("screens.wynntils.update.exiting", (int) Math.ceil(
-                                                    (completionFinish - System.currentTimeMillis()) / 1000f))),
-                                    this.width / 2f,
-                                    100,
-                                    CommonColors.AQUA,
-                                    HorizontalAlignment.CENTER,
-                                    VerticalAlignment.MIDDLE,
-                                    TextShadow.NORMAL,
-                                    1.5f);
+                    TextRenderer.text(
+                            guiGraphics,
+                            StyledText.fromComponent(Component.translatable("screens.wynntils.update.exiting", (int)
+                                    Math.ceil((completionFinish - System.currentTimeMillis()) / 1000f))),
+                            this.width / 2f,
+                            100,
+                            CommonColors.AQUA,
+                            HorizontalAlignment.CENTER,
+                            VerticalAlignment.MIDDLE,
+                            TextShadow.NORMAL,
+                            1.5f);
                 }
             } else {
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                StyledText.fromComponent(updateResult.getMessage()),
-                                this.width / 2f,
-                                60,
-                                CommonColors.RED,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL,
-                                1.5f);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromComponent(updateResult.getMessage()),
+                        this.width / 2f,
+                        60,
+                        CommonColors.RED,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL,
+                        1.5f);
             }
 
             return;
@@ -251,20 +242,19 @@ public final class UpdateScreen extends WynntilsScreen {
 
         if (completionTrigger != null) return;
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.update.description")),
-                        this.width / 2f - 200,
-                        this.width / 2f + 200,
-                        60,
-                        120,
-                        400,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.5f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.update.description")),
+                this.width / 2f - 200,
+                this.width / 2f + 200,
+                60,
+                120,
+                400,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.5f);
     }
 
     private void downloadUpdate(boolean exit) {

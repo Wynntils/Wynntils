@@ -47,7 +47,7 @@ public class ItemSearchHelperWidget extends BasicTexturedButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.INFO,
                 isHovered ? CommonColors.AQUA : CommonColors.WHITE,

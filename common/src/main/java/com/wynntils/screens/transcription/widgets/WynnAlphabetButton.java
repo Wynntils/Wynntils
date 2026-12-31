@@ -10,8 +10,8 @@ import com.wynntils.models.wynnalphabet.WynnAlphabet;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -32,7 +32,7 @@ public class WynnAlphabetButton extends WynntilsButton {
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         if (wynnAlphabet == null) return;
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics, CommonColors.BLACK.withAlpha(isHovered ? 0.7f : 0.5f), getX(), getY(), width, height);
 
         CustomColor color = getButtonColor();
@@ -45,19 +45,18 @@ public class WynnAlphabetButton extends WynntilsButton {
             default -> buttonText = StyledText.fromString("N");
         }
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        buttonText,
-                        getX() + 1,
-                        getX() + width,
-                        getY() + 1,
-                        getY() + height,
-                        0,
-                        color,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                buttonText,
+                getX() + 1,
+                getX() + width,
+                getY() + 1,
+                getY() + height,
+                0,
+                color,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 
     private CustomColor getButtonColor() {

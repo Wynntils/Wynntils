@@ -37,9 +37,9 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.state.ColoredLineBatchRenderState;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -452,7 +452,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
             float worldX = MapRenderer.getRenderX((int) centroid.x(), mapCenterX, centerX, zoomRenderScale);
             float worldZ = MapRenderer.getRenderZ((int) centroid.y(), mapCenterZ, centerZ, zoomRenderScale);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.GUILD_HEADQUARTERS,
                     worldX - Texture.GUILD_HEADQUARTERS.width() / 2,
@@ -503,19 +503,18 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 inWorldY2 = temp;
             }
 
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(pair.b().get().timerString()),
-                            inWorldX,
-                            inWorldX2,
-                            inWorldY,
-                            inWorldY2,
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.OUTLINE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(pair.b().get().timerString()),
+                    inWorldX,
+                    inWorldX2,
+                    inWorldY,
+                    inWorldY2,
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.OUTLINE);
         }
     }
 

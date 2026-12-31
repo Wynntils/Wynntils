@@ -40,7 +40,7 @@ public abstract class PlayerInteractionButton extends WynntilsButton {
         super.extractContents(guiGraphics);
 
         // +3 to center icon with 1px border in 16x16 button
-        RenderUtils.drawTexturedRect(guiGraphics, icon, this.getX() + 3, this.getY() + 3);
+        RenderUtils.blit(guiGraphics, icon, this.getX() + 3, this.getY() + 3);
 
         if (isHovered) {
             guiGraphics.setTooltipForNextFrame(

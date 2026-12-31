@@ -21,7 +21,7 @@ public abstract class GuideNavigationButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 isHovered ? Texture.GUIDE_WIDGET_BACKGROUND_HOVERED : Texture.GUIDE_WIDGET_BACKGROUND,
                 getX(),
@@ -29,7 +29,7 @@ public abstract class GuideNavigationButton extends WynntilsButton {
                 getWidth(),
                 getHeight());
 
-        RenderUtils.renderItem(guiGraphics, itemToRender, getX() + 2, getY() + 2);
+        RenderUtils.item(guiGraphics, itemToRender, getX() + 2, getY() + 2);
 
         if (isHovered) {
             guiGraphics.setTooltipForNextFrame(getTooltip(), guiGraphics.mouseX(), guiGraphics.mouseY());

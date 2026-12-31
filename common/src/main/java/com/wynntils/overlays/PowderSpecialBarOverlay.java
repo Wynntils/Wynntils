@@ -70,7 +70,7 @@ public class PowderSpecialBarOverlay extends Overlay {
 
     private void extractWithSpecificSpecial(
             GuiGraphicsExtractor guiGraphics, float powderSpecialCharge, Powder powderSpecialType) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 POWDER_SPECIAL_BAR_TEXTURE,
                 getRenderX(),

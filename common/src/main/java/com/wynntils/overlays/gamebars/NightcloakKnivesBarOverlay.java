@@ -15,8 +15,8 @@ import com.wynntils.handlers.bossbar.type.BossBarProgress;
 import com.wynntils.models.abilities.bossbars.NightcloakKnivesBar;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -62,7 +62,7 @@ public class NightcloakKnivesBarOverlay extends BaseBarOverlay {
     protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
         Texture universalBarTexture = Texture.UNIVERSAL_BAR;
 
-        RenderUtils.drawColoredProgressBar(
+        RenderUtils.coloredProgressBar(
                 guiGraphics,
                 universalBarTexture,
                 Models.Ability.nightcloakKnivesBar.getCurrent() > 0 ? this.activatedColor.get() : this.textColor.get(),
@@ -79,18 +79,15 @@ public class NightcloakKnivesBarOverlay extends BaseBarOverlay {
 
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(text),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        Models.Ability.nightcloakKnivesBar.getCurrent() > 0
-                                ? this.activatedColor.get()
-                                : this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(text),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                Models.Ability.nightcloakKnivesBar.getCurrent() > 0 ? this.activatedColor.get() : this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 }

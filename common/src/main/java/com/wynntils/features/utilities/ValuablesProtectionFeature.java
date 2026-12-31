@@ -37,8 +37,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -112,7 +112,7 @@ public class ValuablesProtectionFeature extends Feature {
         if (currentContainerType != null && !currentContainerType.isInstance(currentContainer)) return;
         if (!slotsToWarn.contains(e.getSlot().index)) return;
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 e.getGuiGraphics(),
                 CIRCLE_TEXTURE,
                 CommonColors.RED,
@@ -383,17 +383,16 @@ public class ValuablesProtectionFeature extends Feature {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(text),
-                            getX(),
-                            getY(),
-                            getWidth(),
-                            textColor,
-                            horizontalAlignment,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(text),
+                    getX(),
+                    getY(),
+                    getWidth(),
+                    textColor,
+                    horizontalAlignment,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
         }
 
         @Override

@@ -130,7 +130,7 @@ public class ItemFavoriteFeature extends Feature {
     }
 
     private static void extractFavoriteItemIcon(SlotWidgetExtractEvent.Post event) {
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 event.getGuiGraphics(),
                 Texture.FAVORITE_ICON.identifier(),
                 event.itemX() + 10,

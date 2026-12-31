@@ -17,7 +17,7 @@ import com.wynntils.services.statistics.type.StatisticEntry;
 import com.wynntils.services.statistics.type.StatisticKind;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -124,17 +124,16 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
 
     private void extractDescription(GuiGraphicsExtractor guiGraphics) {
         if (highlightedStatisticKind == null) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.statistics.noItemSelected")),
-                            20 + offsetX,
-                            100 + offsetY,
-                            Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
-                            CommonColors.BLACK,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NONE);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.statistics.noItemSelected")),
+                    20 + offsetX,
+                    100 + offsetY,
+                    Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
+                    CommonColors.BLACK,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NONE);
             return;
         }
 
@@ -143,18 +142,17 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
                 : Services.Statistics.getStatistic(highlightedStatisticKind);
 
         // Name
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(highlightedStatisticKind.getName()),
-                        20 + offsetX,
-                        75 + offsetY,
-                        (Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20) / 1.2f,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        1.2f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(highlightedStatisticKind.getName()),
+                20 + offsetX,
+                75 + offsetY,
+                (Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20) / 1.2f,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                1.2f);
 
         // Statistics
         switch (highlightedStatisticKind.getType()) {
@@ -165,85 +163,78 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
 
     private void extractCountStatistics(
             GuiGraphicsExtractor guiGraphics, StatisticKind statisticKind, StatisticEntry entry) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get(
-                                "screens.wynntils.statistics.count", statisticKind.getFormattedValue(entry.count()))),
-                        20 + offsetX,
-                        105 + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(
+                        I18n.get("screens.wynntils.statistics.count", statisticKind.getFormattedValue(entry.count()))),
+                20 + offsetX,
+                105 + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
     }
 
     private void extractAdvancedStatistics(
             GuiGraphicsExtractor guiGraphics, StatisticKind statisticKind, StatisticEntry entry) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get(
-                                "screens.wynntils.statistics.total", statisticKind.getFormattedValue(entry.total()))),
-                        20 + offsetX,
-                        105 + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(
+                        I18n.get("screens.wynntils.statistics.total", statisticKind.getFormattedValue(entry.total()))),
+                20 + offsetX,
+                105 + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         // Note: Count is not formatted according to the formatter
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.statistics.count", entry.count())),
-                        20 + offsetX,
-                        115 + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get(
-                                "screens.wynntils.statistics.min", statisticKind.getFormattedValue(entry.min()))),
-                        20 + offsetX,
-                        125 + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.statistics.count", entry.count())),
+                20 + offsetX,
+                115 + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(
+                        I18n.get("screens.wynntils.statistics.min", statisticKind.getFormattedValue(entry.min()))),
+                20 + offsetX,
+                125 + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get(
-                                "screens.wynntils.statistics.max", statisticKind.getFormattedValue(entry.max()))),
-                        20 + offsetX,
-                        135 + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(
+                        I18n.get("screens.wynntils.statistics.max", statisticKind.getFormattedValue(entry.max()))),
+                20 + offsetX,
+                135 + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get(
-                                "screens.wynntils.statistics.average",
-                                statisticKind.getFormattedValue(entry.average()))),
-                        20 + offsetX,
-                        145 + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get(
+                        "screens.wynntils.statistics.average", statisticKind.getFormattedValue(entry.average()))),
+                20 + offsetX,
+                145 + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 20,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
     }
 
     public void setHighlightedStatisticKind(StatisticKind kind) {

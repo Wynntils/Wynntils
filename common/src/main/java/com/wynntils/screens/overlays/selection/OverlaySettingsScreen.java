@@ -34,8 +34,8 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -166,7 +166,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         // When not rendering a preview of the selected overlay
         if (!renderPreview) {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_SELECTION_GUI, offsetX, offsetY);
+            RenderUtils.blit(guiGraphics, Texture.OVERLAY_SELECTION_GUI, offsetX, offsetY);
 
             searchWidget.extractRenderState(guiGraphics);
 
@@ -181,34 +181,32 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                     }
                 }
 
-                FontRenderer.getInstance()
-                        .renderAlignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromString(textToRender),
-                                146 + offsetX,
-                                338 + offsetX,
-                                4 + offsetY,
-                                24 + offsetY,
-                                200,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromString(textToRender),
+                        146 + offsetX,
+                        338 + offsetX,
+                        4 + offsetY,
+                        24 + offsetY,
+                        200,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL);
             } else {
-                FontRenderer.getInstance()
-                        .renderAlignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromComponent(
-                                        Component.translatable("screens.wynntils.overlaySettings.unselectedOverlay")),
-                                146 + offsetX,
-                                338 + offsetX,
-                                67 + offsetY,
-                                160 + offsetY,
-                                200,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromComponent(
+                                Component.translatable("screens.wynntils.overlaySettings.unselectedOverlay")),
+                        146 + offsetX,
+                        338 + offsetX,
+                        67 + offsetY,
+                        160 + offsetY,
+                        200,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL);
             }
 
             if (overlayList.size() > MAX_OVERLAYS_PER_PAGE) {
@@ -250,7 +248,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             renderOverlaysCheckbox.extractRenderState(guiGraphics);
             exitPreviewButton.extractRenderState(guiGraphics);
 
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     CommonColors.RED,
                     selectedOverlay.getRenderX(),
@@ -987,7 +985,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                         0,
                         177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, overlayScrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, overlayScrollY);
     }
 
     private void extractConfigScroll(GuiGraphicsExtractor guiGraphics) {
@@ -1000,7 +998,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                         0,
                         177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
     }
 
     private void extractTooltips(GuiGraphicsExtractor guiGraphics) {

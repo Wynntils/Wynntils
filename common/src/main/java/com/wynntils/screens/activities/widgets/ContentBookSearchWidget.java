@@ -19,6 +19,6 @@ public class ContentBookSearchWidget extends SearchWidget {
 
     @Override
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_SEARCH, getX() - 15, getY());
+        RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_SEARCH, getX() - 15, getY());
     }
 }

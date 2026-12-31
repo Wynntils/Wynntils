@@ -90,7 +90,7 @@ public class SpellCastVignetteFeature extends Feature {
         int fade = vignetteFadeTime.get() - shownTicks;
         if (fade > 0) {
             float alpha = intensity * ((float) fade / vignetteFadeTime.get());
-            RenderUtils.renderVignetteOverlay(event.getGuiGraphics(), vignetteColor.get(), alpha);
+            RenderUtils.vignetteOverlay(event.getGuiGraphics(), vignetteColor.get(), alpha);
         }
     }
 }

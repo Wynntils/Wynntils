@@ -213,7 +213,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
 
         extractTooltip(guiGraphics);
 
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.DESTINATION_LIST,
                 5,
@@ -259,7 +259,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
             float firstWorldZ = MapRenderer.getRenderZ((int) firstCentroid.y(), mapCenterZ, centerZ, zoomRenderScale);
             float secondWorldX = MapRenderer.getRenderX((int) secondCentroid.x(), mapCenterX, centerX, zoomRenderScale);
             float secondWorldZ = MapRenderer.getRenderZ((int) secondCentroid.y(), mapCenterZ, centerZ, zoomRenderScale);
-            RenderUtils.drawLine(
+            RenderUtils.line(
                     guiGraphics,
                     CommonColors.DARK_GRAY.withAlpha(0.5f),
                     firstWorldX,
@@ -467,7 +467,7 @@ public final class CustomSeaskipperScreen extends AbstractMapScreen {
                         0,
                         scrollAreaHeight - Texture.SCROLL_BUTTON.height() * currentTextureScale);
 
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.SCROLL_BUTTON,
                 scrollButtonRenderX,

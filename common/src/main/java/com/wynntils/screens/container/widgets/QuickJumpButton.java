@@ -12,8 +12,8 @@ import com.wynntils.models.containers.type.QuickJumpButtonIcon;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -51,7 +51,7 @@ public class QuickJumpButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics, Texture.QUICK_JUMP_BUTTON, getX(), getY(), isHovered, RenderDirection.VERTICAL);
 
         CustomColor color = CommonColors.WHITE;
@@ -67,20 +67,19 @@ public class QuickJumpButton extends WynntilsButton {
         }
 
         if (icon == QuickJumpButtonIcon.NONE) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.literal(String.valueOf(destination))
-                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            getX() + 8,
-                            getY() + 8,
-                            color,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal(String.valueOf(destination)).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                    getX() + 8,
+                    getY() + 8,
+                    color,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
         } else {
-            RenderUtils.drawTexturedRect(guiGraphics, this.icon.getTexture(), color, getX(), getY());
+            RenderUtils.blit(guiGraphics, this.icon.getTexture(), color, getX(), getY());
         }
 
         if (isHovered) {

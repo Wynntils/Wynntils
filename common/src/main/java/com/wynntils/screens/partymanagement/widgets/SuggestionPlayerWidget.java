@@ -8,7 +8,7 @@ import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.partymanagement.PartyManagementScreen;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -48,18 +48,17 @@ public class SuggestionPlayerWidget extends AbstractPlayerListEntryWidget {
         super.extractWidgetRenderState(guiGraphics);
 
         // name rendering
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(playerName),
-                        this.getX() + (this.width / gridDivisions * 3),
-                        this.getY() + this.height / 2,
-                        suggestedPlayer.suggestedPlayerType() == PartyManagementScreen.SuggestedPlayerType.FRIEND
-                                ? CommonColors.GREEN
-                                : CommonColors.AQUA,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(playerName),
+                this.getX() + (this.width / gridDivisions * 3),
+                this.getY() + this.height / 2,
+                suggestedPlayer.suggestedPlayerType() == PartyManagementScreen.SuggestedPlayerType.FRIEND
+                        ? CommonColors.GREEN
+                        : CommonColors.AQUA,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (Models.Party.getPartyMembers().contains(playerName)) return;
         inviteButton.extractRenderState(guiGraphics);

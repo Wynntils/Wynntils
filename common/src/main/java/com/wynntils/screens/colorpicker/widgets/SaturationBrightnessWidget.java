@@ -59,7 +59,7 @@ public class SaturationBrightnessWidget extends AbstractWidget {
                 CommonColors.BLACK,
                 RenderDirection.VERTICAL);
 
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 CommonColors.BLACK,
                 getX() + cursorX - 2,

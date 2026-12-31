@@ -20,8 +20,8 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.screens.container.widgets.CharacterInfoButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -58,8 +58,8 @@ public class BuildLoadoutsFeature extends Feature {
         int scrollY = screen.topPos + CharacterInfoButton.SCROLL_OFFSET;
 
         // The container label is drawn on top of the widgets, so the scroll has to be drawn separately, before them
-        screen.renderables.addFirst(guiGraphics ->
-                RenderUtils.drawTexturedRect(guiGraphics, Texture.CHARACTER_INFO_SCROLL, scrollX, scrollY));
+        screen.renderables.addFirst(
+                guiGraphics -> RenderUtils.blit(guiGraphics, Texture.CHARACTER_INFO_SCROLL, scrollX, scrollY));
 
         screen.addRenderableWidget(new LoadoutsButton(screen));
     }
@@ -90,17 +90,16 @@ public class BuildLoadoutsFeature extends Feature {
         public void extractContents(GuiGraphicsExtractor guiGraphics) {
             super.extractContents(guiGraphics);
 
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(getMessage()),
-                            getX() + getWidth() / 2f,
-                            getY() + getHeight() / 2f,
-                            getWidth() - TEXT_PADDING * 2,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.OUTLINE);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(getMessage()),
+                    getX() + getWidth() / 2f,
+                    getY() + getHeight() / 2f,
+                    getWidth() - TEXT_PADDING * 2,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.OUTLINE);
         }
 
         @Override

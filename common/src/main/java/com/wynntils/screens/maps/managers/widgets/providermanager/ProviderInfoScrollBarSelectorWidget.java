@@ -9,8 +9,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.maps.managers.ProviderManagementScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -49,23 +49,22 @@ public class ProviderInfoScrollBarSelectorWidget extends AbstractWidget {
         handleCursor(guiGraphics);
 
         if (parent.providerInfoScrollBarWidget.getSelectedMode() == scrollListCategory) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.PROVIDER_SCROLL_LIST_TOP_BUTTON_RED, x, y, this.width, this.height);
         } else {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_SCROLL_LIST_TOP_BUTTON, x, y, this.width, this.height);
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        this.text,
-                        (this.x + this.width / 2f),
-                        (this.y + this.height / 2f) + 2,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                this.text,
+                (this.x + this.width / 2f),
+                (this.y + this.height / 2f) + 2,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

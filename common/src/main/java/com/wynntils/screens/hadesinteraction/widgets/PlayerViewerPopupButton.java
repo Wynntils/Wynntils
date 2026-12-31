@@ -7,8 +7,8 @@ package com.wynntils.screens.hadesinteraction.widgets;
 import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -30,7 +30,7 @@ public class PlayerViewerPopupButton extends AbstractButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 isHovered ? Texture.GUIDE_WIDGET_BACKGROUND_HOVERED : Texture.GUIDE_WIDGET_BACKGROUND,
                 getX(),
@@ -38,17 +38,16 @@ public class PlayerViewerPopupButton extends AbstractButton {
                 getWidth(),
                 getHeight());
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.confirm")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX() + getWidth() / 2f,
-                        getY() + getHeight() / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.confirm")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX() + getWidth() / 2f,
+                getY() + getHeight() / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 
     @Override

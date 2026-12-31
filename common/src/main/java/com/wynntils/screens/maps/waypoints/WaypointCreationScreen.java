@@ -32,8 +32,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -501,177 +501,164 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         extractMapBorder(guiGraphics);
         super.doExtractRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                oldWaypoint == null
-                                        ? Component.translatable("screens.wynntils.waypointCreation.createTitle")
-                                        : Component.translatable("screens.wynntils.waypointCreation.editTitle")),
-                        dividedWidth * 15,
-                        dividedHeight * 6,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        2f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        oldWaypoint == null
+                                ? Component.translatable("screens.wynntils.waypointCreation.createTitle")
+                                : Component.translatable("screens.wynntils.waypointCreation.editTitle")),
+                dividedWidth * 15,
+                dividedHeight * 6,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                2f);
 
         // region Label
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.label") + ":"),
-                        dividedWidth,
-                        dividedHeight * 12.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.label") + ":"),
+                dividedWidth,
+                dividedHeight * 12.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.labelShadow") + ":"),
-                        dividedWidth * 12,
-                        dividedHeight * 12.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.labelShadow") + ":"),
+                dividedWidth * 12,
+                dividedHeight * 12.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.labelColor") + ":"),
-                        dividedWidth * 23,
-                        dividedHeight * 12.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.labelColor") + ":"),
+                dividedWidth * 23,
+                dividedHeight * 12.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
         // endregion
 
         // region Icon
         if (iconPreview != null) {
             iconPreview.extractRenderState(guiGraphics);
         } else {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable(
-                                    "screens.wynntils.map.managers.categoryManager.iconOptionWidget.noneText")),
-                            dividedWidth * 9.1f,
-                            (dividedHeight * 22) + 10,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            0.75f);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable(
+                            "screens.wynntils.map.managers.categoryManager.iconOptionWidget.noneText")),
+                    dividedWidth * 9.1f,
+                    (dividedHeight * 22) + 10,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    0.75f);
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.iconColor") + ":"),
-                        dividedWidth * 23.0f,
-                        dividedHeight * 20.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.iconColor") + ":"),
+                dividedWidth * 23.0f,
+                dividedHeight * 20.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
         // endregion
 
         // region Location
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString("X:"),
-                        dividedWidth,
-                        dividedHeight * 31.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString("Y:"),
-                        dividedWidth * 9.0f,
-                        dividedHeight * 31.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString("Z:"),
-                        dividedWidth * 17.0f,
-                        dividedHeight * 31.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString("X:"),
+                dividedWidth,
+                dividedHeight * 31.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString("Y:"),
+                dividedWidth * 9.0f,
+                dividedHeight * 31.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString("Z:"),
+                dividedWidth * 17.0f,
+                dividedHeight * 31.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
         // endregion
 
         // region Visibility
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.waypointCreation.visibilityLevels",
-                                labelVisibility.getMin().get(),
-                                labelVisibility.getMax().get(),
-                                labelVisibility.getFade().get())),
-                        dividedWidth * 9.0f,
-                        dividedHeight * 44.0f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        0.8f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.waypointCreation.visibilityLevels",
+                        labelVisibility.getMin().get(),
+                        labelVisibility.getMax().get(),
+                        labelVisibility.getFade().get())),
+                dividedWidth * 9.0f,
+                dividedHeight * 44.0f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                0.8f);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.waypointCreation.visibilityLevels",
-                                iconVisibility.getMin().get(),
-                                iconVisibility.getMax().get(),
-                                iconVisibility.getFade().get())),
-                        dividedWidth * 23.0f,
-                        dividedHeight * 44.0f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        0.8f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.waypointCreation.visibilityLevels",
+                        iconVisibility.getMin().get(),
+                        iconVisibility.getMax().get(),
+                        iconVisibility.getFade().get())),
+                dividedWidth * 23.0f,
+                dividedHeight * 44.0f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                0.8f);
         // endregion
 
         // region Category
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.currentCategory") + ": "),
-                        dividedWidth * 2.0f,
-                        dividedHeight * 48.0f + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.currentCategory") + ": "),
+                dividedWidth * 2.0f,
+                dividedHeight * 48.0f + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(fullCategory),
-                        dividedWidth * 2.0f,
-                        dividedHeight * 51.0f + 10,
-                        dividedWidth * 29.0f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(fullCategory),
+                dividedWidth * 2.0f,
+                dividedHeight * 51.0f + 10,
+                dividedWidth * 29.0f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1);
         // endregion
 
         if (isPanning) {

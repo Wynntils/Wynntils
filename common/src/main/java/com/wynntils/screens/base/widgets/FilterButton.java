@@ -81,10 +81,10 @@ public class FilterButton extends WynntilsButton implements TooltipProvider {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(guiGraphics, getButtonColor(), getX(), getY(), width, height);
+        RenderUtils.rect(guiGraphics, getButtonColor(), getX(), getY(), width, height);
 
         if (!this.dynamicTexture) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     texture,
                     getX() + (width - texture.width()) / 2f,
@@ -92,7 +92,7 @@ public class FilterButton extends WynntilsButton implements TooltipProvider {
             return;
         }
 
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 texture,
                 getX() + (width - texture.width()) / 2f,

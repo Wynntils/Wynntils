@@ -17,8 +17,8 @@ import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
 import com.wynntils.models.profession.type.ProfessionType;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.ObjectivesTextures;
@@ -47,7 +47,7 @@ public class CraftingProfessionLevelProgressBarFeature extends Feature {
         int level = Models.Profession.getLevel(profession);
         double progress = Models.Profession.getProgress(profession);
 
-        RenderUtils.drawProgressBar(
+        RenderUtils.progressBar(
                 event.getGuiGraphics(),
                 Texture.EXPERIENCE_BAR,
                 screen.leftPos,
@@ -61,16 +61,15 @@ public class CraftingProfessionLevelProgressBarFeature extends Feature {
                 (float) (progress / 100d));
 
         final String text = "Level %d (%.2f%%)".formatted(level, progress);
-        FontRenderer.getInstance()
-                .renderText(
-                        event.getGuiGraphics(),
-                        StyledText.fromString(text),
-                        (float) screen.width / 2,
-                        screen.topPos - 22,
-                        0,
-                        CommonColors.GREEN,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                event.getGuiGraphics(),
+                StyledText.fromString(text),
+                (float) screen.width / 2,
+                screen.topPos - 22,
+                0,
+                CommonColors.GREEN,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
     }
 }

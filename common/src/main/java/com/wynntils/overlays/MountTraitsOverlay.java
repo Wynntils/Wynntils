@@ -16,8 +16,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynntilsMountTraitFont;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -83,20 +83,19 @@ public class MountTraitsOverlay extends Overlay {
     }
 
     private void extractIcon(GuiGraphicsExtractor guiGraphics, String glyph, float centerX) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(WynnFont.asFont(glyph, WynntilsMountTraitFont.class)),
-                        centerX,
-                        getRenderY() + FRAME_HEIGHT + ICON_GAP,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(WynnFont.asFont(glyph, WynntilsMountTraitFont.class)),
+                centerX,
+                getRenderY() + FRAME_HEIGHT + ICON_GAP,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
     }
 
     private void extractBar(GuiGraphicsExtractor guiGraphics, Identifier texture, float x, int frame) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 texture,
                 x,

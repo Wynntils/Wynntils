@@ -34,7 +34,6 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.TooltipUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.type.Pair;
 import com.wynntils.utils.wynn.InventoryUtils;
@@ -214,7 +213,7 @@ public class ItemCompareFeature extends Feature {
         if (itemsToCompare.isEmpty()) return;
 
         Window window = McUtils.mc().getWindow();
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
         float universalScale = Managers.Feature.getFeatureInstance(TooltipFittingFeature.class)
                 .universalScale
                 .get();
@@ -339,14 +338,14 @@ public class ItemCompareFeature extends Feature {
         if (queuedTooltips.isEmpty()) return;
 
         GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
         guiGraphics.nextStratum();
         changePositioner = true;
         for (Tooltip tooltip : queuedTooltips) {
             guiGraphics.pose().pushMatrix();
             float scaleFactor = tooltip.getScaleFactor();
             guiGraphics.pose().scale(scaleFactor, scaleFactor);
-            RenderUtils.extractTooltip(
+            RenderUtils.tooltip(
                     guiGraphics,
                     font,
                     tooltip.getLines(),
@@ -425,7 +424,7 @@ public class ItemCompareFeature extends Feature {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
         if (isItemStackSelected(itemStack)) {
-            RenderUtils.drawArc(guiGraphics, CommonColors.LIGHT_BLUE, slotX, slotY, 1, 6, 8);
+            RenderUtils.arc(guiGraphics, CommonColors.LIGHT_BLUE, slotX, slotY, 1, 6, 8);
         }
     }
 
@@ -438,7 +437,7 @@ public class ItemCompareFeature extends Feature {
     }
 
     private MutableComponent getPaddedComponent(String string, int tooltipWidth) {
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
         // This is not the exact center, but good enough
         int count = Math.round((tooltipWidth - font.width(string)) / 2.0f / font.width(" "));
         return Component.literal(" ".repeat(count) + string);

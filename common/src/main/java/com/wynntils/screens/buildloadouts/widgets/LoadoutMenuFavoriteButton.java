@@ -40,18 +40,18 @@ public class LoadoutMenuFavoriteButton extends AbstractWidget implements Tooltip
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x - 5, y - 5, this.width + 10, this.height + 10);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
         Loadout loadout = parent.getSelectedLoadout();
         if (loadout != null) {
             if (loadout.favorited()) {
-                RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_STAR_ICON, x + 4, y + 4);
+                RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_STAR_ICON, x + 4, y + 4);
             } else {
-                RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_STAR_ICON_OUTLINE, x + 4, y + 4);
+                RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_STAR_ICON_OUTLINE, x + 4, y + 4);
             }
         }
     }

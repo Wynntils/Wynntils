@@ -47,7 +47,7 @@ public class PageSelectorButton extends WynntilsButton {
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         Texture arrowTexture = this.forward ? Texture.FORWARD_ARROW_OFFSET : Texture.BACKWARD_ARROW_OFFSET;
 
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics, arrowTexture, getX(), getY(), isValid() && !isHovered, RenderDirection.HORIZONTAL);
     }
 

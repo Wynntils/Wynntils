@@ -22,7 +22,7 @@ import com.wynntils.models.items.properties.GearTypeItemProperty;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -127,19 +127,17 @@ public class EnhancedStreamerModeFeature extends Feature {
 
         event.setCanceled(true);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(
-                                gearItemOpt.get().getGearType().name().substring(0, 1)),
-                        x,
-                        x + 16,
-                        y,
-                        y + 16,
-                        16,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(gearItemOpt.get().getGearType().name().substring(0, 1)),
+                x,
+                x + 16,
+                y,
+                y + 16,
+                16,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 }

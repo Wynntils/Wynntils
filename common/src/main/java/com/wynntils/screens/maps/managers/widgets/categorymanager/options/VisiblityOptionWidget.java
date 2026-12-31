@@ -18,8 +18,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -118,16 +118,15 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX(),
-                        getY() + TOP_ROW_HEIGHT / 2f,
-                        !inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX(),
+                getY() + TOP_ROW_HEIGHT / 2f,
+                !inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         int buttonX = getX() + getWidth() - BUTTON_WIDTH;
         int buttonY = getY() + (TOP_ROW_HEIGHT - BUTTON_HEIGHT) / 2;
@@ -136,19 +135,18 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
             handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(currentMode.getDisplayName()),
-                        buttonX + BUTTON_WIDTH / 2f,
-                        buttonY + BUTTON_HEIGHT / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(currentMode.getDisplayName()),
+                buttonX + BUTTON_WIDTH / 2f,
+                buttonY + BUTTON_HEIGHT / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (isExtended()) {
             for (FloatSliderOptionWidget slider : sliders) {
@@ -415,8 +413,8 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
             }
         }
 
-        int textWidth = FontRenderer.getInstance().getFont().width(getMessage().getString());
-        int textHeight = FontRenderer.getInstance().getFont().lineHeight;
+        int textWidth = McUtils.mc().font.width(getMessage().getString());
+        int textHeight = McUtils.mc().font.lineHeight;
         int labelY = getY() + (TOP_ROW_HEIGHT - textHeight) / 2;
 
         boolean isTextHovered =
@@ -498,7 +496,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
 
     @Override
     protected boolean isMouseOverLabel(double mouseX, double mouseY) {
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
         int textWidth = font.width(getMessage().getString());
         int textHeight = font.lineHeight;
         int textY = getY() + (TOP_ROW_HEIGHT - textHeight) / 2;

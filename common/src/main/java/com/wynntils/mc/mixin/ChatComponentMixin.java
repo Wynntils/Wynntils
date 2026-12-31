@@ -90,7 +90,7 @@ public abstract class ChatComponentMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V"))
-    private static void renderTimestampBackground(
+    private static void extractTimestampBackground(
             ChatComponent.ChatGraphicsAccess access,
             int x1,
             int y1,

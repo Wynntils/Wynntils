@@ -8,8 +8,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -50,47 +50,42 @@ final class OverlayHelpPanel {
     }
 
     void extractRenderState(GuiGraphicsExtractor graphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(Component.translatable("common.wynntils.help")),
-                        x + 8,
-                        y + 8,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.translatable("common.wynntils.help")),
+                x + 8,
+                y + 8,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         for (int i = 0; i < visibleLines; i++) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            graphics,
-                            StyledText.fromComponent(lines.get(scrollOffset + i)),
-                            x + 8,
-                            y + 24 + i * LINE_HEIGHT,
-                            TEXT_COLOR,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NONE);
+            TextRenderer.text(
+                    graphics,
+                    StyledText.fromComponent(lines.get(scrollOffset + i)),
+                    x + 8,
+                    y + 24 + i * LINE_HEIGHT,
+                    TEXT_COLOR,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NONE);
         }
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.overlayManagement.help.closeHint")),
-                        x + 8,
-                        y + height - 13,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.overlayManagement.help.closeHint")),
+                x + 8,
+                y + height - 13,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         if (lines.size() > visibleLines) {
             int trackHeight = visibleLines * LINE_HEIGHT;
             int thumbHeight = Math.max(6, trackHeight * visibleLines / lines.size());
             int thumbY = y + 24 + (trackHeight - thumbHeight) * scrollOffset / (lines.size() - visibleLines);
-            RenderUtils.drawRect(graphics, SCROLLBAR_TRACK_COLOR, x + width - 12, y + 24, 2, trackHeight);
-            RenderUtils.drawRect(graphics, TEXT_COLOR, x + width - 12, thumbY, 2, thumbHeight);
+            RenderUtils.rect(graphics, SCROLLBAR_TRACK_COLOR, x + width - 12, y + 24, 2, trackHeight);
+            RenderUtils.rect(graphics, TEXT_COLOR, x + width - 12, thumbY, 2, thumbHeight);
         }
     }
 }

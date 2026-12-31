@@ -12,8 +12,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -129,24 +129,22 @@ public final class QueryProgressScreen extends WynntilsScreen {
         int barX = popupX + PADDING;
         int barY = popupY + PADDING + TITLE_HEIGHT;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_WIDGET_BACKGROUND, popupX, popupY, POPUP_WIDTH, POPUP_HEIGHT);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(getTitle().copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f,
-                        popupY + PADDING,
-                        HIGHLIGHT_COLOR,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(getTitle().copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f,
+                popupY + PADDING,
+                HIGHLIGHT_COLOR,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.PROGRESS_BAR_BACKGROUND, barX, barY, CONTENT_WIDTH, BAR_HEIGHT);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.PROGRESS_BAR_BACKGROUND, barX, barY, CONTENT_WIDTH, BAR_HEIGHT);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.PROGRESS_BAR,
                 barX + BAR_BORDER,
@@ -154,17 +152,16 @@ public final class QueryProgressScreen extends WynntilsScreen {
                 (CONTENT_WIDTH - 2 * BAR_BORDER) * getProgress(),
                 Texture.PROGRESS_BAR.height());
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(status.copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        popupX + PADDING,
-                        popupX + POPUP_WIDTH - PADDING,
-                        barY + BAR_HEIGHT + PADDING / 2f,
-                        CONTENT_WIDTH,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(status.copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                popupX + PADDING,
+                popupX + POPUP_WIDTH - PADDING,
+                barY + BAR_HEIGHT + PADDING / 2f,
+                CONTENT_WIDTH,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                TextShadow.NORMAL);
     }
 
     private float getProgress() {

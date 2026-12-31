@@ -15,7 +15,7 @@ import com.wynntils.screens.chattabs.widgets.ChatTabsWidget;
 import com.wynntils.services.chat.type.ChatTab;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -263,90 +263,81 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
         chatTabsWidgets.forEach(widget -> widget.extractRenderState(guiGraphics));
 
         if (edited == null) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.create")),
-                            dividedWidth * 48,
-                            dividedHeight * HEADER_ROW_Y,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.create")),
+                    dividedWidth * 48,
+                    dividedHeight * HEADER_ROW_Y,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
         } else {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.edit", edited.name())),
-                            dividedWidth * 48,
-                            dividedHeight * HEADER_ROW_Y,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.edit", edited.name())),
+                    dividedWidth * 48,
+                    dividedHeight * HEADER_ROW_Y,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
         }
 
         // Name
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(
-                                I18n.get("screens.wynntils.chatTabsGui.name") + ChatFormatting.DARK_RED + " *"),
-                        (int) (dividedWidth * 35),
-                        (int) (dividedHeight * FIRST_ROW_Y),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.name") + ChatFormatting.DARK_RED + " *"),
+                (int) (dividedWidth * 35),
+                (int) (dividedHeight * FIRST_ROW_Y),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
 
         // Auto Command
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.autoCommand")),
-                        (int) (dividedWidth * 47),
-                        (int) (dividedHeight * FIRST_ROW_Y),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.autoCommand")),
+                (int) (dividedWidth * 47),
+                (int) (dividedHeight * FIRST_ROW_Y),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
 
         // Order
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.order")),
-                        (int) (dividedWidth * 59),
-                        (int) (dividedHeight * FIRST_ROW_Y),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.order")),
+                (int) (dividedWidth * 59),
+                (int) (dividedHeight * FIRST_ROW_Y),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
 
         // Recipient Types
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(
-                                I18n.get("screens.wynntils.chatTabsGui.types") + ChatFormatting.DARK_RED + " *"),
-                        (int) (dividedWidth * 35),
-                        (int) (dividedHeight * (SECOND_ROW_Y - 1)),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.types") + ChatFormatting.DARK_RED + " *"),
+                (int) (dividedWidth * 35),
+                (int) (dividedHeight * (SECOND_ROW_Y - 1)),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
 
         // Filter Pattern
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.filter")),
-                        (int) (dividedWidth * 35),
-                        (int) (dividedHeight * THIRD_ROW_Y),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.filter")),
+                (int) (dividedWidth * 35),
+                (int) (dividedHeight * THIRD_ROW_Y),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
     }
 
     @Override

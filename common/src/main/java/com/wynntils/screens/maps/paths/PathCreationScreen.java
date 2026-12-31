@@ -35,8 +35,8 @@ import com.wynntils.services.mapdata.features.type.MapPath;
 import com.wynntils.services.mapdata.paths.PathCategoriesProvider;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -325,53 +325,48 @@ public final class PathCreationScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(getTitle()),
-                        x + 35,
-                        y + 26,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(text("label")),
-                        x + 15,
-                        y + 39,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(text("category")),
-                        x + 290,
-                        y + 39,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(getTitle()),
+                x + 35,
+                y + 26,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(text("label")),
+                x + 15,
+                y + 39,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(text("category")),
+                x + 290,
+                y + 39,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
         updateButtons();
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
         if (!error.isBlank()) {
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(text("error", error)),
-                            x + INFO_BUTTON_X - 8,
-                            y + 26,
-                            INFO_BUTTON_X - 8 - 196,
-                            CommonColors.RED,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(text("error", error)),
+                    x + INFO_BUTTON_X - 8,
+                    y + 26,
+                    INFO_BUTTON_X - 8 - 196,
+                    CommonColors.RED,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         if (infoButton.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {

@@ -12,7 +12,7 @@ import com.wynntils.screens.base.widgets.MaskedTextInputWidget;
 import com.wynntils.services.secrets.type.WynntilsSecret;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -53,17 +53,16 @@ public class SecretInputWidget extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(EnumUtils.toNiceString(wynntilsSecret)),
-                        getX(),
-                        getY() + getHeight() / 2f,
-                        120,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(EnumUtils.toNiceString(wynntilsSecret)),
+                getX(),
+                getY() + getHeight() / 2f,
+                120,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         maskedTextInputWidget.extractRenderState(guiGraphics);
         openLinkButton.extractRenderState(guiGraphics);

@@ -40,8 +40,7 @@ public abstract class CharacterInfoButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawHoverableTexturedRect(
-                guiGraphics, texture, getX(), getY(), isHovered, RenderDirection.VERTICAL);
+        RenderUtils.blitHoverable(guiGraphics, texture, getX(), getY(), isHovered, RenderDirection.VERTICAL);
 
         if (isHovered && !tooltip.isEmpty()) {
             guiGraphics.setTooltipForNextFrame(

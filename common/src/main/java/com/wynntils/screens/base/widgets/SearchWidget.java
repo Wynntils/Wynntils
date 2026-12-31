@@ -10,8 +10,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.TextboxScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -81,44 +81,41 @@ public class SearchWidget extends TextInputBoxWidget {
             int highlightedWidth,
             int lastWidth,
             boolean defaultText) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
-                        this.getX() + textPadding,
-                        this.getX() + this.width - textPadding - lastWidth - highlightedWidth,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
+                this.getX() + textPadding,
+                this.getX() + this.width - textPadding - lastWidth - highlightedWidth,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                TextShadow.NORMAL);
 
         if (!defaultText) {
-            FontRenderer.getInstance()
-                    .renderAlignedHighlightedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(highlightedPortion),
-                            this.getX() + textPadding + firstWidth,
-                            this.getX() + this.width - textPadding - lastWidth,
-                            this.getY() + VERTICAL_OFFSET,
-                            this.getY() + VERTICAL_OFFSET,
-                            0,
-                            CommonColors.BLUE,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP);
+            TextRenderer.alignedHighlightedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(highlightedPortion),
+                    this.getX() + textPadding + firstWidth,
+                    this.getX() + this.width - textPadding - lastWidth,
+                    this.getY() + VERTICAL_OFFSET,
+                    this.getY() + VERTICAL_OFFSET,
+                    0,
+                    CommonColors.BLUE,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP);
 
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(lastPortion),
-                            this.getX() + textPadding + firstWidth + highlightedWidth,
-                            this.getX() + this.width - textPadding,
-                            this.getY() + VERTICAL_OFFSET,
-                            0,
-                            defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(lastPortion),
+                    this.getX() + textPadding + firstWidth + highlightedWidth,
+                    this.getX() + this.width - textPadding,
+                    this.getY() + VERTICAL_OFFSET,
+                    0,
+                    defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    TextShadow.NORMAL);
         }
 
         extractCursor(
@@ -133,8 +130,8 @@ public class SearchWidget extends TextInputBoxWidget {
     }
 
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK, this.getX(), this.getY(), this.width, this.height);
-        RenderUtils.drawRectBorders(
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK, this.getX(), this.getY(), this.width, this.height);
+        RenderUtils.rectBorders(
                 guiGraphics,
                 isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY,
                 this.getX(),

@@ -29,7 +29,6 @@ import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.mc.extension.GameRendererExtension;
 import com.wynntils.utils.SystemUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.wynn.ItemUtils;
 import com.wynntils.utils.wynn.WynnUtils;
 import java.awt.image.BufferedImage;
@@ -121,7 +120,7 @@ public class ItemScreenshotFeature extends Feature {
         List<Component> tooltip = new ArrayList<>(itemTooltip);
         removeLoreTooltipLines(tooltip);
 
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
 
         // width calculation
         int width = 0;

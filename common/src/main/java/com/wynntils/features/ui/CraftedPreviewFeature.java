@@ -28,7 +28,7 @@ import com.wynntils.models.profession.type.CraftedItemRecipe;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.TooltipUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -103,16 +103,15 @@ public class CraftedPreviewFeature extends Feature {
                         .append(Component.translatable("feature.wynntils.craftedPreview.changeAttackSpeed")
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
-                FontRenderer.getInstance()
-                        .renderText(
-                                event.getGuiGraphics(),
-                                StyledText.fromComponent(scrollComponent),
-                                x + 6,
-                                y - HINT_OFFSET,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL);
+                TextRenderer.text(
+                        event.getGuiGraphics(),
+                        StyledText.fromComponent(scrollComponent),
+                        x + 6,
+                        y - HINT_OFFSET,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL);
             }
 
             GuiGraphicsExtractor graphics = event.getGuiGraphics();
@@ -121,7 +120,7 @@ public class CraftedPreviewFeature extends Feature {
             graphics.pose().translate(x, y);
             graphics.pose().scale(scale, scale);
             graphics.tooltip(
-                    FontRenderer.getInstance().getFont(),
+                    McUtils.mc().font,
                     cachedTooltip,
                     0,
                     0,

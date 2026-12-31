@@ -14,9 +14,10 @@ import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.colors.CommonColors;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -68,22 +69,20 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         }
 
         if (!editing) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(RenderedStringUtils.getMaxFittingText(
-                                    StyledText.fromString(
-                                                    parent.getSelectedLoadout().name())
-                                            .getStringWithoutFormatting(),
-                                    this.width - textPadding * 2 - EDIT_BUTTON_WIDTH,
-                                    FontRenderer.getInstance().getFont())),
-                            this.getX() + textPadding,
-                            this.getX() + this.width - EDIT_BUTTON_WIDTH,
-                            this.getY() + VERTICAL_OFFSET,
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(RenderedStringUtils.getMaxFittingText(
+                            StyledText.fromString(parent.getSelectedLoadout().name())
+                                    .getStringWithoutFormatting(),
+                            this.width - textPadding * 2 - EDIT_BUTTON_WIDTH,
+                            McUtils.mc().font)),
+                    this.getX() + textPadding,
+                    this.getX() + this.width - EDIT_BUTTON_WIDTH,
+                    this.getY() + VERTICAL_OFFSET,
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    TextShadow.NORMAL);
         } else {
             // Let TextInputBoxWidget calculate scrolling / highlighting,
             // but it will invoke our overridden doExtractWidgetRenderState (no background).
@@ -112,47 +111,44 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         int textRight = this.getX() + this.width - textPadding - EDIT_BUTTON_WIDTH;
 
         // First portion
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(firstPortion),
-                        this.getX() + textPadding,
-                        textRight - lastWidth - highlightedWidth,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(firstPortion),
+                this.getX() + textPadding,
+                textRight - lastWidth - highlightedWidth,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                TextShadow.NORMAL);
 
         // Highlighted portion
         if (!highlightedPortion.isEmpty()) {
-            FontRenderer.getInstance()
-                    .renderAlignedHighlightedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(highlightedPortion),
-                            this.getX() + textPadding + firstWidth,
-                            textRight - lastWidth,
-                            this.getY() + VERTICAL_OFFSET,
-                            this.getY() + VERTICAL_OFFSET,
-                            0,
-                            CommonColors.BLUE,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP);
+            TextRenderer.alignedHighlightedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(highlightedPortion),
+                    this.getX() + textPadding + firstWidth,
+                    textRight - lastWidth,
+                    this.getY() + VERTICAL_OFFSET,
+                    this.getY() + VERTICAL_OFFSET,
+                    0,
+                    CommonColors.BLUE,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP);
         }
 
         // Last portion
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(lastPortion),
-                        this.getX() + textPadding + firstWidth + highlightedWidth,
-                        textRight,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(lastPortion),
+                this.getX() + textPadding + firstWidth + highlightedWidth,
+                textRight,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                TextShadow.NORMAL);
 
         // Cursor
         extractCursor(
@@ -171,14 +167,14 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         int btnY = this.getY() + (this.height - EDIT_BUTTON_HEIGHT) / 2;
 
         if (!editing) {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_RENAME_ICON, btnX, btnY);
+            RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_RENAME_ICON, btnX, btnY);
         } else {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_RENAME_ICON_WITH_INKWELL, btnX, btnY);
+            RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_RENAME_ICON_WITH_INKWELL, btnX, btnY);
         }
     }
 
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 getX() - 5,
@@ -186,7 +182,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
                 this.width + 10,
                 this.height + 10);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, getX(), getY(), this.width, this.height);
     }
 

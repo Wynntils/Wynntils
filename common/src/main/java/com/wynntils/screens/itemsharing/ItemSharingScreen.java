@@ -29,8 +29,8 @@ import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.TooltipUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -130,17 +130,16 @@ public final class ItemSharingScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.itemSharing.sharingOptions")
-                                .withStyle(ChatFormatting.BOLD)),
-                        backgroundX + 10,
-                        backgroundY + 10,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.itemSharing.sharingOptions")
+                        .withStyle(ChatFormatting.BOLD)),
+                backgroundX + 10,
+                backgroundY + 10,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
         extractPreview(guiGraphics);
     }
@@ -149,7 +148,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
     public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         super.extractBackground(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ITEM_SHARING_BACKGROUND, backgroundX, backgroundY);
+        RenderUtils.blit(guiGraphics, Texture.ITEM_SHARING_BACKGROUND, backgroundX, backgroundY);
     }
 
     @Override
@@ -178,17 +177,16 @@ public final class ItemSharingScreen extends WynntilsScreen {
     private void extractPreview(GuiGraphicsExtractor guiGraphics) {
         int centerY = backgroundY + Texture.ITEM_SHARING_BACKGROUND.height() / 2;
         if (parsingMessage != null) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(parsingMessage),
-                            tooltipX + tooltipWidth / 2f,
-                            centerY,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            2f);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(parsingMessage),
+                    tooltipX + tooltipWidth / 2f,
+                    centerY,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    2f);
             return;
         }
         if (previewItemStack == null) return;

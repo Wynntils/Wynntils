@@ -174,11 +174,11 @@ public class ItemHighlightFeature extends Feature {
 
         if (selectedItemHighlight.get()
                 && McUtils.inventory().getSelectedItem().equals(e.getSlot().getItem())) {
-            RenderUtils.drawSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
+            RenderUtils.blitSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
             return;
         }
 
-        RenderUtils.drawSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
+        RenderUtils.blitSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
     }
 
     @SubscribeEvent
@@ -192,11 +192,11 @@ public class ItemHighlightFeature extends Feature {
         int y = e.getY() - 8;
 
         if (selectedItemHighlight.get() && McUtils.inventory().getSelectedItem().equals(e.getItemStack())) {
-            RenderUtils.drawSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
+            RenderUtils.blitSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
             return;
         }
 
-        RenderUtils.drawSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
+        RenderUtils.blitSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
     }
 
     @SubscribeEvent

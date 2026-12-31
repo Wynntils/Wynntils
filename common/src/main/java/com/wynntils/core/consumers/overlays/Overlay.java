@@ -18,7 +18,7 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.HiddenConfig;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -138,20 +138,19 @@ public abstract class Overlay extends AbstractConfigurable implements Comparable
                     "§c§l" + I18n.get("overlay.wynntils.overlay.enabledTemplate.error") + " " + getTranslatedName()),
             StyledText.fromUnformattedString(enabledTemplateCache.getError())
         };
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        errorMessage,
-                        getRenderX(),
-                        getRenderX() + getWidth(),
-                        getRenderY(),
-                        getRenderY() + getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                errorMessage,
+                getRenderX(),
+                getRenderX() + getWidth(),
+                getRenderY(),
+                getRenderY() + getHeight(),
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1);
     }
 
     protected void tick() {}

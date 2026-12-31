@@ -14,8 +14,8 @@ import com.wynntils.screens.overlays.ordering.widgets.OverlayOrderWidget;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -90,7 +90,7 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
 
         extractScroll(guiGraphics);
 
@@ -99,8 +99,8 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
         RenderUtils.disableScissor(guiGraphics);
 
         int helpWidth = this.width / 2 - Texture.OVERLAY_ORDERING_BACKGROUND.width() / 2 - 10;
-        float renderHeight = FontRenderer.getInstance().calculateRenderHeight(Arrays.asList(helpText), helpWidth - 2);
-        RenderUtils.drawRect(
+        float renderHeight = TextRenderer.calculateTextHeight(Arrays.asList(helpText), helpWidth - 2);
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.BLACK.withAlpha(0.5f),
                 offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 5,
@@ -108,20 +108,19 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
                 helpWidth,
                 renderHeight);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        helpText,
-                        offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 6,
-                        offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 5 + helpWidth,
-                        offsetY + 8,
-                        offsetY + 9 + renderHeight,
-                        helpWidth - 2,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                helpText,
+                offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 6,
+                offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 5 + helpWidth,
+                offsetY + 8,
+                offsetY + 9 + renderHeight,
+                helpWidth - 2,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1f);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
@@ -144,7 +143,7 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
                 + MathUtils.map(
                         scrollOffset, 0, getMaxScrollOffset(), 0, 187 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 217 + offsetX, scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 217 + offsetX, scrollY);
     }
 
     @Override
