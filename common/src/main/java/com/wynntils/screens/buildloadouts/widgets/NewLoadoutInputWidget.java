@@ -30,7 +30,7 @@ public class NewLoadoutInputWidget extends SearchWidget {
 
     @Override
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_TEXT_INPUT_BOX, getX(), getY(), this.width, this.height);
     }
 

@@ -53,7 +53,7 @@ public class LoadoutMenuScrollListAspectWidget extends AbstractWidget implements
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, this.x, this.y, this.width, this.height);
 
         FontRenderer.getInstance()
@@ -76,7 +76,7 @@ public class LoadoutMenuScrollListAspectWidget extends AbstractWidget implements
 
     @Override
     public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.extractTooltip(guiGraphics, tooltipItem, guiGraphics.mouseX(), guiGraphics.mouseY());
+        RenderUtils.tooltip(guiGraphics, tooltipItem, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     @Override

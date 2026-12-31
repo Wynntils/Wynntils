@@ -121,7 +121,7 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
             float renderX = Math.round(getRenderX());
             float renderY = Math.round(getRenderY());
 
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.COOLDOWN_BACKGROUND, renderX, renderY);
+            RenderUtils.blit(guiGraphics, Texture.COOLDOWN_BACKGROUND, renderX, renderY);
 
             float remainingSeconds = interpolateTime.get()
                     ? Models.Ability.getInterpolatedCooldown(cooldown)
@@ -140,7 +140,7 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
             float pct = Math.clamp(rate, 0.0f, 1.0f);
             CustomColor color = CustomColor.fromHSV(pct / 3.0f, 1.0f, 1.0f, 1.0f);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.COOLDOWN_TIMERS,
                     color,
@@ -154,7 +154,7 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
                     22,
                     Texture.COOLDOWN_TIMERS.width(),
                     Texture.COOLDOWN_TIMERS.height());
-            RenderUtils.drawTexturedRect(guiGraphics, cooldown.getTexture(), renderX + 2f, renderY + 2f);
+            RenderUtils.blit(guiGraphics, cooldown.getTexture(), renderX + 2f, renderY + 2f);
 
             if (!showTimer.get()) return;
 

@@ -50,8 +50,7 @@ final class OverlayHelpPanel {
     }
 
     void extractRenderState(GuiGraphicsExtractor graphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
+        RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
         FontRenderer.getInstance()
                 .renderText(
                         graphics,
@@ -89,8 +88,8 @@ final class OverlayHelpPanel {
             int trackHeight = visibleLines * LINE_HEIGHT;
             int thumbHeight = Math.max(6, trackHeight * visibleLines / lines.size());
             int thumbY = y + 24 + (trackHeight - thumbHeight) * scrollOffset / (lines.size() - visibleLines);
-            RenderUtils.drawRect(graphics, SCROLLBAR_TRACK_COLOR, x + width - 12, y + 24, 2, trackHeight);
-            RenderUtils.drawRect(graphics, TEXT_COLOR, x + width - 12, thumbY, 2, thumbHeight);
+            RenderUtils.rect(graphics, SCROLLBAR_TRACK_COLOR, x + width - 12, y + 24, 2, trackHeight);
+            RenderUtils.rect(graphics, TEXT_COLOR, x + width - 12, thumbY, 2, thumbHeight);
         }
     }
 }

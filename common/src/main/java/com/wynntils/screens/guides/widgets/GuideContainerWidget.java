@@ -204,11 +204,10 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_BACKGROUND, getX(), getY() + 28, getBackgroundWidth(), getHeight() - 28);
 
-        RenderUtils.drawTexturedRect(
-                guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
+        RenderUtils.blit(guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
 
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
@@ -311,7 +310,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                         0,
                         getScrollAreaHeight() - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);

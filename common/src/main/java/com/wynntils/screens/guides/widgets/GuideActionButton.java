@@ -32,7 +32,7 @@ public class GuideActionButton extends BasicTexturedButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 isHovered ? Texture.GUIDE_WIDGET_BACKGROUND_HOVERED : Texture.GUIDE_WIDGET_BACKGROUND,
                 getX(),

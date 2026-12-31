@@ -77,7 +77,7 @@ public final class PlayerViewerPopupScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_WIDGET_BACKGROUND, popupX, popupY, POPUP_WIDTH, popupHeight);
 
         FontRenderer.getInstance()

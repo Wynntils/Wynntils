@@ -103,8 +103,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -148,7 +147,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         float barAreaTop = getVerticalScrollBarY();
         float barAreaHeight = getVerticalScrollBarYBottom() - barAreaTop;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_VERTICAL,
                 barX,
@@ -166,7 +165,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 ? thumbTop
                 : MathUtils.map(scrollOffsetY, 0, maxScrollOffset, thumbTop, thumbBottom);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_BUTTON,
                 barX,
@@ -186,7 +185,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
         float barAreaLeft = getHorizontalScrollBarX();
         float barAreaWidth = getHorizontalScrollBarXRight() - barAreaLeft;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HORIZONTAL,
                 barAreaLeft,
@@ -204,7 +203,7 @@ public abstract class DoubleScrollBarWidget extends AbstractWidget {
                 ? thumbLeft
                 : MathUtils.map(scrollOffsetX, 0, maxScrollOffset, thumbLeft, thumbRight);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_BUTTON,
                 scrollBarX,

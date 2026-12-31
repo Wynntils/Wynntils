@@ -54,7 +54,7 @@ public class LowHealthVignetteFeature extends Feature {
         if (!shouldRender || event.getType() != RenderElementType.GUI_POST) return;
         if (!Models.WorldState.onWorld()) return;
 
-        RenderUtils.renderVignetteOverlay(event.getGuiGraphics(), color.get(), value);
+        RenderUtils.vignetteOverlay(event.getGuiGraphics(), color.get(), value);
     }
 
     @SubscribeEvent

@@ -40,7 +40,7 @@ public class LoadoutMenuDeleteButton extends AbstractButton {
     protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_RED, x, y, this.width, this.height);
 
         FontRenderer.getInstance()

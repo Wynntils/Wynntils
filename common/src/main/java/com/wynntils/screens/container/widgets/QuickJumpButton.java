@@ -51,7 +51,7 @@ public class QuickJumpButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics, Texture.QUICK_JUMP_BUTTON, getX(), getY(), isHovered, RenderDirection.VERTICAL);
 
         CustomColor color = CommonColors.WHITE;
@@ -80,7 +80,7 @@ public class QuickJumpButton extends WynntilsButton {
                             TextShadow.NORMAL);
 
         } else {
-            RenderUtils.drawTexturedRect(guiGraphics, this.icon.getTexture(), color, getX(), getY());
+            RenderUtils.blit(guiGraphics, this.icon.getTexture(), color, getX(), getY());
         }
 
         if (isHovered) {

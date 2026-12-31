@@ -92,7 +92,7 @@ public final class LoadingScreen extends WynntilsScreen {
         float scaledHeight = textureHeight * scaleFactor;
 
         // Draw background
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.BACKGROUND_SPLASH.identifier(),
                 (this.width - scaledWidth) / 2f,
@@ -103,7 +103,7 @@ public final class LoadingScreen extends WynntilsScreen {
                 textureHeight);
 
         // Draw notebook background
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
 
         // Draw logo
         int centerX = (int) (Texture.SCROLL_BACKGROUND.width() / 2f + 15 + offsetX);
@@ -161,7 +161,7 @@ public final class LoadingScreen extends WynntilsScreen {
     }
 
     private void extractSpinner(GuiGraphicsExtractor guiGraphics, float x, float y, boolean state) {
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 Texture.RELOAD_ICON_OFFSET,
                 x - (Texture.RELOAD_ICON_OFFSET.width() / 2f) / 2f,

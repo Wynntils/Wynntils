@@ -450,7 +450,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
     }
 
     private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CUSTOM_CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.CUSTOM_CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
     }
 
     private void extractTooltips(GuiGraphicsExtractor guiGraphics) {

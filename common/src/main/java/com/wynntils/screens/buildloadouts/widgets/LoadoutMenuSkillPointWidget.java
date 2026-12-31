@@ -36,7 +36,7 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
         Loadout selectedLoadout = parent.getSelectedLoadout();

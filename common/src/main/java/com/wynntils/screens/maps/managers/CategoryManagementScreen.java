@@ -534,7 +534,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
     }
 
     private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
     }
 
     @Override

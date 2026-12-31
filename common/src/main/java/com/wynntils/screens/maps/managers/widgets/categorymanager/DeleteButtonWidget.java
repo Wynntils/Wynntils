@@ -46,8 +46,7 @@ public class DeleteButtonWidget extends AbstractWidget implements TooltipProvide
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND_RED, x, y, this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND_RED, x, y, this.width, this.height);
 
         FontRenderer.getInstance()
                 .renderText(

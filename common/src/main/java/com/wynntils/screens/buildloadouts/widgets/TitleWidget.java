@@ -32,7 +32,7 @@ public class TitleWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_FLAG,
                 this.x + this.width / 2f - Texture.BUILD_LOADOUTS_FLAG.width() / 2f - 40,

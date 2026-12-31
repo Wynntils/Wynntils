@@ -142,8 +142,7 @@ public final class OverlayPositionPanel {
     }
 
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
+        RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
         FontRenderer.getInstance()
                 .renderText(
                         graphics,

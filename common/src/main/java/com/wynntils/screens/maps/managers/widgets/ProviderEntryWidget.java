@@ -47,7 +47,7 @@ public class ProviderEntryWidget extends AbstractWidget {
         handleCursor(guiGraphics);
 
         boolean selected = providerId.equals(selectedProviderId.get());
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 selected ? Texture.MANAGER_WIDGET_BACKGROUND_RED : Texture.MANAGER_WIDGET_BACKGROUND,
                 getX(),

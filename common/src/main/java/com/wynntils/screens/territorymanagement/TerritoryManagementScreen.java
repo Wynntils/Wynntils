@@ -513,8 +513,8 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
     private void extractListScreen(GuiGraphicsExtractor guiGraphics) {
         // Screen background
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.TERRITORY_MANAGEMENT_BACKGROUND, getRenderX(), getRenderY());
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.TERRITORY_SIDEBAR, getRenderX() - 22, getRenderY());
+        RenderUtils.blit(guiGraphics, Texture.TERRITORY_MANAGEMENT_BACKGROUND, getRenderX(), getRenderY());
+        RenderUtils.blit(guiGraphics, Texture.TERRITORY_SIDEBAR, getRenderX() - 22, getRenderY());
 
         // Render title
         FontRenderer.getInstance()
@@ -737,25 +737,25 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
             }
 
             if (territoryItem.isPending() && !territoryItem.isSelected()) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         Texture.CHECKMARK_GRAY,
                         actualRenderX + renderWidth / 2f - Texture.CHECKMARK_GRAY.width() / 2f,
                         actualRenderZ + renderHeight / 2f - Texture.CHECKMARK_GRAY.height() / 2f);
             } else if (!territoryItem.isPending() && territoryItem.isSelected()) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         Texture.CHECKMARK_GREEN,
                         actualRenderX + renderWidth / 2f - Texture.CHECKMARK_GREEN.width() / 2f,
                         actualRenderZ + renderHeight / 2f - Texture.CHECKMARK_GREEN.height() / 2f);
             } else if (territoryItem.isPending() && territoryItem.isSelected()) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         Texture.CHECKMARK_YELLOW,
                         actualRenderX + renderWidth / 2f - Texture.CHECKMARK_YELLOW.width() / 2f,
                         actualRenderZ + renderHeight / 2f - Texture.CHECKMARK_YELLOW.height() / 2f);
             } else if (territoryItem.isHeadquarters()) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         Texture.GUILD_HEADQUARTERS,
                         actualRenderX + renderWidth / 2f - Texture.GUILD_HEADQUARTERS.width() / 2f,
@@ -798,7 +798,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 getMaxScrollOffset(),
                 getRenderY() + RENDER_AREA_POSITION.b(),
                 getRenderY() + RENDER_AREA_POSITION.b() + RENDER_AREA_SIZE.b());
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.SCROLLBAR_BUTTON,
                 getRenderX()
@@ -812,7 +812,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
     private void extractQuickFiltersAndSorts(GuiGraphicsExtractor guiGraphics) {
         int xOffset = getRenderX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() + 5;
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.BLACK.withAlpha(80),
                 xOffset,

@@ -54,7 +54,7 @@ public class LoadoutMenuLoadButton extends AbstractButton implements TooltipProv
     protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_GREEN, x, y, this.width, this.height);
 
         FontRenderer.getInstance()

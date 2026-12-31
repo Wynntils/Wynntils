@@ -58,7 +58,7 @@ public class SaveRemoteProviderButton extends AbstractWidget implements TooltipP
         this.active = getValidationError() == null;
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 this.active ? Texture.MANAGER_WIDGET_BACKGROUND_GREEN : Texture.MANAGER_WIDGET_BACKGROUND_DARKGREEN,
                 getX(),

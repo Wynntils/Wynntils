@@ -137,9 +137,9 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
         boolean mouseOverRow = isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY());
 
         if (selected) {
-            RenderUtils.drawRect(guiGraphics, SELECTED_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
+            RenderUtils.rect(guiGraphics, SELECTED_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
         } else if (mouseOverRow) {
-            RenderUtils.drawRect(guiGraphics, HOVER_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
+            RenderUtils.rect(guiGraphics, HOVER_HIGHLIGHT, contentX, y, contentWidth, ROW_HEIGHT);
         }
 
         if (mouseOverRow) {
@@ -182,15 +182,14 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
                         new Vector2f(cx - half, cy + half),
                         new Vector2f(cx + half, cy));
 
-        RenderUtils.drawPolygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
+        RenderUtils.polygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
     }
 
     private void extractIcon(GuiGraphicsExtractor guiGraphics, int iconX, boolean isLeaf) {
         if (isLeaf) {
-            RenderUtils.drawTexturedRect(
-                    guiGraphics, Texture.CATEGORY_MANAGER_FILE_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);
+            RenderUtils.blit(guiGraphics, Texture.CATEGORY_MANAGER_FILE_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);
         } else {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics, Texture.CATEGORY_MANAGER_FOLDER_ICON, iconX, y + (ROW_HEIGHT - ICON_SIZE) / 2f);
         }
     }

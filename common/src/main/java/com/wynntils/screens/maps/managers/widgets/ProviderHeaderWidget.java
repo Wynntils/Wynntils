@@ -37,7 +37,7 @@ public class ProviderHeaderWidget extends AbstractWidget {
         int textWidth = FontRenderer.getInstance().getFont().width(getMessage());
         int headerWidth = Math.max(MIN_HEADER_WIDTH, TEXT_OFFSET + textWidth + TEXT_END_PADDING);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, getX(), headerY, headerWidth, HEADER_HEIGHT);
 
         FontRenderer.getInstance()
@@ -51,7 +51,7 @@ public class ProviderHeaderWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HEADER_LINE,
                 getX() + headerWidth + HEADER_LINE_GAP,

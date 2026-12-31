@@ -105,8 +105,7 @@ public class WynntilsCheckbox extends AbstractButton {
             identifier = this.isFocused() || this.isHovered() ? CHECKBOX_HIGHLIGHTED_SPRITE : CHECKBOX_SPRITE;
         }
 
-        RenderUtils.drawScalingTexturedRect(
-                guiGraphics, identifier, this.getX(), this.getY(), this.width, this.height, 20, 20);
+        RenderUtils.blitScaled(guiGraphics, identifier, this.getX(), this.getY(), this.width, this.height, 20, 20);
 
         FontRenderer.getInstance()
                 .renderScrollingText(

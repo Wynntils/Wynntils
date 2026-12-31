@@ -76,9 +76,9 @@ public class ProviderButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(guiGraphics, getRectColor().withAlpha(100), getX(), getY(), width, height);
+        RenderUtils.rect(guiGraphics, getRectColor().withAlpha(100), getX(), getY(), width, height);
 
-        RenderUtils.drawRectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
+        RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
 
         FontRenderer.getInstance()
                 .renderScrollingText(

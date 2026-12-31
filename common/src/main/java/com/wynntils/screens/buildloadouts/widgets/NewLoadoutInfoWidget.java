@@ -36,7 +36,7 @@ public class NewLoadoutInfoWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (text == null || text.isEmpty()) return;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 isInfo ? Texture.BUILD_LOADOUTS_INFO_WIDGET_BOX : Texture.BUILD_LOADOUTS_WARNING_WIDGET_BOX,
                 this.x,
@@ -56,13 +56,13 @@ public class NewLoadoutInfoWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NONE);
         if (isInfo) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_INFO_ICON,
                     x + 10,
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_INFO_ICON.height() / 2f);
         } else {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_WARNING_ICON,
                     x + 10,

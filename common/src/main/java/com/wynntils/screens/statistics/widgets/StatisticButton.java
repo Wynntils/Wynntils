@@ -49,7 +49,7 @@ public class StatisticButton extends WynntilsButton implements TooltipProvider {
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor backgroundColor = getButtonBackgroundColor();
-        RenderUtils.drawRect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
+        RenderUtils.rect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
         FontRenderer.getInstance()
                 .renderScrollingText(

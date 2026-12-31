@@ -58,7 +58,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 getX() + this.width - BUTTON_WIDTH,
@@ -92,7 +92,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             int iconBoxX = getX() + this.width - BUTTON_WIDTH - iconBoxWidth - 5;
             int iconBoxY = getY() + (this.height - iconBoxHeight) / 2;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxWidth, iconBoxHeight);
 
             FontRenderer.getInstance()
@@ -118,10 +118,10 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             int iconBoxX = getX() + this.width - BUTTON_WIDTH - iconBoxSize - 5;
             int iconBoxY = getY() + (this.height - iconBoxSize) / 2;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxSize, iconBoxSize);
 
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     icon.getIdentifier(),
                     CommonColors.WHITE,

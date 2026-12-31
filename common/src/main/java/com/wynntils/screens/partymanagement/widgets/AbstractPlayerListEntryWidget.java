@@ -35,7 +35,7 @@ public abstract class AbstractPlayerListEntryWidget extends AbstractWidget {
                 ? DefaultPlayerSkin.getDefaultTexture()
                 : playerInfo.getSkin().body().texturePath();
         // head rendering
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 skin,
                 this.getX() + (this.width / gridDivisions) - 8,
@@ -49,7 +49,7 @@ public abstract class AbstractPlayerListEntryWidget extends AbstractWidget {
                 64,
                 64);
         // hat rendering
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 skin,
                 this.getX() + (this.width / gridDivisions) - 8,

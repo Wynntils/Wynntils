@@ -44,7 +44,7 @@ public class ElementTypeWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.WOOD_STRIP, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.WOOD_STRIP, getX(), getY());
 
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(

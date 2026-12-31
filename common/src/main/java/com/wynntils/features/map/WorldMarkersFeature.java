@@ -314,7 +314,7 @@ public class WorldMarkersFeature extends Feature {
                 displayPositionY = (float) renderedMapLocation.screenCoordinates.y;
 
                 if (resolvedMarkerOptions.hasIcon()) {
-                    RenderUtils.drawScalingTexturedRect(
+                    RenderUtils.blitScaled(
                             guiGraphics,
                             icon.getIdentifier(),
                             iconColor.withAlpha((float) renderedMapLocation.visibility),
@@ -329,7 +329,7 @@ public class WorldMarkersFeature extends Feature {
                 }
 
                 if (resolvedMarkerOptions.hasDistance() || resolvedMarkerOptions.hasLabel()) {
-                    RenderUtils.drawRect(
+                    RenderUtils.rect(
                             guiGraphics,
                             CommonColors.BLACK.withAlpha(textBackgroundOpacity.get()),
                             displayPositionX - textRenderScale.get() * (backgroundWidth / 2f + 2f),
@@ -390,7 +390,7 @@ public class WorldMarkersFeature extends Feature {
                 float pointerDisplayPositionX = displayPositionX + pointerOffsetX;
                 float pointerDisplayPositionY = displayPositionY + pointerOffsetY;
 
-                RenderUtils.drawScalingTexturedRect(
+                RenderUtils.blitScaled(
                         guiGraphics,
                         icon.getIdentifier(),
                         iconColor.withAlpha((float) renderedMapLocation.visibility),
@@ -413,7 +413,7 @@ public class WorldMarkersFeature extends Feature {
                 guiGraphics.pose().rotate((float) Math.toRadians(angle));
                 guiGraphics.pose().translate(-pointerDisplayPositionX, -pointerDisplayPositionY);
 
-                RenderUtils.drawScalingTexturedRect(
+                RenderUtils.blitScaled(
                         guiGraphics,
                         pointerTexture,
                         pointerDisplayPositionX - pointerTexture.width() / 2f,

@@ -57,7 +57,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (!territoryColor.backgroundColors().isEmpty()) {
-            RenderUtils.drawMulticoloredRect(
+            RenderUtils.multicoloredRect(
                     guiGraphics,
                     territoryColor.backgroundColors(),
                     this.getX(),
@@ -67,7 +67,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
         }
 
         if (territoryColor.borderColor() != CustomColor.NONE) {
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     territoryColor.borderColor(),
                     this.getX() + 0.75f,
@@ -95,7 +95,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
         int itemRenderY = this.getY() + (this.getHeight() - itemHeight) / 2;
 
         // Render at the center of the widget
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 texture.identifier(),
                 itemRenderX,

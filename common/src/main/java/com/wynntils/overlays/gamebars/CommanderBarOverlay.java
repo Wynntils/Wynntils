@@ -62,7 +62,7 @@ public class CommanderBarOverlay extends BaseBarOverlay {
     protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
         Texture universalBarTexture = Texture.UNIVERSAL_BAR;
 
-        RenderUtils.drawColoredProgressBar(
+        RenderUtils.coloredProgressBar(
                 guiGraphics,
                 universalBarTexture,
                 Models.Ability.commanderBar.isActivated() ? this.activatedColor.get() : this.textColor.get(),

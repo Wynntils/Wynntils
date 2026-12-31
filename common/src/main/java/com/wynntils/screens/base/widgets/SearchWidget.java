@@ -133,8 +133,8 @@ public class SearchWidget extends TextInputBoxWidget {
     }
 
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK, this.getX(), this.getY(), this.width, this.height);
-        RenderUtils.drawRectBorders(
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK, this.getX(), this.getY(), this.width, this.height);
+        RenderUtils.rectBorders(
                 guiGraphics,
                 isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY,
                 this.getX(),

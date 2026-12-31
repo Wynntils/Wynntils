@@ -59,7 +59,7 @@ public class MountJumpBarFeature extends Feature {
             progress = 0.565f + (0.435f * ((rawProgress - 0.5f) / 0.5f));
         }
 
-        RenderUtils.drawProgressBar(
+        RenderUtils.progressBar(
                 guiGraphics,
                 Texture.MOUNT_JUMP_BAR,
                 renderX,

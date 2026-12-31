@@ -42,7 +42,7 @@ public class BulkBuyWidget extends AbstractWidget {
         this.setX(originalX - (int) (getWidth() * animationPercentage.getAnimation()));
         // Prevent widget from rendering behind highlights
         RenderUtils.enableScissor(guiGraphics, originalX - getWidth(), getY(), getWidth(), getHeight());
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.BULK_BUY_PANEL, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.BULK_BUY_PANEL, getX(), getY());
 
         // bulkBoughtItemStack is null when there is no item being bulk bought
         if (bulkBoughtItem == null) {

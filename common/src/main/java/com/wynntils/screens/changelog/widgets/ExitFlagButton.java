@@ -22,7 +22,7 @@ public class ExitFlagButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics, Texture.EXIT_FLAG, this.getX(), this.getY(), isHovered, RenderDirection.VERTICAL);
     }
 

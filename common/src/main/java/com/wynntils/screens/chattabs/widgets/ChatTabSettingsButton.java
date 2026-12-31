@@ -25,7 +25,7 @@ public class ChatTabSettingsButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics, CommonColors.BLACK.withAlpha(isHovered ? 0.7f : 0.5f), getX(), getY(), width, height);
 
         FontRenderer.getInstance()

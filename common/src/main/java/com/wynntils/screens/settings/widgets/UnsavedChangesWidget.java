@@ -46,7 +46,7 @@ public class UnsavedChangesWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
 
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(

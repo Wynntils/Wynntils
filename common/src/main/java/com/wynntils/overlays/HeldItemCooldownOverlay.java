@@ -50,13 +50,13 @@ public class HeldItemCooldownOverlay extends Overlay {
 
         // Draw guidelines
         float ym = y + height / 2f;
-        RenderUtils.drawLine(guiGraphics, color, x1, ym, x1 + width * 0.4f, ym, 1f);
-        RenderUtils.drawLine(guiGraphics, color, x2 - width * 0.4f, ym, x2, ym, 1f);
+        RenderUtils.line(guiGraphics, color, x1, ym, x1 + width * 0.4f, ym, 1f);
+        RenderUtils.line(guiGraphics, color, x2 - width * 0.4f, ym, x2, ym, 1f);
 
         // Draw bars
         float barWidth = 3f;
         float offset = (1f - cooldownPercent) * (width - barWidth) / 2f;
-        RenderUtils.drawRect(guiGraphics, color, x1 + offset, y, barWidth, height);
-        RenderUtils.drawRect(guiGraphics, color, x2 - barWidth - offset, y, barWidth, height);
+        RenderUtils.rect(guiGraphics, color, x1 + offset, y, barWidth, height);
+        RenderUtils.rect(guiGraphics, color, x2 - barWidth - offset, y, barWidth, height);
     }
 }

@@ -177,7 +177,7 @@ public class ItemLockFeature extends Feature {
 
     private void extractLockedSlot(
             GuiGraphicsExtractor guiGraphics, AbstractContainerScreen<?> containerScreen, Slot lockedSlot) {
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.ITEM_LOCK.identifier(),
                 ((containerScreen.leftPos + lockedSlot.x)) + 12,

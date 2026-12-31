@@ -105,7 +105,7 @@ public class ProfessionHighlightFeature extends Feature {
         if (selectedProfession == null) return;
         if (!professionItemPropertyOpt.get().getProfessionTypes().contains(selectedProfession)) return;
 
-        RenderUtils.drawSprite(
+        RenderUtils.blitSprite(
                 event.getGuiGraphics(),
                 Texture.HIGHLIGHT_WYNN,
                 highlightColor.get(),

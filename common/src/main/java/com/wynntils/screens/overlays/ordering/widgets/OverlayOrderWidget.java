@@ -70,7 +70,7 @@ public class OverlayOrderWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.WIDGET_BACKGROUND_LONG, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.WIDGET_BACKGROUND_LONG, getX(), getY());
 
         textStyle = textStyle.withBold(isHovered);
 

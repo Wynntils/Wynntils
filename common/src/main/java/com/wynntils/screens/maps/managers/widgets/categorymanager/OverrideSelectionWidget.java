@@ -61,8 +61,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
             this.handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, collapsedHeight);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, collapsedHeight);
 
         extractArrow(guiGraphics);
 
@@ -78,7 +77,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
                         TextShadow.NORMAL);
 
         if (expanded) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics,
                     Texture.MANAGER_WIDGET_BACKGROUND,
                     x,
@@ -102,8 +101,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
                     ? Texture.MANAGER_WIDGET_BACKGROUND_RED
                     : Texture.MANAGER_WIDGET_BACKGROUND;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
-                    guiGraphics, backgroundTexture, rowX, rowY, rowWidth, optionHeight);
+            RenderUtils.blitNineSlice(guiGraphics, backgroundTexture, rowX, rowY, rowWidth, optionHeight);
 
             FontRenderer.getInstance()
                     .renderText(
@@ -142,7 +140,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
                         new Vector2f(cx - half, cy + half),
                         new Vector2f(cx + half, cy));
 
-        RenderUtils.drawPolygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
+        RenderUtils.polygon(guiGraphics, CommonColors.WHITE, CustomColor.NONE, 0f, vertices);
     }
 
     @Override

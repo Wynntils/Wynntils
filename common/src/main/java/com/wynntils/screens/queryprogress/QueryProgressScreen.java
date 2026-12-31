@@ -129,7 +129,7 @@ public final class QueryProgressScreen extends WynntilsScreen {
         int barX = popupX + PADDING;
         int barY = popupY + PADDING + TITLE_HEIGHT;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_WIDGET_BACKGROUND, popupX, popupY, POPUP_WIDTH, POPUP_HEIGHT);
 
         FontRenderer.getInstance()
@@ -143,10 +143,9 @@ public final class QueryProgressScreen extends WynntilsScreen {
                         VerticalAlignment.TOP,
                         TextShadow.OUTLINE);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.PROGRESS_BAR_BACKGROUND, barX, barY, CONTENT_WIDTH, BAR_HEIGHT);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.PROGRESS_BAR_BACKGROUND, barX, barY, CONTENT_WIDTH, BAR_HEIGHT);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.PROGRESS_BAR,
                 barX + BAR_BORDER,

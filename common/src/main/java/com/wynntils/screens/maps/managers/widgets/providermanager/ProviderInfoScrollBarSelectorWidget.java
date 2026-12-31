@@ -49,10 +49,10 @@ public class ProviderInfoScrollBarSelectorWidget extends AbstractWidget {
         handleCursor(guiGraphics);
 
         if (parent.providerInfoScrollBarWidget.getSelectedMode() == scrollListCategory) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.PROVIDER_SCROLL_LIST_TOP_BUTTON_RED, x, y, this.width, this.height);
         } else {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_SCROLL_LIST_TOP_BUTTON, x, y, this.width, this.height);
         }
 

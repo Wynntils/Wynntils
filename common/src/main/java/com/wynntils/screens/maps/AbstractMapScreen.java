@@ -217,8 +217,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     }
 
     protected void extractMapBorder(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(
-                guiGraphics, Texture.FULLSCREEN_MAP_BORDER, renderX, renderY, renderWidth, renderHeight);
+        RenderUtils.blitScaled(guiGraphics, Texture.FULLSCREEN_MAP_BORDER, renderX, renderY, renderWidth, renderHeight);
     }
 
     protected void extractMapFeatures(GuiGraphicsExtractor guiGraphics) {
@@ -433,7 +432,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     }
 
     protected void extractZoomWidgets(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.ZOOM_BAR,
                 zoomHandleRenderX + 4,
@@ -447,7 +446,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 - 100
                 + MathUtils.map(zoomLevel, MapRenderer.ZOOM_LEVELS, 0, 0, 87 - Texture.ZOOM_HANDLE.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ZOOM_HANDLE, zoomHandleRenderX, zoomHandleRenderY);
+        RenderUtils.blit(guiGraphics, Texture.ZOOM_HANDLE, zoomHandleRenderX, zoomHandleRenderY);
 
         for (Renderable renderable : this.renderables) {
             renderable.extractRenderState(guiGraphics);
@@ -489,21 +488,20 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
 
         for (int i = 0; i < mapButtons.size(); i++) {
             if (i == 0) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         Texture.MAP_BUTTONS_BACKGROUND_LEFT,
                         buttonBackgroundX - Texture.MAP_BUTTONS_BACKGROUND_LEFT.width(),
                         buttonBackgroundY);
             } else if (i == mapButtons.size() - 1) {
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         Texture.MAP_BUTTONS_BACKGROUND_RIGHT,
                         buttonBackgroundX + Texture.MAP_BUTTONS_BACKGROUND_MIDDLE.width(),
                         buttonBackgroundY);
             }
 
-            RenderUtils.drawTexturedRect(
-                    guiGraphics, Texture.MAP_BUTTONS_BACKGROUND_MIDDLE, buttonBackgroundX, buttonBackgroundY);
+            RenderUtils.blit(guiGraphics, Texture.MAP_BUTTONS_BACKGROUND_MIDDLE, buttonBackgroundX, buttonBackgroundY);
 
             mapButtons.get(i).extractRenderState(guiGraphics);
 
@@ -536,7 +534,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
                 (int) mapHeight);
 
         // Background black void color
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.BLACK,
                 renderX + renderedBorderXOffset,
@@ -642,8 +640,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         guiGraphics.pose().translate((int) tooltipX, (int) tooltipY);
         guiGraphics.pose().scale(scale, scale);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MAP_INFO_TOOLTIP, 0, 0, tooltipWidth, tooltipHeight);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MAP_INFO_TOOLTIP, 0, 0, tooltipWidth, tooltipHeight);
 
         float lineY = Texture.MAP_INFO_TOOLTIP.top();
 

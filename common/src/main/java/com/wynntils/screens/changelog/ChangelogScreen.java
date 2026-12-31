@@ -105,7 +105,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
 
         RenderUtils.enableScissor(guiGraphics, offsetX + 40, offsetY + 11, 220, SCISSOR_HEIGHT);
         FontRenderer.getInstance()
@@ -138,7 +138,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     }
 
     private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,
                 offsetX + SCROLLBAR_RENDER_X,
@@ -150,7 +150,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
                 + 14
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, SCROLL_AREA_HEIGHT - SCROLLBAR_HEIGHT));
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 draggingScroll ? CommonColors.BLACK : CommonColors.GRAY,
                 offsetX + SCROLLBAR_RENDER_X,

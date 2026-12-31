@@ -56,7 +56,7 @@ public class TextShadowOptionWidget extends AbstractOptionWidget<TextShadow> {
             handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, elementY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
         FontRenderer.getInstance()

@@ -96,7 +96,7 @@ public class MountTraitsOverlay extends Overlay {
     }
 
     private void extractBar(GuiGraphicsExtractor guiGraphics, Identifier texture, float x, int frame) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 texture,
                 x,

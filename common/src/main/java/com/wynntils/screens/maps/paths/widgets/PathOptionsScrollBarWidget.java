@@ -31,7 +31,7 @@ public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
 
     @Override
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, getX(), getY() - 8, getWidth(), getHeight() + 8);
     }
 
@@ -40,7 +40,7 @@ public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
         super.extractWidgetRenderState(guiGraphics);
         int x = getX() + 10;
         int y = getY() - 15;
-        RenderUtils.drawNineSliceScalingTexturedRect(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x, y, 150, 16);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x, y, 150, 16);
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,

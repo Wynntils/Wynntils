@@ -113,7 +113,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
             }
 
             if (this.enableProgressBar.get()) {
-                RenderUtils.drawProgressBar(
+                RenderUtils.progressBar(
                         guiGraphics,
                         Texture.EXPERIENCE_BAR,
                         this.getRenderX(),

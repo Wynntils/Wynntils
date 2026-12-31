@@ -325,9 +325,8 @@ public final class PathCreationScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
+        RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,

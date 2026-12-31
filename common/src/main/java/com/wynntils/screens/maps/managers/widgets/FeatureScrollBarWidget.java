@@ -75,7 +75,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
         int headerX = getX() + 10;
         int headerY = getY() - Texture.MANAGER_SCROLL_BAR_HEADER.height() + 1;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HEADER,
                 headerX,
@@ -111,7 +111,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
 
     @Override
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 getX(),

@@ -213,7 +213,7 @@ public class WaypointManagerWidget extends AbstractWidget {
             selectButton.extractRenderState(guiGraphics);
 
             // Border to show selected waypoints, orange when selected, white if not
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     selected ? CommonColors.ORANGE : CommonColors.WHITE,
                     getX(),
@@ -284,7 +284,7 @@ public class WaypointManagerWidget extends AbstractWidget {
     private void extractIcon(GuiGraphicsExtractor guiGraphics) {
         if (mapIcon == null) return;
 
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 mapIcon.getIdentifier(),
                 iconColor,

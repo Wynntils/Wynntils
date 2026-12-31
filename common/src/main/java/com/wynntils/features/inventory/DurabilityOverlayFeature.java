@@ -105,7 +105,7 @@ public class DurabilityOverlayFeature extends Feature {
         CappedValue durability = durableItemOpt.get().getDurability();
 
         // draw
-        RenderUtils.drawArc(
+        RenderUtils.arc(
                 guiGraphics, getColor(durability).withAlpha(160), slotX, slotY, (float) durability.getProgress(), 6, 8);
     }
 
@@ -121,8 +121,8 @@ public class DurabilityOverlayFeature extends Feature {
         // draw
         int x = slotX + 2;
         int y = slotY + 13;
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK, x, y, 13, 2);
-        RenderUtils.drawRect(
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK, x, y, 13, 2);
+        RenderUtils.rect(
                 guiGraphics,
                 getColor(durability),
                 x,

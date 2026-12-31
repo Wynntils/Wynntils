@@ -146,7 +146,7 @@ public class GearGuideButton extends GuideButton {
     @Override
     protected void extractIcon(GuiGraphicsExtractor guiGraphics, int x, int y) {
         if (weaponIcon.isPresent()) {
-            RenderUtils.drawScalingTexturedRect(guiGraphics, weaponIcon.get(), x, y, 16, 16);
+            RenderUtils.blitScaled(guiGraphics, weaponIcon.get(), x, y, 16, 16);
         } else {
             super.extractIcon(guiGraphics, x, y);
         }

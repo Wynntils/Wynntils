@@ -149,7 +149,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
     public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         super.extractBackground(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ITEM_SHARING_BACKGROUND, backgroundX, backgroundY);
+        RenderUtils.blit(guiGraphics, Texture.ITEM_SHARING_BACKGROUND, backgroundX, backgroundY);
     }
 
     @Override

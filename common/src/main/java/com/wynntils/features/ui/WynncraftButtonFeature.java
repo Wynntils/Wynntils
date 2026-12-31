@@ -215,7 +215,7 @@ public class WynncraftButtonFeature extends Feature {
         @Override
         public void extractContents(GuiGraphicsExtractor guiGraphics) {
             super.extractContents(guiGraphics);
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     BUTTON_ICON,
                     CommonColors.WHITE.withAlpha(this.alpha),

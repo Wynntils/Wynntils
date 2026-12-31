@@ -243,7 +243,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
 
         RenderUtils.disableScissor(guiGraphics);
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,
                 (dividedWidth * 48),
@@ -254,7 +254,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
         scrollY = (int) ((dividedHeight * WIDGET_TOP_Y)
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, (WIDGETS_PER_PAGE * widgetHeight) - 20));
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 draggingScroll ? CommonColors.BLACK : CommonColors.GRAY,
                 (dividedWidth * 48),

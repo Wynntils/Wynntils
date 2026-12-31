@@ -59,11 +59,11 @@ public class IconButton extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics, CommonColors.BLACK.withAlpha(isHovered ? 0.7f : 0.5f), getX(), getY(), width, height);
 
         if (mapIcon != null) {
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     mapIcon.getIdentifier(),
                     iconRenderX,
@@ -90,7 +90,7 @@ public class IconButton extends AbstractWidget {
         }
 
         if (selected) {
-            RenderUtils.drawRect(guiGraphics, CommonColors.LIGHT_BLUE.withAlpha(35), getX(), getY(), width, height);
+            RenderUtils.rect(guiGraphics, CommonColors.LIGHT_BLUE.withAlpha(35), getX(), getY(), width, height);
         }
     }
 

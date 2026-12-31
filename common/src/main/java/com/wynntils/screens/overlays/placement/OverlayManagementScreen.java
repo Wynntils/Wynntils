@@ -184,7 +184,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
             if (!renderAllOverlays && overlay != selectedOverlay) continue;
 
             CustomColor color = getOverlayColor(overlay);
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     color,
                     overlay.getRenderX(),
@@ -195,7 +195,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
             int colorAlphaRect = fixedSelection && overlay == selectedOverlay
                     ? (int) Math.max(MathUtils.map(animationLengthRemaining, 0, ANIMATION_LENGTH, 30, 255), 30)
                     : 30;
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     color.withAlpha(colorAlphaRect),
                     overlay.getRenderX(),
@@ -953,15 +953,15 @@ public final class OverlayManagementScreen extends WynntilsScreen {
     }
 
     private void extractScreenGuides(GuiGraphicsExtractor guiGraphics) {
-        verticalScreenGuides.forEach((x, color) -> RenderUtils.drawLine(guiGraphics, color, x, 0, x, this.height, 1));
-        horizontalScreenGuides.forEach((y, color) -> RenderUtils.drawLine(guiGraphics, color, 0, y, this.width, y, 1));
+        verticalScreenGuides.forEach((x, color) -> RenderUtils.line(guiGraphics, color, x, 0, x, this.height, 1));
+        horizontalScreenGuides.forEach((y, color) -> RenderUtils.line(guiGraphics, color, 0, y, this.width, y, 1));
     }
 
     private void extractAlignmentLines(GuiGraphicsExtractor guiGraphics) {
         SnapTarget horizontalTarget = horizontalSnap.getTarget();
         if (horizontalTarget != null) {
             float x = horizontalTarget.position();
-            RenderUtils.drawLine(
+            RenderUtils.line(
                     guiGraphics,
                     horizontalTarget.screen() ? CommonColors.GREEN : CommonColors.ORANGE,
                     x,
@@ -973,7 +973,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
         SnapTarget verticalTarget = verticalSnap.getTarget();
         if (verticalTarget != null) {
             float y = verticalTarget.position();
-            RenderUtils.drawLine(
+            RenderUtils.line(
                     guiGraphics,
                     verticalTarget.screen() ? CommonColors.GREEN : CommonColors.ORANGE,
                     0,

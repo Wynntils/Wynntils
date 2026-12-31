@@ -70,7 +70,7 @@ public class ChatTabsWidget extends AbstractWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (this.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics, CommonColors.GRAY.withAlpha(70), this.getX(), this.getY(), this.width, this.height);
         }
 

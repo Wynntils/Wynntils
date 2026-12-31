@@ -49,10 +49,10 @@ public class BuildLoadoutScrollListSelectorWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
         if (parent.buildLoadoutScrollListWidget.getSelectedScrollListCategory() == scrollListCategory) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_SCROLL_LIST_TOP_BUTTON_BLUE, x, y, this.width, this.height);
         } else {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_SCROLL_LIST_TOP_BUTTON, x, y, this.width, this.height);
         }
 

@@ -50,7 +50,7 @@ public class ToggleOptionWidget extends AbstractOptionWidget<Boolean> {
             handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 getButtonTexture(),
                 getButtonX(),

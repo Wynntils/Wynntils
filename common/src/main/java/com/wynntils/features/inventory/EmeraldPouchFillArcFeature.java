@@ -67,6 +67,6 @@ public class EmeraldPouchFillArcFeature extends Feature {
         float ringFraction = Math.min(1f, capacityFraction);
 
         // draw
-        RenderUtils.drawArc(guiGraphics, color, slotX - 2, slotY - 2, ringFraction, 8, 10);
+        RenderUtils.arc(guiGraphics, color, slotX - 2, slotY - 2, ringFraction, 8, 10);
     }
 }

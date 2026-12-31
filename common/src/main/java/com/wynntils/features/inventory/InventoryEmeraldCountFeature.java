@@ -203,7 +203,7 @@ public class InventoryEmeraldCountFeature extends Feature {
 
             final int renderX = -TEXTURE_SIZE;
             final int renderY = renderedCount * TEXTURE_SIZE;
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics, Texture.EMERALD_COUNT_BACKGROUND, renderX, renderY, TEXTURE_SIZE, TEXTURE_SIZE);
 
             guiGraphics.item(EmeraldUnits.values()[i].getItemStackTemplate().create(), renderX + 6, renderY + 6);

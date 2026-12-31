@@ -139,7 +139,7 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
                         TextShadow.NORMAL);
 
         if (holder.inTutorial) {
-            RenderUtils.drawRotatingBorderSegment(
+            RenderUtils.rotatingBorderSegment(
                     guiGraphics, CommonColors.RED, getX(), getY(), getX() + width, getY() + height, 2, 0.25f);
         }
 
@@ -147,7 +147,7 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
 
         if (searchMatch) return;
 
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK.withAlpha(100), getX(), getY(), width, height);
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK.withAlpha(100), getX(), getY(), width, height);
     }
 
     @Override

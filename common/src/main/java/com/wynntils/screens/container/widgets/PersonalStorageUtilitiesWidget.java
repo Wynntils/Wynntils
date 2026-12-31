@@ -73,7 +73,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.BANK_PANEL, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.BANK_PANEL, getX(), getY());
 
         if (!Models.Bank.isEditingMode()) {
             FontRenderer.getInstance()

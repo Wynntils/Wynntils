@@ -90,7 +90,7 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.OVERLAY_ORDERING_BACKGROUND, offsetX, offsetY);
 
         extractScroll(guiGraphics);
 
@@ -100,7 +100,7 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
 
         int helpWidth = this.width / 2 - Texture.OVERLAY_ORDERING_BACKGROUND.width() / 2 - 10;
         float renderHeight = FontRenderer.getInstance().calculateRenderHeight(Arrays.asList(helpText), helpWidth - 2);
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.BLACK.withAlpha(0.5f),
                 offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 5,
@@ -144,7 +144,7 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
                 + MathUtils.map(
                         scrollOffset, 0, getMaxScrollOffset(), 0, 187 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 217 + offsetX, scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 217 + offsetX, scrollY);
     }
 
     @Override

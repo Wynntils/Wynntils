@@ -346,7 +346,7 @@ public class ItemCompareFeature extends Feature {
             guiGraphics.pose().pushMatrix();
             float scaleFactor = tooltip.getScaleFactor();
             guiGraphics.pose().scale(scaleFactor, scaleFactor);
-            RenderUtils.extractTooltip(
+            RenderUtils.tooltip(
                     guiGraphics,
                     font,
                     tooltip.getLines(),
@@ -425,7 +425,7 @@ public class ItemCompareFeature extends Feature {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
         if (isItemStackSelected(itemStack)) {
-            RenderUtils.drawArc(guiGraphics, CommonColors.LIGHT_BLUE, slotX, slotY, 1, 6, 8);
+            RenderUtils.arc(guiGraphics, CommonColors.LIGHT_BLUE, slotX, slotY, 1, 6, 8);
         }
     }
 

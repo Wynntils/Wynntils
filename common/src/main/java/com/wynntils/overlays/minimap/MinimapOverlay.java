@@ -181,7 +181,7 @@ public class MinimapOverlay extends Overlay {
         }
 
         // Always draw a black background to cover transparent map areas
-        RenderUtils.drawRect(mapGraphics, CommonColors.BLACK, renderX, renderY, width, height);
+        RenderUtils.rect(mapGraphics, CommonColors.BLACK, renderX, renderY, width, height);
 
         // enable rotation if necessary
         if (followPlayerRotation.get()) {
@@ -370,7 +370,7 @@ public class MinimapOverlay extends Overlay {
 
                 guiGraphics.pose().pushMatrix();
                 RenderUtils.rotatePose(guiGraphics.pose(), compassRenderX, compassRenderZ, angle);
-                RenderUtils.drawScalingTexturedRect(
+                RenderUtils.blitScaled(
                         guiGraphics,
                         Texture.POINTER,
                         attributes.iconColor().withAlpha(iconAlpha),
@@ -392,7 +392,7 @@ public class MinimapOverlay extends Overlay {
             String text = StringUtils.integerToShortString(Math.round(distance * currentZoom)) + "m";
             float w = font.width(text) / 2f, h = font.lineHeight / 2f;
 
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     new CustomColor(0f, 0f, 0f, 0.7f),
                     compassRenderX - w - 3f,
@@ -603,7 +603,7 @@ public class MinimapOverlay extends Overlay {
         float groovesWidth = grooves * width / DEFAULT_SIZE;
         float groovesHeight = grooves * height / DEFAULT_SIZE;
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 texture,
                 renderX - groovesWidth,

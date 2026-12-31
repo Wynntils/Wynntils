@@ -41,7 +41,7 @@ public class LoadoutMenuScrollListTomeWidget extends AbstractWidget implements I
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, this.x, this.y, this.width, this.height);
 
         FontRenderer.getInstance()
@@ -57,12 +57,12 @@ public class LoadoutMenuScrollListTomeWidget extends AbstractWidget implements I
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        RenderUtils.renderItem(guiGraphics, tomeStack, this.x + 10, this.y + this.height / 2 - 8);
+        RenderUtils.item(guiGraphics, tomeStack, this.x + 10, this.y + this.height / 2 - 8);
     }
 
     @Override
     public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.extractTooltip(guiGraphics, tomeStack, guiGraphics.mouseX(), guiGraphics.mouseY());
+        RenderUtils.tooltip(guiGraphics, tomeStack, guiGraphics.mouseX(), guiGraphics.mouseY());
     }
 
     @Override

@@ -49,12 +49,12 @@ public class LogEntryWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         int renderY = getY();
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_ENTRY_TOP, getX(), renderY);
+        RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_TOP, getX(), renderY);
 
         renderY += Texture.LOG_ENTRY_BOTTOM.height();
 
         for (StyledText logLine : logLines) {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
+            RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
             FontRenderer.getInstance()
                     .renderText(
@@ -70,7 +70,7 @@ public class LogEntryWidget extends AbstractWidget {
             renderY += Texture.LOG_ENTRY_MIDDLE.height();
         }
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
+        RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -85,7 +85,7 @@ public class LogEntryWidget extends AbstractWidget {
 
         renderY += Texture.LOG_ENTRY_MIDDLE.height();
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_ENTRY_BOTTOM, getX(), renderY);
+        RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_BOTTOM, getX(), renderY);
     }
 
     @Override

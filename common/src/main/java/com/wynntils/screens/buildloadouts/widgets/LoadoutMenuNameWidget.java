@@ -171,14 +171,14 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         int btnY = this.getY() + (this.height - EDIT_BUTTON_HEIGHT) / 2;
 
         if (!editing) {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_RENAME_ICON, btnX, btnY);
+            RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_RENAME_ICON, btnX, btnY);
         } else {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_RENAME_ICON_WITH_INKWELL, btnX, btnY);
+            RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_RENAME_ICON_WITH_INKWELL, btnX, btnY);
         }
     }
 
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 getX() - 5,
@@ -186,7 +186,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
                 this.width + 10,
                 this.height + 10);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, getX(), getY(), this.width, this.height);
     }
 

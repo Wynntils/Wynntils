@@ -44,7 +44,7 @@ public class DownloadWidget extends AbstractWidget {
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         DownloadDependencyGraph.DownloadDependencyGraphState managerState = Managers.Download.graphState();
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics, CommonColors.GRAY.withAlpha(isHovered ? 200 : 100), getX(), getY(), width, height);
 
         DownloadDependencyGraph.NodeState downloadState = Managers.Download.getDownloadState(download);
@@ -72,7 +72,7 @@ public class DownloadWidget extends AbstractWidget {
             float arcY = getY() + (height / 2f) - outerRadius;
             int innerRadius = (int) (outerRadius * 0.85f);
 
-            RenderUtils.drawArc(
+            RenderUtils.arc(
                     guiGraphics,
                     CommonColors.BLACK,
                     getX() + getWidth() - height,

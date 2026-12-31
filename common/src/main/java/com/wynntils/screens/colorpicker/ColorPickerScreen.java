@@ -172,7 +172,7 @@ public final class ColorPickerScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 showShaderColors ? Texture.COLOR_PICKER_SHADERS_BACKGROUND : Texture.COLOR_PICKER_BACKGROUND,
                 offsetX,
@@ -250,7 +250,7 @@ public final class ColorPickerScreen extends WynntilsScreen {
         if (showShaderColors && SHADER_COLORS.stream().anyMatch(shader -> shader.color.equals(color))) {
             WynntilsColorSwatchFont.extractSwatch(guiGraphics, x, y, 82, 66, color);
         } else {
-            RenderUtils.drawRect(guiGraphics, color, x, y, 82, 66);
+            RenderUtils.rect(guiGraphics, color, x, y, 82, 66);
         }
     }
 }

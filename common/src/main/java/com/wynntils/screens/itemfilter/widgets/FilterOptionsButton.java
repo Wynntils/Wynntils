@@ -65,7 +65,7 @@ public class FilterOptionsButton extends BasicTexturedButton {
         }
 
         // When selected or hovered it should use the alternate texture
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics, texture, getX(), getY(), this.isHovered || this.isSelected, RenderDirection.VERTICAL);
 
         FontRenderer.getInstance()

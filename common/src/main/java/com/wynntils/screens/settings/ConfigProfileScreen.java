@@ -154,7 +154,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
                             TextShadow.OUTLINE,
                             3f);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     WYNNTILS_LOGO_LOCATION,
                     CommonColors.WHITE.withAlpha(wynntilsFadeAnimation),

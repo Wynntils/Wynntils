@@ -147,7 +147,7 @@ public final class MapFeatureRenderer {
                 iconAlpha = 1f;
             }
 
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     icon.get().getIdentifier(),
                     attributes.iconColor().withAlpha(iconAlpha),
@@ -232,7 +232,7 @@ public final class MapFeatureRenderer {
                 .map(vertex -> getRenderLocation(mapCenter, screenCenter, rotationVector, zoomRenderScale, vertex))
                 .toList();
 
-        RenderUtils.drawPolygon(
+        RenderUtils.polygon(
                 guiGraphics,
                 attributes.fillColor(),
                 attributes.borderColor(),

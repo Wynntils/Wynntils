@@ -124,16 +124,16 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
         float emptyWidth = Math.max(0f, trackRight - headCenterX);
 
         if (filledWidth > 0f) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_SLIDER_FILLED, trackLeft, trackY, filledWidth, TRACK_HEIGHT);
         }
 
         if (emptyWidth > 0f) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_SLIDER_EMPTY, headCenterX, trackY, emptyWidth, TRACK_HEIGHT);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_BUTTON,
                 headX,

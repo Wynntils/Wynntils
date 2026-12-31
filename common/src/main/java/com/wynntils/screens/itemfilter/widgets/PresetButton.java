@@ -63,7 +63,7 @@ public class PresetButton extends BasicTexturedButton {
         }
 
         // When selected or hovered it should use the alternate texture
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics, Texture.BUTTON_RIGHT, getX(), getY(), this.isHovered, RenderDirection.VERTICAL);
 
         FontRenderer.getInstance()

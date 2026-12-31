@@ -117,7 +117,7 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
         }
 
         if (this.enableProgressBar.get()) {
-            RenderUtils.drawProgressBar(
+            RenderUtils.progressBar(
                     guiGraphics,
                     Texture.BUBBLE_BAR,
                     this.getRenderX(),

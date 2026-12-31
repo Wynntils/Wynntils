@@ -43,7 +43,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
         }
 
         // Render the background
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.BLACK.withAlpha(80),
                 this.getX(),
@@ -79,7 +79,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 TerritoryTypeHighlighter.HEADQUARTERS_BORDER_COLOR,
                 this.getX() + 3,
@@ -100,7 +100,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 TerritoryTypeHighlighter.HEADQUARTERS_CONNECTION_BORDER_COLOR,
                 this.getX() + 3,
@@ -121,7 +121,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 TerritoryTypeHighlighter.NO_ROUTE_BORDER_COLOR,
                 this.getX() + 3,

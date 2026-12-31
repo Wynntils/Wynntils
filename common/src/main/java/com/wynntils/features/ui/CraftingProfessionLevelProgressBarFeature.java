@@ -47,7 +47,7 @@ public class CraftingProfessionLevelProgressBarFeature extends Feature {
         int level = Models.Profession.getLevel(profession);
         double progress = Models.Profession.getProgress(profession);
 
-        RenderUtils.drawProgressBar(
+        RenderUtils.progressBar(
                 event.getGuiGraphics(),
                 Texture.EXPERIENCE_BAR,
                 screen.leftPos,

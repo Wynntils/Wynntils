@@ -41,10 +41,10 @@ public class NewLoadoutButton extends AbstractButton implements TooltipProvider 
     protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_GREEN, x, y, this.width, this.height);
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_PLUS_ICON,
                 this.x + 15,
@@ -63,7 +63,7 @@ public class NewLoadoutButton extends AbstractButton implements TooltipProvider 
                         TextShadow.NORMAL);
 
         if (parent.getCurrentCategory() == MenuCategory.NEW_LOADOUT) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB,
                     x + this.width - Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB.width() / 2f,

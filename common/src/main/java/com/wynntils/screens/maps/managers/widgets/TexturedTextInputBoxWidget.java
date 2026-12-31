@@ -159,8 +159,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
 
         guiGraphics.pose().translate(this.getX(), this.getY());
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, 0, 0, this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, 0, 0, this.width, this.height);
 
         boolean defaultText = Objects.equals(textBoxInput, "");
 

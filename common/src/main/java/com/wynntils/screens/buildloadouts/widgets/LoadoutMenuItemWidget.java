@@ -72,7 +72,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
         List<ItemStack> boxItemStacks = getBoxItemStacks();
@@ -83,7 +83,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
             int bx = pos[0];
             int by = pos[1];
 
-            RenderUtils.drawRectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
+            RenderUtils.rectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
 
             extractBoxItem(guiGraphics, boxItemStacks, BOXES_PER_ROW + i, bx, by);
         }
@@ -94,13 +94,12 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
             int bx = pos[0];
             int by = pos[1];
 
-            RenderUtils.drawRectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
+            RenderUtils.rectBorders(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
 
             extractBoxItem(guiGraphics, boxItemStacks, i, bx, by);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -139,12 +138,12 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
         ItemStack itemStack = index < boxItemStacks.size() ? boxItemStacks.get(index) : ItemStack.EMPTY;
 
         if (itemStack.isEmpty()) {
-            RenderUtils.drawLine(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
-            RenderUtils.drawLine(guiGraphics, BOX_BORDER_COLOR, bx + BOX_SIZE, by, bx, by + BOX_SIZE, 1);
+            RenderUtils.line(guiGraphics, BOX_BORDER_COLOR, bx, by, bx + BOX_SIZE, by + BOX_SIZE, 1);
+            RenderUtils.line(guiGraphics, BOX_BORDER_COLOR, bx + BOX_SIZE, by, bx, by + BOX_SIZE, 1);
             return;
         }
 
-        RenderUtils.renderItem(guiGraphics, itemStack, bx, by);
+        RenderUtils.item(guiGraphics, itemStack, bx, by);
     }
 
     @Override
@@ -161,8 +160,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
         parent.extractInRealSpace(
                 guiGraphics,
-                () -> RenderUtils.extractTooltip(
-                        guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY()));
+                () -> RenderUtils.tooltip(guiGraphics, hoveredStack, guiGraphics.mouseX(), guiGraphics.mouseY()));
     }
 
     private int getHoveredBoxIndex(int mouseX, int mouseY) {

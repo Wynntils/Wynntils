@@ -122,13 +122,12 @@ public class EmoteWheelScreen extends WynntilsScreen {
 
             // Render button background
             if (buttonTexture != null) {
-                RenderUtils.drawScalingTexturedRect(
-                        guiGraphics, buttonTexture, color, buttonX, buttonY, buttonSize, buttonSize);
+                RenderUtils.blitScaled(guiGraphics, buttonTexture, color, buttonX, buttonY, buttonSize, buttonSize);
             } else {
                 if (buttonStyle == WheelButtonStyle.WHEEL) {
                     extractWheelStyle(guiGraphics, color, i);
                 } else {
-                    RenderUtils.drawRoundedRect(guiGraphics, color, buttonX, buttonY, buttonSize, buttonSize, 0, (int)
+                    RenderUtils.roundedRect(guiGraphics, color, buttonX, buttonY, buttonSize, buttonSize, 0, (int)
                             (buttonRadius * scale));
                 }
             }
@@ -241,7 +240,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
         int yOffset = (int) (buttonRadius * scale * Math.sin(buttonAngle));
         float maxArcSegments = getMaxArcSegments();
 
-        RenderUtils.drawArc(
+        RenderUtils.arc(
                 guiGraphics,
                 color,
                 centerX - outerRadius + xOffset,

@@ -334,7 +334,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
 
     @Override
     protected void extractTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 15 + offsetY);
+        RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 15 + offsetY);
 
         FontRenderer.getInstance()
                 .renderText(

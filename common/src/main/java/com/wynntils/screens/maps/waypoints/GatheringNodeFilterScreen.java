@@ -227,8 +227,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
     @Override
     public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         super.extractBackground(guiGraphics);
-        RenderUtils.drawTexturedRect(
-                guiGraphics, Texture.WAYPOINT_MANAGER_BACKGROUND, getTranslationX(), getTranslationY());
+        RenderUtils.blit(guiGraphics, Texture.WAYPOINT_MANAGER_BACKGROUND, getTranslationX(), getTranslationY());
     }
 
     @Override
@@ -319,7 +318,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                 + MathUtils.map(
                         gatheringNodesScrollOffset, 0, getMaxScrollOffset(), 0, 186 - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, getTranslationX() + SCROLL_RENDER_X, scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, getTranslationX() + SCROLL_RENDER_X, scrollY);
     }
 
     private void scroll(int newOffset) {

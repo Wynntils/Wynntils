@@ -333,7 +333,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         hovered = null;
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ITEM_FILTER_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.ITEM_FILTER_BACKGROUND, offsetX, offsetY);
 
         if (selectedProvider == null && !sortMode) {
             FontRenderer.getInstance()
@@ -1122,18 +1122,17 @@ public final class ItemFilterScreen extends WynntilsScreen {
                         0,
                         177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, providerScrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, providerScrollY);
     }
 
     private void extractSortScroll(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
-                guiGraphics, CommonColors.LIGHT_GRAY, 330 + offsetX, 30 + offsetY, 6, MAX_SORTS_PER_PAGE * 21);
+        RenderUtils.rect(guiGraphics, CommonColors.LIGHT_GRAY, 330 + offsetX, 30 + offsetY, 6, MAX_SORTS_PER_PAGE * 21);
 
         sortScrollY = 30
                 + offsetY
                 + MathUtils.map(sortScrollOffset, 0, getMaxSortsScrollOffset(), 0, MAX_SORTS_PER_PAGE * 21 - 20);
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 draggingSortScroll ? CommonColors.BLACK : CommonColors.GRAY,
                 330 + offsetX,

@@ -88,17 +88,17 @@ public abstract class GeneralSettingsTabButton extends BasicTexturedButton {
             yOffset = hoverOffset;
         }
 
-        RenderUtils.drawTexturedRect(guiGraphics, tagTexture, this.getX() + xOffset, this.getY() + yOffset);
+        RenderUtils.blit(guiGraphics, tagTexture, this.getX() + xOffset, this.getY() + yOffset);
 
         // Render icon on tag
         if (offsetDirection == OffsetDirection.UP || offsetDirection == OffsetDirection.DOWN) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     iconTexture,
                     getX() + (getWidth() - iconTexture.width()) / 2f + xOffset,
                     getY() + 14 + yOffset);
         } else {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     iconTexture,
                     getX() + 14 + xOffset,

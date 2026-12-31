@@ -70,7 +70,7 @@ public class MakeNewLoadoutButton extends AbstractButton {
                     Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.makeNewLoadout.confirm"));
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(guiGraphics, background, x, y, this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, background, x, y, this.width, this.height);
 
         FontRenderer.getInstance()
                 .renderText(

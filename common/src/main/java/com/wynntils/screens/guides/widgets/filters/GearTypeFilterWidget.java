@@ -153,7 +153,7 @@ public class GearTypeFilterWidget extends GuideFilterWidget {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            RenderUtils.drawTexturedRect(guiGraphics, texture, getX(), getY());
+            RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
             FontRenderer.getInstance()
                     .renderScrollingText(
@@ -170,7 +170,7 @@ public class GearTypeFilterWidget extends GuideFilterWidget {
 
             if (!isHovered && !state) return;
 
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     (state ? CommonColors.LIGHT_GREEN : CommonColors.WHITE).withAlpha(isHovered ? 0.7f : 0.5f),
                     getX(),

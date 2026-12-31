@@ -445,7 +445,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
     }
 
     private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,
                 getX() + SCROLLBAR_RENDER_X,
@@ -456,7 +456,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         scrollRenderY = (int) (getY()
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, getScrollbarHeight() - SCROLLBAR_HEIGHT));
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 draggingScroll ? CommonColors.BLACK : CommonColors.GRAY,
                 getX() + SCROLLBAR_RENDER_X,

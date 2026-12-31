@@ -193,10 +193,10 @@ public class PartyMembersOverlay extends ContainerOverlay<PartyMembersOverlay.Pa
                 Identifier skin = SkinUtils.getSkin(hadesUser.getUuid());
 
                 // head
-                RenderUtils.drawTexturedRect(guiGraphics, skin, 0, 0, HEAD_SIZE, HEAD_SIZE, 8, 8, 8, 8, 64, 64);
+                RenderUtils.blit(guiGraphics, skin, 0, 0, HEAD_SIZE, HEAD_SIZE, 8, 8, 8, 8, 64, 64);
 
                 // hat
-                RenderUtils.drawTexturedRect(guiGraphics, skin, 0, 0, HEAD_SIZE, HEAD_SIZE, 40, 8, 8, 8, 64, 64);
+                RenderUtils.blit(guiGraphics, skin, 0, 0, HEAD_SIZE, HEAD_SIZE, 40, 8, 8, 8, 64, 64);
             }
 
             guiGraphics.pose().translate(HEAD_SIZE, 0);
@@ -221,7 +221,7 @@ public class PartyMembersOverlay extends ContainerOverlay<PartyMembersOverlay.Pa
 
             // health
             HealthTexture healthTexture = PartyMembersOverlay.this.healthTexture.get();
-            RenderUtils.drawProgressBar(
+            RenderUtils.progressBar(
                     guiGraphics,
                     Texture.HEALTH_BAR,
                     0,
@@ -235,7 +235,7 @@ public class PartyMembersOverlay extends ContainerOverlay<PartyMembersOverlay.Pa
                     (float) healthProgress);
 
             if (healthProgress > 1) {
-                RenderUtils.drawProgressBar(
+                RenderUtils.progressBar(
                         guiGraphics,
                         Texture.HEALTH_BAR_OVERFLOW,
                         0,
@@ -253,7 +253,7 @@ public class PartyMembersOverlay extends ContainerOverlay<PartyMembersOverlay.Pa
 
             // mana
             ManaTexture manaTexture = PartyMembersOverlay.this.manaTexture.get();
-            RenderUtils.drawProgressBar(
+            RenderUtils.progressBar(
                     guiGraphics,
                     Texture.MANA_BAR,
                     0,

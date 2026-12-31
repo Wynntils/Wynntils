@@ -65,7 +65,7 @@ public class GatheringNodeFilterWidget extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(guiGraphics, icon, getX() + 2, iconRenderY, iconWidth, iconHeight);
+        RenderUtils.blitScaled(guiGraphics, icon, getX() + 2, iconRenderY, iconWidth, iconHeight);
 
         CustomColor color = Models.Profession.isGatheringNodeTypeVisible(gatheringNodeType)
                 ? CommonColors.WHITE

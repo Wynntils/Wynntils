@@ -379,7 +379,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        RenderUtils.drawLine(
+        RenderUtils.line(
                 guiGraphics,
                 CommonColors.GRAY,
                 offsetX + 11,
@@ -410,7 +410,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                             VerticalAlignment.MIDDLE,
                             TextShadow.NORMAL);
 
-            RenderUtils.drawLine(
+            RenderUtils.line(
                     guiGraphics,
                     CommonColors.GRAY,
                     Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + 6 + offsetX,
@@ -1067,7 +1067,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
     }
 
     private void extractBookBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONFIG_BOOK_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.CONFIG_BOOK_BACKGROUND, offsetX, offsetY);
     }
 
     private void extractTags(GuiGraphicsExtractor guiGraphics) {
@@ -1095,7 +1095,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
     }
 
     private void extractConfigurableScroll(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.GRAY,
                 CONFIGURABLE_SCROLL_X + offsetX,
@@ -1112,7 +1112,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                         0,
                         SCROLL_AREA_HEIGHT - Texture.CONFIG_BOOK_SCROLL_BUTTON.height() / 2f);
 
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 Texture.CONFIG_BOOK_SCROLL_BUTTON,
                 CONFIGURABLE_SCROLL_X + offsetX,
@@ -1154,7 +1154,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
     private void extractSelectedConfigScroll(GuiGraphicsExtractor guiGraphics) {
         if (configs.size() <= CONFIGS_PER_PAGE) return;
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.GRAY,
                 CONFIG_SCROLL_X + offsetX,
@@ -1171,7 +1171,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                         0,
                         SCROLL_AREA_HEIGHT - Texture.CONFIG_BOOK_SCROLL_BUTTON.height() / 2f);
 
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 Texture.CONFIG_BOOK_SCROLL_BUTTON,
                 CONFIG_SCROLL_X + offsetX,
@@ -1183,7 +1183,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
     private void extractHoveredConfigScroll(GuiGraphicsExtractor guiGraphics) {
         if (configurableMap.get(hoveredConfigurable).size() <= CONFIGS_PER_PAGE) return;
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.GRAY,
                 CONFIG_SCROLL_X + offsetX,
@@ -1191,7 +1191,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                 Texture.CONFIG_BOOK_SCROLL_BUTTON.width(),
                 SCROLL_AREA_HEIGHT);
 
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 Texture.CONFIG_BOOK_SCROLL_BUTTON,
                 CONFIG_SCROLL_X + offsetX,

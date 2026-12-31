@@ -33,7 +33,7 @@ public class LogButton extends BasicTexturedButton {
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         super.extractContents(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, logType.getIcon(), getX() + 3, getY() + 3);
+        RenderUtils.blit(guiGraphics, logType.getIcon(), getX() + 3, getY() + 3);
 
         FontRenderer.getInstance()
                 .renderText(

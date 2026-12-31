@@ -49,7 +49,7 @@ public final class StyledButton extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 active ? backgroundTexture : inactiveBackgroundTexture,
                 getX(),

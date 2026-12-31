@@ -26,7 +26,7 @@ public class ManagerSearchWidget extends SearchWidget {
 
     @Override
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 getX() - 5 - Texture.BUILD_LOADOUTS_SEARCH_ICON.width(),
@@ -34,7 +34,7 @@ public class ManagerSearchWidget extends SearchWidget {
                 this.width + 5 + Texture.BUILD_LOADOUTS_SEARCH_ICON.width(),
                 this.height);
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_SEARCH_ICON,
                 this.getX() - Texture.BUILD_LOADOUTS_SEARCH_ICON.width(),

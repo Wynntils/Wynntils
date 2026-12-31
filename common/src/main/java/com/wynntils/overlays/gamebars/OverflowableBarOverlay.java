@@ -31,9 +31,9 @@ public abstract class OverflowableBarOverlay extends BaseBarOverlay {
             float x2 = this.getRenderX() + this.getWidth();
 
             int half = (textureY1 + textureY2) / 2 + (textureY2 - textureY1) % 2;
-            RenderUtils.drawProgressBarBackground(
+            RenderUtils.progressBarBackground(
                     guiGraphics, texture, x1, renderY, x2, renderY + renderHeight, 0, textureY1, 81, half);
-            RenderUtils.drawProgressBarForeground(
+            RenderUtils.progressBarForeground(
                     guiGraphics,
                     texture,
                     x1,
@@ -47,7 +47,7 @@ public abstract class OverflowableBarOverlay extends BaseBarOverlay {
                     1f);
 
             float overflowProgress = progress < 0 ? progress + 1 : progress - 1;
-            RenderUtils.drawProgressBarForeground(
+            RenderUtils.progressBarForeground(
                     guiGraphics,
                     overflowTexture,
                     x1,
@@ -63,7 +63,7 @@ public abstract class OverflowableBarOverlay extends BaseBarOverlay {
             return;
         }
 
-        RenderUtils.drawProgressBar(
+        RenderUtils.progressBar(
                 guiGraphics,
                 texture,
                 this.getRenderX(),

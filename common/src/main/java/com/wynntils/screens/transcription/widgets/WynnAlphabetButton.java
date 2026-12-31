@@ -32,7 +32,7 @@ public class WynnAlphabetButton extends WynntilsButton {
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         if (wynnAlphabet == null) return;
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics, CommonColors.BLACK.withAlpha(isHovered ? 0.7f : 0.5f), getX(), getY(), width, height);
 
         CustomColor color = getButtonColor();

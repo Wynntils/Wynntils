@@ -62,7 +62,7 @@ public class NightcloakKnivesBarOverlay extends BaseBarOverlay {
     protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
         Texture universalBarTexture = Texture.UNIVERSAL_BAR;
 
-        RenderUtils.drawColoredProgressBar(
+        RenderUtils.coloredProgressBar(
                 guiGraphics,
                 universalBarTexture,
                 Models.Ability.nightcloakKnivesBar.getCurrent() > 0 ? this.activatedColor.get() : this.textColor.get(),

@@ -193,7 +193,7 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            RenderUtils.drawTexturedRect(guiGraphics, texture, getX(), getY());
+            RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
             FontRenderer.getInstance()
                     .renderScrollingText(
@@ -218,7 +218,7 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
                 color = CommonColors.RED;
             }
 
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics, color.withAlpha(isHovered ? 0.7f : 0.5f), getX(), getY(), getWidth(), getHeight());
 
             handleCursor(guiGraphics);

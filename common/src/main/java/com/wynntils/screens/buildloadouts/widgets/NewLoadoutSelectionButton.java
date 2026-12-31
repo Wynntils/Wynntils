@@ -48,13 +48,13 @@ public class NewLoadoutSelectionButton extends AbstractWidget implements IconRen
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
         if (parent.getNewLoadoutType() != loadoutType) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
         } else {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE, x, y, this.width, this.height);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB,
                     x + this.width - Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB.width() / 2f,
@@ -74,13 +74,13 @@ public class NewLoadoutSelectionButton extends AbstractWidget implements IconRen
                         TextShadow.NORMAL);
 
         if (loadoutType == LoadoutType.BUILD) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON,
                     this.x + 32 - (Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON.width() / 2f),
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON.height() / 2f);
         } else if (loadoutType == LoadoutType.ABILITY_TREE) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON,
                     this.x + 28 - (Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON.width() / 2f),

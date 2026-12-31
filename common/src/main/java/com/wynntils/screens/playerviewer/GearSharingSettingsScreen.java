@@ -55,7 +55,7 @@ public final class GearSharingSettingsScreen extends WynntilsScreen {
     public void extractBackground(GuiGraphicsExtractor guiGraphics) {
         super.extractBackground(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.PLAYER_VIEWER_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.PLAYER_VIEWER_BACKGROUND, offsetX, offsetY);
 
         EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 guiGraphics,

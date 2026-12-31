@@ -452,7 +452,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
             float worldX = MapRenderer.getRenderX((int) centroid.x(), mapCenterX, centerX, zoomRenderScale);
             float worldZ = MapRenderer.getRenderZ((int) centroid.y(), mapCenterZ, centerZ, zoomRenderScale);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.GUILD_HEADQUARTERS,
                     worldX - Texture.GUILD_HEADQUARTERS.width() / 2,

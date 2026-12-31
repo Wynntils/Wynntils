@@ -36,7 +36,7 @@ public class ContentBookRewardWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, texture, getX() + width - 10, getY() - 1);
+        RenderUtils.blit(guiGraphics, texture, getX() + width - 10, getY() - 1);
 
         if (text != null) {
             FontRenderer.getInstance()

@@ -144,8 +144,8 @@ public class TextInputBoxWidget extends AbstractWidget {
 
         guiGraphics.pose().translate(this.getX(), this.getY());
 
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK, 0, 0, this.width, this.height);
-        RenderUtils.drawRectBorders(
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK, 0, 0, this.width, this.height);
+        RenderUtils.rectBorders(
                 guiGraphics, isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY, 0, 0, this.width, this.height, 2);
 
         boolean defaultText = Objects.equals(textBoxInput, "");
@@ -581,7 +581,7 @@ public class TextInputBoxWidget extends AbstractWidget {
                 case BOTTOM -> y - font.lineHeight - (CURSOR_PADDING - 1);
             };
 
-            RenderUtils.drawRect(guiGraphics, CommonColors.WHITE, x + 1, cursorRenderY, 1, font.lineHeight + 3);
+            RenderUtils.rect(guiGraphics, CommonColors.WHITE, x + 1, cursorRenderY, 1, font.lineHeight + 3);
         }
     }
 

@@ -132,7 +132,7 @@ public abstract class BaseBarOverlay extends Overlay {
     }
 
     protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
-        RenderUtils.drawColoredProgressBar(
+        RenderUtils.coloredProgressBar(
                 guiGraphics,
                 Texture.UNIVERSAL_BAR,
                 this.textColor.get(),

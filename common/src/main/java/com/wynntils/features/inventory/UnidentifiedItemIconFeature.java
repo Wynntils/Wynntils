@@ -124,7 +124,7 @@ public class UnidentifiedItemIconFeature extends Feature {
             int paddedDims = 16 - padding - padding;
             return (guiGraphics, x, y, gearType, textColor) -> {
                 Pair<Integer, Integer> textureCoords = TEXTURE_COORDS.get(gearType);
-                RenderUtils.drawTexturedRect(
+                RenderUtils.blit(
                         guiGraphics,
                         texture,
                         x + padding,

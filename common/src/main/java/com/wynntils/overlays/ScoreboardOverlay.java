@@ -103,7 +103,7 @@ public class ScoreboardOverlay extends Overlay {
 
         float headerBoxHeight = fontRenderer.getFont().lineHeight * fontScale.get();
         if (renderHeader.get()) {
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     headerBackgroundColor.get(),
                     bgX - 2f,
@@ -126,7 +126,7 @@ public class ScoreboardOverlay extends Overlay {
                     fontScale.get());
         }
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 contentBackgroundColor.get(),
                 bgX - 2f,

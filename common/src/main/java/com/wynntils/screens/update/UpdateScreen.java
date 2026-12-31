@@ -173,7 +173,7 @@ public final class UpdateScreen extends WynntilsScreen {
                             VerticalAlignment.MIDDLE,
                             TextShadow.NORMAL);
 
-            RenderUtils.drawColoredProgressBar(
+            RenderUtils.coloredProgressBar(
                     guiGraphics,
                     Texture.UNIVERSAL_BAR,
                     CommonColors.LIGHT_GREEN,

@@ -44,14 +44,14 @@ public class IconEntryWidget extends AbstractWidget implements TooltipProvider {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, getX(), getY(), this.width, this.height);
 
         int iconBoxSize = this.height - PADDING * 2;
         int iconBoxX = getX() + PADDING;
         int iconBoxY = getY() + PADDING;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxSize, iconBoxSize);
 
         int iconWidth = mapIcon.getWidth();
@@ -61,7 +61,7 @@ public class IconEntryWidget extends AbstractWidget implements TooltipProvider {
         int drawWidth = Math.max(1, Math.round(iconWidth * scale));
         int drawHeight = Math.max(1, Math.round(iconHeight * scale));
 
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 mapIcon.getIdentifier(),
                 CommonColors.WHITE,

@@ -27,14 +27,13 @@ public class HueSlider extends AbstractSliderButton {
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         for (int i = 0; i < width; i++) {
             float hue = (float) i / width;
-            RenderUtils.drawRect(
-                    guiGraphics, CustomColor.fromHSV(hue, 1.0f, 1.0f, 1.0f), getX() + i, getY(), 1, height);
+            RenderUtils.rect(guiGraphics, CustomColor.fromHSV(hue, 1.0f, 1.0f, 1.0f), getX() + i, getY(), 1, height);
         }
 
         double exactX = getX() + width * value;
         int handleX = (int) Math.round(exactX);
 
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics,
                 CommonColors.DARK_GRAY,
                 (float) (handleX - 1.0),

@@ -82,7 +82,7 @@ public class ConfigTile extends WynntilsButton {
 
         extractDisplayName(guiGraphics);
 
-        RenderUtils.drawLine(
+        RenderUtils.line(
                 guiGraphics,
                 CommonColors.GRAY,
                 this.getX(),

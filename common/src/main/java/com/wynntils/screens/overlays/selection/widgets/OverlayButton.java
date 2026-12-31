@@ -110,9 +110,9 @@ public class OverlayButton extends WynntilsButton {
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         boolean enabled = Managers.Overlay.isEnabled(overlay);
 
-        RenderUtils.drawRect(guiGraphics, getRectColor(enabled).withAlpha(100), getX(), getY(), width, height);
+        RenderUtils.rect(guiGraphics, getRectColor(enabled).withAlpha(100), getX(), getY(), width, height);
 
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics, getBorderColor(enabled), getX(), getY(), getX() + width, getY() + height, 2);
 
         FontRenderer.getInstance()

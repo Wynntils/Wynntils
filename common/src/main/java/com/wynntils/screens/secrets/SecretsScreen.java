@@ -63,7 +63,7 @@ public final class SecretsScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SECRETS_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.SECRETS_BACKGROUND, offsetX, offsetY);
 
         FontRenderer.getInstance()
                 .renderAlignedTextInBox(
@@ -210,6 +210,6 @@ public final class SecretsScreen extends WynntilsScreen {
                 + 7
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, 135 - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, offsetX + 336, scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, offsetX + 336, scrollY);
     }
 }

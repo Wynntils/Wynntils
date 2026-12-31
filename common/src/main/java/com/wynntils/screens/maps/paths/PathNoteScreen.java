@@ -145,9 +145,8 @@ public final class PathNoteScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
+        RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
         FontRenderer.getInstance()
                 .renderText(
                         guiGraphics,
@@ -301,7 +300,7 @@ public final class PathNoteScreen extends WynntilsScreen {
     }
 
     private void extractNoteOptions(GuiGraphicsExtractor graphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 graphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 x + OPTIONS_X,
@@ -367,7 +366,7 @@ public final class PathNoteScreen extends WynntilsScreen {
         int previewTextX = x + OPTIONS_X + PREVIEW_PADDING;
         int previewTextWidth = OPTIONS_WIDTH - 2 * PREVIEW_PADDING;
         FontRenderer fontRenderer = FontRenderer.getInstance();
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 graphics,
                 Texture.MANAGER_TEXT_BOX_BACKGROUND,
                 x + OPTIONS_X,

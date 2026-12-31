@@ -107,7 +107,7 @@ public class TowerEffectOverlayFeature extends Feature {
         long remainingTimeUntilAura = Models.GuildWarTower.getRemainingTimeUntilAura();
         if (remainingTimeUntilAura <= 0) return;
 
-        RenderUtils.renderVignetteOverlay(
+        RenderUtils.vignetteOverlay(
                 guiGraphics,
                 auraVignetteColor.get(),
                 MathUtils.map(
@@ -122,7 +122,7 @@ public class TowerEffectOverlayFeature extends Feature {
         long remainingTimeUntilVolley = Models.GuildWarTower.getRemainingTimeUntilVolley();
         if (remainingTimeUntilVolley <= 0) return;
 
-        RenderUtils.renderVignetteOverlay(
+        RenderUtils.vignetteOverlay(
                 guiGraphics,
                 volleyVignetteColor.get(),
                 MathUtils.map(

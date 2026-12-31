@@ -23,7 +23,7 @@ public class BackButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics, Texture.BACK_ARROW_OFFSET, getX(), getY(), isHovered, RenderDirection.HORIZONTAL);
     }
 

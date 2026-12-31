@@ -42,7 +42,7 @@ public abstract class GeneralSettingsButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRoundedRectWithBorder(
+        RenderUtils.roundedRectWithBorder(
                 guiGraphics,
                 CommonColors.BLACK,
                 getBackgroundColor(),

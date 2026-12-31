@@ -271,7 +271,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
         if (mode == Mode.CREATE) {
             extractCreateForm(guiGraphics);
         } else {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
+            RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
         }
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
@@ -283,7 +283,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
         int cardX = offsetX + WIDTH_OFFSET + 93;
         int cardY = offsetY + HEIGHT_OFFSET + 63;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 cardX,
@@ -294,7 +294,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
         int headerX = cardX + 10;
         int headerY = cardY - Texture.MANAGER_SCROLL_BAR_HEADER.height() + 1;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HEADER,
                 headerX,
@@ -337,8 +337,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
         int tileX = cardX + 14 + 11;
         int tileY = cardY + 14 + 24 + 8 + 24 + 12;
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, tileX, tileY, 48, 48);
+        RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, tileX, tileY, 48, 48);
 
         Component status;
         CustomColor statusColor;
@@ -360,7 +359,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
             float drawWidth = iconWidth * scale;
             float drawHeight = iconHeight * scale;
 
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     previewIcon.getIdentifier(),
                     CommonColors.WHITE,

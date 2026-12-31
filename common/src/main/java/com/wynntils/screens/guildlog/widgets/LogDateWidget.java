@@ -43,7 +43,7 @@ public class LogDateWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.LOG_DATE_ENTRY, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.LOG_DATE_ENTRY, getX(), getY());
 
         FontRenderer.getInstance()
                 .renderText(

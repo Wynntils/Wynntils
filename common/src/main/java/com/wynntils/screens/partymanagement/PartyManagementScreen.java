@@ -191,7 +191,7 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
                             VerticalAlignment.TOP,
                             TextShadow.NORMAL,
                             2);
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     CommonColors.WHITE,
                     dividedWidth * 4,
@@ -269,7 +269,7 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
         // endregion
 
         // region Suggestions
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.WHITE,
                 dividedWidth * 36,

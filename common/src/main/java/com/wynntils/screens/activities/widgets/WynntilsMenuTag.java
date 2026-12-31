@@ -39,7 +39,7 @@ public class WynntilsMenuTag extends WynntilsButton {
             offset = Math.max(0, offset - 1);
         }
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.CONTENT_BOOK_TAG,
                 getX(),

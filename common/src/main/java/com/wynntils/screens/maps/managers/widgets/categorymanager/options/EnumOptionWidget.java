@@ -57,7 +57,7 @@ public class EnumOptionWidget<E extends Enum<E>> extends AbstractOptionWidget<E>
             handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, elementY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
         FontRenderer.getInstance()

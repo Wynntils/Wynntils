@@ -285,7 +285,7 @@ public final class FontRenderer {
             case BOTTOM -> renderY - font.lineHeight + 2;
         };
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 backgroundColor,
                 renderX,
@@ -366,7 +366,7 @@ public final class FontRenderer {
 
                 float totalBorderWidth = (borderWidth * 2);
 
-                RenderUtils.drawRect(
+                RenderUtils.rect(
                         guiGraphics,
                         backgroundColor,
                         renderX - (borderWidth),

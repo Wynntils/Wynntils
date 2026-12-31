@@ -340,7 +340,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     (isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY).withAlpha(0.5f),
                     getX(),

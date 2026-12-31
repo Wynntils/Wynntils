@@ -57,7 +57,7 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor backgroundColor = this.isHovered ? BUTTON_COLOR.b() : BUTTON_COLOR.a();
-        RenderUtils.drawRect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
+        RenderUtils.rect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
         FontRenderer.getInstance()
                 .renderScrollingText(
@@ -78,7 +78,7 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
             case NULL -> Texture.QUESTION_MARK;
         };
 
-        RenderUtils.drawTexturedRect(guiGraphics, stateTexture, this.getX() + 1, this.getY() + 1);
+        RenderUtils.blit(guiGraphics, stateTexture, this.getX() + 1, this.getY() + 1);
     }
 
     @Override

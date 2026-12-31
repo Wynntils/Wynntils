@@ -136,7 +136,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
             handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
         FontRenderer.getInstance()

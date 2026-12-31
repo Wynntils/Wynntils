@@ -166,7 +166,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         // When not rendering a preview of the selected overlay
         if (!renderPreview) {
-            RenderUtils.drawTexturedRect(guiGraphics, Texture.OVERLAY_SELECTION_GUI, offsetX, offsetY);
+            RenderUtils.blit(guiGraphics, Texture.OVERLAY_SELECTION_GUI, offsetX, offsetY);
 
             searchWidget.extractRenderState(guiGraphics);
 
@@ -250,7 +250,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
             renderOverlaysCheckbox.extractRenderState(guiGraphics);
             exitPreviewButton.extractRenderState(guiGraphics);
 
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     CommonColors.RED,
                     selectedOverlay.getRenderX(),
@@ -987,7 +987,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                         0,
                         177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, overlayScrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, overlayScrollY);
     }
 
     private void extractConfigScroll(GuiGraphicsExtractor guiGraphics) {
@@ -1000,7 +1000,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                         0,
                         177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 344 + offsetX, configScrollY);
     }
 
     private void extractTooltips(GuiGraphicsExtractor guiGraphics) {

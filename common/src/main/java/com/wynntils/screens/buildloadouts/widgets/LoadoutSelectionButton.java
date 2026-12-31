@@ -45,13 +45,13 @@ public class LoadoutSelectionButton extends AbstractWidget implements TooltipPro
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
         if (parent.getCurrentCategory() != menuCategory) {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
         } else {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE, x, y, this.width, this.height);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB,
                     x + this.width - Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB.width() / 2f,
@@ -71,13 +71,13 @@ public class LoadoutSelectionButton extends AbstractWidget implements TooltipPro
                         TextShadow.NORMAL);
 
         if (menuCategory == MenuCategory.BUILD_LOADOUT) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON,
                     this.x + 30 - (Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON.width() / 2f),
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_BUILD_LOADOUTS_ICON.height() / 2f);
         } else if (menuCategory == MenuCategory.ABILITY_TREE_LOADOUT) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON,
                     this.x + 28 - (Texture.BUILD_LOADOUTS_ABILITY_TREE_LOADOUTS_ICON.width() / 2f),

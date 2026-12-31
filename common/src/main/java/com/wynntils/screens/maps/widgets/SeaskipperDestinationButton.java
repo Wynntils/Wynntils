@@ -43,7 +43,7 @@ public class SeaskipperDestinationButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingHoverableTexturedRect(
+        RenderUtils.blitScaledHoverable(
                 guiGraphics,
                 Texture.DESTINATION_BUTTON,
                 this.getX(),

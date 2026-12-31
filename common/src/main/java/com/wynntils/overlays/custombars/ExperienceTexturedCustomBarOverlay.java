@@ -32,7 +32,7 @@ public class ExperienceTexturedCustomBarOverlay extends CustomBarOverlayBase {
 
     @Override
     protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float barHeight, float progress) {
-        RenderUtils.drawProgressBar(
+        RenderUtils.progressBar(
                 guiGraphics,
                 getTexture(),
                 getRenderX(),

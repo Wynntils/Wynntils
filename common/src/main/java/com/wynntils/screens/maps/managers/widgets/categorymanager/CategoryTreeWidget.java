@@ -219,11 +219,11 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
             if (c == column) {
                 float endY = continues[column] ? rowY + rowHeight : midY;
 
-                RenderUtils.drawLine(guiGraphics, LINE_COLOR, lineX, rowY, lineX, endY, 1f);
+                RenderUtils.line(guiGraphics, LINE_COLOR, lineX, rowY, lineX, endY, 1f);
             } else if (c < column) { // this will draw the wynntils line.
                 if (!continues[c]) continue;
 
-                RenderUtils.drawLine(guiGraphics, LINE_COLOR, lineX, rowY, lineX, rowY + rowHeight, 1f);
+                RenderUtils.line(guiGraphics, LINE_COLOR, lineX, rowY, lineX, rowY + rowHeight, 1f);
             }
         }
 
@@ -232,7 +232,7 @@ public class CategoryTreeWidget extends DoubleScrollBarWidget {
                 baseX + (column - 1) * CategoryTreeEntryWidget.INDENT_WIDTH + CategoryTreeEntryWidget.ARROW_WIDTH / 2f;
         float endX = widget.getNode().isLeaf() ? widget.getIconX() - 2 : widget.getArrowX() - 2;
 
-        RenderUtils.drawLine(guiGraphics, LINE_COLOR, parentX, midY, endX, midY, 1f);
+        RenderUtils.line(guiGraphics, LINE_COLOR, parentX, midY, endX, midY, 1f);
     }
 
     @Override

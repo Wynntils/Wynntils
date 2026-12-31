@@ -100,10 +100,10 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
         }
 
         // Swatch
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, swatchX, elementY, BUTTON_SIZE, BUTTON_SIZE);
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics, Texture.MANAGER_SWATCH_BACKGROUND, swatchX + SWATCH_BORDER, elementY + SWATCH_BORDER);
 
         if (value.a() > 0) {
@@ -122,7 +122,7 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
         valueTextBox.extractWidgetRenderState(guiGraphics);
 
         // Edit button
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, editButtonX, elementY, EDIT_BUTTON_WIDTH, BUTTON_SIZE);
 
         FontRenderer.getInstance()

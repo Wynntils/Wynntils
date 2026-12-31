@@ -46,7 +46,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
     }
 
     protected void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_BACKGROUND, offsetX, offsetY);
     }
 
     protected void extractVersion(GuiGraphicsExtractor guiGraphics) {
@@ -68,7 +68,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
     }
 
     protected void extractTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 30 + offsetY);
+        RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 30 + offsetY);
 
         FontRenderer.getInstance()
                 .renderText(

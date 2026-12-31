@@ -186,7 +186,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
             int bodyY = getY() + PADDING + LINE_HEIGHT + LINE_GAP;
             int bodyWidth = this.width - PADDING * 2;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, getX(), getY(), this.width, this.height);
 
             fontRenderer.renderText(
@@ -332,7 +332,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
             int bodyX = getX() + PADDING;
             int bodyY = getY() + PADDING + LINE_HEIGHT + LINE_GAP;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, getX(), getY(), this.width, this.height);
 
             fontRenderer.renderText(

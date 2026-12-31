@@ -42,7 +42,7 @@ public class TerritoryApplyLoadoutButton extends WynntilsButton implements Toolt
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, textureSupplier.get(), this.getX(), this.getY());
+        RenderUtils.blit(guiGraphics, textureSupplier.get(), this.getX(), this.getY());
     }
 
     @Override

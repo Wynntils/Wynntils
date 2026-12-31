@@ -150,7 +150,7 @@ public abstract class BarOverlay extends DynamicOverlay {
         Texture texture = getTexture();
 
         if (getRenderColor() == CommonColors.WHITE) {
-            RenderUtils.drawProgressBar(
+            RenderUtils.progressBar(
                     guiGraphics,
                     texture,
                     getRenderX(),
@@ -163,7 +163,7 @@ public abstract class BarOverlay extends DynamicOverlay {
                     texture.height(),
                     progress);
         } else {
-            RenderUtils.drawColoredProgressBar(
+            RenderUtils.coloredProgressBar(
                     guiGraphics,
                     texture,
                     getRenderColor(),

@@ -51,10 +51,9 @@ public final class SelectionFilterWidget extends GeneralFilterWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawRect(guiGraphics, getRectColor().withAlpha(100), getX(), getY(), width - 18, height);
+        RenderUtils.rect(guiGraphics, getRectColor().withAlpha(100), getX(), getY(), width - 18, height);
 
-        RenderUtils.drawRectBorders(
-                guiGraphics, getBorderColor(), getX(), getY(), getX() + width - 18, getY() + height, 2);
+        RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width - 18, getY() + height, 2);
 
         FontRenderer.getInstance()
                 .renderScrollingText(

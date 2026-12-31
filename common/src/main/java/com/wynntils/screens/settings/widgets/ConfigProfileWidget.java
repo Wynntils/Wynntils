@@ -56,7 +56,7 @@ public class ConfigProfileWidget extends WynntilsButton {
         boolean selectedProfile = profile == Managers.Config.getSelectedProfile();
 
         if (selectedProfile) {
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     CommonColors.ORANGE,
                     getX(),
@@ -66,7 +66,7 @@ public class ConfigProfileWidget extends WynntilsButton {
                     5);
         }
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONFIG_PROFILE_BACKGROUND, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.CONFIG_PROFILE_BACKGROUND, getX(), getY());
 
         // TODO: Background texture for profiles
 

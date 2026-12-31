@@ -64,7 +64,7 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
         } else if (name.equals(overwriteName)) {
             background = Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_RED;
         }
-        RenderUtils.drawNineSliceScalingTexturedRect(guiGraphics, background, getX(), getY(), this.width, this.height);
+        RenderUtils.blitNineSlice(guiGraphics, background, getX(), getY(), this.width, this.height);
 
         FontRenderer.getInstance()
                 .renderText(
@@ -174,7 +174,6 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
 
         parent.extractInRealSpace(
                 guiGraphics,
-                () -> RenderUtils.extractTooltip(
-                        guiGraphics, lines, guiGraphics.mouseX(), guiGraphics.mouseY(), background));
+                () -> RenderUtils.tooltip(guiGraphics, lines, guiGraphics.mouseX(), guiGraphics.mouseY(), background));
     }
 }

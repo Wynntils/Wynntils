@@ -112,7 +112,7 @@ public class ValuablesProtectionFeature extends Feature {
         if (currentContainerType != null && !currentContainerType.isInstance(currentContainer)) return;
         if (!slotsToWarn.contains(e.getSlot().index)) return;
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 e.getGuiGraphics(),
                 CIRCLE_TEXTURE,
                 CommonColors.RED,

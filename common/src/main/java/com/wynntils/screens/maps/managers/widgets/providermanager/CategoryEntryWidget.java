@@ -77,7 +77,7 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
             handleCursor(guiGraphics);
         }
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, getX(), getY(), this.width, this.height);
 
         int textX;
@@ -87,7 +87,7 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
             int iconBoxX = getX() + PADDING;
             int iconBoxY = getY() + PADDING;
 
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxSize, iconBoxSize);
 
             int iconWidth = icon.getWidth();
@@ -97,7 +97,7 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
             int drawWidth = Math.max(1, Math.round(iconWidth * scale));
             int drawHeight = Math.max(1, Math.round(iconHeight * scale));
 
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     icon.getIdentifier(),
                     iconColor,

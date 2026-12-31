@@ -59,7 +59,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
 
         if (parent.getSelectedLoadout() != loadout) {
             if (!loadout.favorited()) {
-                RenderUtils.drawNineSliceScalingTexturedRect(
+                RenderUtils.blitNineSlice(
                         guiGraphics,
                         Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT,
                         this.x,
@@ -67,7 +67,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
                         this.width,
                         this.height);
             } else {
-                RenderUtils.drawNineSliceScalingTexturedRect(
+                RenderUtils.blitNineSlice(
                         guiGraphics,
                         Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_GOLD,
                         this.x,
@@ -76,10 +76,10 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
                         this.height);
             }
         } else {
-            RenderUtils.drawNineSliceScalingTexturedRect(
+            RenderUtils.blitNineSlice(
                     guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE, x, y, this.width, this.height);
 
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB,
                     x + this.width - Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB.width() / 2f,
@@ -105,7 +105,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
         }
 
         if (archetypeItemStack != null) {
-            RenderUtils.renderItem(guiGraphics, archetypeItemStack, this.x + 5, this.y + this.height / 2 - 8);
+            RenderUtils.item(guiGraphics, archetypeItemStack, this.x + 5, this.y + this.height / 2 - 8);
         } else if (aspectTexture != null && aspectFlameTexture != null && loadout.type() == LoadoutType.ASPECT) {
             extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x, this.y);
         } else if (loadout.type() == LoadoutType.SKILL_POINT) {

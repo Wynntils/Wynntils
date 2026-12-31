@@ -20,7 +20,7 @@ public class ListSearchWidget extends SearchWidget {
 
     @Override
     protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.LIST_SEARCH.identifier(),
                 this.getX(),

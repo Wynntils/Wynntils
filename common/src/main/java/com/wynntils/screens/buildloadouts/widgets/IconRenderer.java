@@ -32,7 +32,7 @@ public interface IconRenderer {
     }
 
     default void extractSkillIcon(GuiGraphicsExtractor guiGraphics, float x, float y, int index) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 BANNER_TEXTURE,
                 x,
@@ -49,7 +49,7 @@ public interface IconRenderer {
 
     default void extractAspect(
             GuiGraphicsExtractor guiGraphics, Texture aspectTexture, Texture aspectFlameTexture, float x, float y) {
-        RenderUtils.drawSprite(
+        RenderUtils.blitSprite(
                 guiGraphics,
                 aspectFlameTexture,
                 x - (12 * (3f / 4f)) + 5,
@@ -57,6 +57,6 @@ public interface IconRenderer {
                 aspectFlameTexture.width() * (3f / 4f),
                 aspectFlameTexture.height() * (3f / 4f));
 
-        RenderUtils.drawSprite(guiGraphics, aspectTexture, x - 16 + 6, y - 16 + 12);
+        RenderUtils.blitSprite(guiGraphics, aspectTexture, x - 16 + 6, y - 16 + 12);
     }
 }

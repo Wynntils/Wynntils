@@ -192,7 +192,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
 
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, offsetX, offsetY);
 
         extractInfoPanel(guiGraphics);
 
@@ -214,7 +214,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
     }
 
     private void extractInfoPanel(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_WIDGET_BACKGROUND,
                 offsetX + WIDTH_OFFSET + 200 + 5,
@@ -222,7 +222,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 341,
                 82);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_TEXT_BACKGROUND_RED,
                 offsetX + WIDTH_OFFSET + 200 + 5 + 10 - 5,
@@ -243,7 +243,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_TEXT_BORDER_BROWN,
                 offsetX + WIDTH_OFFSET + 200 + 5 + 120 - 5,
@@ -263,7 +263,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_TEXT_BACKGROUND_RED,
                 offsetX + WIDTH_OFFSET + 200 + 5 + 10 - 5,
@@ -283,7 +283,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_TEXT_BORDER_BROWN,
                 offsetX + WIDTH_OFFSET + 200 + 5 + 120 - 5,

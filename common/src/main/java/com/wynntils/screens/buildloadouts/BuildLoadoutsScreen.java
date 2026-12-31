@@ -348,7 +348,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
         extractBackgroundTexture(guiGraphics);
         // region Backgrounds
         // background for widgets 1
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 offsetX + WIDTH_OFFSET,
@@ -357,7 +357,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                 279 - 24);
 
         // background for widgets 2
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 offsetX + WIDTH_OFFSET + 133 + 3,
@@ -377,7 +377,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
     }
 
     private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_BACKGROUND, offsetX, offsetY);
     }
 
     private void extractNewLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
@@ -424,7 +424,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
 
     private void extractLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
         // background for skillpoint, overview, and item widgets
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET,

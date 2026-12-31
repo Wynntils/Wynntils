@@ -59,9 +59,9 @@ public class IconGridRowWidget extends AbstractWidget {
                     cellY + CELL_SIZE - 1);
 
             if (selected) {
-                RenderUtils.drawRect(guiGraphics, SELECTED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);
+                RenderUtils.rect(guiGraphics, SELECTED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);
             } else if (hovered) {
-                RenderUtils.drawRect(guiGraphics, HOVERED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);
+                RenderUtils.rect(guiGraphics, HOVERED_COLOR, cellX, cellY, CELL_SIZE, CELL_SIZE);
             }
 
             if (hovered) {
@@ -88,7 +88,7 @@ public class IconGridRowWidget extends AbstractWidget {
             int drawWidth = Math.max(1, Math.round(iconWidth * scale));
             int drawHeight = Math.max(1, Math.round(iconHeight * scale));
 
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     icon.getIdentifier(),
                     CommonColors.WHITE,

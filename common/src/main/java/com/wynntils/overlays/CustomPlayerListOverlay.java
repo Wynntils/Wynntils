@@ -133,7 +133,7 @@ public class CustomPlayerListOverlay extends Overlay {
     }
 
     private void extractRoll(GuiGraphicsExtractor guiGraphics, float xPos, int uOffset) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.PLAYER_LIST_OVERLAY.identifier(),
                 xPos,
@@ -176,7 +176,7 @@ public class CustomPlayerListOverlay extends Overlay {
     }
 
     private void extractBackground(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.PLAYER_LIST_OVERLAY.identifier(),
                 getRenderX() + ROLL_WIDTH,

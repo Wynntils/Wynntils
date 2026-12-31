@@ -27,7 +27,7 @@ public class CategoryHeaderWidget extends AbstractOptionWidget<Void> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HEADER,
                 getX(),
@@ -46,7 +46,7 @@ public class CategoryHeaderWidget extends AbstractOptionWidget<Void> {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.MANAGER_SCROLL_BAR_HEADER_LINE,
                 getX() + 150 + 5,
