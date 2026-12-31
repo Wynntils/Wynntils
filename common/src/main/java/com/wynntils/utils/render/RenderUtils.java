@@ -977,7 +977,7 @@ public final class RenderUtils {
     }
 
     /**
-     * progressBar
+     * coloredProgressBar
      * Draws a progress bar (textureY1 and textureY2 now specify both textures with background being on top of the bar)
      *
      * @param guiGraphics guiGraphics to use
