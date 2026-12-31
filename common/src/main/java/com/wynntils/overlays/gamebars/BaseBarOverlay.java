@@ -148,16 +148,15 @@ public abstract class BaseBarOverlay extends Overlay {
     }
 
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(text),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(text),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 }

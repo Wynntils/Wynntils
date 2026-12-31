@@ -78,16 +78,15 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX(),
-                        getY() + this.height / 2f,
-                        !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX(),
+                getY() + this.height / 2f,
+                !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         int elementY = getY() + (this.height - BUTTON_SIZE) / 2;
 
@@ -125,17 +124,16 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, editButtonX, elementY, EDIT_BUTTON_WIDTH, BUTTON_SIZE);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.map.managers.categoryManager.colorOptionWidget.editColorText")),
-                        editButtonX + EDIT_BUTTON_WIDTH / 2f,
-                        elementY + BUTTON_SIZE / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.map.managers.categoryManager.colorOptionWidget.editColorText")),
+                editButtonX + EDIT_BUTTON_WIDTH / 2f,
+                elementY + BUTTON_SIZE / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

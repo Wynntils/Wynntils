@@ -386,8 +386,7 @@ public class MinimapOverlay extends Overlay {
             guiGraphics.pose().scale(0.8f, 0.8f);
             guiGraphics.pose().translate(-centerX, -centerZ);
 
-            TextRenderer textRenderer = TextRenderer.getInstance();
-            Font font = textRenderer.getFont();
+            Font font = TextRenderer.getFont();
 
             String text = StringUtils.integerToShortString(Math.round(distance * currentZoom)) + "m";
             float w = font.width(text) / 2f, h = font.lineHeight / 2f;
@@ -399,7 +398,7 @@ public class MinimapOverlay extends Overlay {
                     compassRenderZ - h - 1f,
                     2 * w + 6,
                     2 * h + 1);
-            textRenderer.text(
+            TextRenderer.text(
                     guiGraphics,
                     StyledText.fromString(text),
                     compassRenderX,
@@ -535,12 +534,8 @@ public class MinimapOverlay extends Overlay {
             northDY = -height / 2;
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        centerX + northDX,
-                        centerZ + northDY,
-                        new TextRenderTask("N", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX + northDX, centerZ + northDY, new TextRenderTask("N", TextRenderSetting.CENTERED));
 
         if (showCompass.get() == CompassRenderType.NORTH) return;
 
@@ -567,24 +562,12 @@ public class MinimapOverlay extends Overlay {
             eastDY = 0;
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        centerX + eastDX,
-                        centerZ + eastDY,
-                        new TextRenderTask("E", TextRenderSetting.CENTERED));
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        centerX - northDX,
-                        centerZ - northDY,
-                        new TextRenderTask("S", TextRenderSetting.CENTERED));
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        centerX - eastDX,
-                        centerZ - eastDY,
-                        new TextRenderTask("W", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX + eastDX, centerZ + eastDY, new TextRenderTask("E", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX - northDX, centerZ - northDY, new TextRenderTask("S", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX - eastDX, centerZ - eastDY, new TextRenderTask("W", TextRenderSetting.CENTERED));
     }
 
     private void extractMapBorder(

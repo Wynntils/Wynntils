@@ -40,17 +40,15 @@ public class GearRestrictionFilterWidget extends GuideFilterWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.literal("Restriction").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX(),
-                        getY(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("Restriction").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX(),
+                getY(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         restrictionCheckboxes.forEach(widget -> widget.extractRenderState(guiGraphics));
     }

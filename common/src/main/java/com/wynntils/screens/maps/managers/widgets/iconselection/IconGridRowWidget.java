@@ -69,16 +69,15 @@ public class IconGridRowWidget extends AbstractWidget {
             }
 
             if (icon == null) {
-                TextRenderer.getInstance()
-                        .text(
-                                guiGraphics,
-                                StyledText.fromComponent(parent.getNoIconText()),
-                                cellX + CELL_SIZE / 2f,
-                                cellY + CELL_SIZE / 2f,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromComponent(parent.getNoIconText()),
+                        cellX + CELL_SIZE / 2f,
+                        cellY + CELL_SIZE / 2f,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL);
                 continue;
             }
 

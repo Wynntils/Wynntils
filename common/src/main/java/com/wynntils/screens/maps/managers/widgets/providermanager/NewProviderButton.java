@@ -40,17 +40,16 @@ public class NewProviderButton extends AbstractWidget {
 
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND_GREEN, x, y, this.width, this.height);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.map.managers.providerManager.newProviderButton.text")),
-                        x + this.width / 2f,
-                        y + this.height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.map.managers.providerManager.newProviderButton.text")),
+                x + this.width / 2f,
+                y + this.height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

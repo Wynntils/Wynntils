@@ -89,38 +89,34 @@ public class StatusEffectsOverlay extends Overlay {
 
     @Override
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
-        TextRenderer.getInstance()
-                .alignedTextLines(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        renderCache,
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                renderCache,
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        TextRenderer.getInstance()
-                .alignedTextLines(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        List.of(
-                                new TextRenderTask(
-                                        StyledText.fromString("§8⬤ §7 Purification 00:02"), textRenderSetting),
-                                new TextRenderTask(StyledText.fromString("§8⬤ §7 Exploding 01:12"), textRenderSetting),
-                                new TextRenderTask(StyledText.fromString("§8⬤ §7 Thorns 00:12"), textRenderSetting),
-                                new TextRenderTask(
-                                        StyledText.fromString("§8⬤ §7 Soul Point Regen 00:12"), textRenderSetting)),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                List.of(
+                        new TextRenderTask(StyledText.fromString("§8⬤ §7 Purification 00:02"), textRenderSetting),
+                        new TextRenderTask(StyledText.fromString("§8⬤ §7 Exploding 01:12"), textRenderSetting),
+                        new TextRenderTask(StyledText.fromString("§8⬤ §7 Thorns 00:12"), textRenderSetting),
+                        new TextRenderTask(StyledText.fromString("§8⬤ §7 Soul Point Regen 00:12"), textRenderSetting)),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override

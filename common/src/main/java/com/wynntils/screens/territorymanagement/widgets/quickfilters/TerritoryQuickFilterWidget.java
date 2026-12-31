@@ -42,17 +42,16 @@ public abstract class TerritoryQuickFilterWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         boolean isHovered = this.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY());
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                getFilterName().withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)),
-                        this.getX() + 5,
-                        this.getY() + 5,
-                        getFilterColor(),
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        getFilterName().withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)),
+                this.getX() + 5,
+                this.getY() + 5,
+                getFilterColor(),
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
         if (isHovered) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);

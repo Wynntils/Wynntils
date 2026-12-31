@@ -1259,7 +1259,7 @@ public final class RenderUtils {
     }
 
     public static void tooltip(GuiGraphicsExtractor guiGraphics, List<Component> tooltipLines, int mouseX, int mouseY) {
-        tooltip(guiGraphics, TextRenderer.getInstance().getFont(), tooltipLines, Optional.empty(), mouseX, mouseY);
+        tooltip(guiGraphics, TextRenderer.getFont(), tooltipLines, Optional.empty(), mouseX, mouseY);
     }
 
     public static void tooltip(
@@ -1268,20 +1268,13 @@ public final class RenderUtils {
             int mouseX,
             int mouseY,
             Identifier background) {
-        tooltip(
-                guiGraphics,
-                TextRenderer.getInstance().getFont(),
-                tooltipLines,
-                Optional.empty(),
-                mouseX,
-                mouseY,
-                background);
+        tooltip(guiGraphics, TextRenderer.getFont(), tooltipLines, Optional.empty(), mouseX, mouseY, background);
     }
 
     public static void tooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
         tooltip(
                 guiGraphics,
-                TextRenderer.getInstance().getFont(),
+                TextRenderer.getFont(),
                 Screen.getTooltipFromItem(McUtils.mc(), itemStack),
                 itemStack.getTooltipImage(),
                 mouseX,
@@ -1475,26 +1468,24 @@ public final class RenderUtils {
             rect(guiGraphics, CommonColors.GRAY, (int) x, 0, 1, (int) (dividedHeight * gridDivisions));
             rect(guiGraphics, CommonColors.GRAY, 0, (int) y, (int) (dividedWidth * gridDivisions), 1);
             if (i % 2 == 0) continue; // reduce clutter
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(String.valueOf(i)),
-                            (float) x,
-                            dividedHeight * (gridDivisions / 2),
-                            CommonColors.RED,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(String.valueOf(i)),
-                            dividedWidth * (gridDivisions / 2),
-                            (float) y,
-                            CommonColors.CYAN,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(String.valueOf(i)),
+                    (float) x,
+                    dividedHeight * (gridDivisions / 2),
+                    CommonColors.RED,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(String.valueOf(i)),
+                    dividedWidth * (gridDivisions / 2),
+                    (float) y,
+                    CommonColors.CYAN,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
     }
 

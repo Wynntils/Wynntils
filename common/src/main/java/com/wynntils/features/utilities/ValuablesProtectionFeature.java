@@ -383,17 +383,16 @@ public class ValuablesProtectionFeature extends Feature {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(text),
-                            getX(),
-                            getY(),
-                            getWidth(),
-                            textColor,
-                            horizontalAlignment,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(text),
+                    getX(),
+                    getY(),
+                    getWidth(),
+                    textColor,
+                    horizontalAlignment,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
         }
 
         @Override

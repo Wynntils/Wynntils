@@ -214,7 +214,7 @@ public class ItemCompareFeature extends Feature {
         if (itemsToCompare.isEmpty()) return;
 
         Window window = McUtils.mc().getWindow();
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
         float universalScale = Managers.Feature.getFeatureInstance(TooltipFittingFeature.class)
                 .universalScale
                 .get();
@@ -339,7 +339,7 @@ public class ItemCompareFeature extends Feature {
         if (queuedTooltips.isEmpty()) return;
 
         GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
         guiGraphics.nextStratum();
         changePositioner = true;
         for (Tooltip tooltip : queuedTooltips) {
@@ -438,7 +438,7 @@ public class ItemCompareFeature extends Feature {
     }
 
     private MutableComponent getPaddedComponent(String string, int tooltipWidth) {
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
         // This is not the exact center, but good enough
         int count = Math.round((tooltipWidth - font.width(string)) / 2.0f / font.width(" "));
         return Component.literal(" ".repeat(count) + string);

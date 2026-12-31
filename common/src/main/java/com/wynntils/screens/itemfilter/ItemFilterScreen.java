@@ -336,59 +336,54 @@ public final class ItemFilterScreen extends WynntilsScreen {
         RenderUtils.blit(guiGraphics, Texture.ITEM_FILTER_BACKGROUND, offsetX, offsetY);
 
         if (selectedProvider == null && !sortMode) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.itemFilter.unselectedFilter")),
-                            147 + offsetX,
-                            345 + offsetX,
-                            63 + offsetY,
-                            123 + offsetY,
-                            200,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.unselectedFilter")),
+                    147 + offsetX,
+                    345 + offsetX,
+                    63 + offsetY,
+                    123 + offsetY,
+                    200,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         } else if (sortMode && sorts.isEmpty()) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noSorts")),
-                            147 + offsetX,
-                            345 + offsetX,
-                            63 + offsetY,
-                            123 + offsetY,
-                            200,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noSorts")),
+                    147 + offsetX,
+                    345 + offsetX,
+                    63 + offsetY,
+                    123 + offsetY,
+                    200,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         if (!sortMode) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.itemName")),
-                            150 + offsetX,
-                            10 + offsetY,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.itemName")),
+                    150 + offsetX,
+                    10 + offsetY,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL);
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.presetName")),
-                        150 + offsetX,
-                        185 + offsetY,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.presetName")),
+                150 + offsetX,
+                185 + offsetY,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         for (Renderable renderable : renderables) {
             renderable.extractRenderState(guiGraphics);
@@ -401,19 +396,18 @@ public final class ItemFilterScreen extends WynntilsScreen {
         }
 
         if (providerButtons.isEmpty()) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noProviders")),
-                            8 + offsetX,
-                            127 + offsetX,
-                            28 + offsetY,
-                            169 + offsetY,
-                            118,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noProviders")),
+                    8 + offsetX,
+                    127 + offsetX,
+                    28 + offsetY,
+                    169 + offsetY,
+                    118,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         } else {
             RenderUtils.enableScissor(guiGraphics, 6 + offsetX, 28 + offsetY, 122, MAX_PROVIDERS_PER_PAGE * 21 + 2);
 

@@ -65,16 +65,15 @@ public class OverrideSelectionWidget extends AbstractWidget {
 
         extractArrow(guiGraphics);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(selectedType.getDisplayName()),
-                        x + ARROW_PADDING * 2 + ARROW_WIDTH,
-                        y + collapsedHeight / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(selectedType.getDisplayName()),
+                x + ARROW_PADDING * 2 + ARROW_WIDTH,
+                y + collapsedHeight / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (expanded) {
             RenderUtils.blitNineSlice(
@@ -103,16 +102,15 @@ public class OverrideSelectionWidget extends AbstractWidget {
 
             RenderUtils.blitNineSlice(guiGraphics, backgroundTexture, rowX, rowY, rowWidth, optionHeight);
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(overrideType.getDisplayName()),
-                            rowX + rowWidth / 2f,
-                            rowY + optionHeight / 2f,
-                            hasOverride(overrideType) ? CommonColors.WHITE : CommonColors.GRAY,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(overrideType.getDisplayName()),
+                    rowX + rowWidth / 2f,
+                    rowY + optionHeight / 2f,
+                    hasOverride(overrideType) ? CommonColors.WHITE : CommonColors.GRAY,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
     }
 

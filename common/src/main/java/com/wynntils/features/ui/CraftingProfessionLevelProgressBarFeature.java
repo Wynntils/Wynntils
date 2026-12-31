@@ -61,16 +61,15 @@ public class CraftingProfessionLevelProgressBarFeature extends Feature {
                 (float) (progress / 100d));
 
         final String text = "Level %d (%.2f%%)".formatted(level, progress);
-        TextRenderer.getInstance()
-                .text(
-                        event.getGuiGraphics(),
-                        StyledText.fromString(text),
-                        (float) screen.width / 2,
-                        screen.topPos - 22,
-                        0,
-                        CommonColors.GREEN,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                event.getGuiGraphics(),
+                StyledText.fromString(text),
+                (float) screen.width / 2,
+                screen.topPos - 22,
+                0,
+                CommonColors.GREEN,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
     }
 }

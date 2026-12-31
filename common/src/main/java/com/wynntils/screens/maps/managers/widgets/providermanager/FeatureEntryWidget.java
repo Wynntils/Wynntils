@@ -135,29 +135,27 @@ public class FeatureEntryWidget extends AbstractWidget implements TooltipProvide
 
         int maxTextWidth = getX() + this.width - textX - PADDING;
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(featureId),
-                        textX,
-                        getY() + 9,
-                        maxTextWidth,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(featureId),
+                textX,
+                getY() + 9,
+                maxTextWidth,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(getSecondLine()),
-                        textX,
-                        getY() + this.height - 9,
-                        maxTextWidth,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(getSecondLine()),
+                textX,
+                getY() + this.height - 9,
+                maxTextWidth,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

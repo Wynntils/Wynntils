@@ -71,29 +71,27 @@ public class GatheringNodeFilterWidget extends AbstractWidget {
                 ? CommonColors.WHITE
                 : CommonColors.GRAY;
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(gatheringNodeType.sourceMaterial().name()),
-                        getX() + 25,
-                        getY() + 10,
-                        140,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(gatheringNodeType.sourceMaterial().name()),
+                getX() + 25,
+                getY() + 10,
+                140,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(
-                                "Level " + gatheringNodeType.sourceMaterial().level()),
-                        getX() + 210,
-                        getY() + 10,
-                        color,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(
+                        "Level " + gatheringNodeType.sourceMaterial().level()),
+                getX() + 210,
+                getY() + 10,
+                color,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         toggleButton.setMessage(getToggleText());
         toggleButton.extractRenderState(guiGraphics);

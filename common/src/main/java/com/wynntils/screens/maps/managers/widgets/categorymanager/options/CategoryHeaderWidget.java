@@ -35,16 +35,15 @@ public class CategoryHeaderWidget extends AbstractOptionWidget<Void> {
                 150,
                 CATEGORY_HEIGHT);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX() + 20,
-                        getY() + this.height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX() + 20,
+                getY() + this.height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         RenderUtils.blitNineSlice(
                 guiGraphics,

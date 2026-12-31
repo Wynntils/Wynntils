@@ -110,50 +110,46 @@ public final class LoadingScreen extends WynntilsScreen {
         Component logoComponent = Services.ResourcePack.isPreloadedPackSelected()
                 ? Component.literal(LOGO_STRING).withStyle(Style.EMPTY.withFont(LOGO_FONT_LOCATION))
                 : Component.literal(TEXT_LOGO_STRING);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(logoComponent),
-                        centerX,
-                        60 + offsetY,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(logoComponent),
+                centerX,
+                60 + offsetY,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
         // Draw loading progress
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(message),
-                        centerX,
-                        100 + offsetY,
-                        MOSS_GREEN,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(message),
+                centerX,
+                100 + offsetY,
+                MOSS_GREEN,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
         // Draw additional messages (typically about queue position)
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(stageTitle),
-                        centerX,
-                        120 + offsetY,
-                        MOSS_GREEN,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(subtitle),
-                        centerX,
-                        130 + offsetY,
-                        MOSS_GREEN,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(stageTitle),
+                centerX,
+                120 + offsetY,
+                MOSS_GREEN,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(subtitle),
+                centerX,
+                130 + offsetY,
+                MOSS_GREEN,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
         // Draw spinner
         boolean state = (System.currentTimeMillis() % SPINNER_SPEED) < SPINNER_SPEED / 2;

@@ -104,38 +104,34 @@ public class BombBellOverlay extends Overlay {
 
     @Override
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
-        TextRenderer.getInstance()
-                .alignedTextLines(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        renderTasks,
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                renderTasks,
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        TextRenderer.getInstance()
-                .alignedTextLines(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        List.of(
-                                new TextRenderTask(
-                                        StyledText.fromString("§6Combat XP§7 on §fWC32 §6(16m 35s)"),
-                                        textRenderSetting),
-                                new TextRenderTask(
-                                        StyledText.fromString("§6Profession Speed§7 on §fWC1 §6(3m 12s)"),
-                                        textRenderSetting)),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                List.of(
+                        new TextRenderTask(
+                                StyledText.fromString("§6Combat XP§7 on §fWC32 §6(16m 35s)"), textRenderSetting),
+                        new TextRenderTask(
+                                StyledText.fromString("§6Profession Speed§7 on §fWC1 §6(3m 12s)"), textRenderSetting)),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override

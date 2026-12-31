@@ -152,18 +152,17 @@ public class ConfigurableButton extends WynntilsButton {
             textToRender += ChatFormatting.GRAY + " [" + matchingConfigs + "]";
         }
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(textToRender),
-                        this.getX() + indent,
-                        this.getY(),
-                        this.width - indent - 11,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(textToRender),
+                this.getX() + indent,
+                this.getY(),
+                this.width - indent - 11,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1f);
         if (showToggleCheckbox) {
             enabledCheckbox.extractRenderState(guiGraphics);
         }

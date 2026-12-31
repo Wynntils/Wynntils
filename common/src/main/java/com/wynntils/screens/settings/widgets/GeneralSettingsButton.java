@@ -55,19 +55,18 @@ public abstract class GeneralSettingsButton extends WynntilsButton {
                 4);
         // outerRadius should usually be innerRadius + lineWidth
 
-        TextRenderer.getInstance()
-                .scrollingAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(getMessage()),
-                        this.getX(),
-                        this.getX() + this.width,
-                        this.getY(),
-                        this.getY() + this.height,
-                        this.width - 2,
-                        getTextColor(),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(getMessage()),
+                this.getX(),
+                this.getX() + this.width,
+                this.getY(),
+                this.getY() + this.height,
+                this.width - 2,
+                getTextColor(),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         // Don't want to display tooltip when the tile is outside the mask from the screen
         if (isHovered && (guiGraphics.mouseY() <= maskTopY || guiGraphics.mouseY() >= maskBottomY)) {

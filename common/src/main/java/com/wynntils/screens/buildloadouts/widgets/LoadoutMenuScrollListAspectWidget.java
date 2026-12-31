@@ -56,18 +56,17 @@ public class LoadoutMenuScrollListAspectWidget extends AbstractWidget implements
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, this.x, this.y, this.width, this.height);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        this.text,
-                        this.x + this.width / 2f + 13,
-                        this.y,
-                        this.y + this.height,
-                        this.width - 40,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                this.text,
+                this.x + this.width / 2f + 13,
+                this.y,
+                this.y + this.height,
+                this.width - 40,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (aspectTexture != null && aspectFlameTexture != null) {
             extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x + 8, this.y - 1);

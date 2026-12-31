@@ -115,18 +115,17 @@ public class OverlayButton extends WynntilsButton {
         RenderUtils.rectBorders(
                 guiGraphics, getBorderColor(enabled), getX(), getY(), getX() + width, getY() + height, 2);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(textToRender),
-                        getX() + 2,
-                        getY() + (height / 2f),
-                        width - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(textToRender),
+                getX() + 2,
+                getY() + (height / 2f),
+                width - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
         if (editInput != null) {
             editInput.extractRenderState(guiGraphics);

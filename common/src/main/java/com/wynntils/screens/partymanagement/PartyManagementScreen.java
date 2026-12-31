@@ -157,40 +157,36 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
                 + ChatFormatting.GRAY
                 + I18n.get("screens.wynntils.partyManagementGui.inviteFieldHeader2");
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(inviteFieldHeader),
-                        dividedWidth * 36,
-                        dividedWidth * 60,
-                        dividedHeight * START_HEIGHT
-                                - TextRenderer.getInstance()
-                                        .calculateTextHeight(
-                                                StyledText.fromString(inviteFieldHeader), dividedWidth * 24),
-                        dividedHeight * START_HEIGHT, // should be lined up with the party member count header
-                        dividedWidth * 24,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(inviteFieldHeader),
+                dividedWidth * 36,
+                dividedWidth * 60,
+                dividedHeight * START_HEIGHT
+                        - TextRenderer.calculateTextHeight(StyledText.fromString(inviteFieldHeader), dividedWidth * 24),
+                dividedHeight * START_HEIGHT, // should be lined up with the party member count header
+                dividedWidth * 24,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
         // endregion
 
         // region Party list
         if (inParty) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get(
-                                    "screens.wynntils.partyManagementGui.members",
-                                    Models.Party.getPartyMembers().size(),
-                                    Models.Party.MAX_PARTY_MEMBER_COUNT)),
-                            dividedWidth * 4,
-                            dividedHeight * START_HEIGHT,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL,
-                            2);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get(
+                            "screens.wynntils.partyManagementGui.members",
+                            Models.Party.getPartyMembers().size(),
+                            Models.Party.MAX_PARTY_MEMBER_COUNT)),
+                    dividedWidth * 4,
+                    dividedHeight * START_HEIGHT,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL,
+                    2);
             RenderUtils.rect(
                     guiGraphics,
                     CommonColors.WHITE,
@@ -198,73 +194,67 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
                     dividedHeight * PARTY_LIST_DIV_HEIGHT,
                     dividedWidth * 30 - dividedWidth * 2,
                     1);
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.head")),
-                            dividedWidth * 5,
-                            dividedHeight * PARTY_LIST_DIV_HEIGHT,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.name")),
-                            dividedWidth * 7,
-                            dividedHeight * PARTY_LIST_DIV_HEIGHT,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.promote")),
-                            dividedWidth * 22,
-                            dividedHeight * PARTY_LIST_DIV_HEIGHT,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER, // (!) center as the button spans 2 columns
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.kick")),
-                            dividedWidth * 26,
-                            dividedHeight * PARTY_LIST_DIV_HEIGHT,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER, // (!) center as the button spans 2 columns
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.priority")),
-                            dividedWidth * 30,
-                            dividedHeight * PARTY_LIST_DIV_HEIGHT,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.head")),
+                    dividedWidth * 5,
+                    dividedHeight * PARTY_LIST_DIV_HEIGHT,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.name")),
+                    dividedWidth * 7,
+                    dividedHeight * PARTY_LIST_DIV_HEIGHT,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.promote")),
+                    dividedWidth * 22,
+                    dividedHeight * PARTY_LIST_DIV_HEIGHT,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER, // (!) center as the button spans 2 columns
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.kick")),
+                    dividedWidth * 26,
+                    dividedHeight * PARTY_LIST_DIV_HEIGHT,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER, // (!) center as the button spans 2 columns
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.priority")),
+                    dividedWidth * 30,
+                    dividedHeight * PARTY_LIST_DIV_HEIGHT,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
 
             partyMembersWidgets.forEach(widget -> widget.extractRenderState(guiGraphics));
         } else {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.notInParty")),
-                            dividedWidth * 4,
-                            dividedWidth * 30,
-                            dividedHeight * PARTY_LIST_DIV_HEIGHT,
-                            height - (dividedHeight * PARTY_LIST_DIV_HEIGHT),
-                            dividedWidth * 30 - dividedWidth * 4,
-                            CustomColor.NONE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            2);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.notInParty")),
+                    dividedWidth * 4,
+                    dividedWidth * 30,
+                    dividedHeight * PARTY_LIST_DIV_HEIGHT,
+                    height - (dividedHeight * PARTY_LIST_DIV_HEIGHT),
+                    dividedWidth * 30 - dividedWidth * 4,
+                    CustomColor.NONE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    2);
         }
         // endregion
 
@@ -276,36 +266,33 @@ public final class PartyManagementScreen extends WynntilsGridLayoutScreen {
                 dividedHeight * SUGGESTION_LIST_DIV_HEIGHT,
                 dividedWidth * 60 - dividedWidth * 36,
                 1);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.head")),
-                        dividedWidth * 37,
-                        dividedHeight * SUGGESTION_LIST_DIV_HEIGHT,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.suggestions")),
-                        dividedWidth * 39,
-                        dividedHeight * SUGGESTION_LIST_DIV_HEIGHT,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.invite")),
-                        dividedWidth * 58,
-                        dividedHeight * SUGGESTION_LIST_DIV_HEIGHT,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER, // (!) center as the button spans 2 columns
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.head")),
+                dividedWidth * 37,
+                dividedHeight * SUGGESTION_LIST_DIV_HEIGHT,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.suggestions")),
+                dividedWidth * 39,
+                dividedHeight * SUGGESTION_LIST_DIV_HEIGHT,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.partyManagementGui.invite")),
+                dividedWidth * 58,
+                dividedHeight * SUGGESTION_LIST_DIV_HEIGHT,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER, // (!) center as the button spans 2 columns
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
 
         suggestedPlayersWidgets.forEach(widget -> widget.extractRenderState(guiGraphics));
         // endregion

@@ -73,20 +73,19 @@ public class IconButton extends AbstractWidget {
                     mapIcon.getWidth(),
                     mapIcon.getHeight());
         } else {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString("No Icon"),
-                            getX(),
-                            getX() + width,
-                            getY(),
-                            getY() + height,
-                            width - 4,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.OUTLINE,
-                            0.5f);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString("No Icon"),
+                    getX(),
+                    getX() + width,
+                    getY(),
+                    getY() + height,
+                    width - 4,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.OUTLINE,
+                    0.5f);
         }
 
         if (selected) {

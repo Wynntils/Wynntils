@@ -87,8 +87,7 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
         final int barWidth = 182;
         final float actualBarHeight = barHeight * (this.getWidth() / barWidth);
         final float renderedHeight =
-                TextRenderer.getInstance().calculateTextHeight(guildObjective.asObjectiveString(), this.getWidth())
-                        + actualBarHeight;
+                TextRenderer.calculateTextHeight(guildObjective.asObjectiveString(), this.getWidth()) + actualBarHeight;
 
         float renderY = this.getRenderY()
                 + switch (this.getRenderVerticalAlignment()) {
@@ -98,19 +97,18 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
                 };
 
         final String text = guildObjective.asObjectiveString();
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(text),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        this.getWidth(),
-                        this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(text),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                this.getWidth(),
+                this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
 
-        float height = TextRenderer.getInstance().calculateTextHeight(text, this.getWidth());
+        float height = TextRenderer.calculateTextHeight(text, this.getWidth());
 
         if (height > 9) {
             renderY += height - 9;

@@ -209,34 +209,32 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                 .toArray(StyledText[]::new);
         int labelY = iconY + (labelLines.length == 1 ? SINGLE_LINE_LABEL_OFFSET_Y : LABEL_OFFSET_Y);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        labelLines,
-                        iconX,
-                        iconX + option.icon().width(),
-                        labelY,
-                        labelY,
-                        0,
-                        hovered ? playerPingFeature.textColorHovered.get() : playerPingFeature.textColor.get(),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        playerPingFeature.textShadow.get(),
-                        1f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                labelLines,
+                iconX,
+                iconX + option.icon().width(),
+                labelY,
+                labelY,
+                0,
+                hovered ? playerPingFeature.textColorHovered.get() : playerPingFeature.textColor.get(),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                playerPingFeature.textShadow.get(),
+                1f);
     }
 
     private void extractPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.hadesInteractionWheel.ping")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        wheelX + WHEEL_CENTER_X,
-                        wheelY + PING_TITLE_Y,
-                        CustomColor.fromHexString("#c5b490"),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.hadesInteractionWheel.ping")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                wheelX + WHEEL_CENTER_X,
+                wheelY + PING_TITLE_Y,
+                CustomColor.fromHexString("#c5b490"),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
         String pingTarget = pingTargets.get(selectedPingTarget);
         Component targetName = pingTarget.isEmpty()
@@ -244,17 +242,16 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                         .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
                 : Component.literal(pingTarget).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(targetName),
-                        wheelX + WHEEL_CENTER_X,
-                        wheelY + PING_TARGET_Y + TextRenderer.getInstance().getFont().lineHeight / 2f,
-                        PING_TARGET_MAX_WIDTH,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(targetName),
+                wheelX + WHEEL_CENTER_X,
+                wheelY + PING_TARGET_Y + TextRenderer.getFont().lineHeight / 2f,
+                PING_TARGET_MAX_WIDTH,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         // I'm not really a fan of using an icon for this, but otherwise positioning the font relative to the arrows
         // will be annoying. And the mouse icon is slightly different.
@@ -340,29 +337,27 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
 
     private void extractBannerAction(GuiGraphicsExtractor guiGraphics, BannerAction action, int x, int bannerY) {
         if (action.mouse() != null) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            action.mouse(),
-                            x,
-                            bannerY + BANNER_MOUSE_Y,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NONE,
-                            1.6f);
+            TextRenderer.text(
+                    guiGraphics,
+                    action.mouse(),
+                    x,
+                    bannerY + BANNER_MOUSE_Y,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NONE,
+                    1.6f);
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        action.text(),
-                        x + action.mouseWidth(),
-                        bannerY + BANNER_TEXT_Y,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                action.text(),
+                x + action.mouseWidth(),
+                bannerY + BANNER_TEXT_Y,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
     }
 
     private WheelOption createPingOption(PlayerPingType pingType) {
@@ -490,7 +485,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         }
 
         private int width() {
-            return mouseWidth() + TextRenderer.getInstance().getFont().width(text.getComponent());
+            return mouseWidth() + TextRenderer.getFont().width(text.getComponent());
         }
     }
 }

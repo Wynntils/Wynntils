@@ -44,17 +44,15 @@ public class StatusWidget extends ScrollListWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         super.extractWidgetRenderState(guiGraphics);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.buildLoadouts.statusWidget.text")),
-                        getX() + this.width / 2f,
-                        getY() + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.buildLoadouts.statusWidget.text")),
+                getX() + this.width / 2f,
+                getY() + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

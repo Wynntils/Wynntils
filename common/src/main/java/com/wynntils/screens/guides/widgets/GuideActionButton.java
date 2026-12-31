@@ -40,19 +40,18 @@ public class GuideActionButton extends BasicTexturedButton {
                 getWidth(),
                 getHeight());
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(message),
-                        getX() + 2,
-                        getX() + getWidth() - 2,
-                        getY(),
-                        getY() + getHeight(),
-                        getWidth() - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(message),
+                getX() + 2,
+                getX() + getWidth() - 2,
+                getY(),
+                getY() + getHeight(),
+                getWidth() - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

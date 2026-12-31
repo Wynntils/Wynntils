@@ -56,16 +56,15 @@ public class ProviderInfoScrollBarSelectorWidget extends AbstractWidget {
                     guiGraphics, Texture.BUILD_LOADOUTS_SCROLL_LIST_TOP_BUTTON, x, y, this.width, this.height);
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        this.text,
-                        (this.x + this.width / 2f),
-                        (this.y + this.height / 2f) + 2,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                this.text,
+                (this.x + this.width / 2f),
+                (this.y + this.height / 2f) + 2,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

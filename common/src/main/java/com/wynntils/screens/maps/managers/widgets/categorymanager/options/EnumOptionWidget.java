@@ -39,16 +39,15 @@ public class EnumOptionWidget<E extends Enum<E>> extends AbstractOptionWidget<E>
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX(),
-                        getY() + this.height / 2f,
-                        !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX(),
+                getY() + this.height / 2f,
+                !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         int elementY = getY() + (this.height - BUTTON_HEIGHT) / 2;
         int buttonX = getX() + getWidth() - BUTTON_WIDTH;
@@ -60,16 +59,15 @@ public class EnumOptionWidget<E extends Enum<E>> extends AbstractOptionWidget<E>
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, elementY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(EnumUtils.toNiceString(value)),
-                        buttonX + BUTTON_WIDTH / 2f,
-                        elementY + BUTTON_HEIGHT / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(EnumUtils.toNiceString(value)),
+                buttonX + BUTTON_WIDTH / 2f,
+                elementY + BUTTON_HEIGHT / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

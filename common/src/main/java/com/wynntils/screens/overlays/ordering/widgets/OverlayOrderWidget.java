@@ -74,19 +74,18 @@ public class OverlayOrderWidget extends AbstractWidget {
 
         textStyle = textStyle.withBold(isHovered);
 
-        TextRenderer.getInstance()
-                .scrollingAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(textToRender).withStyle(textStyle)),
-                        getX(),
-                        getX() + width - 40,
-                        getY(),
-                        getY() + height,
-                        width - 40,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(textToRender).withStyle(textStyle)),
+                getX(),
+                getX() + width - 40,
+                getY(),
+                getY() + height,
+                width - 40,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         downButton.extractRenderState(guiGraphics);
         upButton.extractRenderState(guiGraphics);

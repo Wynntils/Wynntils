@@ -140,17 +140,16 @@ public class DurabilityOverlayFeature extends Feature {
 
         CappedValue durability = durableItemOpt.get().getDurability();
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(Math.round((float) durability.getProgress() * 100) + "%"),
-                        (float) slotX + 8,
-                        (float) slotY + 16,
-                        getColor(durability),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL,
-                        0.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(Math.round((float) durability.getProgress() * 100) + "%"),
+                (float) slotX + 8,
+                (float) slotY + 16,
+                getColor(durability),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL,
+                0.5f);
     }
 
     private CustomColor getColor(CappedValue durability) {

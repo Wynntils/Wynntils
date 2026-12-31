@@ -87,21 +87,20 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
         }
 
         if (loadout.type() != LoadoutType.SKILL_POINT) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(RenderedStringUtils.getMaxFittingText(
-                                    this.text.getStringWithoutFormatting(),
-                                    (this.width - TEXT_WIDTH_PADDING * 3 - 20) * 3,
-                                    TextRenderer.getInstance().getFont())),
-                            this.x + TEXT_WIDTH_PADDING + 20 + ((this.width - TEXT_WIDTH_PADDING * 2 - 20) / 2f),
-                            this.y + TEXT_HEIGHT_PADDING,
-                            this.y + this.height - TEXT_HEIGHT_PADDING,
-                            this.width - TEXT_WIDTH_PADDING * 2 - 20,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(RenderedStringUtils.getMaxFittingText(
+                            this.text.getStringWithoutFormatting(),
+                            (this.width - TEXT_WIDTH_PADDING * 3 - 20) * 3,
+                            TextRenderer.getFont())),
+                    this.x + TEXT_WIDTH_PADDING + 20 + ((this.width - TEXT_WIDTH_PADDING * 2 - 20) / 2f),
+                    this.y + TEXT_HEIGHT_PADDING,
+                    this.y + this.height - TEXT_HEIGHT_PADDING,
+                    this.width - TEXT_WIDTH_PADDING * 2 - 20,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         if (archetypeItemStack != null) {
@@ -109,21 +108,20 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
         } else if (aspectTexture != null && aspectFlameTexture != null && loadout.type() == LoadoutType.ASPECT) {
             extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x, this.y);
         } else if (loadout.type() == LoadoutType.SKILL_POINT) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(RenderedStringUtils.getMaxFittingText(
-                                    this.text.getStringWithoutFormatting(),
-                                    (this.width - TEXT_WIDTH_PADDING * 2 - 36) * 3,
-                                    TextRenderer.getInstance().getFont())),
-                            this.x + TEXT_WIDTH_PADDING + 36 + ((this.width - TEXT_WIDTH_PADDING * 2 - 36) / 2f),
-                            this.y + TEXT_HEIGHT_PADDING,
-                            this.y + this.height - TEXT_HEIGHT_PADDING,
-                            this.width - TEXT_WIDTH_PADDING * 2 - 36,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(RenderedStringUtils.getMaxFittingText(
+                            this.text.getStringWithoutFormatting(),
+                            (this.width - TEXT_WIDTH_PADDING * 2 - 36) * 3,
+                            TextRenderer.getFont())),
+                    this.x + TEXT_WIDTH_PADDING + 36 + ((this.width - TEXT_WIDTH_PADDING * 2 - 36) / 2f),
+                    this.y + TEXT_HEIGHT_PADDING,
+                    this.y + this.height - TEXT_HEIGHT_PADDING,
+                    this.width - TEXT_WIDTH_PADDING * 2 - 36,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (loadout.hasSkillPoints()) {
                 int[] points = loadout.skillPoints().getSkillPointsAsArray();

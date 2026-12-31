@@ -28,19 +28,18 @@ public class ChatTabSettingsButton extends WynntilsButton {
         RenderUtils.rect(
                 guiGraphics, CommonColors.BLACK.withAlpha(isHovered ? 0.7f : 0.5f), getX(), getY(), width, height);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString("🗗"),
-                        getX() + 1,
-                        getX() + width,
-                        getY() + 1,
-                        getY() + height,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString("🗗"),
+                getX() + 1,
+                getX() + width,
+                getY() + 1,
+                getY() + height,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 
     @Override

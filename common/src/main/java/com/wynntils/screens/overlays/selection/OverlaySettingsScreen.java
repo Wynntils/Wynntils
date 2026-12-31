@@ -181,34 +181,32 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                     }
                 }
 
-                TextRenderer.getInstance()
-                        .alignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromString(textToRender),
-                                146 + offsetX,
-                                338 + offsetX,
-                                4 + offsetY,
-                                24 + offsetY,
-                                200,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromString(textToRender),
+                        146 + offsetX,
+                        338 + offsetX,
+                        4 + offsetY,
+                        24 + offsetY,
+                        200,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL);
             } else {
-                TextRenderer.getInstance()
-                        .alignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromComponent(
-                                        Component.translatable("screens.wynntils.overlaySettings.unselectedOverlay")),
-                                146 + offsetX,
-                                338 + offsetX,
-                                67 + offsetY,
-                                160 + offsetY,
-                                200,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromComponent(
+                                Component.translatable("screens.wynntils.overlaySettings.unselectedOverlay")),
+                        146 + offsetX,
+                        338 + offsetX,
+                        67 + offsetY,
+                        160 + offsetY,
+                        200,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL);
             }
 
             if (overlayList.size() > MAX_OVERLAYS_PER_PAGE) {

@@ -101,17 +101,16 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
 
         RenderUtils.blitNineSlice(guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.itemWidget.text")),
-                        this.x + 5 + (this.width - 10) / 2f,
-                        this.y + 11,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.itemWidget.text")),
+                this.x + 5 + (this.width - 10) / 2f,
+                this.y + 11,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

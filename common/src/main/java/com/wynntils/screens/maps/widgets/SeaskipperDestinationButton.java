@@ -56,20 +56,19 @@ public class SeaskipperDestinationButton extends WynntilsButton {
         float x = this.getX() + this.width * 0.05f;
         float y = this.getY() + this.height * 0.16f;
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.customSeaskipperScreen.destination",
-                                destination.profile().destination(),
-                                destination.profile().combatLevel())),
-                        x,
-                        y + 1,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        this.height * 0.032f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.customSeaskipperScreen.destination",
+                        destination.profile().destination(),
+                        destination.profile().combatLevel())),
+                x,
+                y + 1,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                this.height * 0.032f);
 
         CustomColor priceColor;
 
@@ -79,19 +78,18 @@ public class SeaskipperDestinationButton extends WynntilsButton {
             priceColor = CommonColors.RED;
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.customSeaskipperScreen.cost",
-                                destination.item().getPrice())),
-                        x,
-                        y + 13,
-                        priceColor,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE,
-                        this.height * 0.032f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.customSeaskipperScreen.cost",
+                        destination.item().getPrice())),
+                x,
+                y + 13,
+                priceColor,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE,
+                this.height * 0.032f);
 
         if (isHovered) {
             List<Component> tooltip;

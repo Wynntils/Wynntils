@@ -42,17 +42,15 @@ public class GearTierFilterWidget extends GuideFilterWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.literal("Rarity").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX(),
-                        getY(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("Rarity").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX(),
+                getY(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         gearTierButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
@@ -149,18 +147,17 @@ public class GearTierFilterWidget extends GuideFilterWidget {
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.literal(gearTier.getName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            getX() + 18,
-                            getY() + 8,
-                            getWidth() - 20,
-                            CustomColor.fromTextColor(gearTier.getTextColor()),
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal(gearTier.getName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                    getX() + 18,
+                    getY() + 8,
+                    getWidth() - 20,
+                    CustomColor.fromTextColor(gearTier.getTextColor()),
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (!isHovered && !state) return;
 

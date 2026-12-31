@@ -60,37 +60,35 @@ public class TerritoryAttackTimerOverlay extends Overlay {
 
     @Override
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
-        TextRenderer.getInstance()
-                .alignedTextLines(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        Models.GuildAttackTimer.getAttackTimers().stream()
-                                .sorted(Comparator.comparing(TerritoryAttackTimer::asSeconds))
-                                .map(territoryAttackTimer ->
-                                        new TextRenderTask(territoryAttackTimer.asString(), textRenderSetting))
-                                .toList(),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment());
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                Models.GuildAttackTimer.getAttackTimers().stream()
+                        .sorted(Comparator.comparing(TerritoryAttackTimer::asSeconds))
+                        .map(territoryAttackTimer ->
+                                new TextRenderTask(territoryAttackTimer.asString(), textRenderSetting))
+                        .toList(),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment());
     }
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        TextRenderer.getInstance()
-                .alignedText(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        new TextRenderTask(
-                                ChatFormatting.GRAY + "Detlas" + ChatFormatting.RED + " (High)" + ChatFormatting.AQUA
-                                        + " 02:31",
-                                textRenderSetting),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment());
+        TextRenderer.alignedText(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                new TextRenderTask(
+                        ChatFormatting.GRAY + "Detlas" + ChatFormatting.RED + " (High)" + ChatFormatting.AQUA
+                                + " 02:31",
+                        textRenderSetting),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment());
     }
 
     @Override

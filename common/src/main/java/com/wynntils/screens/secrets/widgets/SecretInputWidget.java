@@ -53,17 +53,16 @@ public class SecretInputWidget extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(EnumUtils.toNiceString(wynntilsSecret)),
-                        getX(),
-                        getY() + getHeight() / 2f,
-                        120,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(EnumUtils.toNiceString(wynntilsSecret)),
+                getX(),
+                getY() + getHeight() / 2f,
+                120,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         maskedTextInputWidget.extractRenderState(guiGraphics);
         openLinkButton.extractRenderState(guiGraphics);

@@ -47,16 +47,15 @@ public class WaypointSortButton extends WynntilsButton {
         RenderUtils.rect(
                 guiGraphics, CommonColors.BLACK.withAlpha(isHovered ? 0.5f : 0.3f), getX(), getY(), width, height);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        titleToRender,
-                        getX() + 1,
-                        getY() + 1,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                titleToRender,
+                getX() + 1,
+                getY() + 1,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
     @Override

@@ -134,19 +134,18 @@ public class ProviderFilterListWidget extends AbstractWidget {
         }
 
         if (widgets.isEmpty()) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noFilters")),
-                            getX(),
-                            getX() + getWidth(),
-                            getY(),
-                            getY() + getScrollableArea(),
-                            180,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noFilters")),
+                    getX(),
+                    getX() + getWidth(),
+                    getY(),
+                    getY() + getScrollableArea(),
+                    180,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             return;
         }

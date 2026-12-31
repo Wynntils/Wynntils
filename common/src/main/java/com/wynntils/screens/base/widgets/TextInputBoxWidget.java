@@ -106,7 +106,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         String highlightedPortion = renderedText.substring(startIndex, endIndex);
         String lastPortion = renderedText.substring(endIndex);
 
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
 
         int firstWidth = font.width(firstPortion);
         int highlightedWidth = font.width(highlightedPortion);
@@ -150,48 +150,45 @@ public class TextInputBoxWidget extends AbstractWidget {
 
         boolean defaultText = Objects.equals(textBoxInput, "");
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
-                        textPadding,
-                        this.width - lastWidth - highlightedWidth,
-                        textPadding,
-                        this.height - textPadding,
-                        0,
-                        defaultText ? CommonColors.LIGHT_GRAY : renderColor,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
+                textPadding,
+                this.width - lastWidth - highlightedWidth,
+                textPadding,
+                this.height - textPadding,
+                0,
+                defaultText ? CommonColors.LIGHT_GRAY : renderColor,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (!defaultText) {
-            TextRenderer.getInstance()
-                    .alignedHighlightedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(highlightedPortion),
-                            textPadding + firstWidth,
-                            this.width - lastWidth,
-                            textPadding,
-                            this.height - textPadding,
-                            0,
-                            CommonColors.BLUE,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE);
+            TextRenderer.alignedHighlightedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(highlightedPortion),
+                    textPadding + firstWidth,
+                    this.width - lastWidth,
+                    textPadding,
+                    this.height - textPadding,
+                    0,
+                    CommonColors.BLUE,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE);
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(lastPortion),
-                            textPadding + firstWidth + highlightedWidth,
-                            this.width,
-                            textPadding,
-                            this.height - textPadding,
-                            0,
-                            renderColor,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(lastPortion),
+                    textPadding + firstWidth + highlightedWidth,
+                    this.width,
+                    textPadding,
+                    this.height - textPadding,
+                    0,
+                    renderColor,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         extractCursor(
@@ -221,7 +218,7 @@ public class TextInputBoxWidget extends AbstractWidget {
      * @return The text to render, and the starting position of the text within the entire text
      */
     private Pair<String, Integer> getRenderedText(float maxTextWidth) {
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
 
         if (font.width(textBoxInput) < maxTextWidth) {
             return Pair.of(textBoxInput, 0);
@@ -330,7 +327,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         String renderedText = renderedTextDetails.a();
         int shift = renderedTextDetails.b();
 
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
 
         if (font.width(renderedText) < mouseX) {
             return renderedText.length() + shift;
@@ -573,7 +570,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         if (!renderCursor) return;
 
         if (isFocused() || forceUnfocusedCursor) {
-            Font font = TextRenderer.getInstance().getFont();
+            Font font = TextRenderer.getFont();
 
             float cursorRenderY = switch (verticalAlignment) {
                 case TOP -> y - (CURSOR_PADDING - 1);

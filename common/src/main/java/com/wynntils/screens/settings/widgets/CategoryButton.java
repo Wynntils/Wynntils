@@ -26,17 +26,16 @@ public class CategoryButton extends WynntilsButton {
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get(category.toString())),
-                        this.getX(),
-                        this.getX() + this.width,
-                        this.getY(),
-                        0,
-                        CommonColors.CYAN,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(I18n.get(category.toString())),
+                this.getX(),
+                this.getX() + this.width,
+                this.getY(),
+                0,
+                CommonColors.CYAN,
+                HorizontalAlignment.LEFT,
+                TextShadow.NORMAL);
     }
 
     @Override

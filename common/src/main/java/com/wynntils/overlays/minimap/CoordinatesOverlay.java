@@ -70,20 +70,19 @@ public class CoordinatesOverlay extends Overlay {
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        coordinatesText,
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        TextShadow.NONE,
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                coordinatesText,
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                0,
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                TextShadow.NONE,
+                fontScale.get());
     }
 
     @Override

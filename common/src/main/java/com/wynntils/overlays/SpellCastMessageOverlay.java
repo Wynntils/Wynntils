@@ -159,20 +159,19 @@ public class SpellCastMessageOverlay extends Overlay {
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (spellMessage.isEmpty()) return;
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        spellMessage,
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        this.getRenderY(),
-                        this.getRenderY() + this.getHeight(),
-                        this.getWidth(),
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                spellMessage,
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                this.getRenderY(),
+                this.getRenderY() + this.getHeight(),
+                this.getWidth(),
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     private enum MessageStyle {

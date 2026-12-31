@@ -39,8 +39,7 @@ public final class TooltipUtils {
         boolean hasExtraSpace = linesBeforeExtraSpace > 0 && linesBeforeExtraSpace < lines.size();
         return (hasExtraSpace ? 0 : -2)
                 + lines.stream()
-                        .mapToInt(clientTooltip -> clientTooltip.getHeight(
-                                TextRenderer.getInstance().getFont()))
+                        .mapToInt(clientTooltip -> clientTooltip.getHeight(TextRenderer.getFont()))
                         .sum();
     }
 

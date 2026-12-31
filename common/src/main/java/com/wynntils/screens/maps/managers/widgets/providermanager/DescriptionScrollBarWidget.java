@@ -39,7 +39,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
     private static final int WIDGET_HEIGHT_PADDING = 5;
     private static final int PADDING = 5;
     private static final int LINE_GAP = 2;
-    private static final Font FONT = TextRenderer.getInstance().getFont();
+    private static final Font FONT = TextRenderer.getFont();
     private static final int LINE_HEIGHT = FONT.lineHeight;
     private static final CustomColor TITLE_COLOR = CustomColor.fromInt(0x524030);
 
@@ -181,7 +181,6 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            TextRenderer textRenderer = TextRenderer.getInstance();
             int bodyX = getX() + PADDING;
             int bodyY = getY() + PADDING + LINE_HEIGHT + LINE_GAP;
             int bodyWidth = this.width - PADDING * 2;
@@ -189,7 +188,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
             RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, getX(), getY(), this.width, this.height);
 
-            textRenderer.text(
+            TextRenderer.text(
                     guiGraphics,
                     title,
                     getX() + PADDING,
@@ -207,7 +206,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
 
             int statX = bodyX;
             for (Component stat : stats) {
-                textRenderer.text(
+                TextRenderer.text(
                         guiGraphics,
                         StyledText.fromComponent(stat),
                         statX,
@@ -227,7 +226,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
                     urlColor = CommonColors.AQUA;
                 }
 
-                textRenderer.text(
+                TextRenderer.text(
                         guiGraphics,
                         StyledText.fromComponent(url),
                         bodyX + bodyWidth / 2f,
@@ -328,14 +327,13 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
 
         @Override
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-            TextRenderer textRenderer = TextRenderer.getInstance();
             int bodyX = getX() + PADDING;
             int bodyY = getY() + PADDING + LINE_HEIGHT + LINE_GAP;
 
             RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, getX(), getY(), this.width, this.height);
 
-            textRenderer.text(
+            TextRenderer.text(
                     guiGraphics,
                     title,
                     getX() + PADDING,
@@ -346,7 +344,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
                     TextShadow.NONE);
 
             for (int i = 0; i < wrappedDescription.length; i++) {
-                textRenderer.text(
+                TextRenderer.text(
                         guiGraphics,
                         wrappedDescription[i],
                         bodyX,

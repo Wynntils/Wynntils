@@ -55,17 +55,16 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.literal("Profession Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX(),
-                        getY(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal("Profession Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX(),
+                getY(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         professionTypeButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
@@ -195,18 +194,17 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(professionType))
-                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            getX() + 18,
-                            getY() + 8,
-                            getWidth() - 20,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(professionType))
+                            .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                    getX() + 18,
+                    getY() + 8,
+                    getWidth() - 20,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (!isHovered && state == OptionalBoolean.NULL) return;
 

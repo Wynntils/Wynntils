@@ -120,34 +120,32 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
                         ? productionTypes.iterator().next().getPrettySymbol().trim()
                         : "";
 
-                TextRenderer.getInstance()
-                        .alignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromString(symbol),
-                                this.getX(),
-                                this.getX() + this.getWidth(),
-                                this.getY(),
-                                this.getY() + this.getHeight(),
-                                0,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromString(symbol),
+                        this.getX(),
+                        this.getX() + this.getWidth(),
+                        this.getY(),
+                        this.getY() + this.getHeight(),
+                        0,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL);
             } else {
                 // Render the production types in two lines, 2 icons per line
                 int i = 0;
                 for (GuildResource productionType : productionTypes) {
                     String symbol = productionType.getPrettySymbol().trim();
-                    TextRenderer.getInstance()
-                            .text(
-                                    guiGraphics,
-                                    StyledText.fromString(symbol),
-                                    this.getX() + i % 2 * 8,
-                                    this.getY() + i / 2 * 8,
-                                    CommonColors.WHITE,
-                                    HorizontalAlignment.LEFT,
-                                    VerticalAlignment.TOP,
-                                    TextShadow.NORMAL);
+                    TextRenderer.text(
+                            guiGraphics,
+                            StyledText.fromString(symbol),
+                            this.getX() + i % 2 * 8,
+                            this.getY() + i / 2 * 8,
+                            CommonColors.WHITE,
+                            HorizontalAlignment.LEFT,
+                            VerticalAlignment.TOP,
+                            TextShadow.NORMAL);
                     i++;
                 }
             }
@@ -158,24 +156,23 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
                     .collect(Collectors.joining());
 
             int maxTextWidth = (int) (this.getWidth() * 0.85f);
-            int textWidth = TextRenderer.getInstance().getFont().width(shortTerritoryName);
+            int textWidth = TextRenderer.getFont().width(shortTerritoryName);
 
             float textScale = Math.min(0.95f, maxTextWidth / (float) textWidth);
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(shortTerritoryName),
-                            this.getX(),
-                            this.getX() + this.getWidth(),
-                            this.getY(),
-                            this.getY() + this.getHeight(),
-                            0,
-                            CommonColors.ORANGE,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.OUTLINE,
-                            textScale);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(shortTerritoryName),
+                    this.getX(),
+                    this.getX() + this.getWidth(),
+                    this.getY(),
+                    this.getY() + this.getHeight(),
+                    0,
+                    CommonColors.ORANGE,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.OUTLINE,
+                    textScale);
         }
     }
 

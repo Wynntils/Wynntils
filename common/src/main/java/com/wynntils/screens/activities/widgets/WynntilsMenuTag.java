@@ -52,16 +52,15 @@ public class WynntilsMenuTag extends WynntilsButton {
                 height,
                 Texture.CONTENT_BOOK_TAG.width(),
                 Texture.CONTENT_BOOK_TAG.height());
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.wynntilsMenu.name")),
-                        getX() + width / 2f + offset,
-                        getY() + height / 2f - 2,
-                        isHovered ? CommonColors.YELLOW : CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.wynntilsMenu.name")),
+                getX() + width / 2f + offset,
+                getY() + height / 2f - 2,
+                isHovered ? CommonColors.YELLOW : CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

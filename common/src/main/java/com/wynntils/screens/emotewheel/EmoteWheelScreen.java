@@ -140,36 +140,34 @@ public class EmoteWheelScreen extends WynntilsScreen {
             // Render button name
             String emoteName = !doesEmoteExistInWheel(i) ? "" : emotes.get(i);
             float textMargin = 3;
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromPart(new StyledTextPart(emoteName, Style.EMPTY, null, Style.EMPTY)),
-                            buttonX + textMargin,
-                            buttonX2 - textMargin,
-                            buttonY,
-                            buttonY2,
-                            buttonSize - textMargin * 2,
-                            fontColor,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            textShadow,
-                            (float) (0.9F * scale));
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromPart(new StyledTextPart(emoteName, Style.EMPTY, null, Style.EMPTY)),
+                    buttonX + textMargin,
+                    buttonX2 - textMargin,
+                    buttonY,
+                    buttonY2,
+                    buttonSize - textMargin * 2,
+                    fontColor,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    textShadow,
+                    (float) (0.9F * scale));
 
             // Render button number
             if (emoteWheelFeature.showNumbers.get()) {
                 String emoteNumber = i == 9 ? "0" : Integer.toString(i + 1);
                 float numberTextScale = (float) (0.8F * scale);
-                TextRenderer.getInstance()
-                        .text(
-                                guiGraphics,
-                                StyledText.fromPart(new StyledTextPart(emoteNumber, Style.EMPTY, null, Style.EMPTY)),
-                                buttonX2 - (font.width(emoteNumber) * numberTextScale) - 1,
-                                buttonY2 - (font.lineHeight * numberTextScale) - 1,
-                                fontColor,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                textShadow,
-                                numberTextScale);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromPart(new StyledTextPart(emoteNumber, Style.EMPTY, null, Style.EMPTY)),
+                        buttonX2 - (font.width(emoteNumber) * numberTextScale) - 1,
+                        buttonY2 - (font.lineHeight * numberTextScale) - 1,
+                        fontColor,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        textShadow,
+                        numberTextScale);
             }
         }
     }

@@ -57,44 +57,41 @@ public class MageDistortionOverlay extends Overlay {
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(component),
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(component),
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                0,
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.empty()
-                                .withColor(0xd599ff)
-                                .append(Component.literal("\uE035")
-                                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))
-                                .append(Component.literal(" Distortion: 50"))),
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.empty()
+                        .withColor(0xd599ff)
+                        .append(Component.literal("\uE035").withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))
+                        .append(Component.literal(" Distortion: 50"))),
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                0,
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     @Override

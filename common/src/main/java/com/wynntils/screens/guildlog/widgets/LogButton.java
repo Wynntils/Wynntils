@@ -35,16 +35,15 @@ public class LogButton extends BasicTexturedButton {
 
         RenderUtils.blit(guiGraphics, logType.getIcon(), getX() + 3, getY() + 3);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(logType.getDisplayName()),
-                        getX() + width - 2,
-                        getY() + height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(logType.getDisplayName()),
+                getX() + width - 2,
+                getY() + height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (isHovered) {
             guiGraphics.setTooltipForNextFrame(

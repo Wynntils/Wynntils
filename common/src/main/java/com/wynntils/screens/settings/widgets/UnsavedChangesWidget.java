@@ -48,21 +48,20 @@ public class UnsavedChangesWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.settingsScreen.saveChanges")
-                                .withStyle(ChatFormatting.BOLD)),
-                        getX() + 5,
-                        getX() + getWidth() - 10,
-                        getY() + 30,
-                        getY() + getHeight() - 30,
-                        Texture.SETTINGS_WARNING_BACKGROUND.width() - 10,
-                        CommonColors.RED,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1.25f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.settingsScreen.saveChanges")
+                        .withStyle(ChatFormatting.BOLD)),
+                getX() + 5,
+                getX() + getWidth() - 10,
+                getY() + 30,
+                getY() + getHeight() - 30,
+                Texture.SETTINGS_WARNING_BACKGROUND.width() - 10,
+                CommonColors.RED,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1.25f);
 
         yesButton.extractRenderState(guiGraphics);
         noButton.extractRenderState(guiGraphics);

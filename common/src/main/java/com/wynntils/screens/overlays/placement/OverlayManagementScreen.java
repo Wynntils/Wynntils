@@ -233,19 +233,18 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 float renderX = overlay.getRenderX() + xOffset;
                 float renderY = overlay.getRenderY() + yOffset;
 
-                TextRenderer.getInstance()
-                        .alignedTextInBox(
-                                guiGraphics,
-                                StyledText.fromString(overlayName),
-                                renderX,
-                                renderX + overlay.getWidth(),
-                                renderY,
-                                renderY + overlay.getHeight(),
-                                overlay.getWidth(),
-                                color,
-                                overlay.getRenderHorizontalAlignment(),
-                                overlay.getRenderVerticalAlignment(),
-                                TextShadow.OUTLINE);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        StyledText.fromString(overlayName),
+                        renderX,
+                        renderX + overlay.getWidth(),
+                        renderY,
+                        renderY + overlay.getHeight(),
+                        overlay.getWidth(),
+                        color,
+                        overlay.getRenderHorizontalAlignment(),
+                        overlay.getRenderVerticalAlignment(),
+                        TextShadow.OUTLINE);
             }
 
             boolean hovering = isMouseHoveringOverlay(overlay, guiGraphics.mouseX(), guiGraphics.mouseY());

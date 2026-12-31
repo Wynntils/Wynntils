@@ -41,22 +41,18 @@ public abstract class TerritoryQuickSortWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         boolean isHovered = this.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY());
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(getSortName())
-                                .withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)
-                                .append(" ")
-                                .append(
-                                        sortDirection == null
-                                                ? "-"
-                                                : sortDirection == SortDirection.ASCENDING ? "▲" : "▼")),
-                        this.getX() + 5,
-                        this.getY() + 5,
-                        getSortColor(),
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(getSortName())
+                        .withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)
+                        .append(" ")
+                        .append(sortDirection == null ? "-" : sortDirection == SortDirection.ASCENDING ? "▲" : "▼")),
+                this.getX() + 5,
+                this.getY() + 5,
+                getSortColor(),
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
         if (isHovered) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);

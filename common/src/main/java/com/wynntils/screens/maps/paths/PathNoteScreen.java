@@ -147,16 +147,15 @@ public final class PathNoteScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(getTitle()),
-                        x + 35,
-                        y + 26,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(getTitle()),
+                x + 35,
+                y + 26,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
         if (editingNote) {
             extractNoteOptions(guiGraphics);
         }
@@ -169,17 +168,16 @@ public final class PathNoteScreen extends WynntilsScreen {
         }
 
         if (!error.getString().isEmpty()) {
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(error),
-                            x + 561,
-                            y + 26,
-                            341,
-                            CommonColors.RED,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(error),
+                    x + 561,
+                    y + 26,
+                    341,
+                    CommonColors.RED,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         if (!editingNote) return;
@@ -309,63 +307,57 @@ public final class PathNoteScreen extends WynntilsScreen {
                 OPTIONS_BOTTOM - CONTENT_TOP);
         int optionsLeft = x + OPTIONS_X + OPTIONS_PADDING;
 
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(text("text")),
-                        optionsLeft,
-                        y + 49,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(text("font")),
-                        optionsLeft,
-                        y + 187,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(Component.literal("X")),
-                        optionsLeft,
-                        y + 203,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(Component.literal("Y")),
-                        optionsLeft + COORDINATE_STEP,
-                        y + 203,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(Component.literal("Z")),
-                        optionsLeft + 2 * COORDINATE_STEP,
-                        y + 203,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(text("text")),
+                optionsLeft,
+                y + 49,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(text("font")),
+                optionsLeft,
+                y + 187,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.literal("X")),
+                optionsLeft,
+                y + 203,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.literal("Y")),
+                optionsLeft + COORDINATE_STEP,
+                y + 203,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.literal("Z")),
+                optionsLeft + 2 * COORDINATE_STEP,
+                y + 203,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
     private void extractPreview(GuiGraphicsExtractor graphics) {
         int previewTop = OPTIONS_BOTTOM + 5;
         int previewTextX = x + OPTIONS_X + PREVIEW_PADDING;
         int previewTextWidth = OPTIONS_WIDTH - 2 * PREVIEW_PADDING;
-        TextRenderer textRenderer = TextRenderer.getInstance();
         RenderUtils.blitNineSlice(
                 graphics,
                 Texture.MANAGER_TEXT_BOX_BACKGROUND,
@@ -373,7 +365,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                 y + previewTop,
                 OPTIONS_WIDTH,
                 CONTENT_BOTTOM - previewTop);
-        textRenderer.text(
+        TextRenderer.text(
                 graphics,
                 StyledText.fromComponent(text("preview").copy().withStyle(ChatFormatting.BOLD)),
                 previewTextX,
@@ -384,10 +376,10 @@ public final class PathNoteScreen extends WynntilsScreen {
                 TextShadow.NONE);
         Identifier font = resolveFont();
         if (font != null && !content.isBlank()) {
-            int bodyY = previewTop + PREVIEW_PADDING + textRenderer.getFont().lineHeight + 2;
+            int bodyY = previewTop + PREVIEW_PADDING + TextRenderer.getFont().lineHeight + 2;
             RenderUtils.enableScissor(
                     graphics, previewTextX, y + bodyY, previewTextWidth, CONTENT_BOTTOM - PREVIEW_PADDING - bodyY);
-            textRenderer.scrollingText(
+            TextRenderer.scrollingText(
                     graphics,
                     StyledText.fromComponent(component(font)),
                     previewTextX,

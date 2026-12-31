@@ -31,16 +31,15 @@ public class StatusLineWidget extends AbstractWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        text,
-                        alignment == HorizontalAlignment.CENTER ? getX() + this.width / 2f : getX(),
-                        getY(),
-                        color,
-                        alignment,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                text,
+                alignment == HorizontalAlignment.CENTER ? getX() + this.width / 2f : getX(),
+                getY(),
+                color,
+                alignment,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
     @Override

@@ -34,22 +34,21 @@ public class ProviderHeaderWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         float headerY = getY() + (this.height - HEADER_HEIGHT) / 2f;
 
-        int textWidth = TextRenderer.getInstance().getFont().width(getMessage());
+        int textWidth = TextRenderer.getFont().width(getMessage());
         int headerWidth = Math.max(MIN_HEADER_WIDTH, TEXT_OFFSET + textWidth + TEXT_END_PADDING);
 
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, getX(), headerY, headerWidth, HEADER_HEIGHT);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(getMessage()),
-                        getX() + TEXT_OFFSET,
-                        getY() + this.height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(getMessage()),
+                getX() + TEXT_OFFSET,
+                getY() + this.height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         RenderUtils.blitNineSlice(
                 guiGraphics,

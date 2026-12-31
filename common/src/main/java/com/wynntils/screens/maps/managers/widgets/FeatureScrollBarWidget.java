@@ -83,29 +83,26 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
                 170,
                 Texture.MANAGER_SCROLL_BAR_HEADER.height());
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.features")),
-                        headerX + 10,
-                        headerY + Texture.MANAGER_SCROLL_BAR_HEADER.height() / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.features")),
+                headerX + 10,
+                headerY + Texture.MANAGER_SCROLL_BAR_HEADER.height() / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (registeredWidgets.isEmpty()) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.featureCategory.noFeatures")),
-                            getX() + this.width / 2f,
-                            getY() + this.height / 2f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.noFeatures")),
+                    getX() + this.width / 2f,
+                    getY() + this.height / 2f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
     }
 

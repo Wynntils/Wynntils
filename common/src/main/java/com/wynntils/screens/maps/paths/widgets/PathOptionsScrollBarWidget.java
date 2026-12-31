@@ -41,16 +41,15 @@ public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
         int x = getX() + 10;
         int y = getY() - 15;
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x, y, 150, 16);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(getMessage()),
-                        x + 20,
-                        y + 8,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(getMessage()),
+                x + 20,
+                y + 8,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     public List<Component> getTooltipLines(double mouseX, double mouseY) {

@@ -143,18 +143,16 @@ public final class OverlayPositionPanel {
 
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromString(TextRenderer.getInstance()
-                                .getFont()
-                                .plainSubstrByWidth(overlay.getTranslatedName(), WIDTH - 36)),
-                        x + 8,
-                        y + 7,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromString(
+                        TextRenderer.getFont().plainSubstrByWidth(overlay.getTranslatedName(), WIDTH - 36)),
+                x + 8,
+                y + 7,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         label(graphics, "x", x + 8, y + 22);
         label(graphics, "y", x + 106, y + 22);
         label(graphics, "width", x + 8, y + 58);
@@ -163,16 +161,15 @@ public final class OverlayPositionPanel {
     }
 
     private void label(GuiGraphicsExtractor graphics, String key, int labelX, int labelY) {
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(text(key)),
-                        labelX,
-                        labelY,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(text(key)),
+                labelX,
+                labelY,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
     }
 
     private Component horizontalLabel() {

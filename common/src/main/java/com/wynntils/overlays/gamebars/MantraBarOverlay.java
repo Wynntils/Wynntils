@@ -58,17 +58,16 @@ public class MantraBarOverlay extends BaseBarOverlay {
 
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        getText(),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                getText(),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 
     private StyledText getText() {

@@ -91,18 +91,16 @@ public final class PathNoteListWidget extends ScrollBarWidget {
     @Override
     protected void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         if (entries.isEmpty()) {
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.map.paths.noteEditor.emptyList")),
-                            getX() + 8,
-                            getY() + 16,
-                            getViewportWidth() - 8,
-                            CommonColors.GRAY,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.map.paths.noteEditor.emptyList")),
+                    getX() + 8,
+                    getY() + 16,
+                    getViewportWidth() - 8,
+                    CommonColors.GRAY,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         for (NoteEntryWidget entry : entries) {
@@ -164,34 +162,32 @@ public final class PathNoteListWidget extends ScrollBarWidget {
                     getY(),
                     getWidth(),
                     getHeight());
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(getMessage()),
-                            getX() + 6,
-                            getY() + 11,
-                            getWidth() - 38,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromString(String.format(
-                                    Locale.ROOT,
-                                    "%.1f, %.1f, %.1f",
-                                    note.position().x(),
-                                    note.position().y(),
-                                    note.position().z())),
-                            getX() + 6,
-                            getY() + 26,
-                            getWidth() - 38,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            0.8f);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(getMessage()),
+                    getX() + 6,
+                    getY() + 11,
+                    getWidth() - 38,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromString(String.format(
+                            Locale.ROOT,
+                            "%.1f, %.1f, %.1f",
+                            note.position().x(),
+                            note.position().y(),
+                            note.position().z())),
+                    getX() + 6,
+                    getY() + 26,
+                    getWidth() - 38,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    0.8f);
             removeButton.setX(getX() + getWidth() - 26);
             removeButton.setY(getY() + 8);
             removeButton.active = editable.getAsBoolean();

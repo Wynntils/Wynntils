@@ -58,17 +58,16 @@ public class LoadoutSelectionButton extends AbstractWidget implements TooltipPro
                     (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_WIDGET_SELECT_TAB.height() / 2f);
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        this.text,
-                        (this.x + this.width / 2f) + 24,
-                        (this.y + this.height / 2f) - 4,
-                        70,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                this.text,
+                (this.x + this.width / 2f) + 24,
+                (this.y + this.height / 2f) - 4,
+                70,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (menuCategory == MenuCategory.BUILD_LOADOUT) {
             RenderUtils.blit(

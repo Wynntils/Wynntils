@@ -120,43 +120,40 @@ public class ItemSearchWidget extends SearchWidget {
             lastPortionStyled = lastPortionStyled.append(getStyledText(charIndex++, c));
         }
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        firstPortionStyled,
-                        this.getX() + textPadding,
-                        this.getX() + this.width - textPadding - lastWidth - highlightedWidth,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                firstPortionStyled,
+                this.getX() + textPadding,
+                this.getX() + this.width - textPadding - lastWidth - highlightedWidth,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .alignedHighlightedTextInBox(
-                        guiGraphics,
-                        highlightedPortionStyled,
-                        this.getX() + textPadding + firstWidth,
-                        this.getX() + this.width - textPadding - lastWidth,
-                        this.getY() + VERTICAL_OFFSET,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        CommonColors.BLUE,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP);
+        TextRenderer.alignedHighlightedTextInBox(
+                guiGraphics,
+                highlightedPortionStyled,
+                this.getX() + textPadding + firstWidth,
+                this.getX() + this.width - textPadding - lastWidth,
+                this.getY() + VERTICAL_OFFSET,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                CommonColors.BLUE,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        lastPortionStyled,
-                        this.getX() + textPadding + firstWidth + highlightedWidth,
-                        this.getX() + this.width - textPadding,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                lastPortionStyled,
+                this.getX() + textPadding + firstWidth + highlightedWidth,
+                this.getX() + this.width - textPadding,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                TextShadow.NORMAL);
 
         extractCursor(
                 guiGraphics,

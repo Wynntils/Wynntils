@@ -48,34 +48,31 @@ public class EmoteConfigButton extends WynntilsButton {
 
         RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(emote),
-                        getX() + 4,
-                        getY() + (height / 2f),
-                        width - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(emote),
+                getX() + 4,
+                getY() + (height / 2f),
+                width - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
         if (Models.Emote.isFavorited(emote)) {
             int index = Models.Emote.getEmoteIndex(emote);
             String emoteNumber = index == 9 ? "0" : Integer.toString(index + 1);
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(emoteNumber),
-                            (getX() + width + 1)
-                                    - TextRenderer.getInstance().getFont().width(emoteNumber),
-                            getY() + (height / 2f),
-                            CommonColors.WHITE,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            1.0f);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(emoteNumber),
+                    (getX() + width + 1) - TextRenderer.getFont().width(emoteNumber),
+                    getY() + (height / 2f),
+                    CommonColors.WHITE,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    1.0f);
         }
     }
 

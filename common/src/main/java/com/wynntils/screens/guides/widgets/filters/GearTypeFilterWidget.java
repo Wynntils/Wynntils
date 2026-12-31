@@ -42,17 +42,15 @@ public class GearTypeFilterWidget extends GuideFilterWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.literal("Gear Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX(),
-                        getY(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("Gear Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX(),
+                getY(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         gearTypeButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
@@ -155,18 +153,17 @@ public class GearTypeFilterWidget extends GuideFilterWidget {
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(gearType))
-                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            getX() + 18,
-                            getY() + 8,
-                            getWidth() - 20,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(gearType))
+                            .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                    getX() + 18,
+                    getY() + 8,
+                    getWidth() - 20,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (!isHovered && !state) return;
 

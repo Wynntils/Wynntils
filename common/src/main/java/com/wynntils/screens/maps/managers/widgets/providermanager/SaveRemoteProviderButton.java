@@ -66,16 +66,15 @@ public class SaveRemoteProviderButton extends AbstractWidget implements TooltipP
                 getWidth(),
                 getHeight());
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("common.wynntils.save")),
-                        getX() + getWidth() / 2f,
-                        getY() + getHeight() / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("common.wynntils.save")),
+                getX() + getWidth() / 2f,
+                getY() + getHeight() / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

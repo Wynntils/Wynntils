@@ -382,59 +382,53 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         extractScroll(guiGraphics);
 
         if (Services.Waypoints.getWaypoints().isEmpty()) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.waypointManagementGui.noWaypoints")),
-                            getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
-                            getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() / 2f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.translatable("screens.wynntils.waypointManagementGui.noWaypoints")),
+                    getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
+                    getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() / 2f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             return;
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.waypointManagementGui.search")),
-                        getTranslationX() + 5,
-                        getTranslationY() - 27.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.waypointManagementGui.search")),
+                getTranslationX() + 5,
+                getTranslationY() - 27.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
 
         if (filteredIcons.size() > 1) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.waypointManagementGui.filter")),
-                            getTranslationX() + 15 + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
-                            getTranslationY() - 27.5f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.waypointManagementGui.filter")),
+                    getTranslationX() + 15 + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
+                    getTranslationY() - 27.5f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
         }
 
         if (waypoints.isEmpty()) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable(
-                                    "screens.wynntils.waypointManagementGui.noFilteredWaypoints")),
-                            getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
-                            getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() / 2f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.translatable("screens.wynntils.waypointManagementGui.noFilteredWaypoints")),
+                    getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
+                    getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() / 2f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         } else {
             RenderUtils.enableScissor(
                     guiGraphics, (int) (getTranslationX() + 12), (int) (getTranslationY() + 15), 320, 181);

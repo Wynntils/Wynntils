@@ -162,20 +162,19 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
                     ? String.format("%.1f", remainingSeconds)
                     : String.valueOf((int) remainingSeconds);
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(time + "s"),
-                            renderX,
-                            renderX + 22,
-                            renderY,
-                            renderY + 32,
-                            32,
-                            color,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            textShadow.get(),
-                            0.75f);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(time + "s"),
+                    renderX,
+                    renderX + 22,
+                    renderY,
+                    renderY + 32,
+                    32,
+                    color,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    textShadow.get(),
+                    0.75f);
         }
     }
 }

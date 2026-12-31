@@ -44,17 +44,16 @@ public class NewLoadoutInfoWidget extends AbstractWidget {
                 this.width,
                 this.height);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        this.text,
-                        this.x + 10 + Texture.BUILD_LOADOUTS_INFO_ICON.width() + 5,
-                        this.y + 10,
-                        this.y + this.height - 10,
-                        this.width - Texture.BUILD_LOADOUTS_INFO_ICON.width() - 20,
-                        isInfo ? CustomColor.fromInt(0x242424) : parent.ERROR_COLOR,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                this.text,
+                this.x + 10 + Texture.BUILD_LOADOUTS_INFO_ICON.width() + 5,
+                this.y + 10,
+                this.y + this.height - 10,
+                this.width - Texture.BUILD_LOADOUTS_INFO_ICON.width() - 20,
+                isInfo ? CustomColor.fromInt(0x242424) : parent.ERROR_COLOR,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
         if (isInfo) {
             RenderUtils.blit(
                     guiGraphics,

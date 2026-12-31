@@ -184,19 +184,18 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
         super.doExtractRenderState(guiGraphics);
 
         if (!addingCategory && !editingCategory) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(currentCategory),
-                            this.leftPos + 37,
-                            this.leftPos + 37 + 97,
-                            this.topPos + 10,
-                            this.topPos + 10 + 8,
-                            97,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NONE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(currentCategory),
+                    this.leftPos + 37,
+                    this.leftPos + 37 + 97,
+                    this.topPos + 10,
+                    this.topPos + 10 + 8,
+                    97,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NONE);
         }
 
         for (int selectedSlot : selectedSlots) {

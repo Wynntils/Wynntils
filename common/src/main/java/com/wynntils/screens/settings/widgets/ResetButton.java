@@ -26,7 +26,7 @@ public class ResetButton extends GeneralSettingsButton {
                 x,
                 y,
                 35,
-                TextRenderer.getInstance().getFont().lineHeight + 8,
+                TextRenderer.getFont().lineHeight + 8,
                 Component.translatable("screens.wynntils.settingsScreen.reset.name"),
                 List.of(Component.translatable("screens.wynntils.settingsScreen.reset.description")),
                 maskTopY,

@@ -48,29 +48,27 @@ public class GuideSortWidget extends AbstractWidget {
                 getHeight());
 
         String state = sortDirection == null ? "-" : sortDirection == SortDirection.DESCENDING ? "▼" : "▲";
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(provider.getDisplayName())
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX() + 4,
-                        getY() + height / 2f,
-                        width - 20,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1f);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(state),
-                        getX() + width - 6,
-                        getY() + height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(provider.getDisplayName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX() + 4,
+                getY() + height / 2f,
+                width - 20,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(state),
+                getX() + width - 6,
+                getY() + height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (isHovered) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);

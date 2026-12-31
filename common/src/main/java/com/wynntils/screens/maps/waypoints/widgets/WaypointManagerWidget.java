@@ -160,53 +160,46 @@ public class WaypointManagerWidget extends AbstractWidget {
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         extractIcon(guiGraphics);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(waypointLabel),
-                        getX() + 25,
-                        getY() + 10,
-                        95,
-                        labelColor,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        labelShadow);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(waypointLabel),
+                getX() + 25,
+                getY() + 10,
+                95,
+                labelColor,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                labelShadow);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(
-                                String.valueOf(waypoint.getLocation().x())),
-                        getX() + 140,
-                        getY() + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(String.valueOf(waypoint.getLocation().x())),
+                getX() + 140,
+                getY() + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(
-                                String.valueOf(waypoint.getLocation().y())),
-                        getX() + 170,
-                        getY() + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(String.valueOf(waypoint.getLocation().y())),
+                getX() + 170,
+                getY() + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(
-                                String.valueOf(waypoint.getLocation().z())),
-                        getX() + 200,
-                        getY() + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(String.valueOf(waypoint.getLocation().z())),
+                getX() + 200,
+                getY() + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         // In selection mode we don't want the edit/delete/move buttons
         if (selectionMode) {

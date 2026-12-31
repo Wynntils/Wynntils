@@ -52,156 +52,146 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                 110);
 
         // Render the title
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("Highlight Legend")),
-                        this.getX() + 5,
-                        this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width(),
-                        this.getY() + 5,
-                        this.getY() + 107,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("Highlight Legend")),
+                this.getX() + 5,
+                this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width(),
+                this.getY() + 5,
+                this.getY() + 107,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
         // Render the territory type highlight legends
         StyledText hqText = StyledText.fromComponent(Component.literal(
                 "[%d] HQ Territory".formatted(holder.getCountForConnectionType(TerritoryConnectionType.HEADQUARTERS))));
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        hqText,
-                        this.getX() + 5,
-                        this.getY() + 40,
-                        TerritoryTypeHighlighter.HEADQUARTERS_BORDER_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                hqText,
+                this.getX() + 5,
+                this.getY() + 40,
+                TerritoryTypeHighlighter.HEADQUARTERS_BORDER_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
         RenderUtils.rectBorders(
                 guiGraphics,
                 TerritoryTypeHighlighter.HEADQUARTERS_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 32,
-                this.getX() + 7 + TextRenderer.getInstance().getFont().width(hqText.getComponent()),
+                this.getX() + 7 + TextRenderer.getFont().width(hqText.getComponent()),
                 this.getY() + 46,
                 1f);
 
         StyledText hqConnText = StyledText.fromComponent(Component.literal("[%d] HQ Connection"
                 .formatted(holder.getCountForConnectionType(TerritoryConnectionType.HEADQUARTERS_CONNECTION))));
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        hqConnText,
-                        this.getX() + 5,
-                        this.getY() + 60,
-                        TerritoryTypeHighlighter.HEADQUARTERS_CONNECTION_BORDER_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                hqConnText,
+                this.getX() + 5,
+                this.getY() + 60,
+                TerritoryTypeHighlighter.HEADQUARTERS_CONNECTION_BORDER_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
         RenderUtils.rectBorders(
                 guiGraphics,
                 TerritoryTypeHighlighter.HEADQUARTERS_CONNECTION_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 53,
-                this.getX() + 7 + TextRenderer.getInstance().getFont().width(hqConnText.getComponent()),
+                this.getX() + 7 + TextRenderer.getFont().width(hqConnText.getComponent()),
                 this.getY() + 66,
                 1f);
 
         StyledText unconnectedText = StyledText.fromComponent(Component.literal(
                 "[%d] Unconnected".formatted(holder.getCountForConnectionType(TerritoryConnectionType.UNCONNECTED))));
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        unconnectedText,
-                        this.getX() + 5,
-                        this.getY() + 80,
-                        TerritoryTypeHighlighter.NO_ROUTE_BORDER_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                unconnectedText,
+                this.getX() + 5,
+                this.getY() + 80,
+                TerritoryTypeHighlighter.NO_ROUTE_BORDER_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
         RenderUtils.rectBorders(
                 guiGraphics,
                 TerritoryTypeHighlighter.NO_ROUTE_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 73,
-                this.getX() + 7 + TextRenderer.getInstance().getFont().width(unconnectedText.getComponent()),
+                this.getX() + 7 + TextRenderer.getFont().width(unconnectedText.getComponent()),
                 this.getY() + 86,
                 1f);
 
         // Render the territory bonus effect highlight legends
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("Multi Attacks [%d]"
-                                .formatted(holder.getCountForUpgrade(TerritoryUpgrade.TOWER_MULTI_ATTACKS)))),
-                        this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
-                        this.getY() + 25,
-                        TerritoryBonusEffectHighlighter.MULTI_ATTACKS_COLOR,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("Multi Attacks [%d]"
+                        .formatted(holder.getCountForUpgrade(TerritoryUpgrade.TOWER_MULTI_ATTACKS)))),
+                this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
+                this.getY() + 25,
+                TerritoryBonusEffectHighlighter.MULTI_ATTACKS_COLOR,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("Emerald Seeking [%d]"
-                                .formatted(holder.getCountForUpgrade(TerritoryUpgrade.EMERALD_SEEKING)))),
-                        this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
-                        this.getY() + 40,
-                        TerritoryBonusEffectHighlighter.EMERALD_SEEKING_COLOR,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(
+                        "Emerald Seeking [%d]".formatted(holder.getCountForUpgrade(TerritoryUpgrade.EMERALD_SEEKING)))),
+                this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
+                this.getY() + 40,
+                TerritoryBonusEffectHighlighter.EMERALD_SEEKING_COLOR,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("Tome Seeking [%d]"
-                                .formatted(holder.getCountForUpgrade(TerritoryUpgrade.TOME_SEEKING)))),
-                        this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
-                        this.getY() + 55,
-                        TerritoryBonusEffectHighlighter.TOME_SEEKING_COLOR,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(
+                        "Tome Seeking [%d]".formatted(holder.getCountForUpgrade(TerritoryUpgrade.TOME_SEEKING)))),
+                this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
+                this.getY() + 55,
+                TerritoryBonusEffectHighlighter.TOME_SEEKING_COLOR,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("Mob Experience [%d]"
-                                .formatted(holder.getCountForUpgrade(TerritoryUpgrade.MOB_EXPERIENCE)))),
-                        this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
-                        this.getY() + 70,
-                        TerritoryBonusEffectHighlighter.MOB_EXPERIENCE,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(
+                        "Mob Experience [%d]".formatted(holder.getCountForUpgrade(TerritoryUpgrade.MOB_EXPERIENCE)))),
+                this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
+                this.getY() + 70,
+                TerritoryBonusEffectHighlighter.MOB_EXPERIENCE,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(
-                                "Mob Damage [%d]".formatted(holder.getCountForUpgrade(TerritoryUpgrade.MOB_DAMAGE)))),
-                        this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
-                        this.getY() + 85,
-                        TerritoryBonusEffectHighlighter.MOB_DAMAGE,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(
+                        "Mob Damage [%d]".formatted(holder.getCountForUpgrade(TerritoryUpgrade.MOB_DAMAGE)))),
+                this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
+                this.getY() + 85,
+                TerritoryBonusEffectHighlighter.MOB_DAMAGE,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("Gathering Experience [%d]"
-                                .formatted(holder.getCountForUpgrade(TerritoryUpgrade.GATHERING_EXPERIENCE)))),
-                        this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
-                        this.getY() + 100,
-                        TerritoryBonusEffectHighlighter.GATHERING_EXPERIENCE,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("Gathering Experience [%d]"
+                        .formatted(holder.getCountForUpgrade(TerritoryUpgrade.GATHERING_EXPERIENCE)))),
+                this.getX() + Texture.TERRITORY_MANAGEMENT_BACKGROUND.width() - 5,
+                this.getY() + 100,
+                TerritoryBonusEffectHighlighter.GATHERING_EXPERIENCE,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 
     @Override

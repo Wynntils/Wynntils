@@ -43,17 +43,16 @@ public final class PathNotesOptionWidget extends AbstractOptionWidget<Void> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.map.paths.notesCount", noteCount.getAsInt())),
-                        getX(),
-                        getY() + getHeight() / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.map.paths.notesCount", noteCount.getAsInt())),
+                getX(),
+                getY() + getHeight() / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
         addButton.setX(getX() + getWidth() - addButton.getWidth());
         addButton.setY(getY());
         addButton.active = editable.getAsBoolean();

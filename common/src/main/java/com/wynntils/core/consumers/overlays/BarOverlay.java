@@ -86,20 +86,19 @@ public abstract class BarOverlay extends DynamicOverlay {
                         + getTranslatedName()),
                 StyledText.fromUnformattedString(templateCache.b().getError())
             };
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            errorMessage,
-                            getRenderX(),
-                            getRenderX() + getWidth(),
-                            getRenderY(),
-                            getRenderY() + getHeight(),
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            1);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    errorMessage,
+                    getRenderX(),
+                    getRenderX() + getWidth(),
+                    getRenderY(),
+                    getRenderY() + getHeight(),
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    1);
 
         } else {
             super.extractOverlayOrErrorMessage(guiGraphics, window);
@@ -180,17 +179,16 @@ public abstract class BarOverlay extends DynamicOverlay {
     }
 
     private void extractText(GuiGraphicsExtractor guiGraphics, float renderY, StyledText text) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        text,
-                        getRenderX(),
-                        getRenderX() + getWidth(),
-                        renderY,
-                        0,
-                        getRenderColor(),
-                        getRenderHorizontalAlignment(),
-                        textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                text,
+                getRenderX(),
+                getRenderX() + getWidth(),
+                renderY,
+                0,
+                getRenderColor(),
+                getRenderHorizontalAlignment(),
+                textShadow.get());
     }
 
     private float getModifiedRenderY(float renderedHeight) {

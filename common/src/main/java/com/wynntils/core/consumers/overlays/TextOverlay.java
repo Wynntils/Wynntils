@@ -80,22 +80,21 @@ public abstract class TextOverlay extends DynamicOverlay {
     protected void extractTemplate(GuiGraphicsExtractor guiGraphics, StyledText[] lines, float textScale) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        TextRenderer.getInstance()
-                .alignedHighlightedTextInBox(
-                        guiGraphics,
-                        lines,
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        fitText.get() ? this.getWidth() : 0,
-                        this.backgroundBorderWidth.get(),
-                        this.getRenderColor(),
-                        this.backgroundColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        this.textShadow.get(),
-                        textScale);
+        TextRenderer.alignedHighlightedTextInBox(
+                guiGraphics,
+                lines,
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                fitText.get() ? this.getWidth() : 0,
+                this.backgroundBorderWidth.get(),
+                this.getRenderColor(),
+                this.backgroundColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                this.textShadow.get(),
+                textScale);
     }
 
     @Override

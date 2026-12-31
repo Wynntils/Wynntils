@@ -108,17 +108,16 @@ public class CharacterInfoIndicatorFeature extends Feature {
         protected void extractContents(GuiGraphicsExtractor guiGraphics) {
             extractDefaultSprite(guiGraphics);
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.literal("\uE027")
-                                    .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT))),
-                            (this.getX() + this.width / 2f),
-                            (this.getY() + this.height / 2f),
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal("\uE027").withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT))),
+                    (this.getX() + this.width / 2f),
+                    (this.getY() + this.height / 2f),
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 guiGraphics.setTooltipForNextFrame(

@@ -57,17 +57,16 @@ public final class StyledButton extends AbstractWidget {
                 getWidth(),
                 getHeight());
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX() + getWidth() / 2f,
-                        getY() + getHeight() / 2f,
-                        getWidth() - 12,
-                        active ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX() + getWidth() / 2f,
+                getY() + getHeight() / 2f,
+                getWidth() - 12,
+                active ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

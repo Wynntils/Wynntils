@@ -78,9 +78,7 @@ public class ScoreboardOverlay extends Overlay {
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (linesToRender.isEmpty()) return;
 
-        TextRenderer textRenderer = TextRenderer.getInstance();
-
-        float totalUnscaledHeight = textRenderer.getFont().lineHeight + contentHeight;
+        float totalUnscaledHeight = TextRenderer.getFont().lineHeight + contentHeight;
         float scaledContentWidth = longestLineWidth * fontScale.get();
         float scaledTotalHeight = totalUnscaledHeight * fontScale.get();
 
@@ -101,7 +99,7 @@ public class ScoreboardOverlay extends Overlay {
             case BOTTOM -> y2 - scaledTotalHeight;
         };
 
-        float headerBoxHeight = textRenderer.getFont().lineHeight * fontScale.get();
+        float headerBoxHeight = TextRenderer.getFont().lineHeight * fontScale.get();
         if (renderHeader.get()) {
             RenderUtils.rect(
                     guiGraphics,
@@ -111,7 +109,7 @@ public class ScoreboardOverlay extends Overlay {
                     scaledContentWidth + 4f,
                     headerBoxHeight);
 
-            textRenderer.alignedTextInBox(
+            TextRenderer.alignedTextInBox(
                     guiGraphics,
                     StyledText.fromComponent(SCOREBOARD_TITLE_COMPONENT),
                     bgX - 2f,
@@ -138,7 +136,7 @@ public class ScoreboardOverlay extends Overlay {
         float currentY = bgY - 2f + headerBoxHeight + fontScale.get();
 
         for (StyledText line : linesToRender) {
-            textRenderer.text(
+            TextRenderer.text(
                     guiGraphics,
                     line,
                     textX,
@@ -148,7 +146,7 @@ public class ScoreboardOverlay extends Overlay {
                     VerticalAlignment.TOP,
                     textShadow.get(),
                     fontScale.get());
-            currentY += textRenderer.getFont().lineHeight * fontScale.get();
+            currentY += TextRenderer.getFont().lineHeight * fontScale.get();
         }
     }
 
@@ -198,7 +196,7 @@ public class ScoreboardOverlay extends Overlay {
     private void updateLines() {
         linesToRender = new ArrayList<>(scoreboardLines);
 
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
 
         if (!renderHeader.get() && !linesToRender.isEmpty()) {
             String firstLine = linesToRender.getFirst().getString();

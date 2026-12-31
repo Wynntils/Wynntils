@@ -56,32 +56,30 @@ public class LogEntryWidget extends AbstractWidget {
         for (StyledText logLine : logLines) {
             RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            logLine,
-                            getX() + 6,
-                            renderY,
-                            CommonColors.BLACK,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    logLine,
+                    getX() + 6,
+                    renderY,
+                    CommonColors.BLACK,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL);
 
             renderY += Texture.LOG_ENTRY_MIDDLE.height();
         }
 
         RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        timeText,
-                        getX() + width - 6,
-                        renderY + 1,
-                        CommonColors.LIGHT_GRAY,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                timeText,
+                getX() + width - 6,
+                renderY + 1,
+                CommonColors.LIGHT_GRAY,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         renderY += Texture.LOG_ENTRY_MIDDLE.height();
 

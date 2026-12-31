@@ -209,35 +209,33 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
         RenderUtils.blit(guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f - 56,
-                        this.width / 2f + 56,
-                        9,
-                        8 + Texture.GUIDE_TITLE.height() - 16,
-                        112,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f - 56,
+                this.width / 2f + 56,
+                9,
+                8 + Texture.GUIDE_TITLE.height() - 16,
+                112,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(String.valueOf(getItemCount()))
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f - 56,
-                        this.width / 2f + 56,
-                        8 + 19,
-                        8 + Texture.GUIDE_TITLE.height() - 2,
-                        112,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(String.valueOf(getItemCount())).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f - 56,
+                this.width / 2f + 56,
+                8 + 19,
+                8 + Texture.GUIDE_TITLE.height() - 2,
+                112,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         RenderUtils.enableScissor(guiGraphics, getX(), getY() + 42, getWidth(), getHeight());
         guideButtons.forEach(guideButton -> guideButton.extractRenderState(guiGraphics));

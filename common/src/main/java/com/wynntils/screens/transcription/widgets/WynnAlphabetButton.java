@@ -45,19 +45,18 @@ public class WynnAlphabetButton extends WynntilsButton {
             default -> buttonText = StyledText.fromString("N");
         }
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        buttonText,
-                        getX() + 1,
-                        getX() + width,
-                        getY() + 1,
-                        getY() + height,
-                        0,
-                        color,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                buttonText,
+                getX() + 1,
+                getX() + width,
+                getY() + 1,
+                getY() + height,
+                0,
+                color,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 
     private CustomColor getButtonColor() {

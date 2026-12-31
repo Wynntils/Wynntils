@@ -51,18 +51,17 @@ public class StatisticButton extends WynntilsButton implements TooltipProvider {
         CustomColor backgroundColor = getButtonBackgroundColor();
         RenderUtils.rect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(statistic.getName()),
-                        this.getX() + 2,
-                        this.getY() + 1,
-                        this.width - 3,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(statistic.getName()),
+                this.getX() + 2,
+                this.getY() + 1,
+                this.width - 3,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                1f);
     }
 
     private CustomColor getButtonBackgroundColor() {

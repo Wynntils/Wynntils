@@ -65,19 +65,18 @@ public final class SecretsScreen extends WynntilsScreen {
 
         RenderUtils.blit(guiGraphics, Texture.SECRETS_BACKGROUND, offsetX, offsetY);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.secrets.warning")),
-                        offsetX + 75,
-                        offsetX + 275,
-                        offsetY - 42,
-                        offsetY - 22,
-                        200,
-                        CommonColors.RED,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.secrets.warning")),
+                offsetX + 75,
+                offsetX + 275,
+                offsetY - 42,
+                offsetY - 22,
+                200,
+                CommonColors.RED,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.OUTLINE);
 
         extractSecrets(guiGraphics);
 

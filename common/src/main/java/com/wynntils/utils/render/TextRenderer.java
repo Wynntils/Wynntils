@@ -26,27 +26,18 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
 public final class TextRenderer {
-    private static final TextRenderer INSTANCE = new TextRenderer();
-    private final Font font;
+    private static final Font FONT = ((MinecraftAccessor) McUtils.mc()).getFont();
 
     private static final CustomColor SHADOW_COLOR = CommonColors.BLACK;
     private static final double HALF_PI = 1.5707963267948966;
     private static final double TWO_PI = 6.283185307179586;
     private static final int NEWLINE_OFFSET = 10;
 
-    private TextRenderer() {
-        this.font = ((MinecraftAccessor) McUtils.mc()).getFont();
+    public static Font getFont() {
+        return FONT;
     }
 
-    public static TextRenderer getInstance() {
-        return INSTANCE;
-    }
-
-    public Font getFont() {
-        return font;
-    }
-
-    public void text(
+    public static void text(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -63,14 +54,14 @@ public final class TextRenderer {
 
         renderX = switch (horizontalAlignment) {
             case LEFT -> x;
-            case CENTER -> x - (font.width(text.getComponent()) / 2f * textScale);
-            case RIGHT -> x - font.width(text.getComponent()) * textScale;
+            case CENTER -> x - (FONT.width(text.getComponent()) / 2f * textScale);
+            case RIGHT -> x - FONT.width(text.getComponent()) * textScale;
         };
 
         renderY = switch (verticalAlignment) {
             case TOP -> y;
-            case MIDDLE -> y - (font.lineHeight / 2f * textScale);
-            case BOTTOM -> y - font.lineHeight * textScale;
+            case MIDDLE -> y - (FONT.lineHeight / 2f * textScale);
+            case BOTTOM -> y - FONT.lineHeight * textScale;
         };
 
         guiGraphics.pose().pushMatrix();
@@ -78,8 +69,8 @@ public final class TextRenderer {
         guiGraphics.pose().scale(textScale, textScale);
 
         switch (shadow) {
-            case NONE -> guiGraphics.text(font, text.getComponent(), 0, 0, customColor.asInt(), false);
-            case NORMAL -> guiGraphics.text(font, text.getComponent(), 0, 0, customColor.asInt(), true);
+            case NONE -> guiGraphics.text(FONT, text.getComponent(), 0, 0, customColor.asInt(), false);
+            case NORMAL -> guiGraphics.text(FONT, text.getComponent(), 0, 0, customColor.asInt(), true);
             case OUTLINE -> {
                 int shadowColor = SHADOW_COLOR.withAlpha(customColor.a()).asInt();
                 Component strippedComponent = text.iterate((part, changes) -> {
@@ -89,18 +80,18 @@ public final class TextRenderer {
                         })
                         .getComponent();
 
-                guiGraphics.text(font, strippedComponent, -1, 0, shadowColor, false);
-                guiGraphics.text(font, strippedComponent, 1, 0, shadowColor, false);
-                guiGraphics.text(font, strippedComponent, 0, -1, shadowColor, false);
-                guiGraphics.text(font, strippedComponent, 0, 1, shadowColor, false);
-                guiGraphics.text(font, text.getComponent(), 0, 0, customColor.asInt(), false);
+                guiGraphics.text(FONT, strippedComponent, -1, 0, shadowColor, false);
+                guiGraphics.text(FONT, strippedComponent, 1, 0, shadowColor, false);
+                guiGraphics.text(FONT, strippedComponent, 0, -1, shadowColor, false);
+                guiGraphics.text(FONT, strippedComponent, 0, 1, shadowColor, false);
+                guiGraphics.text(FONT, text.getComponent(), 0, 0, customColor.asInt(), false);
             }
         }
 
         guiGraphics.pose().popMatrix();
     }
 
-    public void text(
+    public static void text(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -112,7 +103,7 @@ public final class TextRenderer {
         text(guiGraphics, text, x, y, customColor, horizontalAlignment, verticalAlignment, shadow, 1f);
     }
 
-    public void alignedTextInBox(
+    public static void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             List<StyledText> adjustedLines,
             float x1,
@@ -124,7 +115,7 @@ public final class TextRenderer {
             VerticalAlignment verticalAlignment,
             TextShadow textShadow,
             float textScale) {
-        int lineHeight = font.lineHeight;
+        int lineHeight = FONT.lineHeight;
         float calculatedTextHeight = (adjustedLines.size() - 1) * lineHeight * textScale;
         float renderX = switch (horizontalAlignment) {
             case LEFT -> x1;
@@ -154,7 +145,7 @@ public final class TextRenderer {
         }
     }
 
-    public void alignedTextInBox(
+    public static void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText[] lines,
             float x1,
@@ -169,11 +160,11 @@ public final class TextRenderer {
             float textScale) {
         List<StyledText> adjustedLines = new ArrayList<>();
         for (StyledText line : lines) {
-            if (maxWidth == 0 || font.width(line.getComponent()) < maxWidth / textScale) {
+            if (maxWidth == 0 || FONT.width(line.getComponent()) < maxWidth / textScale) {
                 adjustedLines.add(line);
             } else {
                 List<FormattedText> parts =
-                        font.getSplitter().splitLines(line.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
+                        FONT.getSplitter().splitLines(line.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
                 StyledText lastPart = StyledText.EMPTY;
                 for (FormattedText part : parts) {
                     Style lastStyle = ComponentUtils.getLastPartCodes(lastPart);
@@ -200,7 +191,7 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void alignedTextInBox(
+    public static void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -228,7 +219,7 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void alignedTextInBox(
+    public static void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -255,7 +246,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void alignedHighlightedTextInBox(
+    public static void alignedHighlightedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -281,8 +272,8 @@ public final class TextRenderer {
 
         float cursorRenderY = switch (verticalAlignment) {
             case TOP -> renderY - 2;
-            case MIDDLE -> renderY - (font.lineHeight / 2f) - 2;
-            case BOTTOM -> renderY - font.lineHeight + 2;
+            case MIDDLE -> renderY - (FONT.lineHeight / 2f) - 2;
+            case BOTTOM -> renderY - FONT.lineHeight + 2;
         };
 
         RenderUtils.rect(
@@ -290,8 +281,8 @@ public final class TextRenderer {
                 backgroundColor,
                 renderX,
                 cursorRenderY,
-                font.width(text.getComponent()),
-                font.lineHeight + 2);
+                FONT.width(text.getComponent()),
+                FONT.lineHeight + 2);
 
         alignedTextInBox(
                 guiGraphics,
@@ -308,7 +299,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void alignedHighlightedTextInBox(
+    public static void alignedHighlightedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText[] lines,
             float x1,
@@ -325,11 +316,11 @@ public final class TextRenderer {
             float textScale) {
         List<StyledText> adjustedLines = new ArrayList<>();
         for (StyledText line : lines) {
-            if (maxWidth == 0 || font.width(line.getComponent()) < maxWidth / textScale) {
+            if (maxWidth == 0 || FONT.width(line.getComponent()) < maxWidth / textScale) {
                 adjustedLines.add(line);
             } else {
                 List<FormattedText> parts =
-                        font.getSplitter().splitLines(line.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
+                        FONT.getSplitter().splitLines(line.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
                 StyledText lastPart = StyledText.EMPTY;
                 for (FormattedText part : parts) {
                     Style lastStyle = ComponentUtils.getLastPartCodes(lastPart);
@@ -343,11 +334,11 @@ public final class TextRenderer {
         }
 
         if (backgroundColor.a() != 0) {
-            int lineHeight = font.lineHeight;
+            int lineHeight = FONT.lineHeight;
             float calculatedTextHeight = (adjustedLines.size()) * lineHeight * textScale;
             float calculatedTextWidth = adjustedLines.stream()
                             .filter(line -> !line.getComponent().getString().isBlank())
-                            .map(line -> (float) font.width(line.getComponent()))
+                            .map(line -> (float) FONT.width(line.getComponent()))
                             .reduce(0f, Math::max)
                     * textScale;
 
@@ -390,7 +381,7 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void alignedTextInBox(
+    public static void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -415,7 +406,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void alignedTextInBox(
+    public static void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -440,7 +431,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void alignedTextInBox(
+    public static void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -466,7 +457,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void text(
+    public static void text(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -479,13 +470,13 @@ public final class TextRenderer {
             float textScale) {
         if (text == null) return;
 
-        if (maxWidth == 0 || font.width(text.getComponent()) * textScale < maxWidth) {
+        if (maxWidth == 0 || FONT.width(text.getComponent()) * textScale < maxWidth) {
             text(guiGraphics, text, x, y, customColor, horizontalAlignment, verticalAlignment, shadow, textScale);
             return;
         }
 
         List<FormattedText> parts =
-                font.getSplitter().splitLines(text.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
+                FONT.getSplitter().splitLines(text.getComponent(), (int) (maxWidth / textScale), Style.EMPTY);
 
         StyledText lastPart = StyledText.EMPTY;
         for (int i = 0; i < parts.size(); i++) {
@@ -500,7 +491,7 @@ public final class TextRenderer {
                     guiGraphics,
                     part,
                     x,
-                    y + (i * font.lineHeight * textScale),
+                    y + (i * FONT.lineHeight * textScale),
                     customColor,
                     horizontalAlignment,
                     verticalAlignment,
@@ -509,7 +500,7 @@ public final class TextRenderer {
         }
     }
 
-    public void text(
+    public static void text(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -522,7 +513,7 @@ public final class TextRenderer {
         text(guiGraphics, text, x, y, maxWidth, customColor, horizontalAlignment, verticalAlignment, shadow, 1f);
     }
 
-    public void scrollingText(
+    public static void scrollingText(
             GuiGraphicsExtractor guiGraphics,
             StyledText styledText,
             float x,
@@ -533,7 +524,7 @@ public final class TextRenderer {
             VerticalAlignment verticalAlignment,
             TextShadow shadow,
             float textScale) {
-        int textLength = (int) ((font.width(styledText.getComponent()) + 1) * textScale);
+        int textLength = (int) ((FONT.width(styledText.getComponent()) + 1) * textScale);
 
         if (textLength > renderWidth) {
             float maxScrollOffset = switch (horizontalAlignment) {
@@ -563,12 +554,12 @@ public final class TextRenderer {
 
             float scissorY = switch (verticalAlignment) {
                 case TOP -> y;
-                case MIDDLE -> y - (font.lineHeight / 2f) - 1;
-                case BOTTOM -> y - font.lineHeight - 1;
+                case MIDDLE -> y - (FONT.lineHeight / 2f) - 1;
+                case BOTTOM -> y - FONT.lineHeight - 1;
             };
 
             RenderUtils.enableScissor(guiGraphics, (int) scissorX, (int) scissorY, (int) renderWidth, (int)
-                    ((font.lineHeight + 1) * textScale)); // + 1 to account for letters that sit lower, eg y
+                    ((FONT.lineHeight + 1) * textScale)); // + 1 to account for letters that sit lower, eg y
             text(
                     guiGraphics,
                     styledText,
@@ -585,7 +576,7 @@ public final class TextRenderer {
         }
     }
 
-    public void scrollingText(
+    public static void scrollingText(
             GuiGraphicsExtractor guiGraphics,
             StyledText styledText,
             float x,
@@ -608,7 +599,7 @@ public final class TextRenderer {
                 1);
     }
 
-    public void scrollingAlignedTextInBox(
+    public static void scrollingAlignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -646,7 +637,7 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void scrollingAlignedTextInBox(
+    public static void scrollingAlignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -673,7 +664,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void text(GuiGraphicsExtractor guiGraphics, float x, float y, TextRenderTask line) {
+    public static void text(GuiGraphicsExtractor guiGraphics, float x, float y, TextRenderTask line) {
         text(
                 guiGraphics,
                 line.getText(),
@@ -686,7 +677,7 @@ public final class TextRenderer {
                 line.getSetting().shadow());
     }
 
-    private void textLines(
+    private static void textLines(
             GuiGraphicsExtractor guiGraphics, float x, float y, List<TextRenderTask> lines, float textScale) {
         float currentY = y;
         for (TextRenderTask line : lines) {
@@ -695,7 +686,7 @@ public final class TextRenderer {
         }
     }
 
-    private void text(GuiGraphicsExtractor guiGraphics, float x, float y, TextRenderTask line, float textScale) {
+    private static void text(GuiGraphicsExtractor guiGraphics, float x, float y, TextRenderTask line, float textScale) {
         text(
                 guiGraphics,
                 line.getText(),
@@ -709,11 +700,11 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void textLines(GuiGraphicsExtractor guiGraphics, float x, float y, List<TextRenderTask> lines) {
+    public static void textLines(GuiGraphicsExtractor guiGraphics, float x, float y, List<TextRenderTask> lines) {
         textLines(guiGraphics, x, y, lines, 1f);
     }
 
-    public void alignedTextLines(
+    public static void alignedTextLines(
             GuiGraphicsExtractor guiGraphics,
             float x,
             float y,
@@ -737,7 +728,7 @@ public final class TextRenderer {
         textLines(guiGraphics, renderX, renderY, toRender);
     }
 
-    public void alignedTextLines(
+    public static void alignedTextLines(
             GuiGraphicsExtractor guiGraphics,
             float x,
             float y,
@@ -762,7 +753,7 @@ public final class TextRenderer {
         textLines(guiGraphics, renderX, renderY, toRender, textScale);
     }
 
-    public void alignedText(
+    public static void alignedText(
             GuiGraphicsExtractor guiGraphics,
             float renderX,
             float renderY,
@@ -782,7 +773,7 @@ public final class TextRenderer {
                 verticalAlignment);
     }
 
-    public float calculateTextHeight(List<TextRenderTask> toRender) {
+    public static float calculateTextHeight(List<TextRenderTask> toRender) {
         if (toRender.isEmpty()) return 0f;
 
         float height = 0;
@@ -790,7 +781,7 @@ public final class TextRenderer {
 
         for (TextRenderTask textRenderTask : toRender) {
             if (textRenderTask.getSetting().maxWidth() == 0) {
-                height += font.lineHeight;
+                height += FONT.lineHeight;
             } else {
                 height += calculateTextHeight(
                         textRenderTask.getText(), textRenderTask.getSetting().maxWidth());
@@ -799,12 +790,12 @@ public final class TextRenderer {
         }
 
         // Add additional height for different render tasks, but not for same render task split into multiple lines
-        height += (totalLineCount - 1) * (NEWLINE_OFFSET - font.lineHeight);
+        height += (totalLineCount - 1) * (NEWLINE_OFFSET - FONT.lineHeight);
 
         return height;
     }
 
-    private float calculateTextTasksHeight(List<TextRenderTask> toRender, float textScale) {
+    private static float calculateTextTasksHeight(List<TextRenderTask> toRender, float textScale) {
         if (toRender.isEmpty()) return 0f;
 
         float height = 0;
@@ -813,14 +804,14 @@ public final class TextRenderer {
             height += calculateTextHeight(textRenderTask, textScale);
         }
 
-        height += (toRender.size() - 1) * (NEWLINE_OFFSET - font.lineHeight) * textScale;
+        height += (toRender.size() - 1) * (NEWLINE_OFFSET - FONT.lineHeight) * textScale;
 
         return height;
     }
 
-    private float calculateTextHeight(TextRenderTask textRenderTask, float textScale) {
+    private static float calculateTextHeight(TextRenderTask textRenderTask, float textScale) {
         if (textRenderTask.getSetting().maxWidth() == 0) {
-            return font.lineHeight * textScale;
+            return FONT.lineHeight * textScale;
         }
 
         return calculateTextHeight(
@@ -828,19 +819,19 @@ public final class TextRenderer {
                 * textScale;
     }
 
-    public float calculateTextHeight(List<StyledText> lines, float maxWidth) {
+    public static float calculateTextHeight(List<StyledText> lines, float maxWidth) {
         return (float) lines.stream()
                 .mapToDouble(line -> calculateTextHeight(line, maxWidth))
                 .sum();
     }
 
-    public float calculateTextHeight(String line, float maxWidth) {
+    public static float calculateTextHeight(String line, float maxWidth) {
         return calculateTextHeight(StyledText.fromString(line), maxWidth);
     }
 
-    public float calculateTextHeight(StyledText line, float maxWidth) {
+    public static float calculateTextHeight(StyledText line, float maxWidth) {
         // If we ask Mojang code the line height of an empty line we get 0 back so replace with space
-        return font.wordWrapHeight(
+        return FONT.wordWrapHeight(
                 line.isEmpty() ? Component.literal(" ") : line.getComponent(),
                 maxWidth == 0 ? Integer.MAX_VALUE : (int) maxWidth);
     }

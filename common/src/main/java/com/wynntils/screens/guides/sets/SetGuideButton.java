@@ -78,20 +78,19 @@ public class SetGuideButton extends GuideButton {
                 this.width,
                 this.height);
 
-        TextRenderer.getInstance()
-                .scrollingAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(BannerBoxFont.buildMessage(
-                                setInfo.cleanName(), setTier.getSecondaryColor(), CommonColors.BLACK, "")),
-                        this.getX() + 2,
-                        this.getX() + this.getWidth() - 4,
-                        this.getY() + 1,
-                        this.getY() + this.getHeight() - 2,
-                        this.width - 4,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(BannerBoxFont.buildMessage(
+                        setInfo.cleanName(), setTier.getSecondaryColor(), CommonColors.BLACK, "")),
+                this.getX() + 2,
+                this.getX() + this.getWidth() - 4,
+                this.getY() + 1,
+                this.getY() + this.getHeight() - 2,
+                this.width - 4,
+                CommonColors.BLACK,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
 
         if (isHovered) {
             extractTooltip(guiGraphics);
@@ -135,7 +134,7 @@ public class SetGuideButton extends GuideButton {
         }
 
         guiGraphics.setTooltipForNextFrame(
-                TextRenderer.getInstance().getFont(),
+                TextRenderer.getFont(),
                 Lists.transform(generatedTooltip, Component::getVisualOrderText),
                 guiGraphics.mouseX(),
                 guiGraphics.mouseY(),

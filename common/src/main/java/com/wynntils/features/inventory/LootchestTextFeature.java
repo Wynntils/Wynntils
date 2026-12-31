@@ -66,17 +66,16 @@ public class LootchestTextFeature extends Feature {
                 .map(StyledText::getString)
                 .collect(Collectors.joining(" "));
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(titleTemplateResult),
-                        x,
-                        y,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(titleTemplateResult),
+                x,
+                y,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
     }
 
     private void extractInventoryTemplate(GuiGraphicsExtractor guiGraphics, int x, int y) {
@@ -84,16 +83,15 @@ public class LootchestTextFeature extends Feature {
                 .map(StyledText::getString)
                 .collect(Collectors.joining(" "));
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(inventoryTemplateResult),
-                        x,
-                        y,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.RIGHT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(inventoryTemplateResult),
+                x,
+                y,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.RIGHT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
     }
 }

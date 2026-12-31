@@ -66,18 +66,17 @@ public class PresetButton extends BasicTexturedButton {
         RenderUtils.blitHoverable(
                 guiGraphics, Texture.BUTTON_RIGHT, getX(), getY(), this.isHovered, RenderDirection.VERTICAL);
 
-        TextRenderer.getInstance()
-                .scrollingAlignedTextInBox(
-                        guiGraphics,
-                        message,
-                        getX() + 10,
-                        getX() + getWidth() - 8,
-                        getY() + 10,
-                        getY() + getHeight() - 10,
-                        getWidth() - 8,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                message,
+                getX() + 10,
+                getX() + getWidth() - 8,
+                getY() + 10,
+                getY() + getHeight() - 10,
+                getWidth() - 8,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 }

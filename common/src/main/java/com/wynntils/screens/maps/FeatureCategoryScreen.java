@@ -230,18 +230,16 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 105,
                 14);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.featureCategory.selectedCategory")
-                                        .append(":")),
-                        offsetX + WIDTH_OFFSET + 200 + 5 + 10,
-                        offsetY + HEIGHT_OFFSET + 177 + 12,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.selectedCategory")
+                        .append(":")),
+                offsetX + WIDTH_OFFSET + 200 + 5 + 10,
+                offsetY + HEIGHT_OFFSET + 177 + 12,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         RenderUtils.blitNineSlice(
                 guiGraphics,
@@ -251,17 +249,16 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 341 - 120 - 5 + 5,
                 14);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(getSelectedCategoryName()),
-                        offsetX + WIDTH_OFFSET + 200 + 5 + 120,
-                        offsetY + HEIGHT_OFFSET + 177 + 12,
-                        341 - 120 - 10,
-                        CommonColors.LIGHT_GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(getSelectedCategoryName()),
+                offsetX + WIDTH_OFFSET + 200 + 5 + 120,
+                offsetY + HEIGHT_OFFSET + 177 + 12,
+                341 - 120 - 10,
+                CommonColors.LIGHT_GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         RenderUtils.blitNineSlice(
                 guiGraphics,
@@ -271,17 +268,16 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 105,
                 14);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.categoryPath")
-                                .append(":")),
-                        offsetX + WIDTH_OFFSET + 200 + 5 + 10,
-                        offsetY + HEIGHT_OFFSET + 177 + 32,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.categoryPath")
+                        .append(":")),
+                offsetX + WIDTH_OFFSET + 200 + 5 + 10,
+                offsetY + HEIGHT_OFFSET + 177 + 32,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         RenderUtils.blitNineSlice(
                 guiGraphics,
@@ -291,29 +287,27 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 341 - 120 - 5 + 5,
                 14);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(toTreeId(selectedCategory)),
-                        offsetX + WIDTH_OFFSET + 200 + 5 + 120,
-                        offsetY + HEIGHT_OFFSET + 177 + 32,
-                        341 - 120 - 10,
-                        CommonColors.LIGHT_GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(toTreeId(selectedCategory)),
+                offsetX + WIDTH_OFFSET + 200 + 5 + 120,
+                offsetY + HEIGHT_OFFSET + 177 + 32,
+                341 - 120 - 10,
+                CommonColors.LIGHT_GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.newCategory")
-                                .append(":")),
-                        offsetX + WIDTH_OFFSET + 200 + 5 + 5,
-                        offsetY + HEIGHT_OFFSET + 177 + 51,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.newCategory")
+                        .append(":")),
+                offsetX + WIDTH_OFFSET + 200 + 5 + 5,
+                offsetY + HEIGHT_OFFSET + 177 + 51,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     private void extractTooltips(GuiGraphicsExtractor guiGraphics) {

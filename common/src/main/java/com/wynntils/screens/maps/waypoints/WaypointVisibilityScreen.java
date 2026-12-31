@@ -214,98 +214,88 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
         extractMapBorder(guiGraphics);
         super.doExtractRenderState(guiGraphics);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                editinglabel
-                                        ? "screens.wynntils.waypointVisibility.labelVisibility"
-                                        : "screens.wynntils.waypointVisibility.iconVisibility")),
-                        dividedWidth * 15.5f,
-                        dividedHeight * 8,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        2f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        editinglabel
+                                ? "screens.wynntils.waypointVisibility.labelVisibility"
+                                : "screens.wynntils.waypointVisibility.iconVisibility")),
+                dividedWidth * 15.5f,
+                dividedHeight * 8,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                2f);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.minVisibility") + ":"),
-                        dividedWidth,
-                        dividedHeight * 15.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.minVisibility") + ":"),
+                dividedWidth,
+                dividedHeight * 15.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.maxVisibility") + ":"),
-                        dividedWidth * 11.0f,
-                        dividedHeight * 15.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.maxVisibility") + ":"),
+                dividedWidth * 11.0f,
+                dividedHeight * 15.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.fade") + ":"),
-                        dividedWidth * 21.0f,
-                        dividedHeight * 15.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.fade") + ":"),
+                dividedWidth * 21.0f,
+                dividedHeight * 15.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.waypointVisibility.description1")),
-                        dividedWidth * 2.0f,
-                        dividedWidth * 29.0f,
-                        dividedHeight * 28f,
-                        dividedHeight * 32f,
-                        dividedWidth * 27f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.waypointVisibility.description1")),
+                dividedWidth * 2.0f,
+                dividedWidth * 29.0f,
+                dividedHeight * 28f,
+                dividedHeight * 32f,
+                dividedWidth * 27f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.waypointVisibility.description2")),
-                        dividedWidth * 2.0f,
-                        dividedWidth * 29.0f,
-                        dividedHeight * 34f,
-                        dividedHeight * 38f,
-                        dividedWidth * 27f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.waypointVisibility.description2")),
+                dividedWidth * 2.0f,
+                dividedWidth * 29.0f,
+                dividedHeight * 34f,
+                dividedHeight * 38f,
+                dividedWidth * 27f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.waypointVisibility.description3")),
-                        dividedWidth * 2.0f,
-                        dividedWidth * 29.0f,
-                        dividedHeight * 40f,
-                        dividedHeight * 44f,
-                        dividedWidth * 27f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.waypointVisibility.description3")),
+                dividedWidth * 2.0f,
+                dividedWidth * 29.0f,
+                dividedHeight * 40f,
+                dividedHeight * 44f,
+                dividedWidth * 27f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         extractZoomText(guiGraphics);
 

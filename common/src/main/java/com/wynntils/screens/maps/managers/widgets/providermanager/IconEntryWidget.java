@@ -76,30 +76,28 @@ public class IconEntryWidget extends AbstractWidget implements TooltipProvider {
 
         int maxTextWidth = getX() + this.width - textX - PADDING;
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(iconId),
-                        textX,
-                        getY() + 9,
-                        maxTextWidth,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(iconId),
+                textX,
+                getY() + 9,
+                maxTextWidth,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("%dx%d".formatted(iconWidth, iconHeight))
-                                .withStyle(ChatFormatting.GRAY)),
-                        textX,
-                        getY() + this.height - 9,
-                        maxTextWidth,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("%dx%d".formatted(iconWidth, iconHeight))
+                        .withStyle(ChatFormatting.GRAY)),
+                textX,
+                getY() + this.height - 9,
+                maxTextWidth,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

@@ -47,34 +47,32 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
                 int points = selectedLoadout.skillPoints().getSkillPointsAsArray()[i];
                 extractSkillIcon(guiGraphics, this.x + 10, this.y - 6 + startY, i);
 
-                TextRenderer.getInstance()
-                        .text(
-                                guiGraphics,
-                                StyledText.fromString(String.valueOf(points)),
-                                this.x + 30,
-                                this.y + startY,
-                                CustomColor.fromTextColor(Skill.values()[i].getTextColor()),
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.NORMAL);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromString(String.valueOf(points)),
+                        this.x + 30,
+                        this.y + startY,
+                        CustomColor.fromTextColor(Skill.values()[i].getTextColor()),
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.NORMAL);
                 startY += 12;
             }
         }
 
         if (selectedLoadout != null && !selectedLoadout.hasSkillPoints()) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable(
-                                    "screens.wynntils.buildLoadouts.loadoutMenu.skillPointWidget.emptyText")),
-                            this.x + this.width / 2f,
-                            this.y + 5,
-                            this.y + this.height - 10,
-                            this.width - 10,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable(
+                            "screens.wynntils.buildLoadouts.loadoutMenu.skillPointWidget.emptyText")),
+                    this.x + this.width / 2f,
+                    this.y + 5,
+                    this.y + this.height - 10,
+                    this.width - 10,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
     }
 

@@ -76,18 +76,17 @@ public class SortWidget extends AbstractWidget {
                 getY() + height,
                 1);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(sortInfo.provider().getDisplayName()),
-                        getX() + 2,
-                        getY() + (height / 2f),
-                        width - 54,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(sortInfo.provider().getDisplayName()),
+                getX() + 2,
+                getY() + (height / 2f),
+                width - 54,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
         for (Button button : buttons) {
             button.extractRenderState(guiGraphics);

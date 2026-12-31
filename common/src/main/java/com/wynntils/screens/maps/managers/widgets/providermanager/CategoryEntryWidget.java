@@ -119,29 +119,27 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
                 ? Component.literal(categoryName.get())
                 : Component.translatable("screens.wynntils.map.managers.providerManager.entryWidgets.noCategoryName");
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(title),
-                        textX,
-                        getY() + 9,
-                        maxTextWidth,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(title),
+                textX,
+                getY() + 9,
+                maxTextWidth,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(categoryId).withStyle(ChatFormatting.GRAY)),
-                        textX,
-                        getY() + this.height - 9,
-                        maxTextWidth,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(categoryId).withStyle(ChatFormatting.GRAY)),
+                textX,
+                getY() + this.height - 9,
+                maxTextWidth,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

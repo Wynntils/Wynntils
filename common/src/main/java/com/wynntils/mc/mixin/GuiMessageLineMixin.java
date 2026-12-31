@@ -52,7 +52,7 @@ public abstract class GuiMessageLineMixin implements GuiMessageLineExtension {
     @Unique
     @Override
     public void wynntils$setTimestamp(Component component) {
-        wynntils$timestamp = Optional.of(
-                Pair.of(component, TextRenderer.getInstance().getFont().width(component)));
+        wynntils$timestamp =
+                Optional.of(Pair.of(component, TextRenderer.getFont().width(component)));
     }
 }

@@ -119,13 +119,13 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
     }
 
     public int getContentWidth() {
-        int textWidth = TextRenderer.getInstance().getFont().width(node.getName());
+        int textWidth = TextRenderer.getFont().width(node.getName());
         int base = ICON_SIZE + ICON_TEXT_GAP + textWidth;
         return node.isLeaf() ? base : ARROW_WIDTH + ARROW_ICON_GAP + base;
     }
 
     public int computeContentWidth() {
-        int textWidth = TextRenderer.getInstance().getFont().width(node.getName());
+        int textWidth = TextRenderer.getFont().width(node.getName());
         return ARROW_WIDTH + ARROW_ICON_GAP + ICON_SIZE + ICON_TEXT_GAP + textWidth;
     }
 
@@ -152,18 +152,17 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
 
         extractIcon(guiGraphics, getIconX(), node.isLeaf());
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(node.getName()),
-                        getIconX() + ICON_SIZE + ICON_TEXT_GAP,
-                        y + ROW_HEIGHT / 2f,
-                        node.getFullId() != null && isHighlighted.test(node.getFullId())
-                                ? CommonColors.WHITE
-                                : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(node.getName()),
+                getIconX() + ICON_SIZE + ICON_TEXT_GAP,
+                y + ROW_HEIGHT / 2f,
+                node.getFullId() != null && isHighlighted.test(node.getFullId())
+                        ? CommonColors.WHITE
+                        : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     // Render this as a polygon, otherwise it looks bad.

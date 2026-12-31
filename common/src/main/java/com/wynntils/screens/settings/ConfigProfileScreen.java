@@ -125,34 +125,32 @@ public final class ConfigProfileScreen extends WynntilsScreen {
                         + ((this.width / 2f - 40) - this.width / 2f) * welcomePromptAnimationPercentage.getAnimation());
             }
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            WYNNCRAFT_LOGO,
-                            logoX,
-                            90,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.TOP,
-                            TextShadow.NONE,
-                            2f);
+            TextRenderer.text(
+                    guiGraphics,
+                    WYNNCRAFT_LOGO,
+                    logoX,
+                    90,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.TOP,
+                    TextShadow.NONE,
+                    2f);
 
             if (System.currentTimeMillis() < welcomeAnimationStartTime + WELCOME_DELAY_MS) return;
 
             // Need a minimum value as otherwise the text renders with max alpha
             float wynntilsFadeAnimation = (float) Math.max(0.1f, wynntilsFadeAnimationPercentage.getAnimation());
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            AMPERSAND_WYNNCRAFT_FONT,
-                            this.width / 2f + 92,
-                            45,
-                            CommonColors.GREEN.withAlpha(wynntilsFadeAnimation),
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.TOP,
-                            TextShadow.OUTLINE,
-                            3f);
+            TextRenderer.text(
+                    guiGraphics,
+                    AMPERSAND_WYNNCRAFT_FONT,
+                    this.width / 2f + 92,
+                    45,
+                    CommonColors.GREEN.withAlpha(wynntilsFadeAnimation),
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.TOP,
+                    TextShadow.OUTLINE,
+                    3f);
 
             RenderUtils.blit(
                     guiGraphics,
@@ -169,34 +167,33 @@ public final class ConfigProfileScreen extends WynntilsScreen {
                     1183,
                     1183);
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            List.of(
-                                            StyledText.fromComponent(Component.translatable(
-                                                            "screens.wynntils.configProfilesScreen.welcome1")
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    List.of(
+                                    StyledText.fromComponent(
+                                            Component.translatable("screens.wynntils.configProfilesScreen.welcome1")
                                                     .withStyle(ChatFormatting.BOLD)),
-                                            StyledText.fromString(""),
-                                            StyledText.fromComponent(Component.translatable(
-                                                    "screens.wynntils.configProfilesScreen.welcome2")),
-                                            StyledText.fromString(""),
-                                            StyledText.fromComponent(Component.translatable(
-                                                    "screens.wynntils.configProfilesScreen.welcome3")),
-                                            StyledText.fromString(""),
-                                            StyledText.fromComponent(Component.translatable(
-                                                            "screens.wynntils.configProfilesScreen.welcome4")
+                                    StyledText.fromString(""),
+                                    StyledText.fromComponent(
+                                            Component.translatable("screens.wynntils.configProfilesScreen.welcome2")),
+                                    StyledText.fromString(""),
+                                    StyledText.fromComponent(
+                                            Component.translatable("screens.wynntils.configProfilesScreen.welcome3")),
+                                    StyledText.fromString(""),
+                                    StyledText.fromComponent(
+                                            Component.translatable("screens.wynntils.configProfilesScreen.welcome4")
                                                     .withStyle(ChatFormatting.UNDERLINE)))
-                                    .toArray(StyledText[]::new),
-                            20,
-                            this.width - 20,
-                            120,
-                            this.height - 20,
-                            this.width - 40,
-                            CommonColors.AQUA.withAlpha(wynntilsFadeAnimation),
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.OUTLINE,
-                            1.5f);
+                            .toArray(StyledText[]::new),
+                    20,
+                    this.width - 20,
+                    120,
+                    this.height - 20,
+                    this.width - 40,
+                    CommonColors.AQUA.withAlpha(wynntilsFadeAnimation),
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.OUTLINE,
+                    1.5f);
 
             return;
         }
@@ -204,18 +201,17 @@ public final class ConfigProfileScreen extends WynntilsScreen {
         int bannerY =
                 (int) (BANNER_START_Y + (BANNER_TARGET_Y - BANNER_START_Y) * bannerAnimationPercentage.getAnimation());
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(BannerRibbonFont.buildMessage(
-                                "select a profile", CommonColors.AQUA, CommonColors.BLACK, "")),
-                        this.width / 2f,
-                        bannerY,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE,
-                        2f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        BannerRibbonFont.buildMessage("select a profile", CommonColors.AQUA, CommonColors.BLACK, "")),
+                this.width / 2f,
+                bannerY,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE,
+                2f);
 
         for (ConfigProfileWidget widget : configProfileWidgets) {
             int startX = startXPositions.getOrDefault(

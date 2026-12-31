@@ -91,44 +91,39 @@ public class RemoteProviderCreationWidget extends AbstractWidget {
 
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, getX() + 10, getY() - 7, 150, 16);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable(
-                                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.remoteProviderText")),
-                        getX() + 30,
-                        getY() + 1,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable(
+                                "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.remoteProviderText")),
+                getX() + 30,
+                getY() + 1,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable(
-                                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.providerNameText")),
-                        getX() + PADDING,
-                        getY() + 23,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.providerNameText")),
+                getX() + PADDING,
+                getY() + 23,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable(
-                                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.providerUrlText")),
-                        getX() + PADDING,
-                        getY() + 63,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.map.managers.providerManager.remoteProviderCreationWidget.providerUrlText")),
+                getX() + PADDING,
+                getY() + 63,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         children.forEach(c -> c.extractRenderState(guiGraphics));
     }

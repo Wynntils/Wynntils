@@ -67,17 +67,16 @@ public class QuickJumpButton extends WynntilsButton {
         }
 
         if (icon == QuickJumpButtonIcon.NONE) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.literal(String.valueOf(destination))
-                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            getX() + 8,
-                            getY() + 8,
-                            color,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal(String.valueOf(destination)).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                    getX() + 8,
+                    getY() + 8,
+                    color,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
         } else {
             RenderUtils.blit(guiGraphics, this.icon.getTexture(), color, getX(), getY());

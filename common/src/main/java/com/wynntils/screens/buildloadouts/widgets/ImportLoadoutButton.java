@@ -66,17 +66,16 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
         }
         RenderUtils.blitNineSlice(guiGraphics, background, getX(), getY(), this.width, this.height);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.buildLoadouts.newLoadoutMenu.importLoadout.import")),
-                        getX() + this.width / 2f,
-                        getY() + this.height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.importLoadout.import")),
+                getX() + this.width / 2f,
+                getY() + this.height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

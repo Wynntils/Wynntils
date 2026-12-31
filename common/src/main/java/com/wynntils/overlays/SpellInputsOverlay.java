@@ -110,38 +110,36 @@ public class SpellInputsOverlay extends Overlay {
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (spellText.isEmpty()) return;
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        spellText,
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        this.getRenderY(),
-                        this.getRenderY() + this.getHeight(),
-                        this.getWidth(),
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                spellText,
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                this.getRenderY(),
+                this.getRenderY() + this.getHeight(),
+                this.getWidth(),
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        buildUnicodeInputs(new SpellDirection[] {SpellDirection.LEFT, SpellDirection.RIGHT}, true),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        this.getRenderY(),
-                        this.getRenderY() + this.getHeight(),
-                        this.getWidth(),
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                buildUnicodeInputs(new SpellDirection[] {SpellDirection.LEFT, SpellDirection.RIGHT}, true),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                this.getRenderY(),
+                this.getRenderY() + this.getHeight(),
+                this.getWidth(),
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     private StyledText buildUnicodeInputs(SpellDirection[] dirs, boolean small) {

@@ -33,21 +33,20 @@ public class AnyFilterWidget extends GeneralFilterWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.itemFilter.anyFilterActive",
-                                parent.getProvider().getDisplayName())),
-                        getX(),
-                        getX() + getWidth(),
-                        getY(),
-                        getY() + getHeight() - 30,
-                        getWidth(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        "screens.wynntils.itemFilter.anyFilterActive",
+                        parent.getProvider().getDisplayName())),
+                getX(),
+                getX() + getWidth(),
+                getY(),
+                getY() + getHeight() - 30,
+                getWidth(),
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         removeButton.extractRenderState(guiGraphics);
     }

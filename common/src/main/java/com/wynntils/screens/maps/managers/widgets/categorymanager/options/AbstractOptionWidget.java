@@ -196,7 +196,7 @@ public abstract class AbstractOptionWidget<T> extends AbstractWidget {
     }
 
     protected boolean isMouseOverLabel(double mouseX, double mouseY) {
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
         int textWidth = font.width(getMessage().getString());
         int textHeight = font.lineHeight;
         int textY = getY() + (this.height - textHeight) / 2;

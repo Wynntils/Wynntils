@@ -175,17 +175,16 @@ public class InventoryEmeraldCountFeature extends Feature {
             emeraldText = Models.Emerald.getFormattedString(emeralds, showZerosInEmeraldCount.get());
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(emeraldText),
-                        x + emeraldTextOffsetX,
-                        y - 10,
-                        0,
-                        CommonColors.WHITE,
-                        emeraldTextAlignment,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(emeraldText),
+                x + emeraldTextOffsetX,
+                y - 10,
+                0,
+                CommonColors.WHITE,
+                emeraldTextAlignment,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
     private void extractTexturedCount(GuiGraphicsExtractor guiGraphics, int x, int y, int emeralds) {
@@ -217,19 +216,18 @@ public class InventoryEmeraldCountFeature extends Feature {
                 guiGraphics.item(EmeraldUnits.values()[i].getItemStackTemplate().create(), renderX + 6, renderY + 6);
             }
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(emeraldAmount),
-                            renderX,
-                            renderX + TEXTURE_SIZE - 2,
-                            renderY,
-                            renderY + TEXTURE_SIZE - 2,
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.RIGHT,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.OUTLINE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(emeraldAmount),
+                    renderX,
+                    renderX + TEXTURE_SIZE - 2,
+                    renderY,
+                    renderY + TEXTURE_SIZE - 2,
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.RIGHT,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.OUTLINE);
 
             renderedCount++;
         }

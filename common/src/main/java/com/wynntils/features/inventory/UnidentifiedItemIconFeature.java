@@ -148,19 +148,18 @@ public class UnidentifiedItemIconFeature extends Feature {
             int paddedDims = 16 - padding - padding;
             return (guiGraphics, x, y, gearType, textColor) -> {
                 StyledText text = textMap.apply(gearType);
-                TextRenderer.getInstance()
-                        .alignedTextInBox(
-                                guiGraphics,
-                                text,
-                                x + padding + 1,
-                                x + paddedDims + 1,
-                                y + padding + 1,
-                                y + paddedDims + 1,
-                                paddedDims,
-                                textColor.orElse(DEFAULT_UNID_ICON_COLOR),
-                                horizontalAlignment,
-                                verticalAlignment,
-                                TextShadow.OUTLINE);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        text,
+                        x + padding + 1,
+                        x + paddedDims + 1,
+                        y + padding + 1,
+                        y + paddedDims + 1,
+                        paddedDims,
+                        textColor.orElse(DEFAULT_UNID_ICON_COLOR),
+                        horizontalAlignment,
+                        verticalAlignment,
+                        TextShadow.OUTLINE);
             };
         }
     }

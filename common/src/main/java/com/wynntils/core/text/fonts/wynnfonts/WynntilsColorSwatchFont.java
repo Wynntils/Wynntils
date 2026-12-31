@@ -24,17 +24,16 @@ public class WynntilsColorSwatchFont extends RegisteredFont {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(width / 12f, height / 12f);
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(WynnFont.asFont("swatch", WynntilsColorSwatchFont.class)
-                                .withColor(color.asInt())),
-                        0,
-                        0,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(
+                        WynnFont.asFont("swatch", WynntilsColorSwatchFont.class).withColor(color.asInt())),
+                0,
+                0,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         graphics.pose().popMatrix();
     }
 }

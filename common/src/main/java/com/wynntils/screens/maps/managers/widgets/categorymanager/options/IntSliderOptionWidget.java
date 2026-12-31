@@ -96,16 +96,15 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
             handleCursor(guiGraphics);
         }
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(getMessage().getString()),
-                        getX(),
-                        getY() + this.height / 2f,
-                        !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(getMessage().getString()),
+                getX(),
+                getY() + this.height / 2f,
+                !this.inherited || isOverridden() ? CommonColors.WHITE : CommonColors.GRAY,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         valueTextBox.setX(getTextboxX());
         valueTextBox.setY(getY());
@@ -248,7 +247,7 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
     }
 
     private int getTrackLeft() {
-        int labelWidth = TextRenderer.getInstance().getFont().width(getMessage().getString());
+        int labelWidth = TextRenderer.getFont().width(getMessage().getString());
         return getX() + labelWidth + LABEL_PADDING;
     }
 

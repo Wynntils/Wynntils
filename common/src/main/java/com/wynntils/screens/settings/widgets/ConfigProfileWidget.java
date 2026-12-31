@@ -70,32 +70,30 @@ public class ConfigProfileWidget extends WynntilsButton {
 
         // TODO: Background texture for profiles
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(profile))
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX() + Texture.CONFIG_PROFILE_BACKGROUND.width() / 2f,
-                        getY() + 16,
-                        selectedProfile ? CommonColors.PURPLE : CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE,
-                        1.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(EnumUtils.toNiceString(profile)).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX() + Texture.CONFIG_PROFILE_BACKGROUND.width() / 2f,
+                getY() + 16,
+                selectedProfile ? CommonColors.PURPLE : CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE,
+                1.5f);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(profile.getShortDescription())),
-                        getX() + 8,
-                        getX() + getWidth() - 16,
-                        getY() + getHeight() - 80,
-                        getY() + getHeight() - 20,
-                        getWidth() - 24,
-                        CommonColors.DARK_GRAY,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(profile.getShortDescription())),
+                getX() + 8,
+                getX() + getWidth() - 16,
+                getY() + getHeight() - 80,
+                getY() + getHeight() - 20,
+                getWidth() - 24,
+                CommonColors.DARK_GRAY,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NONE);
 
         guiGraphics.pose().popMatrix();
 

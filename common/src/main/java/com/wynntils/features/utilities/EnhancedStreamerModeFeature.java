@@ -127,19 +127,17 @@ public class EnhancedStreamerModeFeature extends Feature {
 
         event.setCanceled(true);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(
-                                gearItemOpt.get().getGearType().name().substring(0, 1)),
-                        x,
-                        x + 16,
-                        y,
-                        y + 16,
-                        16,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(gearItemOpt.get().getGearType().name().substring(0, 1)),
+                x,
+                x + 16,
+                y,
+                y + 16,
+                16,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 }

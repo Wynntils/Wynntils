@@ -50,17 +50,16 @@ public class NewLoadoutButton extends AbstractButton implements TooltipProvider 
                 this.x + 15,
                 (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_PLUS_ICON.height() / 2f);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.buildLoadouts.loadoutSelectionWidget.newLoadout")),
-                        (this.x + this.width / 2f),
-                        (this.y + this.height / 2f),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.loadoutSelectionWidget.newLoadout")),
+                (this.x + this.width / 2f),
+                (this.y + this.height / 2f),
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (parent.getCurrentCategory() == MenuCategory.NEW_LOADOUT) {
             RenderUtils.blit(

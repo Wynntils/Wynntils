@@ -168,83 +168,76 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
 
         if (!Models.CombatXp.getCombatLevel().isAtCap()) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable(
-                                    "screens.wynntils.contentBook.xpToLevelUp",
-                                    String.format(Locale.ROOT, "%,d", Models.CombatXp.getXpPointsNeededToLevelUp()),
-                                    (Models.CombatXp.getCombatLevel().current() + 1))),
-                            offsetX + 18,
-                            offsetY + 160,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable(
+                            "screens.wynntils.contentBook.xpToLevelUp",
+                            String.format(Locale.ROOT, "%,d", Models.CombatXp.getXpPointsNeededToLevelUp()),
+                            (Models.CombatXp.getCombatLevel().current() + 1))),
+                    offsetX + 18,
+                    offsetY + 160,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         if (trackedActivity != null) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(
-                                    EnumUtils.toNiceString(trackedActivity.type()) + " - " + trackedActivity.name()),
-                            offsetX + 24,
-                            offsetY + 178,
-                            trackedActivity.type().getColor(),
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL,
-                            0.9f);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(
+                            EnumUtils.toNiceString(trackedActivity.type()) + " - " + trackedActivity.name()),
+                    offsetX + 24,
+                    offsetY + 178,
+                    trackedActivity.type().getColor(),
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL,
+                    0.9f);
 
             if (trackedDescription != null) {
-                TextRenderer.getInstance()
-                        .alignedTextInBox(
-                                guiGraphics,
-                                trackedDescription,
-                                offsetX + 24,
-                                offsetX + 410,
-                                offsetY + 188,
-                                offsetY + 208,
-                                386,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL,
-                                0.9f);
+                TextRenderer.alignedTextInBox(
+                        guiGraphics,
+                        trackedDescription,
+                        offsetX + 24,
+                        offsetX + 410,
+                        offsetY + 188,
+                        offsetY + 208,
+                        386,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL,
+                        0.9f);
             }
 
             if (!trackedRewards.isEmpty()) {
-                TextRenderer.getInstance()
-                        .text(
-                                guiGraphics,
-                                StyledText.fromComponent(
-                                        Component.translatable("screens.wynntils.contentBook.rewards")),
-                                trackedRewardsX,
-                                offsetY + 213,
-                                CustomColor.fromChatFormatting(ChatFormatting.LIGHT_PURPLE),
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL,
-                                0.9f);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromComponent(Component.translatable("screens.wynntils.contentBook.rewards")),
+                        trackedRewardsX,
+                        offsetY + 213,
+                        CustomColor.fromChatFormatting(ChatFormatting.LIGHT_PURPLE),
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL,
+                        0.9f);
 
                 trackedRewards.forEach(widget -> widget.extractRenderState(guiGraphics));
             }
         } else {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.contentBook.selectToTrack")),
-                            offsetX + 4,
-                            offsetX + 410,
-                            offsetY + 178,
-                            offsetY + 213,
-                            386,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.contentBook.selectToTrack")),
+                    offsetX + 4,
+                    offsetX + 410,
+                    offsetY + 178,
+                    offsetY + 213,
+                    386,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         extractTooltips(guiGraphics);
@@ -416,7 +409,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
                     String numberText = StringUtils.integerToShortString(Long.parseLong(matcher.group(1)))
                             + (type == ActivityRewardType.XP ? " XP" : "²");
                     renderedText = StyledText.fromString(numberText);
-                    int textWidth = TextRenderer.getInstance().getFont().width(numberText);
+                    int textWidth = TextRenderer.getFont().width(numberText);
 
                     widgetWidth += 2 + textWidth;
                 } else {
@@ -432,8 +425,8 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
             x -= 2;
         }
 
-        trackedRewardsX = (int) (x
-                - TextRenderer.getInstance().getFont().width(I18n.get("screens.wynntils.contentBook.rewards")) * 0.9f);
+        trackedRewardsX =
+                (int) (x - TextRenderer.getFont().width(I18n.get("screens.wynntils.contentBook.rewards")) * 0.9f);
     }
 
     private void scrollPage(int direction) {

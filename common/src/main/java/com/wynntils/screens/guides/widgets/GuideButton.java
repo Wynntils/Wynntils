@@ -88,17 +88,16 @@ public abstract class GuideButton extends WynntilsButton {
             int yOffset,
             CustomColor color,
             HorizontalAlignment alignment) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(text),
-                        getX() + minXOffset,
-                        getX() + maxXOffset,
-                        getY() + yOffset,
-                        0,
-                        color,
-                        alignment,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(text),
+                getX() + minXOffset,
+                getX() + maxXOffset,
+                getY() + yOffset,
+                0,
+                color,
+                alignment,
+                TextShadow.OUTLINE);
     }
 
     protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {

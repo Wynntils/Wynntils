@@ -368,16 +368,15 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
 
         String categoryName = getCategoryTitle(selectedCategory);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(categoryName),
-                        Texture.CONFIG_BOOK_BACKGROUND.width() * 0.25f + offsetX,
-                        McUtils.mc().font.lineHeight + 5 + offsetY,
-                        CommonColors.LIGHT_GRAY,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(categoryName),
+                Texture.CONFIG_BOOK_BACKGROUND.width() * 0.25f + offsetX,
+                McUtils.mc().font.lineHeight + 5 + offsetY,
+                CommonColors.LIGHT_GRAY,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         RenderUtils.line(
                 guiGraphics,
@@ -399,16 +398,15 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                 }
             }
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(textToRender),
-                            Texture.CONFIG_BOOK_BACKGROUND.width() * 0.75f + offsetX,
-                            McUtils.mc().font.lineHeight + 5 + offsetY,
-                            CommonColors.LIGHT_GRAY,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(textToRender),
+                    Texture.CONFIG_BOOK_BACKGROUND.width() * 0.75f + offsetX,
+                    McUtils.mc().font.lineHeight + 5 + offsetY,
+                    CommonColors.LIGHT_GRAY,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             RenderUtils.line(
                     guiGraphics,
@@ -419,21 +417,20 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                     19 + offsetY,
                     1);
         } else {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.settingsScreen.unselectedConfig")),
-                            Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + offsetX,
-                            Texture.CONFIG_BOOK_BACKGROUND.width() + offsetX,
-                            Texture.CONFIG_BOOK_BACKGROUND.height() * 0.25f + offsetY,
-                            Texture.CONFIG_BOOK_BACKGROUND.height() * 0.75f + offsetY,
-                            Texture.CONFIG_BOOK_BACKGROUND.width() / 3f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL,
-                            1.25f);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.translatable("screens.wynntils.settingsScreen.unselectedConfig")),
+                    Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + offsetX,
+                    Texture.CONFIG_BOOK_BACKGROUND.width() + offsetX,
+                    Texture.CONFIG_BOOK_BACKGROUND.height() * 0.25f + offsetY,
+                    Texture.CONFIG_BOOK_BACKGROUND.height() * 0.75f + offsetY,
+                    Texture.CONFIG_BOOK_BACKGROUND.width() / 3f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL,
+                    1.25f);
         }
 
         if (configurables.size() > CONFIGURABLES_PER_PAGE) {
@@ -448,21 +445,19 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         }
 
         if (configurables.isEmpty()) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.settingsScreen.noFeaturesFound")),
-                            offsetX,
-                            Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + offsetX,
-                            Texture.CONFIG_BOOK_BACKGROUND.height() * 0.25f + offsetY,
-                            Texture.CONFIG_BOOK_BACKGROUND.height() * 0.75f + offsetY,
-                            Texture.CONFIG_BOOK_BACKGROUND.width() / 3f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL,
-                            1.25f);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.settingsScreen.noFeaturesFound")),
+                    offsetX,
+                    Texture.CONFIG_BOOK_BACKGROUND.width() / 2f + offsetX,
+                    Texture.CONFIG_BOOK_BACKGROUND.height() * 0.25f + offsetY,
+                    Texture.CONFIG_BOOK_BACKGROUND.height() * 0.75f + offsetY,
+                    Texture.CONFIG_BOOK_BACKGROUND.width() / 3f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL,
+                    1.25f);
         } else {
             extractConfigurables(guiGraphics);
         }

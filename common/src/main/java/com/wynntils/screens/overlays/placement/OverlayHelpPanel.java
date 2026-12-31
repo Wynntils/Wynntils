@@ -51,39 +51,35 @@ final class OverlayHelpPanel {
 
     void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(Component.translatable("common.wynntils.help")),
-                        x + 8,
-                        y + 8,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.translatable("common.wynntils.help")),
+                x + 8,
+                y + 8,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         for (int i = 0; i < visibleLines; i++) {
-            TextRenderer.getInstance()
-                    .text(
-                            graphics,
-                            StyledText.fromComponent(lines.get(scrollOffset + i)),
-                            x + 8,
-                            y + 24 + i * LINE_HEIGHT,
-                            TEXT_COLOR,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NONE);
+            TextRenderer.text(
+                    graphics,
+                    StyledText.fromComponent(lines.get(scrollOffset + i)),
+                    x + 8,
+                    y + 24 + i * LINE_HEIGHT,
+                    TEXT_COLOR,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NONE);
         }
-        TextRenderer.getInstance()
-                .text(
-                        graphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.overlayManagement.help.closeHint")),
-                        x + 8,
-                        y + height - 13,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.overlayManagement.help.closeHint")),
+                x + 8,
+                y + height - 13,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         if (lines.size() > visibleLines) {
             int trackHeight = visibleLines * LINE_HEIGHT;
             int thumbHeight = Math.max(6, trackHeight * visibleLines / lines.size());

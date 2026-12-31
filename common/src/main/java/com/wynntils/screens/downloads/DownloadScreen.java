@@ -217,18 +217,17 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.name")
-                                .withStyle(ChatFormatting.UNDERLINE)),
-                        dividedWidth * 32,
-                        dividedHeight * 6.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        3f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.name")
+                        .withStyle(ChatFormatting.UNDERLINE)),
+                dividedWidth * 32,
+                dividedHeight * 6.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                3f);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -262,55 +261,51 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                 6,
                 20);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.info")
-                                .withStyle(ChatFormatting.UNDERLINE)),
-                        (dividedWidth * 56),
-                        (dividedHeight * WIDGET_TOP_Y) - 18,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.info")
+                        .withStyle(ChatFormatting.UNDERLINE)),
+                (dividedWidth * 56),
+                (dividedHeight * WIDGET_TOP_Y) - 18,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1.5f);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(infoText),
-                        (dividedWidth * 50),
-                        (dividedWidth * 63),
-                        (dividedHeight * WIDGET_TOP_Y),
-                        (dividedHeight * WIDGET_TOP_Y) + WIDGETS_PER_PAGE * widgetHeight,
-                        (dividedWidth * 13),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        0.7f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(infoText),
+                (dividedWidth * 50),
+                (dividedWidth * 63),
+                (dividedHeight * WIDGET_TOP_Y),
+                (dividedHeight * WIDGET_TOP_Y) + WIDGETS_PER_PAGE * widgetHeight,
+                (dividedWidth * 13),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                0.7f);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.timeout")),
-                        dividedWidth * 8,
-                        dividedHeight * 50,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.timeout")),
+                dividedWidth * 8,
+                dividedHeight * 50,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(String.valueOf(Managers.Net.getTimeoutMillis() / 1000)),
-                        dividedWidth * 8,
-                        dividedHeight * 52 + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(String.valueOf(Managers.Net.getTimeoutMillis() / 1000)),
+                dividedWidth * 8,
+                dividedHeight * 52 + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);

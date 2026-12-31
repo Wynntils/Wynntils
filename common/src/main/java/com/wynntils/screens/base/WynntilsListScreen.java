@@ -83,33 +83,31 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
     }
 
     protected void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString((currentPage) + " / " + (maxPage)),
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.height() - 25 + offsetY,
-                        0,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString((currentPage) + " / " + (maxPage)),
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.height() - 25 + offsetY,
+                0,
+                CommonColors.BLACK,
+                HorizontalAlignment.CENTER,
+                TextShadow.NONE);
     }
 
     protected void extractNoElementsHelper(GuiGraphicsExtractor guiGraphics, String key) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(key),
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + 15f + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() - 15f + offsetX,
-                        offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.height() + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 30f,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(key),
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + 15f + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.width() - 15f + offsetX,
+                offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.height() + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 30f,
+                CommonColors.BLACK,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
     }
 
     protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {

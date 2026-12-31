@@ -39,17 +39,16 @@ public class ContentBookRewardWidget extends AbstractWidget {
         RenderUtils.blit(guiGraphics, texture, getX() + width - 10, getY() - 1);
 
         if (text != null) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            text,
-                            getX(),
-                            getY(),
-                            CommonColors.GREEN,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL,
-                            0.9f);
+            TextRenderer.text(
+                    guiGraphics,
+                    text,
+                    getX(),
+                    getY(),
+                    CommonColors.GREEN,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL,
+                    0.9f);
         }
 
         if (isHovered) {

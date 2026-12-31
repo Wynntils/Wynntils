@@ -227,28 +227,26 @@ public class WynncraftButtonFeature extends Feature {
                     64);
 
             if (warningType == WarningType.DOWNLOADS) {
-                TextRenderer.getInstance()
-                        .text(
-                                guiGraphics,
-                                StyledText.fromString("⚠"),
-                                this.getX() + 20,
-                                this.getY(),
-                                CommonColors.RED.withAlpha(this.alpha),
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.OUTLINE);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromString("⚠"),
+                        this.getX() + 20,
+                        this.getY(),
+                        CommonColors.RED.withAlpha(this.alpha),
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.OUTLINE);
             } else if (warningType == WarningType.UPDATE) {
-                TextRenderer.getInstance()
-                        .text(
-                                guiGraphics,
-                                StyledText.fromString("⟳"),
-                                this.getX() + 2,
-                                this.getY(),
-                                CommonColors.YELLOW.withAlpha(this.alpha),
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.OUTLINE,
-                                1.5f);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromString("⟳"),
+                        this.getX() + 2,
+                        this.getY(),
+                        CommonColors.YELLOW.withAlpha(this.alpha),
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.OUTLINE,
+                        1.5f);
             }
 
             if (isHovered) {

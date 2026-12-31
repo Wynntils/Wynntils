@@ -162,16 +162,15 @@ public class CustomPlayerListOverlay extends Overlay {
                 yPos = getRenderY() + 18 + 14 + (11 * (y - 1));
             }
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            players.get(i),
-                            xPos,
-                            yPos,
-                            CustomColor.fromChatFormatting(ChatFormatting.BLACK),
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            textShadow.get());
+            TextRenderer.text(
+                    guiGraphics,
+                    players.get(i),
+                    xPos,
+                    yPos,
+                    CustomColor.fromChatFormatting(ChatFormatting.BLACK),
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    textShadow.get());
         }
     }
 

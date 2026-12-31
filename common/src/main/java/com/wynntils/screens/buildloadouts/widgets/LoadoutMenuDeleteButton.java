@@ -43,17 +43,16 @@ public class LoadoutMenuDeleteButton extends AbstractButton {
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_RED, x, y, this.width, this.height);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.deleteButton.text")),
-                        (this.x + this.width / 2f),
-                        (this.y + this.height / 2f),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.deleteButton.text")),
+                (this.x + this.width / 2f),
+                (this.y + this.height / 2f),
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

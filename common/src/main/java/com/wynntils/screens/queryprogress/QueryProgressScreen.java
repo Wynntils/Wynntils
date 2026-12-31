@@ -132,16 +132,15 @@ public final class QueryProgressScreen extends WynntilsScreen {
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_WIDGET_BACKGROUND, popupX, popupY, POPUP_WIDTH, POPUP_HEIGHT);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(getTitle().copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f,
-                        popupY + PADDING,
-                        HIGHLIGHT_COLOR,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(getTitle().copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f,
+                popupY + PADDING,
+                HIGHLIGHT_COLOR,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
         RenderUtils.blitNineSlice(guiGraphics, Texture.PROGRESS_BAR_BACKGROUND, barX, barY, CONTENT_WIDTH, BAR_HEIGHT);
 
@@ -153,17 +152,16 @@ public final class QueryProgressScreen extends WynntilsScreen {
                 (CONTENT_WIDTH - 2 * BAR_BORDER) * getProgress(),
                 Texture.PROGRESS_BAR.height());
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(status.copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        popupX + PADDING,
-                        popupX + POPUP_WIDTH - PADDING,
-                        barY + BAR_HEIGHT + PADDING / 2f,
-                        CONTENT_WIDTH,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(status.copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                popupX + PADDING,
+                popupX + POPUP_WIDTH - PADDING,
+                barY + BAR_HEIGHT + PADDING / 2f,
+                CONTENT_WIDTH,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                TextShadow.NORMAL);
     }
 
     private float getProgress() {

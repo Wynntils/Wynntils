@@ -205,17 +205,16 @@ public final class ProviderManagementScreen extends WynntilsScreen {
                     150,
                     16);
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable(
-                                    "screens.wynntils.map.managers.providerManager.localProviderText")),
-                            offsetX + WIDTH_OFFSET + 250 + 5 + 10 + 20,
-                            offsetY + HEIGHT_OFFSET + 25 + 1,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.translatable("screens.wynntils.map.managers.providerManager.localProviderText")),
+                    offsetX + WIDTH_OFFSET + 250 + 5 + 10 + 20,
+                    offsetY + HEIGHT_OFFSET + 25 + 1,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
             // end region
 
             // The remote provider section is rendered by the RemoteProviderCreationWidget

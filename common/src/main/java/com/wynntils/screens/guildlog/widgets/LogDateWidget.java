@@ -45,16 +45,15 @@ public class LogDateWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.LOG_DATE_ENTRY, getX(), getY());
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        renderText,
-                        getX() + 4,
-                        getY() + height / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                renderText,
+                getX() + 4,
+                getY() + height / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

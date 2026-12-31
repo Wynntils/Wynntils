@@ -116,7 +116,7 @@ public final class MapFeatureRenderer {
             boolean hovered,
             boolean fullscreenMap) {
         float renderScale = hovered ? featureRenderScale * 1.05f : featureRenderScale;
-        int labelHeight = (int) (TextRenderer.getInstance().getFont().lineHeight * renderScale * TEXT_SCALE);
+        int labelHeight = (int) (TextRenderer.getFont().lineHeight * renderScale * TEXT_SCALE);
 
         int yOffset = 0;
 
@@ -172,17 +172,16 @@ public final class MapFeatureRenderer {
 
             CustomColor color = attributes.labelColor().withAlpha(labelAlpha);
 
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(attributes.label()),
-                            0,
-                            yOffset,
-                            color,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            attributes.labelShadow(),
-                            TEXT_SCALE);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(attributes.label()),
+                    0,
+                    yOffset,
+                    color,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    attributes.labelShadow(),
+                    TEXT_SCALE);
             yOffset += labelHeight + SPACING;
         }
 
@@ -191,17 +190,16 @@ public final class MapFeatureRenderer {
         // Show level only for features that are displayed and hovered
         boolean drawLevel = hovered && (drawIcon || drawLabel);
         if (level >= 1 && drawLevel) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString("[Lv. " + level + "]"),
-                            0,
-                            yOffset,
-                            attributes.labelColor(),
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            attributes.labelShadow(),
-                            TEXT_SCALE);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString("[Lv. " + level + "]"),
+                    0,
+                    yOffset,
+                    attributes.labelColor(),
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    attributes.labelShadow(),
+                    TEXT_SCALE);
         }
 
         // Draw decoration, if applicable
@@ -242,40 +240,37 @@ public final class MapFeatureRenderer {
         BoundingPolygon boundingPolygon = BoundingPolygon.fromVertices(screenVertices);
         Vector2f centroid = boundingPolygon.centroid();
 
-        float labelWidth =
-                TextRenderer.getInstance().getFont().width(attributes.label()) * TEXT_SCALE * featureRenderScale;
+        float labelWidth = TextRenderer.getFont().width(attributes.label()) * TEXT_SCALE * featureRenderScale;
         float maxLabelWidth = area.getBoundingPolygon().maxWidth() * zoomRenderScale * featureRenderScale;
         float labelScaleModifier = Math.max(1f, labelWidth / maxLabelWidth);
         float textScale = TEXT_SCALE * featureRenderScale / labelScaleModifier;
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(attributes.label()),
-                        centroid.x(),
-                        centroid.y(),
-                        0, // max width does not need to be set, as the text is scaled to fit the polygon
-                        attributes.labelColor(),
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        attributes.labelShadow(),
-                        textScale);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(attributes.label()),
+                centroid.x(),
+                centroid.y(),
+                0, // max width does not need to be set, as the text is scaled to fit the polygon
+                attributes.labelColor(),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                attributes.labelShadow(),
+                textScale);
 
         // If hovered, draw secondary label
         if (hovered && !attributes.description().isEmpty()) {
             // The secondary label is rendered below the primary label, with the full scale
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(attributes.description()),
-                            centroid.x(),
-                            centroid.y() + TextRenderer.getInstance().getFont().lineHeight * textScale,
-                            0f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.OUTLINE,
-                            TEXT_SCALE);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(attributes.description()),
+                    centroid.x(),
+                    centroid.y() + TextRenderer.getFont().lineHeight * textScale,
+                    0f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.OUTLINE,
+                    TEXT_SCALE);
         }
     }
 
@@ -313,46 +308,43 @@ public final class MapFeatureRenderer {
         if (!fullscreenMap || (labelAlpha <= MINIMUM_RENDER_ALPHA && !hovered)) return;
 
         Vector2f midpoint = PathGeometry.midpoint(vertices);
-        TextRenderer.getInstance()
-                .text(
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(attributes.label()),
+                midpoint.x(),
+                midpoint.y(),
+                attributes.labelColor().withAlpha(hovered ? 1f : labelAlpha),
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                attributes.labelShadow(),
+                TEXT_SCALE * featureRenderScale);
+        if (hovered) {
+            float y = midpoint.y() + TextRenderer.getFont().lineHeight * TEXT_SCALE * featureRenderScale;
+            if (attributes.level() > 0) {
+                TextRenderer.text(
                         guiGraphics,
-                        StyledText.fromString(attributes.label()),
+                        StyledText.fromString("[Lv. " + attributes.level() + "]"),
                         midpoint.x(),
-                        midpoint.y(),
-                        attributes.labelColor().withAlpha(hovered ? 1f : labelAlpha),
+                        y,
+                        attributes.labelColor(),
                         HorizontalAlignment.CENTER,
                         VerticalAlignment.MIDDLE,
                         attributes.labelShadow(),
                         TEXT_SCALE * featureRenderScale);
-        if (hovered) {
-            float y = midpoint.y() + TextRenderer.getInstance().getFont().lineHeight * TEXT_SCALE * featureRenderScale;
-            if (attributes.level() > 0) {
-                TextRenderer.getInstance()
-                        .text(
-                                guiGraphics,
-                                StyledText.fromString("[Lv. " + attributes.level() + "]"),
-                                midpoint.x(),
-                                y,
-                                attributes.labelColor(),
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                attributes.labelShadow(),
-                                TEXT_SCALE * featureRenderScale);
-                y += TextRenderer.getInstance().getFont().lineHeight * TEXT_SCALE * featureRenderScale;
+                y += TextRenderer.getFont().lineHeight * TEXT_SCALE * featureRenderScale;
             }
 
             if (!attributes.description().isEmpty()) {
-                TextRenderer.getInstance()
-                        .text(
-                                guiGraphics,
-                                StyledText.fromString(attributes.description()),
-                                midpoint.x(),
-                                y,
-                                attributes.labelColor(),
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                attributes.labelShadow(),
-                                TEXT_SCALE * featureRenderScale);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromString(attributes.description()),
+                        midpoint.x(),
+                        y,
+                        attributes.labelColor(),
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        attributes.labelShadow(),
+                        TEXT_SCALE * featureRenderScale);
             }
         }
     }
@@ -391,7 +383,7 @@ public final class MapFeatureRenderer {
             float renderX = screenCenter.x() + dX;
             float renderZ = screenCenter.y() + dZ;
 
-            int labelHeight = (int) (TextRenderer.getInstance().getFont().lineHeight * featureRenderScale * TEXT_SCALE);
+            int labelHeight = (int) (TextRenderer.getFont().lineHeight * featureRenderScale * TEXT_SCALE);
 
             int yOffset = 0;
 
@@ -418,8 +410,7 @@ public final class MapFeatureRenderer {
             float labelAlpha = Services.MapData.calculateVisibility(attributes.labelVisibility(), zoomLevel);
             boolean drawLabel = labelAlpha > MINIMUM_RENDER_ALPHA;
             if (!attributes.label().isEmpty() && drawLabel) {
-                int labelWidth =
-                        (int) (TextRenderer.getInstance().getFont().width(attributes.label()) * featureRenderScale);
+                int labelWidth = (int) (TextRenderer.getFont().width(attributes.label()) * featureRenderScale);
                 return MathUtils.isInside(
                         mousePos.x(),
                         mousePos.y(),

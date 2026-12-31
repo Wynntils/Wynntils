@@ -108,8 +108,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
         RenderUtils.blit(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
 
         RenderUtils.enableScissor(guiGraphics, offsetX + 40, offsetY + 11, 220, SCISSOR_HEIGHT);
-        TextRenderer.getInstance()
-                .textLines(guiGraphics, 45 + offsetX, 15 + offsetY - scrollOffset, changelogTasks.get(currentPage));
+        TextRenderer.textLines(guiGraphics, 45 + offsetX, 15 + offsetY - scrollOffset, changelogTasks.get(currentPage));
         RenderUtils.disableScissor(guiGraphics);
 
         if (getMaxScrollOffset() != 0) {
@@ -124,17 +123,16 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     }
 
     private void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString((currentPage) + " / " + (maxPage)),
-                        80 + offsetX,
-                        Texture.SCROLL_BACKGROUND.width() - 80 + offsetX,
-                        Texture.SCROLL_BACKGROUND.height() - 17 + offsetY,
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString((currentPage) + " / " + (maxPage)),
+                80 + offsetX,
+                Texture.SCROLL_BACKGROUND.width() - 80 + offsetX,
+                Texture.SCROLL_BACKGROUND.height() - 17 + offsetY,
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                TextShadow.OUTLINE);
     }
 
     private void extractScrollBar(GuiGraphicsExtractor guiGraphics) {
@@ -222,7 +220,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     }
 
     private int getMaxScrollOffset() {
-        float totalHeight = TextRenderer.getInstance().calculateTextHeight(changelogTasks.get(currentPage));
+        float totalHeight = TextRenderer.calculateTextHeight(changelogTasks.get(currentPage));
 
         if (totalHeight <= SCISSOR_HEIGHT) return 0;
 

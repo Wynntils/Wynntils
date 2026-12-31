@@ -336,91 +336,84 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
     protected void extractTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
         RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 15 + offsetY);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(titleString),
-                        10 + offsetX,
-                        21 + offsetY,
-                        CommonColors.YELLOW,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        2f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(titleString),
+                10 + offsetX,
+                21 + offsetY,
+                CommonColors.YELLOW,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                2f);
     }
 
     private void extractPlayerInfo(GuiGraphicsExtractor guiGraphics) {
         if (!Models.Guild.getGuildName().isEmpty()) {
             String rank = Models.Guild.getGuildRank().getGuildDescription();
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(rank + " of"),
-                            Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
-                            Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
-                            40 + offsetY,
-                            0,
-                            CommonColors.CYAN,
-                            HorizontalAlignment.CENTER,
-                            TextShadow.NONE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(rank + " of"),
+                    Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
+                    Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
+                    40 + offsetY,
+                    0,
+                    CommonColors.CYAN,
+                    HorizontalAlignment.CENTER,
+                    TextShadow.NONE);
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(Models.Guild.getGuildName()),
-                            Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
-                            Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
-                            50 + offsetY,
-                            0,
-                            CommonColors.CYAN,
-                            HorizontalAlignment.CENTER,
-                            TextShadow.NONE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(Models.Guild.getGuildName()),
+                    Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
+                    Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
+                    50 + offsetY,
+                    0,
+                    CommonColors.CYAN,
+                    HorizontalAlignment.CENTER,
+                    TextShadow.NONE);
         }
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(McUtils.player().getDisplayName())
-                                .withoutFormatting(),
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
-                        60 + offsetY,
-                        0,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.NONE);
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(
-                                "Level " + Models.CombatXp.getCombatLevel().current() + " "
-                                        + Models.Character.getClassType().getName()),
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
-                        145 + offsetY,
-                        0,
-                        CommonColors.PURPLE,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(McUtils.player().getDisplayName()).withoutFormatting(),
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
+                60 + offsetY,
+                0,
+                CommonColors.BLACK,
+                HorizontalAlignment.CENTER,
+                TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(
+                        "Level " + Models.CombatXp.getCombatLevel().current() + " "
+                                + Models.Character.getClassType().getName()),
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
+                145 + offsetY,
+                0,
+                CommonColors.PURPLE,
+                HorizontalAlignment.CENTER,
+                TextShadow.NONE);
 
         if (Managers.Feature.getFeatureInstance(WynntilsContentBookFeature.class)
                 .displayOverallProgress
                 .get()) {
             CappedValue progress = Models.Activity.getOverallProgress();
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(ChatFormatting.BLACK + "Progress: " + ChatFormatting.DARK_AQUA
-                                    + progress.getPercentageInt() + "%" + ChatFormatting.BLACK + " ["
-                                    + ChatFormatting.DARK_AQUA + progress + ChatFormatting.BLACK + "]"),
-                            Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
-                            Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
-                            160 + offsetY,
-                            0,
-                            CommonColors.BLACK,
-                            HorizontalAlignment.CENTER,
-                            TextShadow.NONE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(ChatFormatting.BLACK + "Progress: " + ChatFormatting.DARK_AQUA
+                            + progress.getPercentageInt() + "%" + ChatFormatting.BLACK + " ["
+                            + ChatFormatting.DARK_AQUA + progress + ChatFormatting.BLACK + "]"),
+                    Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
+                    Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
+                    160 + offsetY,
+                    0,
+                    CommonColors.BLACK,
+                    HorizontalAlignment.CENTER,
+                    TextShadow.NONE);
         }
 
         String currentSplash = Services.Splash.getCurrentSplash() == null ? "" : Services.Splash.getCurrentSplash();
@@ -428,20 +421,16 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
                 StyledText.fromString(currentSplash), Texture.CONTENT_BOOK_BACKGROUND.width() / 2 - 20);
 
         for (int i = 0; i < wrappedSplash.length; i++) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            wrappedSplash[i],
-                            Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
-                            Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
-                            Texture.CONTENT_BOOK_BACKGROUND.height()
-                                    - 45
-                                    + i * (McUtils.mc().font.lineHeight + 1)
-                                    + offsetY,
-                            0,
-                            CommonColors.MAGENTA,
-                            HorizontalAlignment.CENTER,
-                            TextShadow.NONE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    wrappedSplash[i],
+                    Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
+                    Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
+                    Texture.CONTENT_BOOK_BACKGROUND.height() - 45 + i * (McUtils.mc().font.lineHeight + 1) + offsetY,
+                    0,
+                    CommonColors.MAGENTA,
+                    HorizontalAlignment.CENTER,
+                    TextShadow.NONE);
         }
     }
 

@@ -70,8 +70,7 @@ public class TimeTrialOverlay extends Overlay {
 
         float scale = fontScale.get();
         float lineSpacing = LINE_SPACING * scale;
-        float totalHeight =
-                (lines.size() - 1) * lineSpacing + TextRenderer.getInstance().getFont().lineHeight * scale;
+        float totalHeight = (lines.size() - 1) * lineSpacing + TextRenderer.getFont().lineHeight * scale;
 
         HorizontalAlignment horizontalAlignment = this.getRenderHorizontalAlignment();
         float renderX = switch (horizontalAlignment) {
@@ -87,17 +86,16 @@ public class TimeTrialOverlay extends Overlay {
         };
 
         for (StyledText line : lines) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            line,
-                            renderX,
-                            renderY,
-                            CommonColors.WHITE,
-                            horizontalAlignment,
-                            VerticalAlignment.TOP,
-                            textShadow.get(),
-                            scale);
+            TextRenderer.text(
+                    guiGraphics,
+                    line,
+                    renderX,
+                    renderY,
+                    CommonColors.WHITE,
+                    horizontalAlignment,
+                    VerticalAlignment.TOP,
+                    textShadow.get(),
+                    scale);
             renderY += lineSpacing;
         }
     }
@@ -130,8 +128,7 @@ public class TimeTrialOverlay extends Overlay {
 
         float scale = fontScale.get();
         float lineSpacing = LINE_SPACING * scale;
-        float totalHeight = (previewLines.size() - 1) * lineSpacing
-                + TextRenderer.getInstance().getFont().lineHeight * scale;
+        float totalHeight = (previewLines.size() - 1) * lineSpacing + TextRenderer.getFont().lineHeight * scale;
 
         HorizontalAlignment horizontalAlignment = this.getRenderHorizontalAlignment();
         float renderX = switch (horizontalAlignment) {
@@ -147,17 +144,16 @@ public class TimeTrialOverlay extends Overlay {
         };
 
         for (StyledText line : previewLines) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            line,
-                            renderX,
-                            renderY,
-                            CommonColors.WHITE,
-                            horizontalAlignment,
-                            VerticalAlignment.TOP,
-                            textShadow.get(),
-                            scale);
+            TextRenderer.text(
+                    guiGraphics,
+                    line,
+                    renderX,
+                    renderY,
+                    CommonColors.WHITE,
+                    horizontalAlignment,
+                    VerticalAlignment.TOP,
+                    textShadow.get(),
+                    scale);
             renderY += lineSpacing;
         }
     }

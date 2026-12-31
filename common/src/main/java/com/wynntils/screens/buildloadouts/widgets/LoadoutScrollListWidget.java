@@ -71,18 +71,17 @@ public class LoadoutScrollListWidget extends ScrollListWidget {
         }
 
         if (text != null) {
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            text,
-                            this.x + this.width / 2f - 5,
-                            this.y + TEXT_HEIGHT_PADDING,
-                            this.y + this.height - TEXT_HEIGHT_PADDING,
-                            this.width - TEXT_WIDTH_PADDING * 2 - 10,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    text,
+                    this.x + this.width / 2f - 5,
+                    this.y + TEXT_HEIGHT_PADDING,
+                    this.y + this.height - TEXT_HEIGHT_PADDING,
+                    this.width - TEXT_WIDTH_PADDING * 2 - 10,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL);
         }
     }
 

@@ -46,19 +46,18 @@ public class ElementTypeWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.WOOD_STRIP, getX(), getY());
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        text,
-                        getX(),
-                        getX() + width,
-                        getY(),
-                        getY() + height,
-                        width,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                text,
+                getX(),
+                getX() + width,
+                getY(),
+                getY() + height,
+                width,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (this.isHovered) {
             guiGraphics.setTooltipForNextFrame(

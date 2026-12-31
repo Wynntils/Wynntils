@@ -130,17 +130,16 @@ public final class ItemSharingScreen extends WynntilsScreen {
     @Override
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.itemSharing.sharingOptions")
-                                .withStyle(ChatFormatting.BOLD)),
-                        backgroundX + 10,
-                        backgroundY + 10,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.itemSharing.sharingOptions")
+                        .withStyle(ChatFormatting.BOLD)),
+                backgroundX + 10,
+                backgroundY + 10,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
         extractPreview(guiGraphics);
     }
@@ -178,17 +177,16 @@ public final class ItemSharingScreen extends WynntilsScreen {
     private void extractPreview(GuiGraphicsExtractor guiGraphics) {
         int centerY = backgroundY + Texture.ITEM_SHARING_BACKGROUND.height() / 2;
         if (parsingMessage != null) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(parsingMessage),
-                            tooltipX + tooltipWidth / 2f,
-                            centerY,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            2f);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(parsingMessage),
+                    tooltipX + tooltipWidth / 2f,
+                    centerY,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    2f);
             return;
         }
         if (previewItemStack == null) return;

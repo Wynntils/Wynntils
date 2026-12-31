@@ -107,18 +107,17 @@ public class WynntilsCheckbox extends AbstractButton {
 
         RenderUtils.blitScaled(guiGraphics, identifier, this.getX(), this.getY(), this.width, this.height, 20, 20);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(this.getMessage()),
-                        this.getX() + this.width + 2,
-                        this.getY() + (this.height / 2f),
-                        maxTextWidth,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(this.getMessage()),
+                this.getX() + this.width + 2,
+                this.getY() + (this.height / 2f),
+                maxTextWidth,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1f);
 
         if (isHovered && tooltip != null) {
             guiGraphics.setTooltipForNextFrame(

@@ -278,8 +278,6 @@ public final class IconSelectionScreen extends WynntilsScreen {
     }
 
     private void extractCreateForm(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer textRenderer = TextRenderer.getInstance();
-
         int cardX = offsetX + WIDTH_OFFSET + 93;
         int cardY = offsetY + HEIGHT_OFFSET + 63;
 
@@ -302,7 +300,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                 170,
                 Texture.MANAGER_SCROLL_BAR_HEADER.height());
 
-        textRenderer.text(
+        TextRenderer.text(
                 guiGraphics,
                 StyledText.fromComponent(Component.translatable("screens.wynntils.map.iconSelectionScreen.newIcon")),
                 headerX + 10,
@@ -313,7 +311,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                 TextShadow.NORMAL);
 
         // Labels, vertically centered on their input rows
-        textRenderer.text(
+        TextRenderer.text(
                 guiGraphics,
                 StyledText.fromComponent(Component.translatable("screens.wynntils.map.iconSelectionScreen.iconName")),
                 cardX + 14,
@@ -323,7 +321,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                 VerticalAlignment.MIDDLE,
                 TextShadow.NORMAL);
 
-        textRenderer.text(
+        TextRenderer.text(
                 guiGraphics,
                 StyledText.fromComponent(Component.translatable("screens.wynntils.map.iconSelectionScreen.base64")),
                 cardX + 14,
@@ -372,7 +370,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
         }
 
         // Status and help text to the right of the tile, under the inputs
-        textRenderer.alignedTextInBox(
+        TextRenderer.alignedTextInBox(
                 guiGraphics,
                 StyledText.fromComponent(status),
                 cardX + 90,
@@ -385,7 +383,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                 VerticalAlignment.TOP,
                 TextShadow.NORMAL);
 
-        textRenderer.alignedTextInBox(
+        TextRenderer.alignedTextInBox(
                 guiGraphics,
                 StyledText.fromComponent(Component.translatable(
                         "screens.wynntils.map.iconSelectionScreen.help",
@@ -393,7 +391,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                         MapIconImpl.MAX_ICON_SIZE)),
                 cardX + 90,
                 cardX + 360 - 14,
-                tileY + 2 + textRenderer.getFont().lineHeight + 4,
+                tileY + 2 + TextRenderer.getFont().lineHeight + 4,
                 cardY + 146 - 16,
                 360 - 90 - 14,
                 CommonColors.WHITE,

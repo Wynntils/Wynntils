@@ -48,18 +48,17 @@ public class SuggestionPlayerWidget extends AbstractPlayerListEntryWidget {
         super.extractWidgetRenderState(guiGraphics);
 
         // name rendering
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(playerName),
-                        this.getX() + (this.width / gridDivisions * 3),
-                        this.getY() + this.height / 2,
-                        suggestedPlayer.suggestedPlayerType() == PartyManagementScreen.SuggestedPlayerType.FRIEND
-                                ? CommonColors.GREEN
-                                : CommonColors.AQUA,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(playerName),
+                this.getX() + (this.width / gridDivisions * 3),
+                this.getY() + this.height / 2,
+                suggestedPlayer.suggestedPlayerType() == PartyManagementScreen.SuggestedPlayerType.FRIEND
+                        ? CommonColors.GREEN
+                        : CommonColors.AQUA,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (Models.Party.getPartyMembers().contains(playerName)) return;
         inviteButton.extractRenderState(guiGraphics);

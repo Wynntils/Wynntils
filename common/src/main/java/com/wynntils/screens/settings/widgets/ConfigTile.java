@@ -98,18 +98,17 @@ public class ConfigTile extends WynntilsButton {
     protected void handleCursor(GuiGraphicsExtractor guiGraphics) {}
 
     private void extractDisplayName(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        displayName,
-                        getRenderX(),
-                        this.getY() + 3,
-                        this.width - 3,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        0.8f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                displayName,
+                getRenderX(),
+                this.getY() + 3,
+                this.width - 3,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                0.8f);
     }
 
     @Override

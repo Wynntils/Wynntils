@@ -38,17 +38,16 @@ public class PlayerViewerPopupButton extends AbstractButton {
                 getWidth(),
                 getHeight());
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.confirm")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX() + getWidth() / 2f,
-                        getY() + getHeight() / 2f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.confirm")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX() + getWidth() / 2f,
+                getY() + getHeight() / 2f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 
     @Override

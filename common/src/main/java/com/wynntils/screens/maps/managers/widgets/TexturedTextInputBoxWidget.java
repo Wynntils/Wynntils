@@ -163,48 +163,45 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
 
         boolean defaultText = Objects.equals(textBoxInput, "");
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
-                        textPadding,
-                        this.width - lastWidth - highlightedWidth,
-                        textPadding,
-                        this.height - textPadding,
-                        0,
-                        defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
+                textPadding,
+                this.width - lastWidth - highlightedWidth,
+                textPadding,
+                this.height - textPadding,
+                0,
+                defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (!defaultText) {
-            TextRenderer.getInstance()
-                    .alignedHighlightedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(highlightedPortion),
-                            textPadding + firstWidth,
-                            this.width - lastWidth,
-                            textPadding,
-                            this.height - textPadding,
-                            0,
-                            CommonColors.BLUE,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE);
+            TextRenderer.alignedHighlightedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(highlightedPortion),
+                    textPadding + firstWidth,
+                    this.width - lastWidth,
+                    textPadding,
+                    this.height - textPadding,
+                    0,
+                    CommonColors.BLUE,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE);
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(lastPortion),
-                            textPadding + firstWidth + highlightedWidth,
-                            this.width,
-                            textPadding,
-                            this.height - textPadding,
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(lastPortion),
+                    textPadding + firstWidth + highlightedWidth,
+                    this.width,
+                    textPadding,
+                    this.height - textPadding,
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         extractCursor(

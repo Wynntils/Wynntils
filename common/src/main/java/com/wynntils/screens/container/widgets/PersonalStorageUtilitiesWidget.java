@@ -56,12 +56,8 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
         editButton = new PersonalStorageEditModeButton(x + 86, y + 9, 14, 14, this);
 
         editInput = new TextInputBoxWidget(
-                getX() + 2,
-                getY() + 10,
-                getWidth() - 18,
-                TextRenderer.getInstance().getFont().lineHeight + 2,
-                null,
-                (ScreenExtension) screen);
+                getX() + 2, getY() + 10, getWidth() - 18, TextRenderer.getFont().lineHeight + 2, null, (ScreenExtension)
+                        screen);
         editInput.setTextBoxInput(
                 Models.Bank.getPageCustomization(Models.Bank.getCurrentPage()).getName());
         editInput.setVisible(false);
@@ -76,19 +72,18 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
         RenderUtils.blit(guiGraphics, Texture.BANK_PANEL, getX(), getY());
 
         if (!Models.Bank.isEditingMode()) {
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.literal(pageName).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT)),
-                            getX() + 4,
-                            getY() + 11,
-                            getWidth() - 18,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL,
-                            1f);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal(pageName).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT)),
+                    getX() + 4,
+                    getY() + 11,
+                    getWidth() - 18,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL,
+                    1f);
         }
 
         editButton.extractRenderState(guiGraphics);

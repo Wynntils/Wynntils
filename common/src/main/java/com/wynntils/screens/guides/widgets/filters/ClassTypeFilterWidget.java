@@ -41,16 +41,15 @@ public class ClassTypeFilterWidget extends GuideFilterWidget {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("Class").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX(),
-                        getY(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("Class").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX(),
+                getY(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         classTypeButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
@@ -146,18 +145,17 @@ public class ClassTypeFilterWidget extends GuideFilterWidget {
         protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
             RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
-            TextRenderer.getInstance()
-                    .scrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.literal(classType.getName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            getX() + 18,
-                            getY() + 8,
-                            getWidth() - 20,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal(classType.getName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                    getX() + 18,
+                    getY() + 8,
+                    getWidth() - 20,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (!isHovered && !state) return;
 

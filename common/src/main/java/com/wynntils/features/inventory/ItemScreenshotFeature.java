@@ -121,7 +121,7 @@ public class ItemScreenshotFeature extends Feature {
         List<Component> tooltip = new ArrayList<>(itemTooltip);
         removeLoreTooltipLines(tooltip);
 
-        Font font = TextRenderer.getInstance().getFont();
+        Font font = TextRenderer.getFont();
 
         // width calculation
         int width = 0;

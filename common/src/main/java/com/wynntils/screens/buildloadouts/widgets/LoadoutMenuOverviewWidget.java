@@ -42,33 +42,31 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
 
         RenderUtils.blitNineSlice(guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                "screens.wynntils.buildLoadouts.loadoutMenu.overviewWidget.text")),
-                        this.x + 5 + (this.width - 10) / 2f,
-                        this.y + 11,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.overviewWidget.text")),
+                this.x + 5 + (this.width - 10) / 2f,
+                this.y + 11,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         int startY = 26;
         Loadout selectedLoadout = parent.getSelectedLoadout();
         if (selectedLoadout == null) return;
 
         if (selectedLoadout.hasClassType()) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(selectedLoadout.getClassType().getName()),
-                            this.x + this.width / 2f,
-                            this.y + startY,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(selectedLoadout.getClassType().getName()),
+                    this.x + this.width / 2f,
+                    this.y + startY,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
             startY += 11;
         }
 
@@ -78,45 +76,42 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
             if (selectedLoadout.getMainArchetypeColor() != null) {
                 text = "§" + selectedLoadout.getMainArchetypeColor() + archetype;
             }
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString(text),
-                            this.x + this.width / 2f,
-                            this.y + startY,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(text),
+                    this.x + this.width / 2f,
+                    this.y + startY,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
             startY += 11;
         }
 
         int nodeCount = selectedLoadout.getNodeCount();
         if (nodeCount > 0) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromString("Nodes: " + nodeCount),
-                            this.x + this.width / 2f,
-                            this.y + startY,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString("Nodes: " + nodeCount),
+                    this.x + this.width / 2f,
+                    this.y + startY,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
             startY += 11;
         }
 
         int level = getLevel(selectedLoadout);
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString("Level: " + level),
-                        this.x + this.width / 2f,
-                        this.y + startY,
-                        level > Models.CombatXp.getCombatLevel().current() ? parent.ERROR_COLOR : CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString("Level: " + level),
+                this.x + this.width / 2f,
+                this.y + startY,
+                level > Models.CombatXp.getCombatLevel().current() ? parent.ERROR_COLOR : CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
         startY += 11;
     }
 

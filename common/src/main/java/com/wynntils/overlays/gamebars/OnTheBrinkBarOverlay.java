@@ -51,20 +51,19 @@ public class OnTheBrinkBarOverlay extends BaseBarOverlay {
 
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(Models.Ability.onTheBrinkBar.getOnTheBrink() + " ")
-                                .append(StyledText.fromComponent(Component.literal("\uE008")
-                                        .withStyle(Style.EMPTY
-                                                .withColor(ChatFormatting.WHITE)
-                                                .withFont(CommonFonts.COMMON_FONT)))),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(Models.Ability.onTheBrinkBar.getOnTheBrink() + " ")
+                        .append(StyledText.fromComponent(Component.literal("\uE008")
+                                .withStyle(Style.EMPTY
+                                        .withColor(ChatFormatting.WHITE)
+                                        .withFont(CommonFonts.COMMON_FONT)))),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 }

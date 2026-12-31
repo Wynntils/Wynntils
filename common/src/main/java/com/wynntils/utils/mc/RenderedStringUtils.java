@@ -81,9 +81,7 @@ public final class RenderedStringUtils {
 
     public static StyledText trySplitOptimally(StyledText line, float maxWidth) {
         String maxFitting = RenderedStringUtils.getMaxFittingText(
-                line.getStringWithoutFormatting(),
-                maxWidth,
-                TextRenderer.getInstance().getFont());
+                line.getStringWithoutFormatting(), maxWidth, TextRenderer.getFont());
 
         if (maxFitting.contains("[") && !maxFitting.contains("]")) { // Detail line did not appear to fit, force break
             String color = "";

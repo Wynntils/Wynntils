@@ -59,18 +59,17 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
         CustomColor backgroundColor = this.isHovered ? BUTTON_COLOR.b() : BUTTON_COLOR.a();
         RenderUtils.rect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromString(crowdSourcedDataType.getTranslatedName()),
-                        this.getX() + 14,
-                        this.getY() + 1,
-                        this.width - 15,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(crowdSourcedDataType.getTranslatedName()),
+                this.getX() + 14,
+                this.getY() + 1,
+                this.width - 15,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                1f);
 
         Texture stateTexture = switch (Managers.CrowdSourcedData.getDataCollectionState(crowdSourcedDataType)) {
             case FALSE -> Texture.ACTIVITY_CANNOT_START;

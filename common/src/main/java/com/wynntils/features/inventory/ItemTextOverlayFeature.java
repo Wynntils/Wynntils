@@ -199,7 +199,7 @@ public class ItemTextOverlayFeature extends Feature {
         guiGraphics.pose().scale(textOverlay.scale(), textOverlay.scale());
         float x = (slotX + textOverlay.xOffset()) / textOverlay.scale();
         float y = (slotY + textOverlay.yOffset()) / textOverlay.scale();
-        TextRenderer.getInstance().text(guiGraphics, x, y, textOverlay.task());
+        TextRenderer.text(guiGraphics, x, y, textOverlay.task());
         guiGraphics.pose().popMatrix();
     }
 

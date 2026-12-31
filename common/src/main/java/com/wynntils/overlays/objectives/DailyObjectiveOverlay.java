@@ -71,8 +71,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
 
         int tempHeight = 0;
         for (WynnObjective objective : objectives) {
-            tempHeight += TextRenderer.getInstance()
-                    .calculateTextHeight(objective.asObjectiveString(), (int) this.getWidth());
+            tempHeight += TextRenderer.calculateTextHeight(objective.asObjectiveString(), (int) this.getWidth());
         }
 
         final float fullHeight = renderedHeightWithoutTextHeight * objectives.size() - SPACE_BETWEEN + tempHeight;
@@ -94,19 +93,18 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
             float renderY = offsetY + this.getRenderY();
 
             final String text = objective.asObjectiveString();
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(text),
-                            this.getRenderX(),
-                            this.getRenderX() + this.getWidth(),
-                            renderY,
-                            this.getWidth(),
-                            this.textColor.get(),
-                            this.getRenderHorizontalAlignment(),
-                            this.textShadow.get());
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(text),
+                    this.getRenderX(),
+                    this.getRenderX() + this.getWidth(),
+                    renderY,
+                    this.getWidth(),
+                    this.textColor.get(),
+                    this.getRenderHorizontalAlignment(),
+                    this.textShadow.get());
 
-            final float textHeight = TextRenderer.getInstance().calculateTextHeight(text, (int) this.getWidth());
+            final float textHeight = TextRenderer.calculateTextHeight(text, (int) this.getWidth());
 
             if (textHeight > 9) {
                 renderY += textHeight - 9;

@@ -103,16 +103,15 @@ public class CraftedPreviewFeature extends Feature {
                         .append(Component.translatable("feature.wynntils.craftedPreview.changeAttackSpeed")
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
-                TextRenderer.getInstance()
-                        .text(
-                                event.getGuiGraphics(),
-                                StyledText.fromComponent(scrollComponent),
-                                x + 6,
-                                y - HINT_OFFSET,
-                                CommonColors.WHITE,
-                                HorizontalAlignment.LEFT,
-                                VerticalAlignment.TOP,
-                                TextShadow.NORMAL);
+                TextRenderer.text(
+                        event.getGuiGraphics(),
+                        StyledText.fromComponent(scrollComponent),
+                        x + 6,
+                        y - HINT_OFFSET,
+                        CommonColors.WHITE,
+                        HorizontalAlignment.LEFT,
+                        VerticalAlignment.TOP,
+                        TextShadow.NORMAL);
             }
 
             GuiGraphicsExtractor graphics = event.getGuiGraphics();
@@ -121,7 +120,7 @@ public class CraftedPreviewFeature extends Feature {
             graphics.pose().translate(x, y);
             graphics.pose().scale(scale, scale);
             graphics.tooltip(
-                    TextRenderer.getInstance().getFont(),
+                    TextRenderer.getFont(),
                     cachedTooltip,
                     0,
                     0,

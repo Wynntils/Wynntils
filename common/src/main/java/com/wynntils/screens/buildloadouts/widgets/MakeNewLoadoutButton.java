@@ -72,16 +72,15 @@ public class MakeNewLoadoutButton extends AbstractButton {
 
         RenderUtils.blitNineSlice(guiGraphics, background, x, y, this.width, this.height);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        text,
-                        (this.x + this.width / 2f),
-                        (this.y + this.height / 2f),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                text,
+                (this.x + this.width / 2f),
+                (this.y + this.height / 2f),
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

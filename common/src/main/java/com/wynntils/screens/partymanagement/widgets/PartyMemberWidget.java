@@ -87,16 +87,15 @@ public class PartyMemberWidget extends AbstractPlayerListEntryWidget {
 
         StyledText formattedPlayerName = StyledText.fromString(prefix + playerName);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        formattedPlayerName,
-                        this.getX() + (this.width / gridDivisions * 3),
-                        this.getY() + this.height / 2,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                formattedPlayerName,
+                this.getX() + (this.width / gridDivisions * 3),
+                this.getY() + this.height / 2,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         moveUpButton.extractRenderState(guiGraphics);
         moveDownButton.extractRenderState(guiGraphics);

@@ -49,18 +49,15 @@ public class DownloadWidget extends AbstractWidget {
 
         DownloadDependencyGraph.NodeState downloadState = Managers.Download.getDownloadState(download);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString(downloadName),
-                        getX() + width / 2f,
-                        getY() + height / 2f,
-                        downloadState == DownloadDependencyGraph.NodeState.COMPLETED
-                                ? CommonColors.GREEN
-                                : CommonColors.RED,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(downloadName),
+                getX() + width / 2f,
+                getY() + height / 2f,
+                downloadState == DownloadDependencyGraph.NodeState.COMPLETED ? CommonColors.GREEN : CommonColors.RED,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         handleCursor(guiGraphics);
 

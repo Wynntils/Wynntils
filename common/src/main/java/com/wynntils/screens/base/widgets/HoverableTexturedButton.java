@@ -75,19 +75,18 @@ public class HoverableTexturedButton extends BasicTexturedButton {
                 this.isHovered || this.isSelected,
                 RenderDirection.VERTICAL);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        message,
-                        getX() + 2,
-                        getX() + getWidth() - 4,
-                        getY() + 10,
-                        getY() + getHeight() - 10,
-                        getWidth() - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                message,
+                getX() + 2,
+                getX() + getWidth() - 4,
+                getY() + 10,
+                getY() + getHeight() - 10,
+                getWidth() - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
     }
 
     public void setIsSelected(boolean isSelected) {

@@ -99,35 +99,33 @@ public final class CompatibilityWarningScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.literal("Outdated Wynntils").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f,
-                        offsetY + 20,
-                        CommonColors.RED,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE,
-                        2.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal("Outdated Wynntils").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f,
+                offsetY + 20,
+                CommonColors.RED,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE,
+                2.5f);
 
-        TextRenderer.getInstance()
-                .alignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                compatibilityTier.getWarningKey(),
-                                WynntilsMod.getVersion(),
-                                Services.Compatibility.getWynncraftVersion().toString())),
-                        this.width / 2f - 80,
-                        this.width / 2f + 80,
-                        this.height / 2f - 40,
-                        this.height / 2f + 40,
-                        Texture.SCROLL_BACKGROUND.width() - 80,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(
+                        compatibilityTier.getWarningKey(),
+                        WynntilsMod.getVersion(),
+                        Services.Compatibility.getWynncraftVersion().toString())),
+                this.width / 2f - 80,
+                this.width / 2f + 80,
+                this.height / 2f - 40,
+                this.height / 2f + 40,
+                Texture.SCROLL_BACKGROUND.width() - 80,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         for (Renderable renderable : this.renderables) {
             renderable.extractRenderState(guiGraphics);

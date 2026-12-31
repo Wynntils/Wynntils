@@ -130,78 +130,68 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         super.doExtractRenderState(guiGraphics);
         extractScroll(guiGraphics);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.gatheringNodeFilterGui.search")),
-                        getTranslationX() + 5,
-                        getTranslationY() - 27.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.gatheringNodeFilterGui.search")),
+                getTranslationX() + 5,
+                getTranslationY() - 27.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.gatheringNodeFilterGui.professionFilter")),
-                        getTranslationX() + 15 + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
-                        getTranslationY() - 27.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.gatheringNodeFilterGui.professionFilter")),
+                getTranslationX() + 15 + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
+                getTranslationY() - 27.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.gatheringNodeFilterGui.icon")),
-                        getTranslationX() + 10,
-                        getTranslationY() + 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.gatheringNodeFilterGui.icon")),
+                getTranslationX() + 10,
+                getTranslationY() + 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.gatheringNodeFilterGui.resource")),
-                        getTranslationX() + 78,
-                        getTranslationY() + 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.gatheringNodeFilterGui.resource")),
+                getTranslationX() + 78,
+                getTranslationY() + 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.gatheringNodeFilterGui.level")),
-                        getTranslationX() + 200,
-                        getTranslationY() + 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.gatheringNodeFilterGui.level")),
+                getTranslationX() + 200,
+                getTranslationY() + 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         if (gatheringNodeTypes.isEmpty()) {
-            TextRenderer.getInstance()
-                    .text(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable(
-                                    "screens.wynntils.gatheringNodeFilterGui.noGatheringNodeTypes")),
-                            getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
-                            getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() / 2f,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.translatable("screens.wynntils.gatheringNodeFilterGui.noGatheringNodeTypes")),
+                    getTranslationX() + Texture.WAYPOINT_MANAGER_BACKGROUND.width() / 2f,
+                    getTranslationY() + Texture.WAYPOINT_MANAGER_BACKGROUND.height() / 2f,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         } else {
             RenderUtils.enableScissor(
                     guiGraphics, (int) (getTranslationX() + 10), (int) (getTranslationY() + 16), 322, 181);

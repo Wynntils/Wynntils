@@ -149,43 +149,41 @@ public class GameNotificationOverlay extends Overlay {
             }
         }
 
-        TextRenderer.getInstance()
-                .alignedTextLines(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        renderedValues.stream()
-                                .map(messageContainer -> messageContainer
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                renderedValues.stream()
+                        .map(messageContainer -> messageContainer
+                                .getRenderTask()
+                                .setSetting(textRenderSetting.withCustomColor(messageContainer
                                         .getRenderTask()
-                                        .setSetting(textRenderSetting.withCustomColor(messageContainer
-                                                .getRenderTask()
-                                                .getSetting()
-                                                .customColor()
-                                                // A minimum alpha is required, otherwise too small values render with
-                                                // max alpha
-                                                .withAlpha(messageContainer.getRemainingTime() / 1000f + 0.01f))))
-                                .toList(),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+                                        .getSetting()
+                                        .customColor()
+                                        // A minimum alpha is required, otherwise too small values render with
+                                        // max alpha
+                                        .withAlpha(messageContainer.getRemainingTime() / 1000f + 0.01f))))
+                        .toList(),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        TextRenderer.getInstance()
-                .alignedTextLines(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        List.of(new TextRenderTask(
-                                StyledText.fromString("§r§a→ §r§2Player [§r§aWC1/Archer§r§2]"), textRenderSetting)),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                List.of(new TextRenderTask(
+                        StyledText.fromString("§r§a→ §r§2Player [§r§aWC1/Archer§r§2]"), textRenderSetting)),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override

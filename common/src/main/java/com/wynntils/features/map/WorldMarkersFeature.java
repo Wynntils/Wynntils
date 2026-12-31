@@ -285,15 +285,11 @@ public class WorldMarkersFeature extends Feature {
 
             String renderedDistanceText = Math.round((float) renderedMapLocation.distance) + "m";
             float backgroundWidth = Math.max(
-                    resolvedMarkerOptions.hasDistance()
-                            ? TextRenderer.getInstance().getFont().width(renderedDistanceText)
-                            : 0,
-                    resolvedMarkerOptions.hasLabel()
-                            ? TextRenderer.getInstance().getFont().width(resolvedMapAttributes.label())
-                            : 0);
+                    resolvedMarkerOptions.hasDistance() ? TextRenderer.getFont().width(renderedDistanceText) : 0,
+                    resolvedMarkerOptions.hasLabel() ? TextRenderer.getFont().width(resolvedMapAttributes.label()) : 0);
             float backgroundHeight =
                     ((resolvedMarkerOptions.hasDistance() ? 1 : 0) + (resolvedMarkerOptions.hasLabel() ? 1 : 0))
-                            * TextRenderer.getInstance().getFont().lineHeight;
+                            * TextRenderer.getFont().lineHeight;
 
             float displayPositionX;
             float displayPositionY;
@@ -339,39 +335,35 @@ public class WorldMarkersFeature extends Feature {
                 }
 
                 if (resolvedMarkerOptions.hasDistance()) {
-                    TextRenderer.getInstance()
-                            .alignedTextInBox(
-                                    guiGraphics,
-                                    StyledText.fromString(renderedDistanceText),
-                                    displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
-                                    displayPositionX + textRenderScale.get() * (backgroundWidth / 2f),
-                                    displayPositionY - textRenderScale.get() * (backgroundHeight / 2f),
-                                    displayPositionY + textRenderScale.get() * (backgroundHeight / 2f),
-                                    0,
-                                    resolvedMapAttributes.labelColor().withAlpha((float)
-                                            renderedMapLocation.visibility),
-                                    HorizontalAlignment.CENTER,
-                                    VerticalAlignment.TOP,
-                                    textShadow.get(),
-                                    textRenderScale.get());
+                    TextRenderer.alignedTextInBox(
+                            guiGraphics,
+                            StyledText.fromString(renderedDistanceText),
+                            displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
+                            displayPositionX + textRenderScale.get() * (backgroundWidth / 2f),
+                            displayPositionY - textRenderScale.get() * (backgroundHeight / 2f),
+                            displayPositionY + textRenderScale.get() * (backgroundHeight / 2f),
+                            0,
+                            resolvedMapAttributes.labelColor().withAlpha((float) renderedMapLocation.visibility),
+                            HorizontalAlignment.CENTER,
+                            VerticalAlignment.TOP,
+                            textShadow.get(),
+                            textRenderScale.get());
                 }
 
                 if (resolvedMarkerOptions.hasLabel()) {
-                    TextRenderer.getInstance()
-                            .alignedTextInBox(
-                                    guiGraphics,
-                                    StyledText.fromString(resolvedMapAttributes.label()),
-                                    displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
-                                    displayPositionX + textRenderScale.get() * (backgroundWidth / 2f),
-                                    displayPositionY - textRenderScale.get() * (backgroundHeight / 2f),
-                                    displayPositionY + textRenderScale.get() * (backgroundHeight / 2f),
-                                    0,
-                                    resolvedMapAttributes.labelColor().withAlpha((float)
-                                            renderedMapLocation.visibility),
-                                    HorizontalAlignment.CENTER,
-                                    VerticalAlignment.BOTTOM,
-                                    textShadow.get(),
-                                    textRenderScale.get());
+                    TextRenderer.alignedTextInBox(
+                            guiGraphics,
+                            StyledText.fromString(resolvedMapAttributes.label()),
+                            displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
+                            displayPositionX + textRenderScale.get() * (backgroundWidth / 2f),
+                            displayPositionY - textRenderScale.get() * (backgroundHeight / 2f),
+                            displayPositionY + textRenderScale.get() * (backgroundHeight / 2f),
+                            0,
+                            resolvedMapAttributes.labelColor().withAlpha((float) renderedMapLocation.visibility),
+                            HorizontalAlignment.CENTER,
+                            VerticalAlignment.BOTTOM,
+                            textShadow.get(),
+                            textRenderScale.get());
                 }
             } else if (resolvedMarkerOptions.hasIcon()) {
                 displayPositionX = intersectPoint.x;

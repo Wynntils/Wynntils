@@ -503,19 +503,18 @@ public final class GuildMapScreen extends AbstractMapScreen {
                 inWorldY2 = temp;
             }
 
-            TextRenderer.getInstance()
-                    .alignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromString(pair.b().get().timerString()),
-                            inWorldX,
-                            inWorldX2,
-                            inWorldY,
-                            inWorldY2,
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.OUTLINE);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromString(pair.b().get().timerString()),
+                    inWorldX,
+                    inWorldX2,
+                    inWorldY,
+                    inWorldY2,
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.OUTLINE);
         }
     }
 

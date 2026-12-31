@@ -27,7 +27,7 @@ public abstract class GuideItemStack extends ItemStack {
         List<Component> tooltipLines = new ArrayList<>(LoreUtils.getTooltipLines(this));
 
         guiGraphics.setTooltipForNextFrame(
-                TextRenderer.getInstance().getFont(),
+                TextRenderer.getFont(),
                 tooltipLines,
                 this.getTooltipImage(),
                 guiGraphics.mouseX(),

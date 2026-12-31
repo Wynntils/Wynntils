@@ -125,18 +125,16 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
 
         nameStyle = nameStyle.withBold(this.isHovered || activityInfo.trackingState() == ActivityTrackingState.TRACKED);
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.literal(activityInfo.name()).withStyle(nameStyle)),
-                        getX() + 18,
-                        getY() + 8,
-                        width - 18,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(activityInfo.name()).withStyle(nameStyle)),
+                getX() + 18,
+                getY() + 8,
+                width - 18,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (holder.inTutorial) {
             RenderUtils.rotatingBorderSegment(

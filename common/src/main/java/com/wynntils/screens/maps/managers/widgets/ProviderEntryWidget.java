@@ -55,17 +55,16 @@ public class ProviderEntryWidget extends AbstractWidget {
                 getWidth(),
                 getHeight());
 
-        TextRenderer.getInstance()
-                .scrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(getMessage()),
-                        getX() + TEXT_PADDING,
-                        getY() + getHeight() / 2f,
-                        getTextMaxWidth(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(getMessage()),
+                getX() + TEXT_PADDING,
+                getY() + getHeight() / 2f,
+                getTextMaxWidth(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         extractExtras(guiGraphics);
     }

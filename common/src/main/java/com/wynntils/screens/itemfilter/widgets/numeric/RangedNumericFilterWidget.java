@@ -69,16 +69,15 @@ public abstract class RangedNumericFilterWidget<T> extends GeneralFilterWidget {
         maxInput.extractRenderState(guiGraphics);
         removeButton.extractRenderState(guiGraphics);
 
-        TextRenderer.getInstance()
-                .text(
-                        guiGraphics,
-                        StyledText.fromString("-"),
-                        getX() + 59,
-                        getY() + 11,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString("-"),
+                getX() + 59,
+                getY() + 11,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
     }
 
     @Override
