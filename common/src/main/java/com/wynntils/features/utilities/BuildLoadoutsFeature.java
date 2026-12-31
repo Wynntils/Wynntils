@@ -81,7 +81,6 @@ public class BuildLoadoutsFeature extends Feature {
                     screen,
                     CENTER_X,
                     Texture.CHARACTER_INFO_CENTER_BUTTON,
-                    Texture.CHARACTER_INFO_CENTER_BUTTON_HOVERED,
                     Component.translatable("feature.wynntils.buildLoadouts.button")
                             .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT),
                     List.of());

@@ -170,7 +170,6 @@ public class CharacterInfoIndicatorFeature extends Feature {
                     screen,
                     RIGHT_X,
                     Texture.CHARACTER_INFO_BUTTON_RIGHT,
-                    Texture.CHARACTER_INFO_BUTTON_RIGHT_HOVERED,
                     Component.translatable("feature.wynntils.characterInfoIndicator.tooltip.title"),
                     createTooltip());
         }

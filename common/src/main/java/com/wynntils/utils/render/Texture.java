@@ -112,12 +112,9 @@ public enum Texture {
 
     // region Character Info
     CHARACTER_INFO_SCROLL("character_info/scroll.png", 256, 274),
-    CHARACTER_INFO_BUTTON_LEFT("character_info/button_left.png", 23, 21),
-    CHARACTER_INFO_BUTTON_LEFT_HOVERED("character_info/button_left_hovered.png", 23, 21),
-    CHARACTER_INFO_BUTTON_RIGHT("character_info/button_right.png", 23, 21),
-    CHARACTER_INFO_BUTTON_RIGHT_HOVERED("character_info/button_right_hovered.png", 23, 21),
-    CHARACTER_INFO_CENTER_BUTTON("character_info/center_button.png", 113, 21),
-    CHARACTER_INFO_CENTER_BUTTON_HOVERED("character_info/center_button_hovered.png", 113, 21),
+    CHARACTER_INFO_BUTTON_LEFT("character_info/button_left.png", 23, 42),
+    CHARACTER_INFO_BUTTON_RIGHT("character_info/button_right.png", 23, 42),
+    CHARACTER_INFO_CENTER_BUTTON("character_info/center_button.png", 113, 42),
     CHARACTER_INFO_APPLY_SKILL_POINT_ICON("character_info/apply_skill_point_icon.png", 23, 21),
     CHARACTER_INFO_REFRESH_ICON("character_info/refresh_icon.png", 23, 21),
     // endregion

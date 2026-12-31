@@ -48,7 +48,6 @@ public class AutoApplySkillPointsFeature extends Feature {
                     screen,
                     LEFT_X,
                     Texture.CHARACTER_INFO_BUTTON_LEFT,
-                    Texture.CHARACTER_INFO_BUTTON_LEFT_HOVERED,
                     TITLE,
                     List.of(TITLE.copy().withStyle(ChatFormatting.GOLD)));
         }

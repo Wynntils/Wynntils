@@ -8,6 +8,7 @@ import com.google.common.collect.Lists;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
+import com.wynntils.utils.render.type.RenderDirection;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -23,30 +24,24 @@ public abstract class CharacterInfoButton extends WynntilsButton {
     private static final int BUTTON_Y = 15;
 
     private final Texture texture;
-    private final Texture hoveredTexture;
     private final List<Component> tooltip;
 
     protected CharacterInfoButton(
-            ContainerScreen screen,
-            int scrollX,
-            Texture texture,
-            Texture hoveredTexture,
-            Component message,
-            List<Component> tooltip) {
+            ContainerScreen screen, int scrollX, Texture texture, Component message, List<Component> tooltip) {
         super(
                 screen.leftPos + SCROLL_OFFSET + scrollX,
                 screen.topPos + SCROLL_OFFSET + BUTTON_Y,
                 texture.width(),
-                texture.height(),
+                texture.height() / 2,
                 message);
         this.texture = texture;
-        this.hoveredTexture = hoveredTexture;
         this.tooltip = tooltip;
     }
 
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, isHovered ? hoveredTexture : texture, getX(), getY());
+        RenderUtils.drawHoverableTexturedRect(
+                guiGraphics, texture, getX(), getY(), isHovered, RenderDirection.VERTICAL);
 
         if (isHovered && !tooltip.isEmpty()) {
             guiGraphics.setTooltipForNextFrame(
