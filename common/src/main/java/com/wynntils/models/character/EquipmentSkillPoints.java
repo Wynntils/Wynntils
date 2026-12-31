@@ -2,10 +2,10 @@
  * Copyright © Wynntils 2026.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
-package com.wynntils.services.wynnbuilder;
+package com.wynntils.models.character;
 
+import com.wynntils.models.character.type.ItemSkillPoints;
 import com.wynntils.models.gear.type.SetBonus;
-import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -18,31 +18,29 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-// Links contain the total skill points, including the bonuses from items. To get the points assigned by the player,
-// the items have to be equipped in the same order as in WynnBuilder, which is the one that needs the fewest points.
+// Finds the order of equipping the items that needs the fewest points assigned by the player.
 //
-// This is based on
+// This is based on WynnBuilder, see
 // https://github.com/wynnbuilder/wynnbuilder.github.io/blob/0288d044948193c58c54ba2fb715e09e67be1dec/js/skillpoints.js#L54
-public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
+public record EquipmentSkillPoints(int[] assigned, int[] total) {
     public static final int SKILL_COUNT = 5;
     private static final int MAX_ASSIGNED_POINTS = 100;
 
-    public static WynnBuilderSkillPoints calculate(
-            List<WynnBuilderItemSkillPoints> equipment, WynnBuilderItemSkillPoints weapon) {
+    public static EquipmentSkillPoints calculate(List<ItemSkillPoints> equipment, ItemSkillPoints weapon) {
         return new SkillPointSolver(equipment, weapon).solve();
     }
 
-    public static int[] getTotalBonuses(List<WynnBuilderItemSkillPoints> items) {
+    public static int[] getTotalBonuses(List<ItemSkillPoints> items) {
         int[] bonuses = new int[SKILL_COUNT];
 
         items.forEach(item -> addTo(bonuses, item.bonuses()));
         items.stream()
-                .map(WynnBuilderItemSkillPoints::setInfo)
+                .map(ItemSkillPoints::setInfo)
                 .flatMap(Optional::stream)
                 .collect(Collectors.groupingBy(setInfo -> setInfo, Collectors.counting()))
                 .forEach((setInfo, count) -> {
                     SetBonus setBonus = setInfo.bonuses().getOrDefault(count.intValue(), SetBonus.EMPTY);
-                    addTo(bonuses, WynnBuilderItemSkillPoints.getSetBonuses(setBonus));
+                    addTo(bonuses, ItemSkillPoints.getSetBonuses(setBonus));
                 });
 
         return bonuses;
@@ -58,23 +56,23 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
     }
 
     private static final class SkillPointSolver {
-        private final List<WynnBuilderItemSkillPoints> equipment;
-        private final WynnBuilderItemSkillPoints weapon;
+        private final List<ItemSkillPoints> equipment;
+        private final ItemSkillPoints weapon;
 
-        private final List<WynnBuilderItemSkillPoints> withoutRequirements;
-        private final List<WynnBuilderItemSkillPoints> negativeBonus;
+        private final List<ItemSkillPoints> withoutRequirements;
+        private final List<ItemSkillPoints> negativeBonus;
         // These don't help with equipping any other item, so they can be equipped after everything else
-        private final List<WynnBuilderItemSkillPoints> lastItems;
+        private final List<ItemSkillPoints> lastItems;
         // All orders in which each group can be equipped
-        private final List<List<List<WynnBuilderItemSkillPoints>>> groupOrders;
+        private final List<List<List<ItemSkillPoints>>> groupOrders;
 
         private SkillPointState best = null;
 
-        private SkillPointSolver(List<WynnBuilderItemSkillPoints> equipment, WynnBuilderItemSkillPoints weapon) {
+        private SkillPointSolver(List<ItemSkillPoints> equipment, ItemSkillPoints weapon) {
             this.equipment = equipment;
             this.weapon = weapon;
 
-            List<WynnBuilderItemSkillPoints> withRequirements = equipment.stream()
+            List<ItemSkillPoints> withRequirements = equipment.stream()
                     .filter(item -> !item.crafted() && item.hasRequirements())
                     .toList();
             this.withoutRequirements = equipment.stream()
@@ -84,20 +82,20 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
                     .filter(item -> item.hasBonuses() && !item.hasPositiveBonus())
                     .toList();
             this.lastItems = Stream.of(
-                            equipment.stream().filter(WynnBuilderItemSkillPoints::crafted),
+                            equipment.stream().filter(ItemSkillPoints::crafted),
                             withRequirements.stream().filter(item -> !item.hasBonuses()),
                             Stream.of(weapon))
                     .flatMap(items -> items)
                     .toList();
-            List<WynnBuilderItemSkillPoints> positiveBonus = withRequirements.stream()
-                    .filter(WynnBuilderItemSkillPoints::hasPositiveBonus)
+            List<ItemSkillPoints> positiveBonus = withRequirements.stream()
+                    .filter(ItemSkillPoints::hasPositiveBonus)
                     .toList();
             this.groupOrders = groupByDependency(positiveBonus).stream()
                     .map(SkillPointSolver::getPermutations)
                     .toList();
         }
 
-        private WynnBuilderSkillPoints solve() {
+        private EquipmentSkillPoints solve() {
             SkillPointState start = new SkillPointState();
             withoutRequirements.forEach(item -> addTo(start.total, item.bonuses()));
             searchGroup(0, start);
@@ -108,14 +106,14 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
                 total[skill] += best.assigned[skill];
             }
 
-            return new WynnBuilderSkillPoints(best.assigned, total);
+            return new EquipmentSkillPoints(best.assigned, total);
         }
 
         private void searchGroup(int groupIndex, SkillPointState state) {
             if (groupIndex == groupOrders.size()) {
                 SkillPointState finished = new SkillPointState(state);
                 negativeBonus.forEach(item -> finished.equip(item, true));
-                for (WynnBuilderItemSkillPoints item : lastItems) {
+                for (ItemSkillPoints item : lastItems) {
                     // These are not affected by each other
                     Arrays.fill(finished.required, 0);
                     finished.equip(item, false);
@@ -127,7 +125,7 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
                 return;
             }
 
-            for (List<WynnBuilderItemSkillPoints> order : groupOrders.get(groupIndex)) {
+            for (List<ItemSkillPoints> order : groupOrders.get(groupIndex)) {
                 SkillPointState next = new SkillPointState(state);
                 if (equipIfBetter(next, order)) {
                     searchGroup(groupIndex + 1, next);
@@ -135,8 +133,8 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
             }
         }
 
-        private boolean equipIfBetter(SkillPointState state, List<WynnBuilderItemSkillPoints> order) {
-            for (WynnBuilderItemSkillPoints item : order) {
+        private boolean equipIfBetter(SkillPointState state, List<ItemSkillPoints> order) {
+            for (ItemSkillPoints item : order) {
                 state.equip(item, true);
                 // Equipping more items never reduces the assigned points
                 if (!state.isBetterThan(best)) return false;
@@ -165,8 +163,7 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
 
         // Items only need bonuses from the same or earlier groups, so just the order inside of each group is searched.
         // See https://en.wikipedia.org/wiki/Kosaraju%27s_algorithm
-        private static List<List<WynnBuilderItemSkillPoints>> groupByDependency(
-                List<WynnBuilderItemSkillPoints> items) {
+        private static List<List<ItemSkillPoints>> groupByDependency(List<ItemSkillPoints> items) {
             Set<Integer> visited = new HashSet<>();
             List<Integer> finished = new ArrayList<>();
             for (int i = 0; i < items.size(); i++) {
@@ -174,9 +171,9 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
             }
 
             Set<Integer> assigned = new HashSet<>();
-            List<List<WynnBuilderItemSkillPoints>> groups = new ArrayList<>();
+            List<List<ItemSkillPoints>> groups = new ArrayList<>();
             for (int item : finished.reversed()) {
-                List<WynnBuilderItemSkillPoints> group = new ArrayList<>();
+                List<ItemSkillPoints> group = new ArrayList<>();
                 addHelpers(item, items, assigned, group);
                 if (!group.isEmpty()) {
                     groups.add(group);
@@ -186,7 +183,7 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
         }
 
         private static void visitHelped(
-                int item, List<WynnBuilderItemSkillPoints> items, Set<Integer> visited, List<Integer> finished) {
+                int item, List<ItemSkillPoints> items, Set<Integer> visited, List<Integer> finished) {
             if (!visited.add(item)) return;
 
             for (int other = 0; other < items.size(); other++) {
@@ -198,10 +195,7 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
         }
 
         private static void addHelpers(
-                int item,
-                List<WynnBuilderItemSkillPoints> items,
-                Set<Integer> assigned,
-                List<WynnBuilderItemSkillPoints> group) {
+                int item, List<ItemSkillPoints> items, Set<Integer> assigned, List<ItemSkillPoints> group) {
             if (!assigned.add(item)) return;
 
             group.add(items.get(item));
@@ -212,7 +206,7 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
             }
         }
 
-        private static boolean canHelp(WynnBuilderItemSkillPoints from, WynnBuilderItemSkillPoints to) {
+        private static boolean canHelp(ItemSkillPoints from, ItemSkillPoints to) {
             return IntStream.range(0, SKILL_COUNT)
                     .filter(skill ->
                             from.requirements().get(skill) < to.requirements().get(skill)
@@ -220,7 +214,7 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
                     .anyMatch(skill -> from.bonuses().get(skill) > 0
                             || from.setInfo().stream()
                                     .flatMap(setInfo -> setInfo.bonuses().values().stream())
-                                    .map(WynnBuilderItemSkillPoints::getSetBonuses)
+                                    .map(ItemSkillPoints::getSetBonuses)
                                     .anyMatch(bonuses -> bonuses.get(skill) > 0));
         }
     }
@@ -243,7 +237,7 @@ public record WynnBuilderSkillPoints(int[] assigned, int[] total) {
             required = other.required.clone();
         }
 
-        private void equip(WynnBuilderItemSkillPoints item, boolean addBonuses) {
+        private void equip(ItemSkillPoints item, boolean addBonuses) {
             for (int skill = 0; skill < SKILL_COUNT; skill++) {
                 int requirement = item.requirements().get(skill);
                 int bonus = item.bonuses().get(skill);

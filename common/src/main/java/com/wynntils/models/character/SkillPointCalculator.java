@@ -6,10 +6,9 @@ package com.wynntils.models.character;
 
 import com.google.common.collect.Sets;
 import com.wynntils.core.components.Models;
+import com.wynntils.models.character.type.ItemSkillPoints;
 import com.wynntils.models.character.type.MenuSkillPoints;
 import com.wynntils.models.elements.type.Skill;
-import com.wynntils.services.wynnbuilder.WynnBuilderSkillPoints;
-import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.utils.type.ErrorOr;
 import java.util.Arrays;
 import java.util.List;
@@ -24,19 +23,19 @@ public final class SkillPointCalculator {
 
     // Only contains the points needed for the equipment, so the player can spend the rest
     public static ErrorOr<int[]> calculateTarget(
-            MenuSkillPoints menu, List<WynnBuilderItemSkillPoints> wornGear, WynnBuilderItemSkillPoints weapon) {
-        List<WynnBuilderItemSkillPoints> possibleTomes = findPossibleTomes(menu.gear(), wornGear);
+            MenuSkillPoints menu, List<ItemSkillPoints> wornGear, ItemSkillPoints weapon) {
+        List<ItemSkillPoints> possibleTomes = findPossibleTomes(menu.gear(), wornGear);
         if (possibleTomes.isEmpty()) {
             return ErrorOr.error(I18n.get("model.wynntils.skillPoint.unknownBonuses"));
         }
 
         // More points never make an item unusable, so the highest amount per skill is enough with any possible tome
         int[] needed = new int[SKILL_COUNT];
-        for (WynnBuilderItemSkillPoints tome : possibleTomes) {
-            List<WynnBuilderItemSkillPoints> equipment =
+        for (ItemSkillPoints tome : possibleTomes) {
+            List<ItemSkillPoints> equipment =
                     Stream.concat(wornGear.stream(), Stream.of(tome)).toList();
             int[] neededWithTome =
-                    WynnBuilderSkillPoints.calculate(equipment, weapon).assigned();
+                    EquipmentSkillPoints.calculate(equipment, weapon).assigned();
             Arrays.setAll(needed, skill -> Math.max(needed[skill], neededWithTome[skill]));
         }
 
@@ -55,22 +54,21 @@ public final class SkillPointCalculator {
 
     // The menu only shows the bonuses of the guild tome and all gear that was active when it was opened together, so
     // this looks for tomes that explain them with any combination of the worn gear. Crafted gear is never included.
-    private static List<WynnBuilderItemSkillPoints> findPossibleTomes(
-            int[] shownBonuses, List<WynnBuilderItemSkillPoints> wornGear) {
-        List<WynnBuilderItemSkillPoints> normalGear =
+    private static List<ItemSkillPoints> findPossibleTomes(int[] shownBonuses, List<ItemSkillPoints> wornGear) {
+        List<ItemSkillPoints> normalGear =
                 wornGear.stream().filter(item -> !item.crafted()).toList();
 
         List<int[]> possibleBonuses =
                 Sets.powerSet(IntStream.range(0, normalGear.size()).boxed().collect(Collectors.toSet())).stream()
                         .map(active -> active.stream().map(normalGear::get).toList())
-                        .map(WynnBuilderSkillPoints::getTotalBonuses)
+                        .map(EquipmentSkillPoints::getTotalBonuses)
                         .toList();
 
-        Stream<WynnBuilderItemSkillPoints> allTomes = Models.Rewards.getAllTomeInfos()
-                .map(WynnBuilderItemSkillPoints::fromTomeInfo)
-                .filter(WynnBuilderItemSkillPoints::hasBonuses);
+        Stream<ItemSkillPoints> allTomes = Models.Rewards.getAllTomeInfos()
+                .map(ItemSkillPoints::fromTomeInfo)
+                .filter(ItemSkillPoints::hasBonuses);
 
-        return Stream.concat(Stream.of(WynnBuilderItemSkillPoints.EMPTY), allTomes)
+        return Stream.concat(Stream.of(ItemSkillPoints.EMPTY), allTomes)
                 .filter(tome -> possibleBonuses.stream()
                         .anyMatch(bonuses -> Arrays.equals(add(bonuses, tome.bonuses()), shownBonuses)))
                 .toList();

@@ -11,6 +11,7 @@ import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
 import com.wynntils.handlers.container.type.ContainerContent;
 import com.wynntils.mc.event.ScreenClosedEvent;
+import com.wynntils.models.character.type.ItemSkillPoints;
 import com.wynntils.models.character.type.MenuSkillPoints;
 import com.wynntils.models.character.type.SavableGear;
 import com.wynntils.models.character.type.SavableSkillPointSet;
@@ -24,7 +25,6 @@ import com.wynntils.models.items.items.game.GearItem;
 import com.wynntils.models.items.items.game.TomeItem;
 import com.wynntils.models.stats.type.SkillStatType;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
-import com.wynntils.services.wynnbuilder.type.WynnBuilderItemSkillPoints;
 import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
@@ -160,7 +160,7 @@ public final class SkillPointModel extends Model {
         ErrorOr<int[]> target = SkillPointCalculator.calculateTarget(
                 menuPoints.get(),
                 wornGear.getValue().stream().map(SkillPointGear::skillPoints).toList(),
-                weapon.map(SkillPointGear::skillPoints).orElse(WynnBuilderItemSkillPoints.EMPTY));
+                weapon.map(SkillPointGear::skillPoints).orElse(ItemSkillPoints.EMPTY));
         if (target.hasError()) {
             WynntilsMod.warn("Failed to calculate skill points for "
                     + wornGear.getValue().stream().map(SkillPointGear::name).toList() + " and weapon "
