@@ -14,8 +14,8 @@ import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -47,7 +47,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             handleCursor(guiGraphics);
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
@@ -66,7 +66,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
                 this.BUTTON_WIDTH,
                 this.BUTTON_HEIGHT);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
@@ -81,7 +81,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
         boolean isNoneIcon = value == null || value.equals(MapIcon.NO_ICON_ID);
 
         if (isNoneIcon) {
-            Font font = FontRenderer.getInstance().getFont();
+            Font font = TextRenderer.getInstance().getFont();
             Component noneText = getNoneText();
             int textWidth = font.width(noneText);
             int textHeight = font.lineHeight;
@@ -95,7 +95,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
             RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxWidth, iconBoxHeight);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(noneText),

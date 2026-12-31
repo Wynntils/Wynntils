@@ -18,8 +18,8 @@ import com.wynntils.services.mapdata.paths.PathNote;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -147,7 +147,7 @@ public final class PathNoteScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(getTitle()),
@@ -169,7 +169,7 @@ public final class PathNoteScreen extends WynntilsScreen {
         }
 
         if (!error.getString().isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromComponent(error),
@@ -309,7 +309,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                 OPTIONS_BOTTOM - CONTENT_TOP);
         int optionsLeft = x + OPTIONS_X + OPTIONS_PADDING;
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(text("text")),
@@ -319,7 +319,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(text("font")),
@@ -329,7 +329,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(Component.literal("X")),
@@ -339,7 +339,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(Component.literal("Y")),
@@ -349,7 +349,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(Component.literal("Z")),
@@ -365,7 +365,7 @@ public final class PathNoteScreen extends WynntilsScreen {
         int previewTop = OPTIONS_BOTTOM + 5;
         int previewTextX = x + OPTIONS_X + PREVIEW_PADDING;
         int previewTextWidth = OPTIONS_WIDTH - 2 * PREVIEW_PADDING;
-        FontRenderer fontRenderer = FontRenderer.getInstance();
+        TextRenderer textRenderer = TextRenderer.getInstance();
         RenderUtils.blitNineSlice(
                 graphics,
                 Texture.MANAGER_TEXT_BOX_BACKGROUND,
@@ -373,7 +373,7 @@ public final class PathNoteScreen extends WynntilsScreen {
                 y + previewTop,
                 OPTIONS_WIDTH,
                 CONTENT_BOTTOM - previewTop);
-        fontRenderer.renderText(
+        textRenderer.renderText(
                 graphics,
                 StyledText.fromComponent(text("preview").copy().withStyle(ChatFormatting.BOLD)),
                 previewTextX,
@@ -384,10 +384,10 @@ public final class PathNoteScreen extends WynntilsScreen {
                 TextShadow.NONE);
         Identifier font = resolveFont();
         if (font != null && !content.isBlank()) {
-            int bodyY = previewTop + PREVIEW_PADDING + fontRenderer.getFont().lineHeight + 2;
+            int bodyY = previewTop + PREVIEW_PADDING + textRenderer.getFont().lineHeight + 2;
             RenderUtils.enableScissor(
                     graphics, previewTextX, y + bodyY, previewTextWidth, CONTENT_BOTTOM - PREVIEW_PADDING - bodyY);
-            fontRenderer.renderScrollingText(
+            textRenderer.renderScrollingText(
                     graphics,
                     StyledText.fromComponent(component(font)),
                     previewTextX,

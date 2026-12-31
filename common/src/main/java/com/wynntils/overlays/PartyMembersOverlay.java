@@ -22,8 +22,8 @@ import com.wynntils.services.hades.HadesUser;
 import com.wynntils.services.hades.event.HadesUserEvent;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.SkinUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HealthTexture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -203,7 +203,7 @@ public class PartyMembersOverlay extends ContainerOverlay<PartyMembersOverlay.Pa
 
             guiGraphics.pose().translate(3, 0);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(hadesUser.getName()),

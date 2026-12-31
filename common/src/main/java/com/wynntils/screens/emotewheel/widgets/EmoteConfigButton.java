@@ -11,8 +11,8 @@ import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.screens.emotewheel.EmoteWheelConfigScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -48,7 +48,7 @@ public class EmoteConfigButton extends WynntilsButton {
 
         RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromString(emote),
@@ -64,12 +64,12 @@ public class EmoteConfigButton extends WynntilsButton {
         if (Models.Emote.isFavorited(emote)) {
             int index = Models.Emote.getEmoteIndex(emote);
             String emoteNumber = index == 9 ? "0" : Integer.toString(index + 1);
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(emoteNumber),
                             (getX() + width + 1)
-                                    - FontRenderer.getInstance().getFont().width(emoteNumber),
+                                    - TextRenderer.getInstance().getFont().width(emoteNumber),
                             getY() + (height / 2f),
                             CommonColors.WHITE,
                             HorizontalAlignment.RIGHT,

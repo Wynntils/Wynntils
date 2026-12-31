@@ -14,7 +14,7 @@ import com.wynntils.handlers.bossbar.type.BossBarProgress;
 import com.wynntils.models.abilities.bossbars.MirrorImageBar;
 import com.wynntils.models.abilities.type.MirrorImageClone;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.stream.Collectors;
@@ -52,7 +52,7 @@ public class MirrorImageBarOverlay extends BaseBarOverlay {
 
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(Models.Ability.mirrorImageBar.getDuration() + "s ")

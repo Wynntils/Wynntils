@@ -15,9 +15,9 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.models.worlds.type.BombInfo;
 import com.wynntils.models.worlds.type.BombSortOrder;
 import com.wynntils.models.worlds.type.BombType;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -104,7 +104,7 @@ public class BombBellOverlay extends Overlay {
 
     @Override
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderTextsWithAlignment(
                         guiGraphics,
                         this.getRenderX(),
@@ -119,7 +119,7 @@ public class BombBellOverlay extends Overlay {
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderTextsWithAlignment(
                         guiGraphics,
                         this.getRenderX(),

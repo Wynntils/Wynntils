@@ -10,8 +10,8 @@ import com.wynntils.models.abilitytree.type.AbilityTreeSkillNode;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.screens.buildloadouts.type.AbilityTreeNodeItemStack;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -58,7 +58,7 @@ public class LoadoutMenuScrollListAbilityWidget extends AbstractWidget implement
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, this.x, this.y, this.width, this.height);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         this.text,

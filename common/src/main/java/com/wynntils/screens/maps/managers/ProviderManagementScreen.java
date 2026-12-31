@@ -29,8 +29,8 @@ import com.wynntils.services.mapdata.providers.json.JsonProviderInfo;
 import com.wynntils.services.mapdata.providers.type.MapDataProvider;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -205,7 +205,7 @@ public final class ProviderManagementScreen extends WynntilsScreen {
                     150,
                     16);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(

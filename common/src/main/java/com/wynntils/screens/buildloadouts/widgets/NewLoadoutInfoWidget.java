@@ -7,8 +7,8 @@ package com.wynntils.screens.buildloadouts.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -44,7 +44,7 @@ public class NewLoadoutInfoWidget extends AbstractWidget {
                 this.width,
                 this.height);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         this.text,

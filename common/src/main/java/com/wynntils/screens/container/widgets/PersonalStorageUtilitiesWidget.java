@@ -13,8 +13,8 @@ import com.wynntils.models.containers.containers.personal.PersonalStorageContain
 import com.wynntils.models.containers.type.QuickJumpButtonIcon;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -59,7 +59,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
                 getX() + 2,
                 getY() + 10,
                 getWidth() - 18,
-                FontRenderer.getInstance().getFont().lineHeight + 2,
+                TextRenderer.getInstance().getFont().lineHeight + 2,
                 null,
                 (ScreenExtension) screen);
         editInput.setTextBoxInput(
@@ -76,7 +76,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
         RenderUtils.blit(guiGraphics, Texture.BANK_PANEL, getX(), getY());
 
         if (!Models.Bank.isEditingMode()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromComponent(

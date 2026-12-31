@@ -14,8 +14,8 @@ import com.wynntils.services.athena.type.UpdateResult;
 import com.wynntils.utils.TaskUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -134,7 +134,7 @@ public final class UpdateScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
@@ -150,7 +150,7 @@ public final class UpdateScreen extends WynntilsScreen {
                         3f);
 
         if (Services.Update.getUpdateProgress() != -1f) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.update.downloading")),
@@ -162,7 +162,7 @@ public final class UpdateScreen extends WynntilsScreen {
                             TextShadow.NORMAL,
                             1.5f);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString((int) (Services.Update.getUpdateProgress() * 100) + "%"),
@@ -191,7 +191,7 @@ public final class UpdateScreen extends WynntilsScreen {
 
         if (updateResult != null) {
             if (updateResult == UpdateResult.SUCCESSFUL) {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 StyledText.fromComponent(Component.translatable("screens.wynntils.update.downloaded")),
@@ -204,7 +204,7 @@ public final class UpdateScreen extends WynntilsScreen {
                                 1.5f);
 
                 if (completionTrigger == CompletionTrigger.CONNECT) {
-                    FontRenderer.getInstance()
+                    TextRenderer.getInstance()
                             .renderText(
                                     guiGraphics,
                                     StyledText.fromComponent(Component.translatable(
@@ -218,7 +218,7 @@ public final class UpdateScreen extends WynntilsScreen {
                                     TextShadow.NORMAL,
                                     1.5f);
                 } else {
-                    FontRenderer.getInstance()
+                    TextRenderer.getInstance()
                             .renderText(
                                     guiGraphics,
                                     StyledText.fromComponent(
@@ -233,7 +233,7 @@ public final class UpdateScreen extends WynntilsScreen {
                                     1.5f);
                 }
             } else {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 StyledText.fromComponent(updateResult.getMessage()),
@@ -251,7 +251,7 @@ public final class UpdateScreen extends WynntilsScreen {
 
         if (completionTrigger != null) return;
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.update.description")),

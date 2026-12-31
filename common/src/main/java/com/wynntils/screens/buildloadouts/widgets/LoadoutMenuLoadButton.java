@@ -16,8 +16,8 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutLoadStep;
 import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -57,7 +57,7 @@ public class LoadoutMenuLoadButton extends AbstractButton implements TooltipProv
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_GREEN, x, y, this.width, this.height);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(

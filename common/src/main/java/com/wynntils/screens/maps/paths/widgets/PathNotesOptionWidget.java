@@ -9,7 +9,7 @@ import com.wynntils.screens.maps.managers.type.OptionCategory;
 import com.wynntils.screens.maps.managers.widgets.StyledButton;
 import com.wynntils.screens.maps.managers.widgets.categorymanager.options.AbstractOptionWidget;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -43,7 +43,7 @@ public final class PathNotesOptionWidget extends AbstractOptionWidget<Void> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(

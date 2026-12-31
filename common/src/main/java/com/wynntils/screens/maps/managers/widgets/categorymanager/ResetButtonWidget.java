@@ -10,8 +10,8 @@ import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.maps.managers.CategoryManagementScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -47,7 +47,7 @@ public class ResetButtonWidget extends AbstractWidget implements TooltipProvider
 
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(

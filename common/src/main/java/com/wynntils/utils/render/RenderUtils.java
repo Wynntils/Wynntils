@@ -1259,7 +1259,7 @@ public final class RenderUtils {
     }
 
     public static void tooltip(GuiGraphicsExtractor guiGraphics, List<Component> tooltipLines, int mouseX, int mouseY) {
-        tooltip(guiGraphics, FontRenderer.getInstance().getFont(), tooltipLines, Optional.empty(), mouseX, mouseY);
+        tooltip(guiGraphics, TextRenderer.getInstance().getFont(), tooltipLines, Optional.empty(), mouseX, mouseY);
     }
 
     public static void tooltip(
@@ -1270,7 +1270,7 @@ public final class RenderUtils {
             Identifier background) {
         tooltip(
                 guiGraphics,
-                FontRenderer.getInstance().getFont(),
+                TextRenderer.getInstance().getFont(),
                 tooltipLines,
                 Optional.empty(),
                 mouseX,
@@ -1281,7 +1281,7 @@ public final class RenderUtils {
     public static void tooltip(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int mouseX, int mouseY) {
         tooltip(
                 guiGraphics,
-                FontRenderer.getInstance().getFont(),
+                TextRenderer.getInstance().getFont(),
                 Screen.getTooltipFromItem(McUtils.mc(), itemStack),
                 itemStack.getTooltipImage(),
                 mouseX,
@@ -1475,7 +1475,7 @@ public final class RenderUtils {
             rect(guiGraphics, CommonColors.GRAY, (int) x, 0, 1, (int) (dividedHeight * gridDivisions));
             rect(guiGraphics, CommonColors.GRAY, 0, (int) y, (int) (dividedWidth * gridDivisions), 1);
             if (i % 2 == 0) continue; // reduce clutter
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(String.valueOf(i)),
@@ -1485,7 +1485,7 @@ public final class RenderUtils {
                             HorizontalAlignment.CENTER,
                             VerticalAlignment.MIDDLE,
                             TextShadow.NORMAL);
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(String.valueOf(i)),

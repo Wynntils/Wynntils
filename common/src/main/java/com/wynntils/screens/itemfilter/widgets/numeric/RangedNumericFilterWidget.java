@@ -12,7 +12,7 @@ import com.wynntils.screens.itemfilter.widgets.ProviderFilterListWidget;
 import com.wynntils.services.itemfilter.type.StatFilter;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -69,7 +69,7 @@ public abstract class RangedNumericFilterWidget<T> extends GeneralFilterWidget {
         maxInput.extractRenderState(guiGraphics);
         removeButton.extractRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString("-"),

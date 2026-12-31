@@ -13,8 +13,8 @@ import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -143,10 +143,10 @@ public final class OverlayPositionPanel {
 
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
-                        StyledText.fromString(FontRenderer.getInstance()
+                        StyledText.fromString(TextRenderer.getInstance()
                                 .getFont()
                                 .plainSubstrByWidth(overlay.getTranslatedName(), WIDTH - 36)),
                         x + 8,
@@ -163,7 +163,7 @@ public final class OverlayPositionPanel {
     }
 
     private void label(GuiGraphicsExtractor graphics, String key, int labelX, int labelY) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(text(key)),

@@ -15,8 +15,8 @@ import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -96,7 +96,7 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
             handleCursor(guiGraphics);
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
@@ -248,7 +248,7 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
     }
 
     private int getTrackLeft() {
-        int labelWidth = FontRenderer.getInstance().getFont().width(getMessage().getString());
+        int labelWidth = TextRenderer.getInstance().getFont().width(getMessage().getString());
         return getX() + labelWidth + LABEL_PADDING;
     }
 

@@ -12,8 +12,8 @@ import com.wynntils.screens.maps.managers.type.OverrideType;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -65,7 +65,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
 
         extractArrow(guiGraphics);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(selectedType.getDisplayName()),
@@ -103,7 +103,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
 
             RenderUtils.blitNineSlice(guiGraphics, backgroundTexture, rowX, rowY, rowWidth, optionHeight);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(overrideType.getDisplayName()),

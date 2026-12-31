@@ -20,8 +20,8 @@ import com.wynntils.services.hades.HadesUser;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -209,7 +209,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                 .toArray(StyledText[]::new);
         int labelY = iconY + (labelLines.length == 1 ? SINGLE_LINE_LABEL_OFFSET_Y : LABEL_OFFSET_Y);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         labelLines,
@@ -226,7 +226,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
     }
 
     private void extractPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.hadesInteractionWheel.ping")
@@ -244,12 +244,12 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                         .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)
                 : Component.literal(pingTarget).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromComponent(targetName),
                         wheelX + WHEEL_CENTER_X,
-                        wheelY + PING_TARGET_Y + FontRenderer.getInstance().getFont().lineHeight / 2f,
+                        wheelY + PING_TARGET_Y + TextRenderer.getInstance().getFont().lineHeight / 2f,
                         PING_TARGET_MAX_WIDTH,
                         CommonColors.WHITE,
                         HorizontalAlignment.CENTER,
@@ -340,7 +340,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
 
     private void extractBannerAction(GuiGraphicsExtractor guiGraphics, BannerAction action, int x, int bannerY) {
         if (action.mouse() != null) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             action.mouse(),
@@ -353,7 +353,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                             1.6f);
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         action.text(),
@@ -490,7 +490,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         }
 
         private int width() {
-            return mouseWidth() + FontRenderer.getInstance().getFont().width(text.getComponent());
+            return mouseWidth() + TextRenderer.getInstance().getFont().width(text.getComponent());
         }
     }
 }

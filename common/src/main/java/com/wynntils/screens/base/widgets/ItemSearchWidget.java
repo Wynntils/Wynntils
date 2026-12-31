@@ -10,7 +10,7 @@ import com.wynntils.screens.base.TextboxScreen;
 import com.wynntils.services.itemfilter.type.ItemProviderType;
 import com.wynntils.services.itemfilter.type.ItemSearchQuery;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -120,7 +120,7 @@ public class ItemSearchWidget extends SearchWidget {
             lastPortionStyled = lastPortionStyled.append(getStyledText(charIndex++, c));
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         firstPortionStyled,
@@ -132,7 +132,7 @@ public class ItemSearchWidget extends SearchWidget {
                         HorizontalAlignment.LEFT,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedHighlightedTextInBox(
                         guiGraphics,
                         highlightedPortionStyled,
@@ -146,7 +146,7 @@ public class ItemSearchWidget extends SearchWidget {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.TOP);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         lastPortionStyled,

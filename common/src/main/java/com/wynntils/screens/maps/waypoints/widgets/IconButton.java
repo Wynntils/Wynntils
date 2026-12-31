@@ -9,8 +9,8 @@ import com.wynntils.screens.maps.waypoints.WaypointManagementScreen;
 import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -73,7 +73,7 @@ public class IconButton extends AbstractWidget {
                     mapIcon.getWidth(),
                     mapIcon.getHeight());
         } else {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString("No Icon"),

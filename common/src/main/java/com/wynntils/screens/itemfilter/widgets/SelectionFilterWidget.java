@@ -10,8 +10,8 @@ import com.wynntils.services.itemfilter.filters.StringStatFilter;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -55,7 +55,7 @@ public final class SelectionFilterWidget extends GeneralFilterWidget {
 
         RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width - 18, getY() + height, 2);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromString(valueName),

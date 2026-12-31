@@ -19,8 +19,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -130,7 +130,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         super.doExtractRenderState(guiGraphics);
         extractScroll(guiGraphics);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -142,7 +142,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         VerticalAlignment.BOTTOM,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -154,7 +154,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         VerticalAlignment.BOTTOM,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -166,7 +166,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -178,7 +178,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -191,7 +191,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
 
         if (gatheringNodeTypes.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(

@@ -26,9 +26,9 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.PointerType;
@@ -404,7 +404,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         int gameX = (int) ((guiGraphics.mouseX() - centerX) / zoomRenderScale + mapCenterX);
         int gameZ = (int) ((guiGraphics.mouseY() - centerZ) / zoomRenderScale + mapCenterZ);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(gameX + ", " + gameZ),
@@ -419,7 +419,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     protected void extractZoomText(GuiGraphicsExtractor guiGraphics) {
         if (!KeyboardUtils.isShiftDown()) return;
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString("Zoom " + Math.round(zoomLevel)),
@@ -611,7 +611,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
     }
 
     protected void extractInfoTooltip(GuiGraphicsExtractor guiGraphics, StyledText name, List<StyledText> lines) {
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = TextRenderer.getInstance().getFont();
 
         int tooltipWidth =
                 Math.max(INFO_TOOLTIP_MIN_WIDTH, font.width(name.getComponent()) + 2 * INFO_TOOLTIP_NAME_PADDING);
@@ -646,7 +646,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
 
         for (StyledText line : lines) {
             if (!line.isEmpty()) {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 line,
@@ -662,7 +662,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
             lineY += INFO_TOOLTIP_LINE_HEIGHT;
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         name,

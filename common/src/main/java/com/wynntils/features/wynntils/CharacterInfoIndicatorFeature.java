@@ -34,7 +34,7 @@ import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -108,7 +108,7 @@ public class CharacterInfoIndicatorFeature extends Feature {
         protected void extractContents(GuiGraphicsExtractor guiGraphics) {
             extractDefaultSprite(guiGraphics);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.literal("\uE027")

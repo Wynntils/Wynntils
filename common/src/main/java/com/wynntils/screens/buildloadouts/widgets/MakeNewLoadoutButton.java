@@ -13,8 +13,8 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutSaveStep;
 import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -72,7 +72,7 @@ public class MakeNewLoadoutButton extends AbstractButton {
 
         RenderUtils.blitNineSlice(guiGraphics, background, x, y, this.width, this.height);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         text,

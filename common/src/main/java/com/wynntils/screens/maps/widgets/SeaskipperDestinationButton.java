@@ -12,8 +12,8 @@ import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.screens.maps.CustomSeaskipperScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -56,7 +56,7 @@ public class SeaskipperDestinationButton extends WynntilsButton {
         float x = this.getX() + this.width * 0.05f;
         float y = this.getY() + this.height * 0.16f;
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
@@ -79,7 +79,7 @@ public class SeaskipperDestinationButton extends WynntilsButton {
             priceColor = CommonColors.RED;
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(

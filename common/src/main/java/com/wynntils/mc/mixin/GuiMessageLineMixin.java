@@ -5,7 +5,7 @@
 package com.wynntils.mc.mixin;
 
 import com.wynntils.mc.extension.GuiMessageLineExtension;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.type.Pair;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -53,6 +53,6 @@ public abstract class GuiMessageLineMixin implements GuiMessageLineExtension {
     @Override
     public void wynntils$setTimestamp(Component component) {
         wynntils$timestamp = Optional.of(
-                Pair.of(component, FontRenderer.getInstance().getFont().width(component)));
+                Pair.of(component, TextRenderer.getInstance().getFont().width(component)));
     }
 }

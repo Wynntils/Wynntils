@@ -11,8 +11,8 @@ import com.wynntils.screens.maps.managers.type.CategoryTreeNode;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -119,13 +119,13 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
     }
 
     public int getContentWidth() {
-        int textWidth = FontRenderer.getInstance().getFont().width(node.getName());
+        int textWidth = TextRenderer.getInstance().getFont().width(node.getName());
         int base = ICON_SIZE + ICON_TEXT_GAP + textWidth;
         return node.isLeaf() ? base : ARROW_WIDTH + ARROW_ICON_GAP + base;
     }
 
     public int computeContentWidth() {
-        int textWidth = FontRenderer.getInstance().getFont().width(node.getName());
+        int textWidth = TextRenderer.getInstance().getFont().width(node.getName());
         return ARROW_WIDTH + ARROW_ICON_GAP + ICON_SIZE + ICON_TEXT_GAP + textWidth;
     }
 
@@ -152,7 +152,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
 
         extractIcon(guiGraphics, getIconX(), node.isLeaf());
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(node.getName()),

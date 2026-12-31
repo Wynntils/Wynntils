@@ -35,8 +35,8 @@ import com.wynntils.services.mapdata.features.type.MapPath;
 import com.wynntils.services.mapdata.paths.PathCategoriesProvider;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -327,7 +327,7 @@ public final class PathCreationScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(getTitle()),
@@ -337,7 +337,7 @@ public final class PathCreationScreen extends WynntilsScreen {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(text("label")),
@@ -347,7 +347,7 @@ public final class PathCreationScreen extends WynntilsScreen {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(text("category")),
@@ -360,7 +360,7 @@ public final class PathCreationScreen extends WynntilsScreen {
         updateButtons();
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
         if (!error.isBlank()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromComponent(text("error", error)),

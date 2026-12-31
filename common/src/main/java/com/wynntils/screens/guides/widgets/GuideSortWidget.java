@@ -12,8 +12,8 @@ import com.wynntils.services.itemfilter.type.ItemStatProvider;
 import com.wynntils.services.itemfilter.type.SortDirection;
 import com.wynntils.services.itemfilter.type.SortInfo;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -48,7 +48,7 @@ public class GuideSortWidget extends AbstractWidget {
                 getHeight());
 
         String state = sortDirection == null ? "-" : sortDirection == SortDirection.DESCENDING ? "▼" : "▲";
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(provider.getDisplayName())
@@ -61,7 +61,7 @@ public class GuideSortWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL,
                         1f);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(state),

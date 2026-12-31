@@ -18,8 +18,8 @@ import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -119,7 +119,7 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
                 ? Component.literal(categoryName.get())
                 : Component.translatable("screens.wynntils.map.managers.providerManager.entryWidgets.noCategoryName");
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromComponent(title),
@@ -131,7 +131,7 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(categoryId).withStyle(ChatFormatting.GRAY)),

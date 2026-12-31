@@ -34,8 +34,8 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -181,7 +181,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                     }
                 }
 
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderAlignedTextInBox(
                                 guiGraphics,
                                 StyledText.fromString(textToRender),
@@ -195,7 +195,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                                 VerticalAlignment.MIDDLE,
                                 TextShadow.NORMAL);
             } else {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderAlignedTextInBox(
                                 guiGraphics,
                                 StyledText.fromComponent(

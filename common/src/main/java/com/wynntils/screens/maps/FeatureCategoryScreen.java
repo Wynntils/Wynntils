@@ -18,8 +18,8 @@ import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -230,7 +230,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 105,
                 14);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -251,7 +251,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 341 - 120 - 5 + 5,
                 14);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromString(getSelectedCategoryName()),
@@ -271,7 +271,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 105,
                 14);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.categoryPath")
@@ -291,7 +291,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 341 - 120 - 5 + 5,
                 14);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromString(toTreeId(selectedCategory)),
@@ -303,7 +303,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.newCategory")

@@ -12,8 +12,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -132,7 +132,7 @@ public final class QueryProgressScreen extends WynntilsScreen {
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_WIDGET_BACKGROUND, popupX, popupY, POPUP_WIDTH, POPUP_HEIGHT);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(getTitle().copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -153,7 +153,7 @@ public final class QueryProgressScreen extends WynntilsScreen {
                 (CONTENT_WIDTH - 2 * BAR_BORDER) * getProgress(),
                 Texture.PROGRESS_BAR.height());
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(status.copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

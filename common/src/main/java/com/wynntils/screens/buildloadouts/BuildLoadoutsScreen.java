@@ -38,8 +38,8 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -381,7 +381,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
     }
 
     private void extractNewLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -395,7 +395,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                         TextShadow.NONE,
                         1.5f);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -408,7 +408,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NONE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(

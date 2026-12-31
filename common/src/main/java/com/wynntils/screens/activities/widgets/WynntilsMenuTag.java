@@ -7,8 +7,8 @@ package com.wynntils.screens.activities.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -52,7 +52,7 @@ public class WynntilsMenuTag extends WynntilsButton {
                 height,
                 Texture.CONTENT_BOOK_TAG.width(),
                 Texture.CONTENT_BOOK_TAG.height());
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.wynntilsMenu.name")),

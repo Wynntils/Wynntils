@@ -15,7 +15,7 @@ import com.wynntils.screens.chattabs.widgets.ChatTabsWidget;
 import com.wynntils.services.chat.type.ChatTab;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -263,7 +263,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
         chatTabsWidgets.forEach(widget -> widget.extractRenderState(guiGraphics));
 
         if (edited == null) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.create")),
@@ -274,7 +274,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
         } else {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.edit", edited.name())),
@@ -287,7 +287,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
         }
 
         // Name
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(
@@ -300,7 +300,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
                         TextShadow.NORMAL);
 
         // Auto Command
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.autoCommand")),
@@ -312,7 +312,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
                         TextShadow.NORMAL);
 
         // Order
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.order")),
@@ -324,7 +324,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
                         TextShadow.NORMAL);
 
         // Recipient Types
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(
@@ -337,7 +337,7 @@ public final class ChatTabEditingScreen extends WynntilsGridLayoutScreen {
                         TextShadow.NORMAL);
 
         // Filter Pattern
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.chatTabsGui.filter")),

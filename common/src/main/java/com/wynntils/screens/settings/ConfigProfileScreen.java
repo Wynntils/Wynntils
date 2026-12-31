@@ -15,8 +15,8 @@ import com.wynntils.screens.settings.widgets.ConfigProfileReturnButton;
 import com.wynntils.screens.settings.widgets.ConfigProfileWidget;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.AnimationPercentage;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -125,7 +125,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
                         + ((this.width / 2f - 40) - this.width / 2f) * welcomePromptAnimationPercentage.getAnimation());
             }
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             WYNNCRAFT_LOGO,
@@ -142,7 +142,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
             // Need a minimum value as otherwise the text renders with max alpha
             float wynntilsFadeAnimation = (float) Math.max(0.1f, wynntilsFadeAnimationPercentage.getAnimation());
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             AMPERSAND_WYNNCRAFT_FONT,
@@ -169,7 +169,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
                     1183,
                     1183);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             List.of(
@@ -204,7 +204,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
         int bannerY =
                 (int) (BANNER_START_Y + (BANNER_TARGET_Y - BANNER_START_Y) * bannerAnimationPercentage.getAnimation());
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(BannerRibbonFont.buildMessage(

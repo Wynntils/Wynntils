@@ -16,8 +16,8 @@ import com.wynntils.models.objectives.GuildObjectiveScoreboardPart;
 import com.wynntils.models.objectives.WynnObjective;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -87,7 +87,7 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
         final int barWidth = 182;
         final float actualBarHeight = barHeight * (this.getWidth() / barWidth);
         final float renderedHeight =
-                FontRenderer.getInstance().calculateRenderHeight(guildObjective.asObjectiveString(), this.getWidth())
+                TextRenderer.getInstance().calculateRenderHeight(guildObjective.asObjectiveString(), this.getWidth())
                         + actualBarHeight;
 
         float renderY = this.getRenderY()
@@ -98,7 +98,7 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
                 };
 
         final String text = guildObjective.asObjectiveString();
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(text),
@@ -110,7 +110,7 @@ public class GuildObjectiveOverlay extends ObjectiveOverlayBase {
                         this.getRenderHorizontalAlignment(),
                         this.textShadow.get());
 
-        float height = FontRenderer.getInstance().calculateRenderHeight(text, this.getWidth());
+        float height = TextRenderer.getInstance().calculateRenderHeight(text, this.getWidth());
 
         if (height > 9) {
             renderY += height - 9;

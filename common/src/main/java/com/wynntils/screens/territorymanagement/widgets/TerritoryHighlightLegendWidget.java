@@ -13,8 +13,8 @@ import com.wynntils.screens.territorymanagement.TerritoryManagementHolder;
 import com.wynntils.screens.territorymanagement.highlights.TerritoryBonusEffectHighlighter;
 import com.wynntils.screens.territorymanagement.highlights.TerritoryTypeHighlighter;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -52,7 +52,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                 110);
 
         // Render the title
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Highlight Legend")),
@@ -69,7 +69,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
         // Render the territory type highlight legends
         StyledText hqText = StyledText.fromComponent(Component.literal(
                 "[%d] HQ Territory".formatted(holder.getCountForConnectionType(TerritoryConnectionType.HEADQUARTERS))));
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         hqText,
@@ -84,13 +84,13 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                 TerritoryTypeHighlighter.HEADQUARTERS_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 32,
-                this.getX() + 7 + FontRenderer.getInstance().getFont().width(hqText.getComponent()),
+                this.getX() + 7 + TextRenderer.getInstance().getFont().width(hqText.getComponent()),
                 this.getY() + 46,
                 1f);
 
         StyledText hqConnText = StyledText.fromComponent(Component.literal("[%d] HQ Connection"
                 .formatted(holder.getCountForConnectionType(TerritoryConnectionType.HEADQUARTERS_CONNECTION))));
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         hqConnText,
@@ -105,13 +105,13 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                 TerritoryTypeHighlighter.HEADQUARTERS_CONNECTION_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 53,
-                this.getX() + 7 + FontRenderer.getInstance().getFont().width(hqConnText.getComponent()),
+                this.getX() + 7 + TextRenderer.getInstance().getFont().width(hqConnText.getComponent()),
                 this.getY() + 66,
                 1f);
 
         StyledText unconnectedText = StyledText.fromComponent(Component.literal(
                 "[%d] Unconnected".formatted(holder.getCountForConnectionType(TerritoryConnectionType.UNCONNECTED))));
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         unconnectedText,
@@ -126,12 +126,12 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                 TerritoryTypeHighlighter.NO_ROUTE_BORDER_COLOR,
                 this.getX() + 3,
                 this.getY() + 73,
-                this.getX() + 7 + FontRenderer.getInstance().getFont().width(unconnectedText.getComponent()),
+                this.getX() + 7 + TextRenderer.getInstance().getFont().width(unconnectedText.getComponent()),
                 this.getY() + 86,
                 1f);
 
         // Render the territory bonus effect highlight legends
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Multi Attacks [%d]"
@@ -143,7 +143,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Emerald Seeking [%d]"
@@ -155,7 +155,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Tome Seeking [%d]"
@@ -167,7 +167,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Mob Experience [%d]"
@@ -179,7 +179,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(
@@ -191,7 +191,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Gathering Experience [%d]"

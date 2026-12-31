@@ -15,8 +15,8 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -68,7 +68,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         }
 
         if (!editing) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(RenderedStringUtils.getMaxFittingText(
@@ -76,7 +76,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
                                                     parent.getSelectedLoadout().name())
                                             .getStringWithoutFormatting(),
                                     this.width - textPadding * 2 - EDIT_BUTTON_WIDTH,
-                                    FontRenderer.getInstance().getFont())),
+                                    TextRenderer.getInstance().getFont())),
                             this.getX() + textPadding,
                             this.getX() + this.width - EDIT_BUTTON_WIDTH,
                             this.getY() + VERTICAL_OFFSET,
@@ -112,7 +112,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         int textRight = this.getX() + this.width - textPadding - EDIT_BUTTON_WIDTH;
 
         // First portion
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(firstPortion),
@@ -126,7 +126,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
 
         // Highlighted portion
         if (!highlightedPortion.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedHighlightedTextInBox(
                             guiGraphics,
                             StyledText.fromString(highlightedPortion),
@@ -142,7 +142,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         }
 
         // Last portion
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(lastPortion),

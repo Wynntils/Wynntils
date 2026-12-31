@@ -6,8 +6,8 @@ package com.wynntils.screens.guildlog.widgets;
 
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -56,7 +56,7 @@ public class LogEntryWidget extends AbstractWidget {
         for (StyledText logLine : logLines) {
             RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             logLine,
@@ -72,7 +72,7 @@ public class LogEntryWidget extends AbstractWidget {
 
         RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         timeText,

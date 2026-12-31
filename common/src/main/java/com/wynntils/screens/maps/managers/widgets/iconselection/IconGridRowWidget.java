@@ -12,8 +12,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -69,7 +69,7 @@ public class IconGridRowWidget extends AbstractWidget {
             }
 
             if (icon == null) {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 StyledText.fromComponent(parent.getNoIconText()),

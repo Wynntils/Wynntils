@@ -9,8 +9,8 @@ import com.wynntils.core.consumers.screens.WynntilsScreen;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -51,7 +51,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
 
     protected void extractVersion(GuiGraphicsExtractor guiGraphics) {
         String version = WynntilsMod.isDevelopmentBuild() ? "Development Build" : WynntilsMod.getVersion();
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(version),
@@ -70,7 +70,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
     protected void extractTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
         RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 30 + offsetY);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(titleString),
@@ -84,7 +84,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
     }
 
     protected void extractDescription(GuiGraphicsExtractor guiGraphics, String description, String filterHelper) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(description),
@@ -96,7 +96,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
                         HorizontalAlignment.LEFT,
                         TextShadow.NONE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(filterHelper),

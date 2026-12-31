@@ -7,8 +7,8 @@ package com.wynntils.screens.activities.widgets;
 import com.google.common.collect.Lists;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -39,7 +39,7 @@ public class ContentBookRewardWidget extends AbstractWidget {
         RenderUtils.blit(guiGraphics, texture, getX() + width - 10, getY() - 1);
 
         if (text != null) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             text,

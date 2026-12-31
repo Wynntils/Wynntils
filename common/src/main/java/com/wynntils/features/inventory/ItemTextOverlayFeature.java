@@ -38,9 +38,9 @@ import com.wynntils.models.mount.type.ConfigMountStat;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.wynn.ColorScaleUtils;
@@ -199,7 +199,7 @@ public class ItemTextOverlayFeature extends Feature {
         guiGraphics.pose().scale(textOverlay.scale(), textOverlay.scale());
         float x = (slotX + textOverlay.xOffset()) / textOverlay.scale();
         float y = (slotY + textOverlay.yOffset()) / textOverlay.scale();
-        FontRenderer.getInstance().renderText(guiGraphics, x, y, textOverlay.task());
+        TextRenderer.getInstance().renderText(guiGraphics, x, y, textOverlay.task());
         guiGraphics.pose().popMatrix();
     }
 

@@ -15,9 +15,9 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.models.worlds.event.WorldStateEvent;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -149,7 +149,7 @@ public class GameNotificationOverlay extends Overlay {
             }
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderTextsWithAlignment(
                         guiGraphics,
                         this.getRenderX(),
@@ -174,7 +174,7 @@ public class GameNotificationOverlay extends Overlay {
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderTextsWithAlignment(
                         guiGraphics,
                         this.getRenderX(),

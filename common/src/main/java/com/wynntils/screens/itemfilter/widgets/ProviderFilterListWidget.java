@@ -15,8 +15,8 @@ import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -134,7 +134,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
         }
 
         if (widgets.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noFilters")),

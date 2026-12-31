@@ -28,7 +28,7 @@ import com.wynntils.models.profession.type.CraftedItemRecipe;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.TooltipUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -103,7 +103,7 @@ public class CraftedPreviewFeature extends Feature {
                         .append(Component.translatable("feature.wynntils.craftedPreview.changeAttackSpeed")
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 event.getGuiGraphics(),
                                 StyledText.fromComponent(scrollComponent),
@@ -121,7 +121,7 @@ public class CraftedPreviewFeature extends Feature {
             graphics.pose().translate(x, y);
             graphics.pose().scale(scale, scale);
             graphics.tooltip(
-                    FontRenderer.getInstance().getFont(),
+                    TextRenderer.getInstance().getFont(),
                     cachedTooltip,
                     0,
                     0,

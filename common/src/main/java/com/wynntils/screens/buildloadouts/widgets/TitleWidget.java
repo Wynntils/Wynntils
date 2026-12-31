@@ -6,8 +6,8 @@ package com.wynntils.screens.buildloadouts.widgets;
 
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -38,7 +38,7 @@ public class TitleWidget extends AbstractWidget {
                 this.x + this.width / 2f - Texture.BUILD_LOADOUTS_FLAG.width() / 2f - 40,
                 (this.y + this.height / 2f) - (Texture.BUILD_LOADOUTS_FLAG.height() / 2f) + 14);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         this.text,

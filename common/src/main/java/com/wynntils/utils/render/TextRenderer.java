@@ -25,8 +25,8 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
-public final class FontRenderer {
-    private static final FontRenderer INSTANCE = new FontRenderer();
+public final class TextRenderer {
+    private static final TextRenderer INSTANCE = new TextRenderer();
     private final Font font;
 
     private static final CustomColor SHADOW_COLOR = CommonColors.BLACK;
@@ -34,11 +34,11 @@ public final class FontRenderer {
     private static final double TWO_PI = 6.283185307179586;
     private static final int NEWLINE_OFFSET = 10;
 
-    private FontRenderer() {
+    private TextRenderer() {
         this.font = ((MinecraftAccessor) McUtils.mc()).getFont();
     }
 
-    public static FontRenderer getInstance() {
+    public static TextRenderer getInstance() {
         return INSTANCE;
     }
 

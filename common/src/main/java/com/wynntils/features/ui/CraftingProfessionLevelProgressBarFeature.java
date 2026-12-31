@@ -17,8 +17,8 @@ import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
 import com.wynntils.models.profession.type.ProfessionType;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.ObjectivesTextures;
@@ -61,7 +61,7 @@ public class CraftingProfessionLevelProgressBarFeature extends Feature {
                 (float) (progress / 100d));
 
         final String text = "Level %d (%.2f%%)".formatted(level, progress);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         event.getGuiGraphics(),
                         StyledText.fromString(text),

@@ -17,7 +17,7 @@ import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -97,7 +97,7 @@ public class HeldItemNameOverlay extends Overlay {
         int alpha = (int) Math.min((float) messageTimer * 256.0F / 10.0F, 255.0F);
         if (alpha <= 0) return;
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         itemText,
@@ -115,7 +115,7 @@ public class HeldItemNameOverlay extends Overlay {
 
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString("Content Book"),

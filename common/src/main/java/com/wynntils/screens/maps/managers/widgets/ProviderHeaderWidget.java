@@ -6,8 +6,8 @@ package com.wynntils.screens.maps.managers.widgets;
 
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -34,13 +34,13 @@ public class ProviderHeaderWidget extends AbstractWidget {
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         float headerY = getY() + (this.height - HEADER_HEIGHT) / 2f;
 
-        int textWidth = FontRenderer.getInstance().getFont().width(getMessage());
+        int textWidth = TextRenderer.getInstance().getFont().width(getMessage());
         int headerWidth = Math.max(MIN_HEADER_WIDTH, TEXT_OFFSET + textWidth + TEXT_END_PADDING);
 
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, getX(), headerY, headerWidth, HEADER_HEIGHT);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(getMessage()),

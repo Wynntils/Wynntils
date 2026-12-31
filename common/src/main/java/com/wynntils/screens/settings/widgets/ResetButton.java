@@ -10,7 +10,7 @@ import com.wynntils.screens.settings.BaseWynntilsBookSettingsScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
@@ -26,7 +26,7 @@ public class ResetButton extends GeneralSettingsButton {
                 x,
                 y,
                 35,
-                FontRenderer.getInstance().getFont().lineHeight + 8,
+                TextRenderer.getInstance().getFont().lineHeight + 8,
                 Component.translatable("screens.wynntils.settingsScreen.reset.name"),
                 List.of(Component.translatable("screens.wynntils.settingsScreen.reset.description")),
                 maskTopY,

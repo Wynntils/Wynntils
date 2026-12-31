@@ -7,8 +7,8 @@ package com.wynntils.screens.hadesinteraction.widgets;
 import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -38,7 +38,7 @@ public class PlayerViewerPopupButton extends AbstractButton {
                 getWidth(),
                 getHeight());
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.confirm")

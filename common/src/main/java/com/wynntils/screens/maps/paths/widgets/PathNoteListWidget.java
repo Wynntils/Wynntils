@@ -11,8 +11,8 @@ import com.wynntils.screens.maps.managers.widgets.StyledButton;
 import com.wynntils.services.mapdata.paths.PathNote;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -91,7 +91,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
     @Override
     protected void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         if (entries.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromComponent(
@@ -164,7 +164,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
                     getY(),
                     getWidth(),
                     getHeight());
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromComponent(getMessage()),
@@ -175,7 +175,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
                             HorizontalAlignment.LEFT,
                             VerticalAlignment.MIDDLE,
                             TextShadow.NORMAL);
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromString(String.format(

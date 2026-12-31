@@ -34,8 +34,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -336,7 +336,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         RenderUtils.blit(guiGraphics, Texture.ITEM_FILTER_BACKGROUND, offsetX, offsetY);
 
         if (selectedProvider == null && !sortMode) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(
@@ -351,7 +351,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
                             VerticalAlignment.MIDDLE,
                             TextShadow.NORMAL);
         } else if (sortMode && sorts.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noSorts")),
@@ -367,7 +367,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         }
 
         if (!sortMode) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.itemName")),
@@ -379,7 +379,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
                             TextShadow.NORMAL);
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.presetName")),
@@ -401,7 +401,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         }
 
         if (providerButtons.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noProviders")),

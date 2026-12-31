@@ -18,8 +18,8 @@ import com.wynntils.models.abilities.type.AbilityCooldown;
 import com.wynntils.models.statuseffects.event.StatusEffectsChangedEvent;
 import com.wynntils.models.statuseffects.type.StatusEffect;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -162,7 +162,7 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
                     ? String.format("%.1f", remainingSeconds)
                     : String.valueOf((int) remainingSeconds);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(time + "s"),

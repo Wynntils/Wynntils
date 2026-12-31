@@ -11,8 +11,8 @@ import com.wynntils.screens.secrets.widgets.SecretInputWidget;
 import com.wynntils.services.secrets.type.WynntilsSecret;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -65,7 +65,7 @@ public final class SecretsScreen extends WynntilsScreen {
 
         RenderUtils.blit(guiGraphics, Texture.SECRETS_BACKGROUND, offsetX, offsetY);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.secrets.warning")),

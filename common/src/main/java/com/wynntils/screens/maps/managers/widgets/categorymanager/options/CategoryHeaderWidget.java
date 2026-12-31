@@ -7,8 +7,8 @@ package com.wynntils.screens.maps.managers.widgets.categorymanager.options;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.maps.managers.type.OptionCategory;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -35,7 +35,7 @@ public class CategoryHeaderWidget extends AbstractOptionWidget<Void> {
                 150,
                 CATEGORY_HEIGHT);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),

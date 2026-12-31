@@ -26,8 +26,8 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -233,7 +233,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 float renderX = overlay.getRenderX() + xOffset;
                 float renderY = overlay.getRenderY() + yOffset;
 
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderAlignedTextInBox(
                                 guiGraphics,
                                 StyledText.fromString(overlayName),

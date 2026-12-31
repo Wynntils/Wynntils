@@ -10,8 +10,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.TextboxScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -81,7 +81,7 @@ public class SearchWidget extends TextInputBoxWidget {
             int highlightedWidth,
             int lastWidth,
             boolean defaultText) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
@@ -94,7 +94,7 @@ public class SearchWidget extends TextInputBoxWidget {
                         TextShadow.NORMAL);
 
         if (!defaultText) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedHighlightedTextInBox(
                             guiGraphics,
                             StyledText.fromString(highlightedPortion),
@@ -108,7 +108,7 @@ public class SearchWidget extends TextInputBoxWidget {
                             HorizontalAlignment.LEFT,
                             VerticalAlignment.TOP);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(lastPortion),

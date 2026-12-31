@@ -9,8 +9,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.models.guild.type.GuildLogType;
 import com.wynntils.screens.base.widgets.BasicTexturedButton;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -35,7 +35,7 @@ public class LogButton extends BasicTexturedButton {
 
         RenderUtils.blit(guiGraphics, logType.getIcon(), getX() + 3, getY() + 3);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(logType.getDisplayName()),

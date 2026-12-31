@@ -11,8 +11,8 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -87,13 +87,13 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
         }
 
         if (loadout.type() != LoadoutType.SKILL_POINT) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(RenderedStringUtils.getMaxFittingText(
                                     this.text.getStringWithoutFormatting(),
                                     (this.width - TEXT_WIDTH_PADDING * 3 - 20) * 3,
-                                    FontRenderer.getInstance().getFont())),
+                                    TextRenderer.getInstance().getFont())),
                             this.x + TEXT_WIDTH_PADDING + 20 + ((this.width - TEXT_WIDTH_PADDING * 2 - 20) / 2f),
                             this.y + TEXT_HEIGHT_PADDING,
                             this.y + this.height - TEXT_HEIGHT_PADDING,
@@ -109,13 +109,13 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
         } else if (aspectTexture != null && aspectFlameTexture != null && loadout.type() == LoadoutType.ASPECT) {
             extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x, this.y);
         } else if (loadout.type() == LoadoutType.SKILL_POINT) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(RenderedStringUtils.getMaxFittingText(
                                     this.text.getStringWithoutFormatting(),
                                     (this.width - TEXT_WIDTH_PADDING * 2 - 36) * 3,
-                                    FontRenderer.getInstance().getFont())),
+                                    TextRenderer.getInstance().getFont())),
                             this.x + TEXT_WIDTH_PADDING + 36 + ((this.width - TEXT_WIDTH_PADDING * 2 - 36) / 2f),
                             this.y + TEXT_HEIGHT_PADDING,
                             this.y + this.height - TEXT_HEIGHT_PADDING,

@@ -34,8 +34,8 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -368,7 +368,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
 
         String categoryName = getCategoryTitle(selectedCategory);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(categoryName),
@@ -399,7 +399,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                 }
             }
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(textToRender),
@@ -419,7 +419,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                     19 + offsetY,
                     1);
         } else {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(
@@ -448,7 +448,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         }
 
         if (configurables.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(

@@ -11,8 +11,8 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -86,7 +86,7 @@ public abstract class BarOverlay extends DynamicOverlay {
                         + getTranslatedName()),
                 StyledText.fromUnformattedString(templateCache.b().getError())
             };
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             errorMessage,
@@ -180,7 +180,7 @@ public abstract class BarOverlay extends DynamicOverlay {
     }
 
     private void extractText(GuiGraphicsExtractor guiGraphics, float renderY, StyledText text) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         text,

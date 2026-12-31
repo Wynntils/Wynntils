@@ -12,7 +12,7 @@ import com.wynntils.screens.maps.managers.type.OptionCategory;
 import com.wynntils.screens.maps.managers.widgets.TexturedTextInputBoxWidget;
 import com.wynntils.services.mapdata.attributes.type.MapAttributes;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -50,7 +50,7 @@ public class TextOptionWidget extends AbstractOptionWidget<String> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
@@ -97,7 +97,7 @@ public class TextOptionWidget extends AbstractOptionWidget<String> {
     }
 
     private int getTextboxX() {
-        int labelWidth = FontRenderer.getInstance().getFont().width(getMessage().getString());
+        int labelWidth = TextRenderer.getInstance().getFont().width(getMessage().getString());
         return getX() + labelWidth + LABEL_PADDING;
     }
 

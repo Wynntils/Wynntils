@@ -13,8 +13,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -106,7 +106,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         String highlightedPortion = renderedText.substring(startIndex, endIndex);
         String lastPortion = renderedText.substring(endIndex);
 
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = TextRenderer.getInstance().getFont();
 
         int firstWidth = font.width(firstPortion);
         int highlightedWidth = font.width(highlightedPortion);
@@ -150,7 +150,7 @@ public class TextInputBoxWidget extends AbstractWidget {
 
         boolean defaultText = Objects.equals(textBoxInput, "");
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
@@ -165,7 +165,7 @@ public class TextInputBoxWidget extends AbstractWidget {
                         TextShadow.NORMAL);
 
         if (!defaultText) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedHighlightedTextInBox(
                             guiGraphics,
                             StyledText.fromString(highlightedPortion),
@@ -179,7 +179,7 @@ public class TextInputBoxWidget extends AbstractWidget {
                             HorizontalAlignment.LEFT,
                             VerticalAlignment.MIDDLE);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(lastPortion),
@@ -221,7 +221,7 @@ public class TextInputBoxWidget extends AbstractWidget {
      * @return The text to render, and the starting position of the text within the entire text
      */
     private Pair<String, Integer> getRenderedText(float maxTextWidth) {
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = TextRenderer.getInstance().getFont();
 
         if (font.width(textBoxInput) < maxTextWidth) {
             return Pair.of(textBoxInput, 0);
@@ -330,7 +330,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         String renderedText = renderedTextDetails.a();
         int shift = renderedTextDetails.b();
 
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = TextRenderer.getInstance().getFont();
 
         if (font.width(renderedText) < mouseX) {
             return renderedText.length() + shift;
@@ -573,7 +573,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         if (!renderCursor) return;
 
         if (isFocused() || forceUnfocusedCursor) {
-            Font font = FontRenderer.getInstance().getFont();
+            Font font = TextRenderer.getInstance().getFont();
 
             float cursorRenderY = switch (verticalAlignment) {
                 case TOP -> y - (CURSOR_PADDING - 1);

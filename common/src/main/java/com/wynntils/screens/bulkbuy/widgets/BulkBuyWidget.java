@@ -7,8 +7,8 @@ package com.wynntils.screens.bulkbuy.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.features.ui.BulkBuyFeature;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.AnimationPercentage;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -46,7 +46,7 @@ public class BulkBuyWidget extends AbstractWidget {
 
         // bulkBoughtItemStack is null when there is no item being bulk bought
         if (bulkBoughtItem == null) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.bulkBuy")),
@@ -56,7 +56,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             HorizontalAlignment.CENTER,
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.idle")),
@@ -67,7 +67,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
         } else {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.currentlyBuying")),
@@ -81,7 +81,7 @@ public class BulkBuyWidget extends AbstractWidget {
             // X coordinate is center of widget (BULK_BUY_WIDGET_CENTER) minus half of the item icon width (8)
             guiGraphics.item(bulkBoughtItem.itemStack(), getX() + BULK_BUY_WIDGET_CENTER - 8, getY() + 34);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromString(WynnUtils.stripItemNameMarkers(
@@ -94,7 +94,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(
@@ -106,7 +106,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderScrollingText(
                             guiGraphics,
                             StyledText.fromString(I18n.get(
@@ -118,7 +118,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             HorizontalAlignment.CENTER,
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.closeCancel")),

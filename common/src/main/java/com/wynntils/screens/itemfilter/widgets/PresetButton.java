@@ -8,8 +8,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.BasicTexturedButton;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -66,7 +66,7 @@ public class PresetButton extends BasicTexturedButton {
         RenderUtils.blitHoverable(
                 guiGraphics, Texture.BUTTON_RIGHT, getX(), getY(), this.isHovered, RenderDirection.VERTICAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingAlignedTextInBox(
                         guiGraphics,
                         message,

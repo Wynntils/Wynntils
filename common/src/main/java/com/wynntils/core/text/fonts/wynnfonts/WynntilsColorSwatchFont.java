@@ -8,7 +8,7 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.RegisteredFont;
 import com.wynntils.core.text.fonts.WynnFont;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -24,7 +24,7 @@ public class WynntilsColorSwatchFont extends RegisteredFont {
         graphics.pose().pushMatrix();
         graphics.pose().translate(x, y);
         graphics.pose().scale(width / 12f, height / 12f);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(WynnFont.asFont("swatch", WynntilsColorSwatchFont.class)

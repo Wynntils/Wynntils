@@ -31,8 +31,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -336,7 +336,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
     protected void extractTitle(GuiGraphicsExtractor guiGraphics, String titleString) {
         RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 15 + offsetY);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(titleString),
@@ -353,7 +353,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
         if (!Models.Guild.getGuildName().isEmpty()) {
             String rank = Models.Guild.getGuildRank().getGuildDescription();
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(rank + " of"),
@@ -365,7 +365,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
                             HorizontalAlignment.CENTER,
                             TextShadow.NONE);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(Models.Guild.getGuildName()),
@@ -378,7 +378,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
                             TextShadow.NONE);
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(McUtils.player().getDisplayName())
@@ -390,7 +390,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
                         CommonColors.BLACK,
                         HorizontalAlignment.CENTER,
                         TextShadow.NONE);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(
@@ -408,7 +408,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
                 .displayOverallProgress
                 .get()) {
             CappedValue progress = Models.Activity.getOverallProgress();
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(ChatFormatting.BLACK + "Progress: " + ChatFormatting.DARK_AQUA
@@ -428,7 +428,7 @@ public final class WynntilsMenuScreen extends WynntilsMenuScreenBase {
                 StyledText.fromString(currentSplash), Texture.CONTENT_BOOK_BACKGROUND.width() / 2 - 20);
 
         for (int i = 0; i < wrappedSplash.length; i++) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             wrappedSplash[i],

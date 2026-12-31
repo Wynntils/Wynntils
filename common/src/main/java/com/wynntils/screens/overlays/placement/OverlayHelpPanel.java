@@ -8,8 +8,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -51,7 +51,7 @@ final class OverlayHelpPanel {
 
     void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(Component.translatable("common.wynntils.help")),
@@ -62,7 +62,7 @@ final class OverlayHelpPanel {
                         VerticalAlignment.TOP,
                         TextShadow.NONE);
         for (int i = 0; i < visibleLines; i++) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             graphics,
                             StyledText.fromComponent(lines.get(scrollOffset + i)),
@@ -73,7 +73,7 @@ final class OverlayHelpPanel {
                             VerticalAlignment.TOP,
                             TextShadow.NONE);
         }
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         graphics,
                         StyledText.fromComponent(

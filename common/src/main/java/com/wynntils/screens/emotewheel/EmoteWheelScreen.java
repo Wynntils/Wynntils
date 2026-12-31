@@ -14,8 +14,8 @@ import com.wynntils.features.ui.EmoteWheelFeature;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -140,7 +140,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
             // Render button name
             String emoteName = !doesEmoteExistInWheel(i) ? "" : emotes.get(i);
             float textMargin = 3;
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromPart(new StyledTextPart(emoteName, Style.EMPTY, null, Style.EMPTY)),
@@ -159,7 +159,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
             if (emoteWheelFeature.showNumbers.get()) {
                 String emoteNumber = i == 9 ? "0" : Integer.toString(i + 1);
                 float numberTextScale = (float) (0.8F * scale);
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 StyledText.fromPart(new StyledTextPart(emoteNumber, Style.EMPTY, null, Style.EMPTY)),

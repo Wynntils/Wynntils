@@ -47,9 +47,9 @@ import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.type.PoiLocation;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.state.ColoredLineBatchRenderState;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -517,7 +517,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
         RenderUtils.blit(guiGraphics, Texture.TERRITORY_SIDEBAR, getRenderX() - 22, getRenderY());
 
         // Render title
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(wrappedScreenInfo.screen().getTitle()),
@@ -686,7 +686,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         symbol += symbol;
                     }
 
-                    FontRenderer.getInstance()
+                    TextRenderer.getInstance()
                             .renderAlignedTextInBox(
                                     guiGraphics,
                                     StyledText.fromString(symbol),
@@ -702,7 +702,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
                     // Render E icon separately so we can shift it down to be aligned
                     if (territoryItem.getDoubleEmeralds()) {
-                        FontRenderer.getInstance()
+                        TextRenderer.getInstance()
                                 .renderAlignedTextInBox(
                                         guiGraphics,
                                         StyledText.fromComponent(Component.literal(EmeraldUnits.EMERALD.getSymbol())
@@ -721,7 +721,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                     int i = 0;
                     for (GuildResource productionType : productionTypes) {
                         String symbol = productionType.getPrettySymbol().trim();
-                        FontRenderer.getInstance()
+                        TextRenderer.getInstance()
                                 .renderText(
                                         guiGraphics,
                                         StyledText.fromString(symbol),
@@ -820,7 +820,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 QUICK_FILTER_WIDTH,
                 Texture.TERRITORY_MANAGEMENT_BACKGROUND.height());
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -833,7 +833,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         HorizontalAlignment.CENTER,
                         TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(

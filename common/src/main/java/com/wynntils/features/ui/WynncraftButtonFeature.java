@@ -24,8 +24,8 @@ import com.wynntils.screens.downloads.DownloadScreen;
 import com.wynntils.screens.update.UpdateScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -227,7 +227,7 @@ public class WynncraftButtonFeature extends Feature {
                     64);
 
             if (warningType == WarningType.DOWNLOADS) {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 StyledText.fromString("⚠"),
@@ -238,7 +238,7 @@ public class WynncraftButtonFeature extends Feature {
                                 VerticalAlignment.MIDDLE,
                                 TextShadow.OUTLINE);
             } else if (warningType == WarningType.UPDATE) {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 StyledText.fromString("⟳"),

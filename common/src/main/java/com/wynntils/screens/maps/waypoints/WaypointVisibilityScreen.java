@@ -15,8 +15,8 @@ import com.wynntils.services.mapdata.features.builtin.WaypointLocation;
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -214,7 +214,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
         extractMapBorder(guiGraphics);
         super.doExtractRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
@@ -229,7 +229,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         TextShadow.NORMAL,
                         2f);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.minVisibility") + ":"),
@@ -240,7 +240,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.maxVisibility") + ":"),
@@ -251,7 +251,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.fade") + ":"),
@@ -262,7 +262,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -277,7 +277,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -292,7 +292,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(

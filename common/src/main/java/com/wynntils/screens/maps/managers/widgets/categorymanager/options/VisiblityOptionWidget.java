@@ -18,8 +18,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.RenderedStringUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -118,7 +118,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
@@ -139,7 +139,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
         RenderUtils.blitNineSlice(
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(currentMode.getDisplayName()),
@@ -415,8 +415,8 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
             }
         }
 
-        int textWidth = FontRenderer.getInstance().getFont().width(getMessage().getString());
-        int textHeight = FontRenderer.getInstance().getFont().lineHeight;
+        int textWidth = TextRenderer.getInstance().getFont().width(getMessage().getString());
+        int textHeight = TextRenderer.getInstance().getFont().lineHeight;
         int labelY = getY() + (TOP_ROW_HEIGHT - textHeight) / 2;
 
         boolean isTextHovered =
@@ -498,7 +498,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
 
     @Override
     protected boolean isMouseOverLabel(double mouseX, double mouseY) {
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = TextRenderer.getInstance().getFont();
         int textWidth = font.width(getMessage().getString());
         int textHeight = font.lineHeight;
         int textY = getY() + (TOP_ROW_HEIGHT - textHeight) / 2;

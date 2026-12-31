@@ -10,8 +10,8 @@ import com.wynntils.screens.maps.managers.widgets.providermanager.FeatureEntryWi
 import com.wynntils.services.mapdata.features.type.MapFeature;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -83,7 +83,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
                 170,
                 Texture.MANAGER_SCROLL_BAR_HEADER.height());
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.features")),
@@ -95,7 +95,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
                         TextShadow.NORMAL);
 
         if (registeredWidgets.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(

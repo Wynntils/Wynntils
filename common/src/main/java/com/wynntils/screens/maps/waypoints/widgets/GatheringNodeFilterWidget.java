@@ -11,8 +11,8 @@ import com.wynntils.models.profession.type.GatheringNodeType;
 import com.wynntils.screens.maps.waypoints.GatheringNodeFilterScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -71,7 +71,7 @@ public class GatheringNodeFilterWidget extends AbstractWidget {
                 ? CommonColors.WHITE
                 : CommonColors.GRAY;
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromString(gatheringNodeType.sourceMaterial().name()),
@@ -83,7 +83,7 @@ public class GatheringNodeFilterWidget extends AbstractWidget {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(

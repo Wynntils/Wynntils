@@ -19,8 +19,8 @@ import com.wynntils.screens.overlays.selection.OverlaySettingsScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -115,7 +115,7 @@ public class OverlayButton extends WynntilsButton {
         RenderUtils.rectBorders(
                 guiGraphics, getBorderColor(enabled), getX(), getY(), getX() + width, getY() + height, 2);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromString(textToRender),

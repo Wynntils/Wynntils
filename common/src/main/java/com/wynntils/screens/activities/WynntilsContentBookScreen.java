@@ -27,8 +27,8 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -168,7 +168,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
 
         if (!Models.CombatXp.getCombatLevel().isAtCap()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(
@@ -184,7 +184,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
         }
 
         if (trackedActivity != null) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(
@@ -198,7 +198,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
                             0.9f);
 
             if (trackedDescription != null) {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderAlignedTextInBox(
                                 guiGraphics,
                                 trackedDescription,
@@ -215,7 +215,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
             }
 
             if (!trackedRewards.isEmpty()) {
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 StyledText.fromComponent(
@@ -231,7 +231,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
                 trackedRewards.forEach(widget -> widget.extractRenderState(guiGraphics));
             }
         } else {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(
@@ -416,7 +416,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
                     String numberText = StringUtils.integerToShortString(Long.parseLong(matcher.group(1)))
                             + (type == ActivityRewardType.XP ? " XP" : "²");
                     renderedText = StyledText.fromString(numberText);
-                    int textWidth = FontRenderer.getInstance().getFont().width(numberText);
+                    int textWidth = TextRenderer.getInstance().getFont().width(numberText);
 
                     widgetWidth += 2 + textWidth;
                 } else {
@@ -433,7 +433,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
         }
 
         trackedRewardsX = (int) (x
-                - FontRenderer.getInstance().getFont().width(I18n.get("screens.wynntils.contentBook.rewards")) * 0.9f);
+                - TextRenderer.getInstance().getFont().width(I18n.get("screens.wynntils.contentBook.rewards")) * 0.9f);
     }
 
     private void scrollPage(int direction) {

@@ -10,8 +10,8 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -47,7 +47,7 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
                 int points = selectedLoadout.skillPoints().getSkillPointsAsArray()[i];
                 extractSkillIcon(guiGraphics, this.x + 10, this.y - 6 + startY, i);
 
-                FontRenderer.getInstance()
+                TextRenderer.getInstance()
                         .renderText(
                                 guiGraphics,
                                 StyledText.fromString(String.valueOf(points)),
@@ -62,7 +62,7 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
         }
 
         if (selectedLoadout != null && !selectedLoadout.hasSkillPoints()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(

@@ -22,8 +22,8 @@ import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -209,7 +209,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
         RenderUtils.blit(guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
@@ -224,7 +224,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                         VerticalAlignment.MIDDLE,
                         TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(String.valueOf(getItemCount()))

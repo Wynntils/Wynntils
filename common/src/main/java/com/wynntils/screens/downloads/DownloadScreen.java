@@ -21,8 +21,8 @@ import com.wynntils.utils.FileUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -217,7 +217,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.name")
@@ -262,7 +262,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                 6,
                 20);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.info")
@@ -275,7 +275,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                         TextShadow.NORMAL,
                         1.5f);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(infoText),
@@ -290,7 +290,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                         TextShadow.NORMAL,
                         0.7f);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.timeout")),
@@ -301,7 +301,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(String.valueOf(Managers.Net.getTimeoutMillis() / 1000)),

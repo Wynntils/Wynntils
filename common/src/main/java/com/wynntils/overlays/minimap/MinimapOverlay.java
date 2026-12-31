@@ -30,11 +30,11 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.state.MaskedGuiRenderState;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -386,8 +386,8 @@ public class MinimapOverlay extends Overlay {
             guiGraphics.pose().scale(0.8f, 0.8f);
             guiGraphics.pose().translate(-centerX, -centerZ);
 
-            FontRenderer fontRenderer = FontRenderer.getInstance();
-            Font font = fontRenderer.getFont();
+            TextRenderer textRenderer = TextRenderer.getInstance();
+            Font font = textRenderer.getFont();
 
             String text = StringUtils.integerToShortString(Math.round(distance * currentZoom)) + "m";
             float w = font.width(text) / 2f, h = font.lineHeight / 2f;
@@ -399,7 +399,7 @@ public class MinimapOverlay extends Overlay {
                     compassRenderZ - h - 1f,
                     2 * w + 6,
                     2 * h + 1);
-            fontRenderer.renderText(
+            textRenderer.renderText(
                     guiGraphics,
                     StyledText.fromString(text),
                     compassRenderX,
@@ -535,7 +535,7 @@ public class MinimapOverlay extends Overlay {
             northDY = -height / 2;
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         centerX + northDX,
@@ -567,19 +567,19 @@ public class MinimapOverlay extends Overlay {
             eastDY = 0;
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         centerX + eastDX,
                         centerZ + eastDY,
                         new TextRenderTask("E", TextRenderSetting.CENTERED));
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         centerX - northDX,
                         centerZ - northDY,
                         new TextRenderTask("S", TextRenderSetting.CENTERED));
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         centerX - eastDX,

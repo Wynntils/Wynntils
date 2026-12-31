@@ -12,8 +12,8 @@ import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -70,7 +70,7 @@ public class ConfigProfileWidget extends WynntilsButton {
 
         // TODO: Background texture for profiles
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(profile))
@@ -83,7 +83,7 @@ public class ConfigProfileWidget extends WynntilsButton {
                         TextShadow.OUTLINE,
                         1.5f);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(profile.getShortDescription())),

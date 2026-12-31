@@ -16,8 +16,8 @@ import com.wynntils.models.objectives.DailyObjectiveScoreboardPart;
 import com.wynntils.models.objectives.WynnObjective;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -71,7 +71,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
 
         int tempHeight = 0;
         for (WynnObjective objective : objectives) {
-            tempHeight += FontRenderer.getInstance()
+            tempHeight += TextRenderer.getInstance()
                     .calculateRenderHeight(objective.asObjectiveString(), (int) this.getWidth());
         }
 
@@ -94,7 +94,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
             float renderY = offsetY + this.getRenderY();
 
             final String text = objective.asObjectiveString();
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(text),
@@ -106,7 +106,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
                             this.getRenderHorizontalAlignment(),
                             this.textShadow.get());
 
-            final float textHeight = FontRenderer.getInstance().calculateRenderHeight(text, (int) this.getWidth());
+            final float textHeight = TextRenderer.getInstance().calculateRenderHeight(text, (int) this.getWidth());
 
             if (textHeight > 9) {
                 renderY += textHeight - 9;

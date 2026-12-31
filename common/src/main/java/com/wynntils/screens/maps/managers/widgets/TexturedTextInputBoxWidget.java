@@ -11,8 +11,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.TextboxScreen;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -163,7 +163,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
 
         boolean defaultText = Objects.equals(textBoxInput, "");
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
@@ -178,7 +178,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
                         TextShadow.NORMAL);
 
         if (!defaultText) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedHighlightedTextInBox(
                             guiGraphics,
                             StyledText.fromString(highlightedPortion),
@@ -192,7 +192,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
                             HorizontalAlignment.LEFT,
                             VerticalAlignment.MIDDLE);
 
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderAlignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(lastPortion),

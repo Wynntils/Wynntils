@@ -9,8 +9,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -42,7 +42,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
 
         RenderUtils.blitNineSlice(guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
@@ -59,7 +59,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
         if (selectedLoadout == null) return;
 
         if (selectedLoadout.hasClassType()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(selectedLoadout.getClassType().getName()),
@@ -78,7 +78,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
             if (selectedLoadout.getMainArchetypeColor() != null) {
                 text = "§" + selectedLoadout.getMainArchetypeColor() + archetype;
             }
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString(text),
@@ -93,7 +93,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
 
         int nodeCount = selectedLoadout.getNodeCount();
         if (nodeCount > 0) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromString("Nodes: " + nodeCount),
@@ -107,7 +107,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
         }
 
         int level = getLevel(selectedLoadout);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString("Level: " + level),

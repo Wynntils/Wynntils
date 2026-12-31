@@ -31,9 +31,9 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.CustomBeaconRenderer;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.MapAreaBorderRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -286,14 +286,14 @@ public class WorldMarkersFeature extends Feature {
             String renderedDistanceText = Math.round((float) renderedMapLocation.distance) + "m";
             float backgroundWidth = Math.max(
                     resolvedMarkerOptions.hasDistance()
-                            ? FontRenderer.getInstance().getFont().width(renderedDistanceText)
+                            ? TextRenderer.getInstance().getFont().width(renderedDistanceText)
                             : 0,
                     resolvedMarkerOptions.hasLabel()
-                            ? FontRenderer.getInstance().getFont().width(resolvedMapAttributes.label())
+                            ? TextRenderer.getInstance().getFont().width(resolvedMapAttributes.label())
                             : 0);
             float backgroundHeight =
                     ((resolvedMarkerOptions.hasDistance() ? 1 : 0) + (resolvedMarkerOptions.hasLabel() ? 1 : 0))
-                            * FontRenderer.getInstance().getFont().lineHeight;
+                            * TextRenderer.getInstance().getFont().lineHeight;
 
             float displayPositionX;
             float displayPositionY;
@@ -339,7 +339,7 @@ public class WorldMarkersFeature extends Feature {
                 }
 
                 if (resolvedMarkerOptions.hasDistance()) {
-                    FontRenderer.getInstance()
+                    TextRenderer.getInstance()
                             .renderAlignedTextInBox(
                                     guiGraphics,
                                     StyledText.fromString(renderedDistanceText),
@@ -357,7 +357,7 @@ public class WorldMarkersFeature extends Feature {
                 }
 
                 if (resolvedMarkerOptions.hasLabel()) {
-                    FontRenderer.getInstance()
+                    TextRenderer.getInstance()
                             .renderAlignedTextInBox(
                                     guiGraphics,
                                     StyledText.fromString(resolvedMapAttributes.label()),

@@ -21,8 +21,8 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -382,7 +382,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         extractScroll(guiGraphics);
 
         if (Services.Waypoints.getWaypoints().isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(
@@ -397,7 +397,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
             return;
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -410,7 +410,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
 
         if (filteredIcons.size() > 1) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(
@@ -424,7 +424,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         }
 
         if (waypoints.isEmpty()) {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(

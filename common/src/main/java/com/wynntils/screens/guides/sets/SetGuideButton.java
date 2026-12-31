@@ -24,8 +24,8 @@ import com.wynntils.models.stats.type.StatType;
 import com.wynntils.screens.guides.widgets.GuideButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -78,7 +78,7 @@ public class SetGuideButton extends GuideButton {
                 this.width,
                 this.height);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(BannerBoxFont.buildMessage(
@@ -135,7 +135,7 @@ public class SetGuideButton extends GuideButton {
         }
 
         guiGraphics.setTooltipForNextFrame(
-                FontRenderer.getInstance().getFont(),
+                TextRenderer.getInstance().getFont(),
                 Lists.transform(generatedTooltip, Component::getVisualOrderText),
                 guiGraphics.mouseX(),
                 guiGraphics.mouseY(),

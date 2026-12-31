@@ -16,7 +16,7 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.mc.event.ContainerContentsExtractEvent;
 import com.wynntils.models.containers.containers.reward.LootChestContainer;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -66,7 +66,7 @@ public class LootchestTextFeature extends Feature {
                 .map(StyledText::getString)
                 .collect(Collectors.joining(" "));
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(titleTemplateResult),
@@ -84,7 +84,7 @@ public class LootchestTextFeature extends Feature {
                 .map(StyledText::getString)
                 .collect(Collectors.joining(" "));
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(inventoryTemplateResult),

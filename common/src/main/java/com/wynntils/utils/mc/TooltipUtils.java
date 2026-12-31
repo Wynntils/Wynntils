@@ -14,7 +14,7 @@ import com.wynntils.models.items.items.game.CraftedConsumableItem;
 import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.items.items.game.MountItem;
 import com.wynntils.models.items.properties.IdentifiableItemProperty;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -40,7 +40,7 @@ public final class TooltipUtils {
         return (hasExtraSpace ? 0 : -2)
                 + lines.stream()
                         .mapToInt(clientTooltip -> clientTooltip.getHeight(
-                                FontRenderer.getInstance().getFont()))
+                                TextRenderer.getInstance().getFont()))
                         .sum();
     }
 

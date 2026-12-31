@@ -10,8 +10,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
@@ -110,7 +110,7 @@ public final class LoadingScreen extends WynntilsScreen {
         Component logoComponent = Services.ResourcePack.isPreloadedPackSelected()
                 ? Component.literal(LOGO_STRING).withStyle(Style.EMPTY.withFont(LOGO_FONT_LOCATION))
                 : Component.literal(TEXT_LOGO_STRING);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(logoComponent),
@@ -122,7 +122,7 @@ public final class LoadingScreen extends WynntilsScreen {
                         TextShadow.NONE);
 
         // Draw loading progress
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(message),
@@ -134,7 +134,7 @@ public final class LoadingScreen extends WynntilsScreen {
                         TextShadow.NONE);
 
         // Draw additional messages (typically about queue position)
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(stageTitle),
@@ -144,7 +144,7 @@ public final class LoadingScreen extends WynntilsScreen {
                         HorizontalAlignment.CENTER,
                         VerticalAlignment.TOP,
                         TextShadow.NONE);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(subtitle),

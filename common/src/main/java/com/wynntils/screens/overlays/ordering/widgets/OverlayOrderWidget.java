@@ -11,8 +11,8 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.overlays.ordering.OverlayOrderingScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -74,7 +74,7 @@ public class OverlayOrderWidget extends AbstractWidget {
 
         textStyle = textStyle.withBold(isHovered);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(textToRender).withStyle(textStyle)),

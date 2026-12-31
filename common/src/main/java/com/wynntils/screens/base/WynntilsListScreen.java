@@ -13,7 +13,7 @@ import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -83,7 +83,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
     }
 
     protected void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString((currentPage) + " / " + (maxPage)),
@@ -97,7 +97,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
     }
 
     protected void extractNoElementsHelper(GuiGraphicsExtractor guiGraphics, String key) {
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(key),

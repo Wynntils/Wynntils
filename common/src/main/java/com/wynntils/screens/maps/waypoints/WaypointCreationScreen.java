@@ -32,8 +32,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.type.Location;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -501,7 +501,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         extractMapBorder(guiGraphics);
         super.doExtractRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(
@@ -517,7 +517,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                         2f);
 
         // region Label
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.label") + ":"),
@@ -528,7 +528,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.labelShadow") + ":"),
@@ -539,7 +539,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.labelColor") + ":"),
@@ -555,7 +555,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         if (iconPreview != null) {
             iconPreview.extractRenderState(guiGraphics);
         } else {
-            FontRenderer.getInstance()
+            TextRenderer.getInstance()
                     .renderText(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(
@@ -569,7 +569,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                             0.75f);
         }
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.iconColor") + ":"),
@@ -582,7 +582,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Location
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString("X:"),
@@ -592,7 +592,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString("Y:"),
@@ -602,7 +602,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                         HorizontalAlignment.LEFT,
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString("Z:"),
@@ -615,7 +615,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Visibility
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
@@ -631,7 +631,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                         TextShadow.NORMAL,
                         0.8f);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
@@ -649,7 +649,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
         // endregion
 
         // region Category
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderText(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointCreation.currentCategory") + ": "),
@@ -660,7 +660,7 @@ public final class WaypointCreationScreen extends AbstractMapScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
+        TextRenderer.getInstance()
                 .renderScrollingText(
                         guiGraphics,
                         StyledText.fromString(fullCategory),
