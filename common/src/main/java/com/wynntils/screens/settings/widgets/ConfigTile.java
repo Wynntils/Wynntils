@@ -99,7 +99,7 @@ public class ConfigTile extends WynntilsButton {
 
     private void extractDisplayName(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         displayName,
                         getRenderX(),

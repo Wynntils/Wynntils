@@ -70,7 +70,7 @@ public class IconGridRowWidget extends AbstractWidget {
 
             if (icon == null) {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromComponent(parent.getNoIconText()),
                                 cellX + CELL_SIZE / 2f,

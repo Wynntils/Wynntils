@@ -79,7 +79,7 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX(),
@@ -126,7 +126,7 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, editButtonX, elementY, EDIT_BUTTON_WIDTH, BUTTON_SIZE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.map.managers.categoryManager.colorOptionWidget.editColorText")),

@@ -76,7 +76,7 @@ public class HoverableTexturedButton extends BasicTexturedButton {
                 RenderDirection.VERTICAL);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         message,
                         getX() + 2,

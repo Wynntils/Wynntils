@@ -56,7 +56,7 @@ public class ProviderEntryWidget extends AbstractWidget {
                 getHeight());
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(getMessage()),
                         getX() + TEXT_PADDING,

@@ -58,7 +58,7 @@ public final class StyledButton extends AbstractWidget {
                 getHeight());
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX() + getWidth() / 2f,

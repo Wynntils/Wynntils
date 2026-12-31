@@ -84,7 +84,7 @@ public class MountTraitsOverlay extends Overlay {
 
     private void extractIcon(GuiGraphicsExtractor guiGraphics, String glyph, float centerX) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(WynnFont.asFont(glyph, WynntilsMountTraitFont.class)),
                         centerX,

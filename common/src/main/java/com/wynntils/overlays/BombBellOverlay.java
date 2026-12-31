@@ -105,7 +105,7 @@ public class BombBellOverlay extends Overlay {
     @Override
     public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         TextRenderer.getInstance()
-                .renderTextsWithAlignment(
+                .alignedTextLines(
                         guiGraphics,
                         this.getRenderX(),
                         this.getRenderY(),
@@ -120,7 +120,7 @@ public class BombBellOverlay extends Overlay {
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         TextRenderer.getInstance()
-                .renderTextsWithAlignment(
+                .alignedTextLines(
                         guiGraphics,
                         this.getRenderX(),
                         this.getRenderY(),

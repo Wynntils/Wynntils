@@ -369,7 +369,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
         String categoryName = getCategoryTitle(selectedCategory);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(categoryName),
                         Texture.CONFIG_BOOK_BACKGROUND.width() * 0.25f + offsetX,
@@ -400,7 +400,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
             }
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(textToRender),
                             Texture.CONFIG_BOOK_BACKGROUND.width() * 0.75f + offsetX,
@@ -420,7 +420,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
                     1);
         } else {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.settingsScreen.unselectedConfig")),
@@ -449,7 +449,7 @@ public abstract class BaseWynntilsBookSettingsScreen extends WynntilsScreen {
 
         if (configurables.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.settingsScreen.noFeaturesFound")),

@@ -25,7 +25,7 @@ public class ComponentTypeButton extends WynntilsButton {
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(componentType),
                         this.getX(),

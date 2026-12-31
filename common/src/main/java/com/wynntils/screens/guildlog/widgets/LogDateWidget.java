@@ -46,7 +46,7 @@ public class LogDateWidget extends AbstractWidget {
         RenderUtils.blit(guiGraphics, Texture.LOG_DATE_ENTRY, getX(), getY());
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         renderText,
                         getX() + 4,

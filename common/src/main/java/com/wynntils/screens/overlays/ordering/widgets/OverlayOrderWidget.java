@@ -75,7 +75,7 @@ public class OverlayOrderWidget extends AbstractWidget {
         textStyle = textStyle.withBold(isHovered);
 
         TextRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
+                .scrollingAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(textToRender).withStyle(textStyle)),
                         getX(),

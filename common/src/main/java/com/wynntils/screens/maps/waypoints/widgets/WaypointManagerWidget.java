@@ -161,7 +161,7 @@ public class WaypointManagerWidget extends AbstractWidget {
         extractIcon(guiGraphics);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(waypointLabel),
                         getX() + 25,
@@ -173,7 +173,7 @@ public class WaypointManagerWidget extends AbstractWidget {
                         labelShadow);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(
                                 String.valueOf(waypoint.getLocation().x())),
@@ -185,7 +185,7 @@ public class WaypointManagerWidget extends AbstractWidget {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(
                                 String.valueOf(waypoint.getLocation().y())),
@@ -197,7 +197,7 @@ public class WaypointManagerWidget extends AbstractWidget {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(
                                 String.valueOf(waypoint.getLocation().z())),

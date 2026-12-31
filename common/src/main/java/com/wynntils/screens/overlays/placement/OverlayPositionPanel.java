@@ -144,7 +144,7 @@ public final class OverlayPositionPanel {
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         graphics,
                         StyledText.fromString(TextRenderer.getInstance()
                                 .getFont()
@@ -164,7 +164,7 @@ public final class OverlayPositionPanel {
 
     private void label(GuiGraphicsExtractor graphics, String key, int labelX, int labelY) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         graphics,
                         StyledText.fromComponent(text(key)),
                         labelX,

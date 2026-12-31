@@ -66,7 +66,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
         extractArrow(guiGraphics);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(selectedType.getDisplayName()),
                         x + ARROW_PADDING * 2 + ARROW_WIDTH,
@@ -104,7 +104,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
             RenderUtils.blitNineSlice(guiGraphics, backgroundTexture, rowX, rowY, rowWidth, optionHeight);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(overrideType.getDisplayName()),
                             rowX + rowWidth / 2f,

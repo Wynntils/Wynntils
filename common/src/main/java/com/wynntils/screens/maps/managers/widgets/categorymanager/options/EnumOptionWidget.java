@@ -40,7 +40,7 @@ public class EnumOptionWidget<E extends Enum<E>> extends AbstractOptionWidget<E>
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX(),
@@ -61,7 +61,7 @@ public class EnumOptionWidget<E extends Enum<E>> extends AbstractOptionWidget<E>
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, elementY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(EnumUtils.toNiceString(value)),
                         buttonX + BUTTON_WIDTH / 2f,

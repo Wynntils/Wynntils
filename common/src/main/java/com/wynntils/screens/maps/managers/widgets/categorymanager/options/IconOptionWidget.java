@@ -48,7 +48,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX(),
@@ -67,7 +67,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
                 this.BUTTON_HEIGHT);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.map.managers.categoryManager.iconOptionWidget.editIconText")),
@@ -96,7 +96,7 @@ public class IconOptionWidget extends AbstractOptionWidget<String> {
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, iconBoxX, iconBoxY, iconBoxWidth, iconBoxHeight);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(noneText),
                             iconBoxX + iconBoxWidth / 2f,

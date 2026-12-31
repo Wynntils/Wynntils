@@ -125,7 +125,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
     private void extractDescription(GuiGraphicsExtractor guiGraphics) {
         if (highlightedStatisticKind == null) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(I18n.get("screens.wynntils.statistics.noItemSelected")),
                             20 + offsetX,
@@ -144,7 +144,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
 
         // Name
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(highlightedStatisticKind.getName()),
                         20 + offsetX,
@@ -166,7 +166,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
     private void extractCountStatistics(
             GuiGraphicsExtractor guiGraphics, StatisticKind statisticKind, StatisticEntry entry) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get(
                                 "screens.wynntils.statistics.count", statisticKind.getFormattedValue(entry.count()))),
@@ -182,7 +182,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
     private void extractAdvancedStatistics(
             GuiGraphicsExtractor guiGraphics, StatisticKind statisticKind, StatisticEntry entry) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get(
                                 "screens.wynntils.statistics.total", statisticKind.getFormattedValue(entry.total()))),
@@ -195,7 +195,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
                         TextShadow.NONE);
         // Note: Count is not formatted according to the formatter
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.statistics.count", entry.count())),
                         20 + offsetX,
@@ -206,7 +206,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
                         VerticalAlignment.TOP,
                         TextShadow.NONE);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get(
                                 "screens.wynntils.statistics.min", statisticKind.getFormattedValue(entry.min()))),
@@ -219,7 +219,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
                         TextShadow.NONE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get(
                                 "screens.wynntils.statistics.max", statisticKind.getFormattedValue(entry.max()))),
@@ -232,7 +232,7 @@ public final class WynntilsStatisticsScreen extends WynntilsListScreen<Statistic
                         TextShadow.NONE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get(
                                 "screens.wynntils.statistics.average",

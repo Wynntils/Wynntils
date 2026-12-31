@@ -328,7 +328,7 @@ public final class PathCreationScreen extends WynntilsScreen {
         RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(getTitle()),
                         x + 35,
@@ -338,7 +338,7 @@ public final class PathCreationScreen extends WynntilsScreen {
                         VerticalAlignment.MIDDLE,
                         TextShadow.NORMAL);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(text("label")),
                         x + 15,
@@ -348,7 +348,7 @@ public final class PathCreationScreen extends WynntilsScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NORMAL);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(text("category")),
                         x + 290,
@@ -361,7 +361,7 @@ public final class PathCreationScreen extends WynntilsScreen {
         renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
         if (!error.isBlank()) {
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromComponent(text("error", error)),
                             x + INFO_BUTTON_X - 8,

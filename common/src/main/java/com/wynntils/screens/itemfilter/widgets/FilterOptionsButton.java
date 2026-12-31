@@ -69,7 +69,7 @@ public class FilterOptionsButton extends BasicTexturedButton {
                 guiGraphics, texture, getX(), getY(), this.isHovered || this.isSelected, RenderDirection.VERTICAL);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         message,
                         getX() + 2,

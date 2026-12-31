@@ -56,7 +56,7 @@ public abstract class GeneralSettingsButton extends WynntilsButton {
         // outerRadius should usually be innerRadius + lineWidth
 
         TextRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
+                .scrollingAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(getMessage()),
                         this.getX(),

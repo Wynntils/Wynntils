@@ -84,7 +84,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
 
     protected void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString((currentPage) + " / " + (maxPage)),
                         Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
@@ -98,7 +98,7 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
 
     protected void extractNoElementsHelper(GuiGraphicsExtractor guiGraphics, String key) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(key),
                         Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + 15f + offsetX,

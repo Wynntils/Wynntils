@@ -77,7 +77,7 @@ public class IconEntryWidget extends AbstractWidget implements TooltipProvider {
         int maxTextWidth = getX() + this.width - textX - PADDING;
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(iconId),
                         textX,
@@ -89,7 +89,7 @@ public class IconEntryWidget extends AbstractWidget implements TooltipProvider {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("%dx%d".formatted(iconWidth, iconHeight))
                                 .withStyle(ChatFormatting.GRAY)),

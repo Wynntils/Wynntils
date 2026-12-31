@@ -57,7 +57,7 @@ public class LogEntryWidget extends AbstractWidget {
             RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             logLine,
                             getX() + 6,
@@ -73,7 +73,7 @@ public class LogEntryWidget extends AbstractWidget {
         RenderUtils.blit(guiGraphics, Texture.LOG_ENTRY_MIDDLE, getX(), renderY);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         timeText,
                         getX() + width - 6,

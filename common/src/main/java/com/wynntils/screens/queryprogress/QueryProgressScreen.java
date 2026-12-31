@@ -133,7 +133,7 @@ public final class QueryProgressScreen extends WynntilsScreen {
                 guiGraphics, Texture.GUIDE_WIDGET_BACKGROUND, popupX, popupY, POPUP_WIDTH, POPUP_HEIGHT);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(getTitle().copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         this.width / 2f,
@@ -154,7 +154,7 @@ public final class QueryProgressScreen extends WynntilsScreen {
                 Texture.PROGRESS_BAR.height());
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(status.copy().withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         popupX + PADDING,

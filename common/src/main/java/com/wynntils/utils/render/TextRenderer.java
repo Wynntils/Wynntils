@@ -46,7 +46,7 @@ public final class TextRenderer {
         return font;
     }
 
-    public void renderText(
+    public void text(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -100,7 +100,7 @@ public final class TextRenderer {
         guiGraphics.pose().popMatrix();
     }
 
-    public void renderText(
+    public void text(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -109,10 +109,10 @@ public final class TextRenderer {
             HorizontalAlignment horizontalAlignment,
             VerticalAlignment verticalAlignment,
             TextShadow shadow) {
-        renderText(guiGraphics, text, x, y, customColor, horizontalAlignment, verticalAlignment, shadow, 1f);
+        text(guiGraphics, text, x, y, customColor, horizontalAlignment, verticalAlignment, shadow, 1f);
     }
 
-    public void renderAlignedTextInBox(
+    public void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             List<StyledText> adjustedLines,
             float x1,
@@ -140,7 +140,7 @@ public final class TextRenderer {
 
         float lineOffset = 0;
         for (StyledText text : adjustedLines) {
-            renderText(
+            text(
                     guiGraphics,
                     text,
                     renderX,
@@ -154,7 +154,7 @@ public final class TextRenderer {
         }
     }
 
-    public void renderAlignedTextInBox(
+    public void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText[] lines,
             float x1,
@@ -186,7 +186,7 @@ public final class TextRenderer {
             }
         }
 
-        renderAlignedTextInBox(
+        alignedTextInBox(
                 guiGraphics,
                 adjustedLines,
                 x1,
@@ -200,7 +200,7 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void renderAlignedTextInBox(
+    public void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -213,7 +213,7 @@ public final class TextRenderer {
             VerticalAlignment verticalAlignment,
             TextShadow textShadow,
             float textScale) {
-        renderAlignedTextInBox(
+        alignedTextInBox(
                 guiGraphics,
                 new StyledText[] {text},
                 x1,
@@ -228,7 +228,7 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void renderAlignedTextInBox(
+    public void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -240,7 +240,7 @@ public final class TextRenderer {
             HorizontalAlignment horizontalAlignment,
             VerticalAlignment verticalAlignment,
             TextShadow textShadow) {
-        renderAlignedTextInBox(
+        alignedTextInBox(
                 guiGraphics,
                 new StyledText[] {text},
                 x1,
@@ -255,7 +255,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void renderAlignedHighlightedTextInBox(
+    public void alignedHighlightedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -293,7 +293,7 @@ public final class TextRenderer {
                 font.width(text.getComponent()),
                 font.lineHeight + 2);
 
-        renderAlignedTextInBox(
+        alignedTextInBox(
                 guiGraphics,
                 new StyledText[] {text},
                 x1,
@@ -308,7 +308,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void renderAlignedHighlightedTextInBox(
+    public void alignedHighlightedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText[] lines,
             float x1,
@@ -376,7 +376,7 @@ public final class TextRenderer {
             }
         }
 
-        renderAlignedTextInBox(
+        alignedTextInBox(
                 guiGraphics,
                 adjustedLines,
                 x1,
@@ -390,7 +390,7 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void renderAlignedTextInBox(
+    public void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -400,7 +400,7 @@ public final class TextRenderer {
             CustomColor customColor,
             HorizontalAlignment horizontalAlignment,
             TextShadow textShadow) {
-        renderAlignedTextInBox(
+        alignedTextInBox(
                 guiGraphics,
                 new StyledText[] {text},
                 x1,
@@ -415,7 +415,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void renderAlignedTextInBox(
+    public void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -425,7 +425,7 @@ public final class TextRenderer {
             CustomColor customColor,
             VerticalAlignment verticalAlignment,
             TextShadow textShadow) {
-        renderAlignedTextInBox(
+        alignedTextInBox(
                 guiGraphics,
                 new StyledText[] {text},
                 x,
@@ -440,7 +440,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void renderAlignedTextInBox(
+    public void alignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -451,7 +451,7 @@ public final class TextRenderer {
             HorizontalAlignment horizontalAlignment,
             VerticalAlignment verticalAlignment,
             TextShadow textShadow) {
-        renderAlignedTextInBox(
+        alignedTextInBox(
                 guiGraphics,
                 new StyledText[] {text},
                 x,
@@ -466,7 +466,7 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void renderText(
+    public void text(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -480,7 +480,7 @@ public final class TextRenderer {
         if (text == null) return;
 
         if (maxWidth == 0 || font.width(text.getComponent()) * textScale < maxWidth) {
-            renderText(guiGraphics, text, x, y, customColor, horizontalAlignment, verticalAlignment, shadow, textScale);
+            text(guiGraphics, text, x, y, customColor, horizontalAlignment, verticalAlignment, shadow, textScale);
             return;
         }
 
@@ -496,7 +496,7 @@ public final class TextRenderer {
                     .append(StyledText.fromComponent(ComponentUtils.formattedTextToComponent(parts.get(i))));
             lastPart = part;
 
-            renderText(
+            text(
                     guiGraphics,
                     part,
                     x,
@@ -509,7 +509,7 @@ public final class TextRenderer {
         }
     }
 
-    public void renderText(
+    public void text(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x,
@@ -519,10 +519,10 @@ public final class TextRenderer {
             HorizontalAlignment horizontalAlignment,
             VerticalAlignment verticalAlignment,
             TextShadow shadow) {
-        renderText(guiGraphics, text, x, y, maxWidth, customColor, horizontalAlignment, verticalAlignment, shadow, 1f);
+        text(guiGraphics, text, x, y, maxWidth, customColor, horizontalAlignment, verticalAlignment, shadow, 1f);
     }
 
-    public void renderScrollingText(
+    public void scrollingText(
             GuiGraphicsExtractor guiGraphics,
             StyledText styledText,
             float x,
@@ -569,7 +569,7 @@ public final class TextRenderer {
 
             RenderUtils.enableScissor(guiGraphics, (int) scissorX, (int) scissorY, (int) renderWidth, (int)
                     ((font.lineHeight + 1) * textScale)); // + 1 to account for letters that sit lower, eg y
-            renderText(
+            text(
                     guiGraphics,
                     styledText,
                     x - (int) scrollOffset,
@@ -581,20 +581,11 @@ public final class TextRenderer {
                     textScale);
             RenderUtils.disableScissor(guiGraphics);
         } else {
-            renderText(
-                    guiGraphics,
-                    styledText,
-                    x,
-                    y,
-                    customColor,
-                    horizontalAlignment,
-                    verticalAlignment,
-                    shadow,
-                    textScale);
+            text(guiGraphics, styledText, x, y, customColor, horizontalAlignment, verticalAlignment, shadow, textScale);
         }
     }
 
-    public void renderScrollingText(
+    public void scrollingText(
             GuiGraphicsExtractor guiGraphics,
             StyledText styledText,
             float x,
@@ -604,7 +595,7 @@ public final class TextRenderer {
             HorizontalAlignment horizontalAlignment,
             VerticalAlignment verticalAlignment,
             TextShadow shadow) {
-        renderScrollingText(
+        scrollingText(
                 guiGraphics,
                 styledText,
                 x,
@@ -617,7 +608,7 @@ public final class TextRenderer {
                 1);
     }
 
-    public void renderScrollingAlignedTextInBox(
+    public void scrollingAlignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -642,7 +633,7 @@ public final class TextRenderer {
             case BOTTOM -> y2;
         };
 
-        renderScrollingText(
+        scrollingText(
                 guiGraphics,
                 text,
                 renderX,
@@ -655,7 +646,7 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void renderScrollingAlignedTextInBox(
+    public void scrollingAlignedTextInBox(
             GuiGraphicsExtractor guiGraphics,
             StyledText text,
             float x1,
@@ -667,7 +658,7 @@ public final class TextRenderer {
             HorizontalAlignment horizontalAlignment,
             VerticalAlignment verticalAlignment,
             TextShadow textShadow) {
-        renderScrollingAlignedTextInBox(
+        scrollingAlignedTextInBox(
                 guiGraphics,
                 text,
                 x1,
@@ -682,8 +673,8 @@ public final class TextRenderer {
                 1f);
     }
 
-    public void renderText(GuiGraphicsExtractor guiGraphics, float x, float y, TextRenderTask line) {
-        renderText(
+    public void text(GuiGraphicsExtractor guiGraphics, float x, float y, TextRenderTask line) {
+        text(
                 guiGraphics,
                 line.getText(),
                 x,
@@ -695,17 +686,17 @@ public final class TextRenderer {
                 line.getSetting().shadow());
     }
 
-    private void renderTexts(
+    private void textLines(
             GuiGraphicsExtractor guiGraphics, float x, float y, List<TextRenderTask> lines, float textScale) {
         float currentY = y;
         for (TextRenderTask line : lines) {
-            renderText(guiGraphics, x, currentY, line, textScale);
-            currentY += calculateRenderHeight(line, textScale);
+            text(guiGraphics, x, currentY, line, textScale);
+            currentY += calculateTextHeight(line, textScale);
         }
     }
 
-    private void renderText(GuiGraphicsExtractor guiGraphics, float x, float y, TextRenderTask line, float textScale) {
-        renderText(
+    private void text(GuiGraphicsExtractor guiGraphics, float x, float y, TextRenderTask line, float textScale) {
+        text(
                 guiGraphics,
                 line.getText(),
                 x,
@@ -718,11 +709,11 @@ public final class TextRenderer {
                 textScale);
     }
 
-    public void renderTexts(GuiGraphicsExtractor guiGraphics, float x, float y, List<TextRenderTask> lines) {
-        renderTexts(guiGraphics, x, y, lines, 1f);
+    public void textLines(GuiGraphicsExtractor guiGraphics, float x, float y, List<TextRenderTask> lines) {
+        textLines(guiGraphics, x, y, lines, 1f);
     }
 
-    public void renderTextsWithAlignment(
+    public void alignedTextLines(
             GuiGraphicsExtractor guiGraphics,
             float x,
             float y,
@@ -739,14 +730,14 @@ public final class TextRenderer {
 
         float renderY = switch (verticalAlignment) {
             case TOP -> y;
-            case MIDDLE -> y + (height - calculateRenderHeight(toRender)) / 2;
-            case BOTTOM -> y + (height - calculateRenderHeight(toRender));
+            case MIDDLE -> y + (height - calculateTextHeight(toRender)) / 2;
+            case BOTTOM -> y + (height - calculateTextHeight(toRender));
         };
 
-        renderTexts(guiGraphics, renderX, renderY, toRender);
+        textLines(guiGraphics, renderX, renderY, toRender);
     }
 
-    public void renderTextsWithAlignment(
+    public void alignedTextLines(
             GuiGraphicsExtractor guiGraphics,
             float x,
             float y,
@@ -764,14 +755,14 @@ public final class TextRenderer {
 
         float renderY = switch (verticalAlignment) {
             case TOP -> y;
-            case MIDDLE -> y + (height - calculateRenderTasksHeight(toRender, textScale)) / 2;
-            case BOTTOM -> y + (height - calculateRenderTasksHeight(toRender, textScale));
+            case MIDDLE -> y + (height - calculateTextTasksHeight(toRender, textScale)) / 2;
+            case BOTTOM -> y + (height - calculateTextTasksHeight(toRender, textScale));
         };
 
-        renderTexts(guiGraphics, renderX, renderY, toRender, textScale);
+        textLines(guiGraphics, renderX, renderY, toRender, textScale);
     }
 
-    public void renderTextWithAlignment(
+    public void alignedText(
             GuiGraphicsExtractor guiGraphics,
             float renderX,
             float renderY,
@@ -780,7 +771,7 @@ public final class TextRenderer {
             float height,
             HorizontalAlignment horizontalAlignment,
             VerticalAlignment verticalAlignment) {
-        renderTextsWithAlignment(
+        alignedTextLines(
                 guiGraphics,
                 renderX,
                 renderY,
@@ -791,7 +782,7 @@ public final class TextRenderer {
                 verticalAlignment);
     }
 
-    public float calculateRenderHeight(List<TextRenderTask> toRender) {
+    public float calculateTextHeight(List<TextRenderTask> toRender) {
         if (toRender.isEmpty()) return 0f;
 
         float height = 0;
@@ -801,7 +792,7 @@ public final class TextRenderer {
             if (textRenderTask.getSetting().maxWidth() == 0) {
                 height += font.lineHeight;
             } else {
-                height += calculateRenderHeight(
+                height += calculateTextHeight(
                         textRenderTask.getText(), textRenderTask.getSetting().maxWidth());
             }
             totalLineCount++;
@@ -813,13 +804,13 @@ public final class TextRenderer {
         return height;
     }
 
-    private float calculateRenderTasksHeight(List<TextRenderTask> toRender, float textScale) {
+    private float calculateTextTasksHeight(List<TextRenderTask> toRender, float textScale) {
         if (toRender.isEmpty()) return 0f;
 
         float height = 0;
 
         for (TextRenderTask textRenderTask : toRender) {
-            height += calculateRenderHeight(textRenderTask, textScale);
+            height += calculateTextHeight(textRenderTask, textScale);
         }
 
         height += (toRender.size() - 1) * (NEWLINE_OFFSET - font.lineHeight) * textScale;
@@ -827,27 +818,27 @@ public final class TextRenderer {
         return height;
     }
 
-    private float calculateRenderHeight(TextRenderTask textRenderTask, float textScale) {
+    private float calculateTextHeight(TextRenderTask textRenderTask, float textScale) {
         if (textRenderTask.getSetting().maxWidth() == 0) {
             return font.lineHeight * textScale;
         }
 
-        return calculateRenderHeight(
+        return calculateTextHeight(
                         textRenderTask.getText(), textRenderTask.getSetting().maxWidth() / textScale)
                 * textScale;
     }
 
-    public float calculateRenderHeight(List<StyledText> lines, float maxWidth) {
+    public float calculateTextHeight(List<StyledText> lines, float maxWidth) {
         return (float) lines.stream()
-                .mapToDouble(line -> calculateRenderHeight(line, maxWidth))
+                .mapToDouble(line -> calculateTextHeight(line, maxWidth))
                 .sum();
     }
 
-    public float calculateRenderHeight(String line, float maxWidth) {
-        return calculateRenderHeight(StyledText.fromString(line), maxWidth);
+    public float calculateTextHeight(String line, float maxWidth) {
+        return calculateTextHeight(StyledText.fromString(line), maxWidth);
     }
 
-    public float calculateRenderHeight(StyledText line, float maxWidth) {
+    public float calculateTextHeight(StyledText line, float maxWidth) {
         // If we ask Mojang code the line height of an empty line we get 0 back so replace with space
         return font.wordWrapHeight(
                 line.isEmpty() ? Component.literal(" ") : line.getComponent(),

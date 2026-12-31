@@ -215,7 +215,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
         super.doExtractRenderState(guiGraphics);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 editinglabel
@@ -230,7 +230,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         2f);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.minVisibility") + ":"),
                         dividedWidth,
@@ -241,7 +241,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.maxVisibility") + ":"),
                         dividedWidth * 11.0f,
@@ -252,7 +252,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(I18n.get("screens.wynntils.waypointVisibility.fade") + ":"),
                         dividedWidth * 21.0f,
@@ -263,7 +263,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.waypointVisibility.description1")),
@@ -278,7 +278,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.waypointVisibility.description2")),
@@ -293,7 +293,7 @@ public final class WaypointVisibilityScreen extends AbstractMapScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.waypointVisibility.description3")),

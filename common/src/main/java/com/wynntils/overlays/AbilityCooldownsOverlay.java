@@ -163,7 +163,7 @@ public class AbilityCooldownsOverlay extends ContainerOverlay<AbilityCooldownsOv
                     : String.valueOf((int) remainingSeconds);
 
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(time + "s"),
                             renderX,

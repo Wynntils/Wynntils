@@ -163,7 +163,7 @@ public class CustomPlayerListOverlay extends Overlay {
             }
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             players.get(i),
                             xPos,

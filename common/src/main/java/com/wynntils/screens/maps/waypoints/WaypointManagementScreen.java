@@ -383,7 +383,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         if (Services.Waypoints.getWaypoints().isEmpty()) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.waypointManagementGui.noWaypoints")),
@@ -398,7 +398,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.waypointManagementGui.search")),
@@ -411,7 +411,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         if (filteredIcons.size() > 1) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.waypointManagementGui.filter")),
@@ -425,7 +425,7 @@ public final class WaypointManagementScreen extends WynntilsScreen {
 
         if (waypoints.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(
                                     "screens.wynntils.waypointManagementGui.noFilteredWaypoints")),

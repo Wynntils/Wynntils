@@ -25,7 +25,7 @@ public class WynntilsColorSwatchFont extends RegisteredFont {
         graphics.pose().translate(x, y);
         graphics.pose().scale(width / 12f, height / 12f);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         graphics,
                         StyledText.fromComponent(WynnFont.asFont("swatch", WynntilsColorSwatchFont.class)
                                 .withColor(color.asInt())),

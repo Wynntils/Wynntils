@@ -36,7 +36,7 @@ public class LogButton extends BasicTexturedButton {
         RenderUtils.blit(guiGraphics, logType.getIcon(), getX() + 3, getY() + 3);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(logType.getDisplayName()),
                         getX() + width - 2,

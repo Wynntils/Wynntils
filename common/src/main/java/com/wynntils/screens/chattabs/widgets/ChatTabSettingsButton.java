@@ -29,7 +29,7 @@ public class ChatTabSettingsButton extends WynntilsButton {
                 guiGraphics, CommonColors.BLACK.withAlpha(isHovered ? 0.7f : 0.5f), getX(), getY(), width, height);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString("🗗"),
                         getX() + 1,

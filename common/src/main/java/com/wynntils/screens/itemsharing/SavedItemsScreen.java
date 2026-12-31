@@ -185,7 +185,7 @@ public final class SavedItemsScreen extends WynntilsContainerScreen<SavedItemsMe
 
         if (!addingCategory && !editingCategory) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(currentCategory),
                             this.leftPos + 37,

@@ -41,7 +41,7 @@ public class GearRestrictionFilterWidget extends GuideFilterWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.literal("Restriction").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

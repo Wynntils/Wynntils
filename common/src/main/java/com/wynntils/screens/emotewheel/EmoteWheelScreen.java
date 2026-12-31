@@ -141,7 +141,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
             String emoteName = !doesEmoteExistInWheel(i) ? "" : emotes.get(i);
             float textMargin = 3;
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromPart(new StyledTextPart(emoteName, Style.EMPTY, null, Style.EMPTY)),
                             buttonX + textMargin,
@@ -160,7 +160,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
                 String emoteNumber = i == 9 ? "0" : Integer.toString(i + 1);
                 float numberTextScale = (float) (0.8F * scale);
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromPart(new StyledTextPart(emoteNumber, Style.EMPTY, null, Style.EMPTY)),
                                 buttonX2 - (font.width(emoteNumber) * numberTextScale) - 1,

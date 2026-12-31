@@ -71,7 +71,7 @@ public class CoordinatesOverlay extends Overlay {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         coordinatesText,
                         renderX,

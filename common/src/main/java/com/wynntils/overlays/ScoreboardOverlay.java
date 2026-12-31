@@ -111,7 +111,7 @@ public class ScoreboardOverlay extends Overlay {
                     scaledContentWidth + 4f,
                     headerBoxHeight);
 
-            textRenderer.renderAlignedTextInBox(
+            textRenderer.alignedTextInBox(
                     guiGraphics,
                     StyledText.fromComponent(SCOREBOARD_TITLE_COMPONENT),
                     bgX - 2f,
@@ -138,7 +138,7 @@ public class ScoreboardOverlay extends Overlay {
         float currentY = bgY - 2f + headerBoxHeight + fontScale.get();
 
         for (StyledText line : linesToRender) {
-            textRenderer.renderText(
+            textRenderer.text(
                     guiGraphics,
                     line,
                     textX,

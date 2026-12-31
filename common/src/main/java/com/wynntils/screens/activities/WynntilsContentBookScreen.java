@@ -169,7 +169,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
 
         if (!Models.CombatXp.getCombatLevel().isAtCap()) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(
                                     "screens.wynntils.contentBook.xpToLevelUp",
@@ -185,7 +185,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
 
         if (trackedActivity != null) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(
                                     EnumUtils.toNiceString(trackedActivity.type()) + " - " + trackedActivity.name()),
@@ -199,7 +199,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
 
             if (trackedDescription != null) {
                 TextRenderer.getInstance()
-                        .renderAlignedTextInBox(
+                        .alignedTextInBox(
                                 guiGraphics,
                                 trackedDescription,
                                 offsetX + 24,
@@ -216,7 +216,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
 
             if (!trackedRewards.isEmpty()) {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromComponent(
                                         Component.translatable("screens.wynntils.contentBook.rewards")),
@@ -232,7 +232,7 @@ public class WynntilsContentBookScreen extends WynntilsScreen implements Wrapped
             }
         } else {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.contentBook.selectToTrack")),

@@ -52,7 +52,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
     protected void extractVersion(GuiGraphicsExtractor guiGraphics) {
         String version = WynntilsMod.isDevelopmentBuild() ? "Development Build" : WynntilsMod.getVersion();
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(version),
                         54 + offsetX,
@@ -71,7 +71,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
         RenderUtils.blit(guiGraphics, Texture.CONTENT_BOOK_TITLE, offsetX, 30 + offsetY);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(titleString),
                         10 + offsetX,
@@ -85,7 +85,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
 
     protected void extractDescription(GuiGraphicsExtractor guiGraphics, String description, String filterHelper) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(description),
                         20 + offsetX,
@@ -97,7 +97,7 @@ public abstract class WynntilsMenuScreenBase extends WynntilsScreen {
                         TextShadow.NONE);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(filterHelper),
                         20 + offsetX,

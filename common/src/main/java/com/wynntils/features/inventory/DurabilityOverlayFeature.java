@@ -141,7 +141,7 @@ public class DurabilityOverlayFeature extends Feature {
         CappedValue durability = durableItemOpt.get().getDurability();
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(Math.round((float) durability.getProgress() * 100) + "%"),
                         (float) slotX + 8,

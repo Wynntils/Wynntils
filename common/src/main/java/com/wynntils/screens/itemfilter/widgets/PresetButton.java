@@ -67,7 +67,7 @@ public class PresetButton extends BasicTexturedButton {
                 guiGraphics, Texture.BUTTON_RIGHT, getX(), getY(), this.isHovered, RenderDirection.VERTICAL);
 
         TextRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
+                .scrollingAlignedTextInBox(
                         guiGraphics,
                         message,
                         getX() + 10,

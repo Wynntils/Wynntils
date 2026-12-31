@@ -79,7 +79,7 @@ public class SetGuideButton extends GuideButton {
                 this.height);
 
         TextRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
+                .scrollingAlignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(BannerBoxFont.buildMessage(
                                 setInfo.cleanName(), setTier.getSecondaryColor(), CommonColors.BLACK, "")),

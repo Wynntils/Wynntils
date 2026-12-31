@@ -206,7 +206,7 @@ public final class ProviderManagementScreen extends WynntilsScreen {
                     16);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(
                                     "screens.wynntils.map.managers.providerManager.localProviderText")),

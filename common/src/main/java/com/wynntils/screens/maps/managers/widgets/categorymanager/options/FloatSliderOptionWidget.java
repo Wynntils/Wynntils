@@ -100,7 +100,7 @@ public class FloatSliderOptionWidget extends AbstractOptionWidget<Float> {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX(),

@@ -399,7 +399,7 @@ public class MinimapOverlay extends Overlay {
                     compassRenderZ - h - 1f,
                     2 * w + 6,
                     2 * h + 1);
-            textRenderer.renderText(
+            textRenderer.text(
                     guiGraphics,
                     StyledText.fromString(text),
                     compassRenderX,
@@ -536,7 +536,7 @@ public class MinimapOverlay extends Overlay {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         centerX + northDX,
                         centerZ + northDY,
@@ -568,19 +568,19 @@ public class MinimapOverlay extends Overlay {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         centerX + eastDX,
                         centerZ + eastDY,
                         new TextRenderTask("E", TextRenderSetting.CENTERED));
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         centerX - northDX,
                         centerZ - northDY,
                         new TextRenderTask("S", TextRenderSetting.CENTERED));
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         centerX - eastDX,
                         centerZ - eastDY,

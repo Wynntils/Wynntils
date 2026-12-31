@@ -54,7 +54,7 @@ public class SecretInputWidget extends AbstractWidget {
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(EnumUtils.toNiceString(wynntilsSecret)),
                         getX(),

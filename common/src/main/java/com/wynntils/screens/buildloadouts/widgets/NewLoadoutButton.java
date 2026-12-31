@@ -51,7 +51,7 @@ public class NewLoadoutButton extends AbstractButton implements TooltipProvider 
                 (this.y + this.height / 2f) - Texture.BUILD_LOADOUTS_PLUS_ICON.height() / 2f);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.buildLoadouts.loadoutSelectionWidget.newLoadout")),

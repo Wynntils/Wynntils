@@ -74,7 +74,7 @@ public class IconButton extends AbstractWidget {
                     mapIcon.getHeight());
         } else {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString("No Icon"),
                             getX(),

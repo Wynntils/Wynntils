@@ -119,7 +119,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX(),
@@ -140,7 +140,7 @@ public class VisiblityOptionWidget extends AbstractOptionWidget<MapVisibility> {
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, buttonY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(currentMode.getDisplayName()),
                         buttonX + BUTTON_WIDTH / 2f,

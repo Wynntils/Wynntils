@@ -53,7 +53,7 @@ public class MirrorImageBarOverlay extends BaseBarOverlay {
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(Models.Ability.mirrorImageBar.getDuration() + "s ")
                                 .append(StyledText.fromComponent(

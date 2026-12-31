@@ -81,7 +81,7 @@ public class ProviderButton extends WynntilsButton {
         RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(provider.getDisplayName()),
                         getX() + 2,

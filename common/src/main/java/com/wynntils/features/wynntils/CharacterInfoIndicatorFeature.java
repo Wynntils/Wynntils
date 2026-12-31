@@ -109,7 +109,7 @@ public class CharacterInfoIndicatorFeature extends Feature {
             extractDefaultSprite(guiGraphics);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(Component.literal("\uE027")
                                     .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT))),

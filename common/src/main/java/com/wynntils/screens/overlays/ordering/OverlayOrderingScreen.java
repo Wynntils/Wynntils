@@ -99,7 +99,7 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
         RenderUtils.disableScissor(guiGraphics);
 
         int helpWidth = this.width / 2 - Texture.OVERLAY_ORDERING_BACKGROUND.width() / 2 - 10;
-        float renderHeight = TextRenderer.getInstance().calculateRenderHeight(Arrays.asList(helpText), helpWidth - 2);
+        float renderHeight = TextRenderer.getInstance().calculateTextHeight(Arrays.asList(helpText), helpWidth - 2);
         RenderUtils.rect(
                 guiGraphics,
                 CommonColors.BLACK.withAlpha(0.5f),
@@ -109,7 +109,7 @@ public final class OverlayOrderingScreen extends WynntilsScreen {
                 renderHeight);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         helpText,
                         offsetX + Texture.OVERLAY_ORDERING_BACKGROUND.width() + 6,

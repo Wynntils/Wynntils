@@ -72,7 +72,7 @@ public class LoadoutScrollListWidget extends ScrollListWidget {
 
         if (text != null) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             text,
                             this.x + this.width / 2f - 5,

@@ -150,7 +150,7 @@ public class GameNotificationOverlay extends Overlay {
         }
 
         TextRenderer.getInstance()
-                .renderTextsWithAlignment(
+                .alignedTextLines(
                         guiGraphics,
                         this.getRenderX(),
                         this.getRenderY(),
@@ -175,7 +175,7 @@ public class GameNotificationOverlay extends Overlay {
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         TextRenderer.getInstance()
-                .renderTextsWithAlignment(
+                .alignedTextLines(
                         guiGraphics,
                         this.getRenderX(),
                         this.getRenderY(),

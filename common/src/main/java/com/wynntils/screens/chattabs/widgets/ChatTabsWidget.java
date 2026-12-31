@@ -77,7 +77,7 @@ public class ChatTabsWidget extends AbstractWidget {
         CustomColor nameColor = parent.isActiveChatTab(chatTab) ? CommonColors.GREEN : CommonColors.WHITE;
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(chatTab.name()),
                         this.getX() + 4,

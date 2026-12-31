@@ -41,7 +41,7 @@ public class ProviderHeaderWidget extends AbstractWidget {
                 guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, getX(), headerY, headerWidth, HEADER_HEIGHT);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(getMessage()),
                         getX() + TEXT_OFFSET,

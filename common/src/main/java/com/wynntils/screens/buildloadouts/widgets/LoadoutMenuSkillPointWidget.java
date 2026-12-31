@@ -48,7 +48,7 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
                 extractSkillIcon(guiGraphics, this.x + 10, this.y - 6 + startY, i);
 
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromString(String.valueOf(points)),
                                 this.x + 30,
@@ -63,7 +63,7 @@ public class LoadoutMenuSkillPointWidget extends AbstractWidget implements IconR
 
         if (selectedLoadout != null && !selectedLoadout.hasSkillPoints()) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(
                                     "screens.wynntils.buildLoadouts.loadoutMenu.skillPointWidget.emptyText")),

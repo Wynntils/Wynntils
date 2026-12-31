@@ -126,7 +126,7 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
         nameStyle = nameStyle.withBold(this.isHovered || activityInfo.trackingState() == ActivityTrackingState.TRACKED);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.literal(activityInfo.name()).withStyle(nameStyle)),

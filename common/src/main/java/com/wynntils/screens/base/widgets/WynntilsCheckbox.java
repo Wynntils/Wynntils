@@ -108,7 +108,7 @@ public class WynntilsCheckbox extends AbstractButton {
         RenderUtils.blitScaled(guiGraphics, identifier, this.getX(), this.getY(), this.width, this.height, 20, 20);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(this.getMessage()),
                         this.getX() + this.width + 2,

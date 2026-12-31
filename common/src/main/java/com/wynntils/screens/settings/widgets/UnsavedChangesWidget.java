@@ -49,7 +49,7 @@ public class UnsavedChangesWidget extends AbstractWidget {
         RenderUtils.blit(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.settingsScreen.saveChanges")
                                 .withStyle(ChatFormatting.BOLD)),

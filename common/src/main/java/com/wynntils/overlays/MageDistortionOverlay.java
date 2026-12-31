@@ -58,7 +58,7 @@ public class MageDistortionOverlay extends Overlay {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(component),
                         renderX,
@@ -78,7 +78,7 @@ public class MageDistortionOverlay extends Overlay {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.empty()
                                 .withColor(0xd599ff)

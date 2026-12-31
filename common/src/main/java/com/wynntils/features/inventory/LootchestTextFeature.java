@@ -67,7 +67,7 @@ public class LootchestTextFeature extends Feature {
                 .collect(Collectors.joining(" "));
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(titleTemplateResult),
                         x,
@@ -85,7 +85,7 @@ public class LootchestTextFeature extends Feature {
                 .collect(Collectors.joining(" "));
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(inventoryTemplateResult),
                         x,

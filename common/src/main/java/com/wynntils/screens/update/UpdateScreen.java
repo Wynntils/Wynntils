@@ -135,7 +135,7 @@ public final class UpdateScreen extends WynntilsScreen {
         super.doExtractRenderState(guiGraphics);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                         "screens.wynntils.update.title",
@@ -151,7 +151,7 @@ public final class UpdateScreen extends WynntilsScreen {
 
         if (Services.Update.getUpdateProgress() != -1f) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.update.downloading")),
                             this.width / 2f,
@@ -163,7 +163,7 @@ public final class UpdateScreen extends WynntilsScreen {
                             1.5f);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString((int) (Services.Update.getUpdateProgress() * 100) + "%"),
                             this.width / 2f,
@@ -192,7 +192,7 @@ public final class UpdateScreen extends WynntilsScreen {
         if (updateResult != null) {
             if (updateResult == UpdateResult.SUCCESSFUL) {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromComponent(Component.translatable("screens.wynntils.update.downloaded")),
                                 this.width / 2f,
@@ -205,7 +205,7 @@ public final class UpdateScreen extends WynntilsScreen {
 
                 if (completionTrigger == CompletionTrigger.CONNECT) {
                     TextRenderer.getInstance()
-                            .renderText(
+                            .text(
                                     guiGraphics,
                                     StyledText.fromComponent(Component.translatable(
                                             "screens.wynntils.update.connecting",
@@ -219,7 +219,7 @@ public final class UpdateScreen extends WynntilsScreen {
                                     1.5f);
                 } else {
                     TextRenderer.getInstance()
-                            .renderText(
+                            .text(
                                     guiGraphics,
                                     StyledText.fromComponent(
                                             Component.translatable("screens.wynntils.update.exiting", (int) Math.ceil(
@@ -234,7 +234,7 @@ public final class UpdateScreen extends WynntilsScreen {
                 }
             } else {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromComponent(updateResult.getMessage()),
                                 this.width / 2f,
@@ -252,7 +252,7 @@ public final class UpdateScreen extends WynntilsScreen {
         if (completionTrigger != null) return;
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.update.description")),
                         this.width / 2f - 200,

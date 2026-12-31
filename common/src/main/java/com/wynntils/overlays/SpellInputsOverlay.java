@@ -111,7 +111,7 @@ public class SpellInputsOverlay extends Overlay {
         if (spellText.isEmpty()) return;
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         spellText,
                         this.getRenderX(),
@@ -129,7 +129,7 @@ public class SpellInputsOverlay extends Overlay {
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         buildUnicodeInputs(new SpellDirection[] {SpellDirection.LEFT, SpellDirection.RIGHT}, true),
                         this.getRenderX(),

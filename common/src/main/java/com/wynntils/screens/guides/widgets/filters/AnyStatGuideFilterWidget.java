@@ -34,7 +34,7 @@ public class AnyStatGuideFilterWidget<T extends ItemStatProvider<String>> extend
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(provider.getDisplayName())
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

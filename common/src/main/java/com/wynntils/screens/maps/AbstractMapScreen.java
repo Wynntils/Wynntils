@@ -405,7 +405,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         int gameZ = (int) ((guiGraphics.mouseY() - centerZ) / zoomRenderScale + mapCenterZ);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(gameX + ", " + gameZ),
                         this.centerX,
@@ -420,7 +420,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         if (!KeyboardUtils.isShiftDown()) return;
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString("Zoom " + Math.round(zoomLevel)),
                         renderX + renderedBorderXOffset + mapWidth - 50,
@@ -647,7 +647,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         for (StyledText line : lines) {
             if (!line.isEmpty()) {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 line,
                                 INFO_TOOLTIP_TEXT_PADDING,
@@ -663,7 +663,7 @@ public abstract class AbstractMapScreen extends WynntilsScreen {
         }
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         name,
                         INFO_TOOLTIP_NAME_PADDING,

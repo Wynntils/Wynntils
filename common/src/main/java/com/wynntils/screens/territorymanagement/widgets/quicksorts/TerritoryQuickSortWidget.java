@@ -42,7 +42,7 @@ public abstract class TerritoryQuickSortWidget extends AbstractWidget {
         boolean isHovered = this.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY());
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(getSortName())
                                 .withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)

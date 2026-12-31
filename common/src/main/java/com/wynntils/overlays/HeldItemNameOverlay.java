@@ -98,7 +98,7 @@ public class HeldItemNameOverlay extends Overlay {
         if (alpha <= 0) return;
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         itemText,
                         this.getRenderX(),
@@ -116,7 +116,7 @@ public class HeldItemNameOverlay extends Overlay {
     @Override
     public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString("Content Book"),
                         this.getRenderX(),

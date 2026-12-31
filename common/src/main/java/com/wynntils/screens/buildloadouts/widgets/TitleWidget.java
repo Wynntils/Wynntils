@@ -39,7 +39,7 @@ public class TitleWidget extends AbstractWidget {
                 (this.y + this.height / 2f) - (Texture.BUILD_LOADOUTS_FLAG.height() / 2f) + 14);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         this.text,
                         this.x + this.width / 2f,

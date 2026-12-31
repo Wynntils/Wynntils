@@ -109,7 +109,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
 
         RenderUtils.enableScissor(guiGraphics, offsetX + 40, offsetY + 11, 220, SCISSOR_HEIGHT);
         TextRenderer.getInstance()
-                .renderTexts(guiGraphics, 45 + offsetX, 15 + offsetY - scrollOffset, changelogTasks.get(currentPage));
+                .textLines(guiGraphics, 45 + offsetX, 15 + offsetY - scrollOffset, changelogTasks.get(currentPage));
         RenderUtils.disableScissor(guiGraphics);
 
         if (getMaxScrollOffset() != 0) {
@@ -125,7 +125,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
 
     private void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString((currentPage) + " / " + (maxPage)),
                         80 + offsetX,
@@ -222,7 +222,7 @@ public final class ChangelogScreen extends WynntilsScreen implements WynntilsPag
     }
 
     private int getMaxScrollOffset() {
-        float totalHeight = TextRenderer.getInstance().calculateRenderHeight(changelogTasks.get(currentPage));
+        float totalHeight = TextRenderer.getInstance().calculateTextHeight(changelogTasks.get(currentPage));
 
         if (totalHeight <= SCISSOR_HEIGHT) return 0;
 

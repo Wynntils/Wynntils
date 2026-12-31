@@ -56,7 +56,7 @@ public final class SelectionFilterWidget extends GeneralFilterWidget {
         RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width - 18, getY() + height, 2);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(valueName),
                         getX() + 2,

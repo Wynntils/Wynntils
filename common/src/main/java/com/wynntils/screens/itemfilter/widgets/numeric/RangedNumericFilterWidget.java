@@ -70,7 +70,7 @@ public abstract class RangedNumericFilterWidget<T> extends GeneralFilterWidget {
         removeButton.extractRenderState(guiGraphics);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString("-"),
                         getX() + 59,

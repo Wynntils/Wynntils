@@ -84,7 +84,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
                 Texture.MANAGER_SCROLL_BAR_HEADER.height());
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.features")),
                         headerX + 10,
@@ -96,7 +96,7 @@ public class FeatureScrollBarWidget extends ScrollBarWidget implements TooltipPr
 
         if (registeredWidgets.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.featureCategory.noFeatures")),

@@ -66,7 +66,7 @@ public class SaveButtonWidget extends AbstractWidget implements TooltipProvider 
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND_GREEN, x, y, this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("common.wynntils.save")),
                         x + this.width / 2f,

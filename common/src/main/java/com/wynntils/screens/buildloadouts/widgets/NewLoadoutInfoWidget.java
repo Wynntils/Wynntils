@@ -45,7 +45,7 @@ public class NewLoadoutInfoWidget extends AbstractWidget {
                 this.height);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         this.text,
                         this.x + 10 + Texture.BUILD_LOADOUTS_INFO_ICON.width() + 5,

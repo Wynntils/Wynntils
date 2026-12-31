@@ -56,7 +56,7 @@ public final class PlayerViewerPopupScreen extends WynntilsScreen {
 
         description = createDescription();
 
-        int descriptionHeight = (int) TextRenderer.getInstance().calculateRenderHeight(description, TEXT_WIDTH);
+        int descriptionHeight = (int) TextRenderer.getInstance().calculateTextHeight(description, TEXT_WIDTH);
         popupHeight = PADDING + TITLE_HEIGHT + descriptionHeight + PADDING + BUTTON_HEIGHT + PADDING;
         popupX = (this.width - POPUP_WIDTH) / 2;
         popupY = (this.height - popupHeight) / 2;
@@ -81,7 +81,7 @@ public final class PlayerViewerPopupScreen extends WynntilsScreen {
                 guiGraphics, Texture.GUIDE_WIDGET_BACKGROUND, popupX, popupY, POPUP_WIDTH, popupHeight);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.title")
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -93,7 +93,7 @@ public final class PlayerViewerPopupScreen extends WynntilsScreen {
                         TextShadow.OUTLINE);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         description,
                         popupX + PADDING,

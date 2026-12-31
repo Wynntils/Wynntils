@@ -41,7 +41,7 @@ public class GuideActionButton extends BasicTexturedButton {
                 getHeight());
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(message),
                         getX() + 2,

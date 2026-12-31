@@ -382,7 +382,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
 
     private void extractNewLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.newLoadoutText")
@@ -396,7 +396,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                         1.5f);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.enterNameText")
@@ -409,7 +409,7 @@ public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
                         TextShadow.NONE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                         "screens.wynntils.buildLoadouts.newLoadoutMenu.selectLoadoutText")

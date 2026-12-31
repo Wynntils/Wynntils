@@ -87,7 +87,7 @@ public abstract class BarOverlay extends DynamicOverlay {
                 StyledText.fromUnformattedString(templateCache.b().getError())
             };
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             errorMessage,
                             getRenderX(),
@@ -181,7 +181,7 @@ public abstract class BarOverlay extends DynamicOverlay {
 
     private void extractText(GuiGraphicsExtractor guiGraphics, float renderY, StyledText text) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         text,
                         getRenderX(),

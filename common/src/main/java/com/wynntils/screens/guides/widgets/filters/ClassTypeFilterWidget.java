@@ -42,7 +42,7 @@ public class ClassTypeFilterWidget extends GuideFilterWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Class").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),
@@ -147,7 +147,7 @@ public class ClassTypeFilterWidget extends GuideFilterWidget {
             RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.literal(classType.getName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

@@ -518,7 +518,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
 
         // Render title
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(wrappedScreenInfo.screen().getTitle()),
                         getRenderX() + 8,
@@ -687,7 +687,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                     }
 
                     TextRenderer.getInstance()
-                            .renderAlignedTextInBox(
+                            .alignedTextInBox(
                                     guiGraphics,
                                     StyledText.fromString(symbol),
                                     actualRenderX,
@@ -703,7 +703,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                     // Render E icon separately so we can shift it down to be aligned
                     if (territoryItem.getDoubleEmeralds()) {
                         TextRenderer.getInstance()
-                                .renderAlignedTextInBox(
+                                .alignedTextInBox(
                                         guiGraphics,
                                         StyledText.fromComponent(Component.literal(EmeraldUnits.EMERALD.getSymbol())
                                                 .withStyle(ChatFormatting.GREEN)),
@@ -722,7 +722,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                     for (GuildResource productionType : productionTypes) {
                         String symbol = productionType.getPrettySymbol().trim();
                         TextRenderer.getInstance()
-                                .renderText(
+                                .text(
                                         guiGraphics,
                                         StyledText.fromString(symbol),
                                         actualRenderX + renderWidth / 2 + i * 8 - 12,
@@ -821,7 +821,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                 Texture.TERRITORY_MANAGEMENT_BACKGROUND.height());
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("feature.wynntils.customTerritoryManagementScreen.filters")),
@@ -834,7 +834,7 @@ public class TerritoryManagementScreen extends AbstractMapScreen implements Wrap
                         TextShadow.OUTLINE);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("feature.wynntils.customTerritoryManagementScreen.sorts")),

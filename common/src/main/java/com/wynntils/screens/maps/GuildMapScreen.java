@@ -504,7 +504,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
             }
 
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(pair.b().get().timerString()),
                             inWorldX,

@@ -136,7 +136,7 @@ public class FeatureEntryWidget extends AbstractWidget implements TooltipProvide
         int maxTextWidth = getX() + this.width - textX - PADDING;
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(featureId),
                         textX,
@@ -148,7 +148,7 @@ public class FeatureEntryWidget extends AbstractWidget implements TooltipProvide
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(getSecondLine()),
                         textX,

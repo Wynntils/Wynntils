@@ -121,7 +121,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
                         : "";
 
                 TextRenderer.getInstance()
-                        .renderAlignedTextInBox(
+                        .alignedTextInBox(
                                 guiGraphics,
                                 StyledText.fromString(symbol),
                                 this.getX(),
@@ -139,7 +139,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
                 for (GuildResource productionType : productionTypes) {
                     String symbol = productionType.getPrettySymbol().trim();
                     TextRenderer.getInstance()
-                            .renderText(
+                            .text(
                                     guiGraphics,
                                     StyledText.fromString(symbol),
                                     this.getX() + i % 2 * 8,
@@ -163,7 +163,7 @@ public class TerritoryWidget extends AbstractWidget implements TooltipProvider {
             float textScale = Math.min(0.95f, maxTextWidth / (float) textWidth);
 
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(shortTerritoryName),
                             this.getX(),

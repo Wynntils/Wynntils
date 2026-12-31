@@ -1476,7 +1476,7 @@ public final class RenderUtils {
             rect(guiGraphics, CommonColors.GRAY, 0, (int) y, (int) (dividedWidth * gridDivisions), 1);
             if (i % 2 == 0) continue; // reduce clutter
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(String.valueOf(i)),
                             (float) x,
@@ -1486,7 +1486,7 @@ public final class RenderUtils {
                             VerticalAlignment.MIDDLE,
                             TextShadow.NORMAL);
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(String.valueOf(i)),
                             dividedWidth * (gridDivisions / 2),

@@ -68,7 +68,7 @@ public class QuickJumpButton extends WynntilsButton {
 
         if (icon == QuickJumpButtonIcon.NONE) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(Component.literal(String.valueOf(destination))
                                     .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

@@ -40,7 +40,7 @@ public class ContentBookRewardWidget extends AbstractWidget {
 
         if (text != null) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             text,
                             getX(),

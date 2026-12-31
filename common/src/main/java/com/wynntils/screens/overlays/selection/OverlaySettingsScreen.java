@@ -182,7 +182,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                 }
 
                 TextRenderer.getInstance()
-                        .renderAlignedTextInBox(
+                        .alignedTextInBox(
                                 guiGraphics,
                                 StyledText.fromString(textToRender),
                                 146 + offsetX,
@@ -196,7 +196,7 @@ public final class OverlaySettingsScreen extends WynntilsScreen {
                                 TextShadow.NORMAL);
             } else {
                 TextRenderer.getInstance()
-                        .renderAlignedTextInBox(
+                        .alignedTextInBox(
                                 guiGraphics,
                                 StyledText.fromComponent(
                                         Component.translatable("screens.wynntils.overlaySettings.unselectedOverlay")),

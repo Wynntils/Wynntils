@@ -228,7 +228,7 @@ public class WynncraftButtonFeature extends Feature {
 
             if (warningType == WarningType.DOWNLOADS) {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromString("⚠"),
                                 this.getX() + 20,
@@ -239,7 +239,7 @@ public class WynncraftButtonFeature extends Feature {
                                 TextShadow.OUTLINE);
             } else if (warningType == WarningType.UPDATE) {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromString("⟳"),
                                 this.getX() + 2,

@@ -77,7 +77,7 @@ public class SortWidget extends AbstractWidget {
                 1);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(sortInfo.provider().getDisplayName()),
                         getX() + 2,

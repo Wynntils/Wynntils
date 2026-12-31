@@ -231,7 +231,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 14);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.featureCategory.selectedCategory")
@@ -252,7 +252,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 14);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(getSelectedCategoryName()),
                         offsetX + WIDTH_OFFSET + 200 + 5 + 120,
@@ -272,7 +272,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 14);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.categoryPath")
                                 .append(":")),
@@ -292,7 +292,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                 14);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(toTreeId(selectedCategory)),
                         offsetX + WIDTH_OFFSET + 200 + 5 + 120,
@@ -304,7 +304,7 @@ public final class FeatureCategoryScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.featureCategory.newCategory")
                                 .append(":")),

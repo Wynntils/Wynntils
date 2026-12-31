@@ -80,7 +80,7 @@ public class NightcloakKnivesBarOverlay extends BaseBarOverlay {
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(text),
                         this.getRenderX(),

@@ -104,7 +104,7 @@ public class CraftedPreviewFeature extends Feature {
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT));
 
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 event.getGuiGraphics(),
                                 StyledText.fromComponent(scrollComponent),
                                 x + 6,

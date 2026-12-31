@@ -337,7 +337,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
 
         if (selectedProvider == null && !sortMode) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.itemFilter.unselectedFilter")),
@@ -352,7 +352,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
                             TextShadow.NORMAL);
         } else if (sortMode && sorts.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noSorts")),
                             147 + offsetX,
@@ -368,7 +368,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
 
         if (!sortMode) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.itemName")),
                             150 + offsetX,
@@ -380,7 +380,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.presetName")),
                         150 + offsetX,
@@ -402,7 +402,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
 
         if (providerButtons.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noProviders")),
                             8 + offsetX,

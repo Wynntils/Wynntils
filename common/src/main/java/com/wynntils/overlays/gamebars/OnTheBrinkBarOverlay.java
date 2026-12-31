@@ -52,7 +52,7 @@ public class OnTheBrinkBarOverlay extends BaseBarOverlay {
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(Models.Ability.onTheBrinkBar.getOnTheBrink() + " ")
                                 .append(StyledText.fromComponent(Component.literal("\uE008")

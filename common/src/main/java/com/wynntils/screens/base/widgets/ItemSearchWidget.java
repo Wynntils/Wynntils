@@ -121,7 +121,7 @@ public class ItemSearchWidget extends SearchWidget {
         }
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         firstPortionStyled,
                         this.getX() + textPadding,
@@ -133,7 +133,7 @@ public class ItemSearchWidget extends SearchWidget {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderAlignedHighlightedTextInBox(
+                .alignedHighlightedTextInBox(
                         guiGraphics,
                         highlightedPortionStyled,
                         this.getX() + textPadding + firstWidth,
@@ -147,7 +147,7 @@ public class ItemSearchWidget extends SearchWidget {
                         VerticalAlignment.TOP);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         lastPortionStyled,
                         this.getX() + textPadding + firstWidth + highlightedWidth,

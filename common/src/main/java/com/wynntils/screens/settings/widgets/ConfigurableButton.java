@@ -153,7 +153,7 @@ public class ConfigurableButton extends WynntilsButton {
         }
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(textToRender),
                         this.getX() + indent,

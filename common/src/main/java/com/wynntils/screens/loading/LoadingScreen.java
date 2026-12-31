@@ -111,7 +111,7 @@ public final class LoadingScreen extends WynntilsScreen {
                 ? Component.literal(LOGO_STRING).withStyle(Style.EMPTY.withFont(LOGO_FONT_LOCATION))
                 : Component.literal(TEXT_LOGO_STRING);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(logoComponent),
                         centerX,
@@ -123,7 +123,7 @@ public final class LoadingScreen extends WynntilsScreen {
 
         // Draw loading progress
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(message),
                         centerX,
@@ -135,7 +135,7 @@ public final class LoadingScreen extends WynntilsScreen {
 
         // Draw additional messages (typically about queue position)
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(stageTitle),
                         centerX,
@@ -145,7 +145,7 @@ public final class LoadingScreen extends WynntilsScreen {
                         VerticalAlignment.TOP,
                         TextShadow.NONE);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(subtitle),
                         centerX,

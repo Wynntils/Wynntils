@@ -210,7 +210,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         int labelY = iconY + (labelLines.length == 1 ? SINGLE_LINE_LABEL_OFFSET_Y : LABEL_OFFSET_Y);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         labelLines,
                         iconX,
@@ -227,7 +227,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
 
     private void extractPingTargetSelector(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.hadesInteractionWheel.ping")
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -245,7 +245,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
                 : Component.literal(pingTarget).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(targetName),
                         wheelX + WHEEL_CENTER_X,
@@ -341,7 +341,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
     private void extractBannerAction(GuiGraphicsExtractor guiGraphics, BannerAction action, int x, int bannerY) {
         if (action.mouse() != null) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             action.mouse(),
                             x,
@@ -354,7 +354,7 @@ public final class HadesInteractionWheelScreen extends WynntilsScreen {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         action.text(),
                         x + action.mouseWidth(),

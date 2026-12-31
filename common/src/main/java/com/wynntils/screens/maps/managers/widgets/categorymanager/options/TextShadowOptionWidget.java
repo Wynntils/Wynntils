@@ -39,7 +39,7 @@ public class TextShadowOptionWidget extends AbstractOptionWidget<TextShadow> {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX(),
@@ -60,7 +60,7 @@ public class TextShadowOptionWidget extends AbstractOptionWidget<TextShadow> {
                 guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, buttonX, elementY, BUTTON_WIDTH, BUTTON_HEIGHT);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(TextShadowInternal.from(value).getDisplayName()),
                         buttonX + BUTTON_WIDTH / 2f,

@@ -81,7 +81,7 @@ public abstract class TextOverlay extends DynamicOverlay {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
         TextRenderer.getInstance()
-                .renderAlignedHighlightedTextInBox(
+                .alignedHighlightedTextInBox(
                         guiGraphics,
                         lines,
                         renderX,

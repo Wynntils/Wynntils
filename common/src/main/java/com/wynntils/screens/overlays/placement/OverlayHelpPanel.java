@@ -52,7 +52,7 @@ final class OverlayHelpPanel {
     void extractRenderState(GuiGraphicsExtractor graphics) {
         RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, width, height);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         graphics,
                         StyledText.fromComponent(Component.translatable("common.wynntils.help")),
                         x + 8,
@@ -63,7 +63,7 @@ final class OverlayHelpPanel {
                         TextShadow.NONE);
         for (int i = 0; i < visibleLines; i++) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             graphics,
                             StyledText.fromComponent(lines.get(scrollOffset + i)),
                             x + 8,
@@ -74,7 +74,7 @@ final class OverlayHelpPanel {
                             TextShadow.NONE);
         }
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         graphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.overlayManagement.help.closeHint")),

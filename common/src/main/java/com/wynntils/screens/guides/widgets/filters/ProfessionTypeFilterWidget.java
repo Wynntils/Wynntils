@@ -56,7 +56,7 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.literal("Profession Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -196,7 +196,7 @@ public class ProfessionTypeFilterWidget extends GuideFilterWidget {
             RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(professionType))
                                     .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

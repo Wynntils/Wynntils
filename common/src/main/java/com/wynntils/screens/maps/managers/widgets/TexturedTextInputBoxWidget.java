@@ -164,7 +164,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
         boolean defaultText = Objects.equals(textBoxInput, "");
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
                         textPadding,
@@ -179,7 +179,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
 
         if (!defaultText) {
             TextRenderer.getInstance()
-                    .renderAlignedHighlightedTextInBox(
+                    .alignedHighlightedTextInBox(
                             guiGraphics,
                             StyledText.fromString(highlightedPortion),
                             textPadding + firstWidth,
@@ -193,7 +193,7 @@ public class TexturedTextInputBoxWidget extends TextInputBoxWidget {
                             VerticalAlignment.MIDDLE);
 
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(lastPortion),
                             textPadding + firstWidth + highlightedWidth,

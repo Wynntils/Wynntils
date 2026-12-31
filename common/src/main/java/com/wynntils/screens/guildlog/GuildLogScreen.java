@@ -104,7 +104,7 @@ public class GuildLogScreen extends WynntilsScreen implements WrappedScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.GUILD_LOG_BACKGROUND, offsetX, offsetY);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(wrappedScreenInfo.screen().getTitle()),
                         offsetX + 20,

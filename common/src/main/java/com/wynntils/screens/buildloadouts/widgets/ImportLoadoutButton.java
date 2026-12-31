@@ -67,7 +67,7 @@ public class ImportLoadoutButton extends AbstractButton implements ItemTooltipPr
         RenderUtils.blitNineSlice(guiGraphics, background, getX(), getY(), this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.buildLoadouts.newLoadoutMenu.importLoadout.import")),

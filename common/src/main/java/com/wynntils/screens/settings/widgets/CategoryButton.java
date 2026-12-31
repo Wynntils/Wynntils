@@ -27,7 +27,7 @@ public class CategoryButton extends WynntilsButton {
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(I18n.get(category.toString())),
                         this.getX(),

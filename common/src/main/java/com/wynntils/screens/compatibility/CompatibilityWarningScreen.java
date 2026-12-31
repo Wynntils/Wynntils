@@ -100,7 +100,7 @@ public final class CompatibilityWarningScreen extends WynntilsScreen {
         RenderUtils.blit(guiGraphics, Texture.SCROLL_BACKGROUND, offsetX, offsetY);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.literal("Outdated Wynntils").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -113,7 +113,7 @@ public final class CompatibilityWarningScreen extends WynntilsScreen {
                         2.5f);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 compatibilityTier.getWarningKey(),

@@ -49,7 +49,7 @@ public class GuideSortWidget extends AbstractWidget {
 
         String state = sortDirection == null ? "-" : sortDirection == SortDirection.DESCENDING ? "▼" : "▲";
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(provider.getDisplayName())
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -62,7 +62,7 @@ public class GuideSortWidget extends AbstractWidget {
                         TextShadow.NORMAL,
                         1f);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(state),
                         getX() + width - 6,

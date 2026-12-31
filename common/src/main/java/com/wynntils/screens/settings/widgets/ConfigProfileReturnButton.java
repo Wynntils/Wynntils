@@ -38,7 +38,7 @@ public class ConfigProfileReturnButton extends WynntilsButton {
     @Override
     public void extractContents(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(isHovered ? returnComponentHovered : returnComponent),
                         getX() + width / 2f,

@@ -126,7 +126,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
             }
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             WYNNCRAFT_LOGO,
                             logoX,
@@ -143,7 +143,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
             float wynntilsFadeAnimation = (float) Math.max(0.1f, wynntilsFadeAnimationPercentage.getAnimation());
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             AMPERSAND_WYNNCRAFT_FONT,
                             this.width / 2f + 92,
@@ -170,7 +170,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
                     1183);
 
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             List.of(
                                             StyledText.fromComponent(Component.translatable(
@@ -205,7 +205,7 @@ public final class ConfigProfileScreen extends WynntilsScreen {
                 (int) (BANNER_START_Y + (BANNER_TARGET_Y - BANNER_START_Y) * bannerAnimationPercentage.getAnimation());
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(BannerRibbonFont.buildMessage(
                                 "select a profile", CommonColors.AQUA, CommonColors.BLACK, "")),

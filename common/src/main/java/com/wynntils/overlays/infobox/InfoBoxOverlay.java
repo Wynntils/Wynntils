@@ -63,7 +63,7 @@ public class InfoBoxOverlay extends TextOverlay implements CustomNameProperty {
                 StyledText.fromUnformattedString(colorCache.getError())
             };
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             errorMessage,
                             getRenderX(),

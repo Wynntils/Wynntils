@@ -131,7 +131,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
     public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         super.doExtractRenderState(guiGraphics);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.itemSharing.sharingOptions")
                                 .withStyle(ChatFormatting.BOLD)),
@@ -179,7 +179,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
         int centerY = backgroundY + Texture.ITEM_SHARING_BACKGROUND.height() / 2;
         if (parsingMessage != null) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(parsingMessage),
                             tooltipX + tooltipWidth / 2f,

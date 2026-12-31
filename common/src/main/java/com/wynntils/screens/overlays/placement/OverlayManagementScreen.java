@@ -234,7 +234,7 @@ public final class OverlayManagementScreen extends WynntilsScreen {
                 float renderY = overlay.getRenderY() + yOffset;
 
                 TextRenderer.getInstance()
-                        .renderAlignedTextInBox(
+                        .alignedTextInBox(
                                 guiGraphics,
                                 StyledText.fromString(overlayName),
                                 renderX,

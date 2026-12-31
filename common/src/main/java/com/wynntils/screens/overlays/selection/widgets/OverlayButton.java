@@ -116,7 +116,7 @@ public class OverlayButton extends WynntilsButton {
                 guiGraphics, getBorderColor(enabled), getX(), getY(), getX() + width, getY() + height, 2);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(textToRender),
                         getX() + 2,

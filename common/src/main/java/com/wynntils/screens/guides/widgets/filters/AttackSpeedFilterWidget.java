@@ -41,7 +41,7 @@ public class AttackSpeedFilterWidget extends GuideFilterWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.literal("Attack Speed").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

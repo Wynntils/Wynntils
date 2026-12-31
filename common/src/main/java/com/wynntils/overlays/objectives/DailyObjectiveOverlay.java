@@ -72,7 +72,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
         int tempHeight = 0;
         for (WynnObjective objective : objectives) {
             tempHeight += TextRenderer.getInstance()
-                    .calculateRenderHeight(objective.asObjectiveString(), (int) this.getWidth());
+                    .calculateTextHeight(objective.asObjectiveString(), (int) this.getWidth());
         }
 
         final float fullHeight = renderedHeightWithoutTextHeight * objectives.size() - SPACE_BETWEEN + tempHeight;
@@ -95,7 +95,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
 
             final String text = objective.asObjectiveString();
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(text),
                             this.getRenderX(),
@@ -106,7 +106,7 @@ public class DailyObjectiveOverlay extends ObjectiveOverlayBase {
                             this.getRenderHorizontalAlignment(),
                             this.textShadow.get());
 
-            final float textHeight = TextRenderer.getInstance().calculateRenderHeight(text, (int) this.getWidth());
+            final float textHeight = TextRenderer.getInstance().calculateTextHeight(text, (int) this.getWidth());
 
             if (textHeight > 9) {
                 renderY += textHeight - 9;

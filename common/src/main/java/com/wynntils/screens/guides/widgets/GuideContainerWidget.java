@@ -210,7 +210,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         RenderUtils.blit(guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -225,7 +225,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                         TextShadow.OUTLINE);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(String.valueOf(getItemCount()))
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

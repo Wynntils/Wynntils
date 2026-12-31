@@ -58,7 +58,7 @@ public class LoadoutMenuLoadButton extends AbstractButton implements TooltipProv
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_GREEN, x, y, this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.loadButton.text")),

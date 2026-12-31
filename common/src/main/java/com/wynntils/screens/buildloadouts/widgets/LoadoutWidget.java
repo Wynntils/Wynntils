@@ -88,7 +88,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
 
         if (loadout.type() != LoadoutType.SKILL_POINT) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(RenderedStringUtils.getMaxFittingText(
                                     this.text.getStringWithoutFormatting(),
@@ -110,7 +110,7 @@ public class LoadoutWidget extends AbstractWidget implements IconRenderer {
             extractAspect(guiGraphics, aspectTexture, aspectFlameTexture, this.x, this.y);
         } else if (loadout.type() == LoadoutType.SKILL_POINT) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(RenderedStringUtils.getMaxFittingText(
                                     this.text.getStringWithoutFormatting(),

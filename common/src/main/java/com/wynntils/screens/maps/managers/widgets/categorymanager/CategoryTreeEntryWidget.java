@@ -153,7 +153,7 @@ public class CategoryTreeEntryWidget extends AbstractWidget {
         extractIcon(guiGraphics, getIconX(), node.isLeaf());
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(node.getName()),
                         getIconX() + ICON_SIZE + ICON_TEXT_GAP,

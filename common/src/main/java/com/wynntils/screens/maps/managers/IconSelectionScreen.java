@@ -302,7 +302,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                 170,
                 Texture.MANAGER_SCROLL_BAR_HEADER.height());
 
-        textRenderer.renderText(
+        textRenderer.text(
                 guiGraphics,
                 StyledText.fromComponent(Component.translatable("screens.wynntils.map.iconSelectionScreen.newIcon")),
                 headerX + 10,
@@ -313,7 +313,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                 TextShadow.NORMAL);
 
         // Labels, vertically centered on their input rows
-        textRenderer.renderText(
+        textRenderer.text(
                 guiGraphics,
                 StyledText.fromComponent(Component.translatable("screens.wynntils.map.iconSelectionScreen.iconName")),
                 cardX + 14,
@@ -323,7 +323,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                 VerticalAlignment.MIDDLE,
                 TextShadow.NORMAL);
 
-        textRenderer.renderText(
+        textRenderer.text(
                 guiGraphics,
                 StyledText.fromComponent(Component.translatable("screens.wynntils.map.iconSelectionScreen.base64")),
                 cardX + 14,
@@ -372,7 +372,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
         }
 
         // Status and help text to the right of the tile, under the inputs
-        textRenderer.renderAlignedTextInBox(
+        textRenderer.alignedTextInBox(
                 guiGraphics,
                 StyledText.fromComponent(status),
                 cardX + 90,
@@ -385,7 +385,7 @@ public final class IconSelectionScreen extends WynntilsScreen {
                 VerticalAlignment.TOP,
                 TextShadow.NORMAL);
 
-        textRenderer.renderAlignedTextInBox(
+        textRenderer.alignedTextInBox(
                 guiGraphics,
                 StyledText.fromComponent(Component.translatable(
                         "screens.wynntils.map.iconSelectionScreen.help",

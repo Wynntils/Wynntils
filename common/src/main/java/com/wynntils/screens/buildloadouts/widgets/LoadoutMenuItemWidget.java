@@ -102,7 +102,7 @@ public class LoadoutMenuItemWidget extends AbstractWidget implements ItemTooltip
         RenderUtils.blitNineSlice(guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.itemWidget.text")),

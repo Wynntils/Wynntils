@@ -52,7 +52,7 @@ public class StatisticButton extends WynntilsButton implements TooltipProvider {
         RenderUtils.rect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(statistic.getName()),
                         this.getX() + 2,

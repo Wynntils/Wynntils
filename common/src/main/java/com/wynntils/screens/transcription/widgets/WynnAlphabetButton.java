@@ -46,7 +46,7 @@ public class WynnAlphabetButton extends WynntilsButton {
         }
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         buttonText,
                         getX() + 1,

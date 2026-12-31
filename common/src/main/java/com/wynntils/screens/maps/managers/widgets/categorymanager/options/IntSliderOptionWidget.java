@@ -97,7 +97,7 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX(),

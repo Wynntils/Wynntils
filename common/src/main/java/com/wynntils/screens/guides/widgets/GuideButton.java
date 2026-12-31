@@ -89,7 +89,7 @@ public abstract class GuideButton extends WynntilsButton {
             CustomColor color,
             HorizontalAlignment alignment) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(text),
                         getX() + minXOffset,

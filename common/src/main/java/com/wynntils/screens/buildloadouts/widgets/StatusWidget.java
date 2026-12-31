@@ -45,7 +45,7 @@ public class StatusWidget extends ScrollListWidget {
         super.extractWidgetRenderState(guiGraphics);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.buildLoadouts.statusWidget.text")),

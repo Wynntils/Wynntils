@@ -38,7 +38,7 @@ public class ChatTabButton extends WynntilsButton {
 
         CustomColor color = getTabColor();
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(tab.name()),
                         getX() + 1,

@@ -139,7 +139,7 @@ public abstract class Overlay extends AbstractConfigurable implements Comparable
             StyledText.fromUnformattedString(enabledTemplateCache.getError())
         };
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         errorMessage,
                         getRenderX(),

@@ -88,7 +88,7 @@ public class PartyMemberWidget extends AbstractPlayerListEntryWidget {
         StyledText formattedPlayerName = StyledText.fromString(prefix + playerName);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         formattedPlayerName,
                         this.getX() + (this.width / gridDivisions * 3),

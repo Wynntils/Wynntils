@@ -62,7 +62,7 @@ public class CraftingProfessionLevelProgressBarFeature extends Feature {
 
         final String text = "Level %d (%.2f%%)".formatted(level, progress);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         event.getGuiGraphics(),
                         StyledText.fromString(text),
                         (float) screen.width / 2,

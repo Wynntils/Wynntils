@@ -71,7 +71,7 @@ public class ConfigProfileWidget extends WynntilsButton {
         // TODO: Background texture for profiles
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(profile))
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -84,7 +84,7 @@ public class ConfigProfileWidget extends WynntilsButton {
                         1.5f);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(profile.getShortDescription())),
                         getX() + 8,

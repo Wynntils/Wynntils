@@ -48,7 +48,7 @@ public class NewLoadoutInputWidget extends SearchWidget {
             int lastWidth,
             boolean defaultText) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
                         this.getX() + textPadding,
@@ -61,7 +61,7 @@ public class NewLoadoutInputWidget extends SearchWidget {
 
         if (!defaultText) {
             TextRenderer.getInstance()
-                    .renderAlignedHighlightedTextInBox(
+                    .alignedHighlightedTextInBox(
                             guiGraphics,
                             StyledText.fromString(highlightedPortion),
                             this.getX() + textPadding + firstWidth,
@@ -75,7 +75,7 @@ public class NewLoadoutInputWidget extends SearchWidget {
                             VerticalAlignment.TOP);
 
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(lastPortion),
                             this.getX() + textPadding + firstWidth + highlightedWidth,

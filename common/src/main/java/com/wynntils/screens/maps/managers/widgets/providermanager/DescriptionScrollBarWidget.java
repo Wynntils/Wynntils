@@ -189,7 +189,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
             RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, getX(), getY(), this.width, this.height);
 
-            textRenderer.renderText(
+            textRenderer.text(
                     guiGraphics,
                     title,
                     getX() + PADDING,
@@ -207,7 +207,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
 
             int statX = bodyX;
             for (Component stat : stats) {
-                textRenderer.renderText(
+                textRenderer.text(
                         guiGraphics,
                         StyledText.fromComponent(stat),
                         statX,
@@ -227,7 +227,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
                     urlColor = CommonColors.AQUA;
                 }
 
-                textRenderer.renderText(
+                textRenderer.text(
                         guiGraphics,
                         StyledText.fromComponent(url),
                         bodyX + bodyWidth / 2f,
@@ -335,7 +335,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
             RenderUtils.blitNineSlice(
                     guiGraphics, Texture.MANAGER_TEXT_BOX_BACKGROUND, getX(), getY(), this.width, this.height);
 
-            textRenderer.renderText(
+            textRenderer.text(
                     guiGraphics,
                     title,
                     getX() + PADDING,
@@ -346,7 +346,7 @@ public class DescriptionScrollBarWidget extends ScrollBarWidget {
                     TextShadow.NONE);
 
             for (int i = 0; i < wrappedDescription.length; i++) {
-                textRenderer.renderText(
+                textRenderer.text(
                         guiGraphics,
                         wrappedDescription[i],
                         bodyX,

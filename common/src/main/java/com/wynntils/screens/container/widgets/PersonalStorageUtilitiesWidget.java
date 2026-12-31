@@ -77,7 +77,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
 
         if (!Models.Bank.isEditingMode()) {
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.literal(pageName).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT)),

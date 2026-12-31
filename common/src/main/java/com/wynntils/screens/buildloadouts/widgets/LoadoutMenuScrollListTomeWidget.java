@@ -45,7 +45,7 @@ public class LoadoutMenuScrollListTomeWidget extends AbstractWidget implements I
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, this.x, this.y, this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         this.text,
                         this.x + this.width / 2f + 13,

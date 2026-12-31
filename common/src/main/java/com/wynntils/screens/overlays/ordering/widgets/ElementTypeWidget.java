@@ -47,7 +47,7 @@ public class ElementTypeWidget extends AbstractWidget {
         RenderUtils.blit(guiGraphics, Texture.WOOD_STRIP, getX(), getY());
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         text,
                         getX(),

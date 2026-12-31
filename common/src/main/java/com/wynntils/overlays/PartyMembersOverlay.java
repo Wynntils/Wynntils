@@ -204,7 +204,7 @@ public class PartyMembersOverlay extends ContainerOverlay<PartyMembersOverlay.Pa
             guiGraphics.pose().translate(3, 0);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(hadesUser.getName()),
                             0,

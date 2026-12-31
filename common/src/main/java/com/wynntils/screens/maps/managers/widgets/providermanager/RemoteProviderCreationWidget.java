@@ -92,7 +92,7 @@ public class RemoteProviderCreationWidget extends AbstractWidget {
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, getX() + 10, getY() - 7, 150, 16);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable(
@@ -105,7 +105,7 @@ public class RemoteProviderCreationWidget extends AbstractWidget {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable(
@@ -118,7 +118,7 @@ public class RemoteProviderCreationWidget extends AbstractWidget {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable(

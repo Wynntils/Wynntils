@@ -43,7 +43,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
         RenderUtils.blitNineSlice(guiGraphics, Texture.BUILD_LOADOUTS_MENU_RIBBON, x + 6, y + 2, this.width - 12, 17);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.buildLoadouts.loadoutMenu.overviewWidget.text")),
@@ -60,7 +60,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
 
         if (selectedLoadout.hasClassType()) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(selectedLoadout.getClassType().getName()),
                             this.x + this.width / 2f,
@@ -79,7 +79,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
                 text = "§" + selectedLoadout.getMainArchetypeColor() + archetype;
             }
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(text),
                             this.x + this.width / 2f,
@@ -94,7 +94,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
         int nodeCount = selectedLoadout.getNodeCount();
         if (nodeCount > 0) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString("Nodes: " + nodeCount),
                             this.x + this.width / 2f,
@@ -108,7 +108,7 @@ public class LoadoutMenuOverviewWidget extends AbstractWidget {
 
         int level = getLevel(selectedLoadout);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString("Level: " + level),
                         this.x + this.width / 2f,

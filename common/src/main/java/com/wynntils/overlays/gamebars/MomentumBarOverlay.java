@@ -76,7 +76,7 @@ public class MomentumBarOverlay extends BaseBarOverlay {
     @Override
     protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(Models.Ability.momentumBar.getMomentum() + " ")
                                 .append(StyledText.fromComponent(Component.literal("\uE013")

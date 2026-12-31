@@ -53,7 +53,7 @@ public class WynntilsMenuTag extends WynntilsButton {
                 Texture.CONTENT_BOOK_TAG.width(),
                 Texture.CONTENT_BOOK_TAG.height());
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.wynntilsMenu.name")),
                         getX() + width / 2f + offset,

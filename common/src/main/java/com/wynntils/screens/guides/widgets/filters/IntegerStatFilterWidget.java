@@ -124,7 +124,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(provider.getDisplayName())
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -349,7 +349,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
                     getHeight());
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(getMessage()),
                             getX() + 4,

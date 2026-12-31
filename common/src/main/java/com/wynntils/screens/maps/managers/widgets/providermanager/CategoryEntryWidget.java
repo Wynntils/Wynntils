@@ -120,7 +120,7 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
                 : Component.translatable("screens.wynntils.map.managers.providerManager.entryWidgets.noCategoryName");
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(title),
                         textX,
@@ -132,7 +132,7 @@ public class CategoryEntryWidget extends AbstractWidget implements TooltipProvid
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(categoryId).withStyle(ChatFormatting.GRAY)),
                         textX,

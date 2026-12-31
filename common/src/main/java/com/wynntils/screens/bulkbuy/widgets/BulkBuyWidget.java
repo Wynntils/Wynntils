@@ -47,7 +47,7 @@ public class BulkBuyWidget extends AbstractWidget {
         // bulkBoughtItemStack is null when there is no item being bulk bought
         if (bulkBoughtItem == null) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.bulkBuy")),
                             getX() + BULK_BUY_WIDGET_CENTER,
@@ -57,7 +57,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.idle")),
                             getX() + BULK_BUY_WIDGET_CENTER,
@@ -68,7 +68,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             TextShadow.NORMAL);
         } else {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.currentlyBuying")),
                             getX() + BULK_BUY_WIDGET_CENTER,
@@ -82,7 +82,7 @@ public class BulkBuyWidget extends AbstractWidget {
             guiGraphics.item(bulkBoughtItem.itemStack(), getX() + BULK_BUY_WIDGET_CENTER - 8, getY() + 34);
 
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromString(WynnUtils.stripItemNameMarkers(
                                     bulkBoughtItem.itemStack().getHoverName().getString())),
@@ -95,7 +95,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             TextShadow.NORMAL);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(
                                     I18n.get("feature.wynntils.bulkBuy.widget.amount", bulkBoughtItem.amount())),
@@ -107,7 +107,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             TextShadow.NORMAL);
 
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromString(I18n.get(
                                     "feature.wynntils.bulkBuy.widget.totalPrice", bulkBoughtItem.totalPrice())),
@@ -119,7 +119,7 @@ public class BulkBuyWidget extends AbstractWidget {
                             VerticalAlignment.BOTTOM,
                             TextShadow.NORMAL);
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(I18n.get("feature.wynntils.bulkBuy.widget.closeCancel")),
                             getX() + BULK_BUY_WIDGET_CENTER,

@@ -50,7 +50,7 @@ public class DownloadWidget extends AbstractWidget {
         DownloadDependencyGraph.NodeState downloadState = Managers.Download.getDownloadState(download);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(downloadName),
                         getX() + width / 2f,

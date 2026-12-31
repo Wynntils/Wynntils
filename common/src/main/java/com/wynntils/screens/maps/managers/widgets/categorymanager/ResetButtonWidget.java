@@ -48,7 +48,7 @@ public class ResetButtonWidget extends AbstractWidget implements TooltipProvider
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND, x, y, this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.map.managers.categoryManager.resetButton.label")),

@@ -340,7 +340,7 @@ public class WorldMarkersFeature extends Feature {
 
                 if (resolvedMarkerOptions.hasDistance()) {
                     TextRenderer.getInstance()
-                            .renderAlignedTextInBox(
+                            .alignedTextInBox(
                                     guiGraphics,
                                     StyledText.fromString(renderedDistanceText),
                                     displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),
@@ -358,7 +358,7 @@ public class WorldMarkersFeature extends Feature {
 
                 if (resolvedMarkerOptions.hasLabel()) {
                     TextRenderer.getInstance()
-                            .renderAlignedTextInBox(
+                            .alignedTextInBox(
                                     guiGraphics,
                                     StyledText.fromString(resolvedMapAttributes.label()),
                                     displayPositionX - textRenderScale.get() * (backgroundWidth / 2f),

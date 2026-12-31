@@ -32,7 +32,7 @@ public class StatusLineWidget extends AbstractWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         text,
                         alignment == HorizontalAlignment.CENTER ? getX() + this.width / 2f : getX(),

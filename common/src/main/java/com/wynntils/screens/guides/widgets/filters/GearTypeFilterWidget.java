@@ -43,7 +43,7 @@ public class GearTypeFilterWidget extends GuideFilterWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.literal("Gear Type").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
@@ -156,7 +156,7 @@ public class GearTypeFilterWidget extends GuideFilterWidget {
             RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(gearType))
                                     .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

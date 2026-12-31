@@ -92,7 +92,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
     protected void extractWidgets(GuiGraphicsExtractor guiGraphics) {
         if (entries.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromComponent(
                                     Component.translatable("screens.wynntils.map.paths.noteEditor.emptyList")),
@@ -165,7 +165,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
                     getWidth(),
                     getHeight());
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromComponent(getMessage()),
                             getX() + 6,
@@ -176,7 +176,7 @@ public final class PathNoteListWidget extends ScrollBarWidget {
                             VerticalAlignment.MIDDLE,
                             TextShadow.NORMAL);
             TextRenderer.getInstance()
-                    .renderScrollingText(
+                    .scrollingText(
                             guiGraphics,
                             StyledText.fromString(String.format(
                                     Locale.ROOT,

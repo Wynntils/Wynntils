@@ -160,7 +160,7 @@ public class SpellCastMessageOverlay extends Overlay {
         if (spellMessage.isEmpty()) return;
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         spellMessage,
                         this.getRenderX(),

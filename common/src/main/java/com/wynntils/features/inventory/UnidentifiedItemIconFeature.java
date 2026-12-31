@@ -149,7 +149,7 @@ public class UnidentifiedItemIconFeature extends Feature {
             return (guiGraphics, x, y, gearType, textColor) -> {
                 StyledText text = textMap.apply(gearType);
                 TextRenderer.getInstance()
-                        .renderAlignedTextInBox(
+                        .alignedTextInBox(
                                 guiGraphics,
                                 text,
                                 x + padding + 1,

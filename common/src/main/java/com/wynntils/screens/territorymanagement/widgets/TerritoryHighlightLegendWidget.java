@@ -53,7 +53,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
 
         // Render the title
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Highlight Legend")),
                         this.getX() + 5,
@@ -70,7 +70,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
         StyledText hqText = StyledText.fromComponent(Component.literal(
                 "[%d] HQ Territory".formatted(holder.getCountForConnectionType(TerritoryConnectionType.HEADQUARTERS))));
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         hqText,
                         this.getX() + 5,
@@ -91,7 +91,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
         StyledText hqConnText = StyledText.fromComponent(Component.literal("[%d] HQ Connection"
                 .formatted(holder.getCountForConnectionType(TerritoryConnectionType.HEADQUARTERS_CONNECTION))));
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         hqConnText,
                         this.getX() + 5,
@@ -112,7 +112,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
         StyledText unconnectedText = StyledText.fromComponent(Component.literal(
                 "[%d] Unconnected".formatted(holder.getCountForConnectionType(TerritoryConnectionType.UNCONNECTED))));
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         unconnectedText,
                         this.getX() + 5,
@@ -132,7 +132,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
 
         // Render the territory bonus effect highlight legends
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Multi Attacks [%d]"
                                 .formatted(holder.getCountForUpgrade(TerritoryUpgrade.TOWER_MULTI_ATTACKS)))),
@@ -144,7 +144,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         TextShadow.OUTLINE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Emerald Seeking [%d]"
                                 .formatted(holder.getCountForUpgrade(TerritoryUpgrade.EMERALD_SEEKING)))),
@@ -156,7 +156,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         TextShadow.OUTLINE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Tome Seeking [%d]"
                                 .formatted(holder.getCountForUpgrade(TerritoryUpgrade.TOME_SEEKING)))),
@@ -168,7 +168,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         TextShadow.OUTLINE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Mob Experience [%d]"
                                 .formatted(holder.getCountForUpgrade(TerritoryUpgrade.MOB_EXPERIENCE)))),
@@ -180,7 +180,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         TextShadow.OUTLINE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal(
                                 "Mob Damage [%d]".formatted(holder.getCountForUpgrade(TerritoryUpgrade.MOB_DAMAGE)))),
@@ -192,7 +192,7 @@ public class TerritoryHighlightLegendWidget extends AbstractWidget {
                         TextShadow.OUTLINE);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Gathering Experience [%d]"
                                 .formatted(holder.getCountForUpgrade(TerritoryUpgrade.GATHERING_EXPERIENCE)))),

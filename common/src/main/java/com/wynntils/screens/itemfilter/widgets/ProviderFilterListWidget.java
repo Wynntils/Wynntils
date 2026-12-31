@@ -135,7 +135,7 @@ public class ProviderFilterListWidget extends AbstractWidget {
 
         if (widgets.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noFilters")),
                             getX(),

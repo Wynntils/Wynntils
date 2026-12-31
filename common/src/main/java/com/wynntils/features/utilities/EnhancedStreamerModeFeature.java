@@ -128,7 +128,7 @@ public class EnhancedStreamerModeFeature extends Feature {
         event.setCanceled(true);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(
                                 gearItemOpt.get().getGearType().name().substring(0, 1)),

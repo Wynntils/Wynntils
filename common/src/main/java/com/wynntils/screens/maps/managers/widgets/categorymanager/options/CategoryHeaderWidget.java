@@ -36,7 +36,7 @@ public class CategoryHeaderWidget extends AbstractOptionWidget<Void> {
                 CATEGORY_HEIGHT);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(getMessage().getString()),
                         getX() + 20,

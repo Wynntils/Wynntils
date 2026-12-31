@@ -218,7 +218,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
         super.doExtractRenderState(guiGraphics);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.name")
                                 .withStyle(ChatFormatting.UNDERLINE)),
@@ -263,7 +263,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                 20);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.info")
                                 .withStyle(ChatFormatting.UNDERLINE)),
@@ -276,7 +276,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                         1.5f);
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromComponent(infoText),
                         (dividedWidth * 50),
@@ -291,7 +291,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                         0.7f);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.timeout")),
                         dividedWidth * 8,
@@ -302,7 +302,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(String.valueOf(Managers.Net.getTimeoutMillis() / 1000)),
                         dividedWidth * 8,

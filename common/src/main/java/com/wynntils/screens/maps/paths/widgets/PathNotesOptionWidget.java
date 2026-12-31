@@ -44,7 +44,7 @@ public final class PathNotesOptionWidget extends AbstractOptionWidget<Void> {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.map.paths.notesCount", noteCount.getAsInt())),

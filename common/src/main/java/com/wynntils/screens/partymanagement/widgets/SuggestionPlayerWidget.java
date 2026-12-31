@@ -49,7 +49,7 @@ public class SuggestionPlayerWidget extends AbstractPlayerListEntryWidget {
 
         // name rendering
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(playerName),
                         this.getX() + (this.width / gridDivisions * 3),

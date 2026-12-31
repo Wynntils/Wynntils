@@ -69,7 +69,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
 
         if (!editing) {
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(RenderedStringUtils.getMaxFittingText(
                                     StyledText.fromString(
@@ -113,7 +113,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
 
         // First portion
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(firstPortion),
                         this.getX() + textPadding,
@@ -127,7 +127,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
         // Highlighted portion
         if (!highlightedPortion.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderAlignedHighlightedTextInBox(
+                    .alignedHighlightedTextInBox(
                             guiGraphics,
                             StyledText.fromString(highlightedPortion),
                             this.getX() + textPadding + firstWidth,
@@ -143,7 +143,7 @@ public class LoadoutMenuNameWidget extends TextInputBoxWidget implements Tooltip
 
         // Last portion
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(lastPortion),
                         this.getX() + textPadding + firstWidth + highlightedWidth,

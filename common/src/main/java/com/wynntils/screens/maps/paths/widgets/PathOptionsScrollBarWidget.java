@@ -42,7 +42,7 @@ public final class PathOptionsScrollBarWidget extends OptionsScrollBarWidget {
         int y = getY() - 15;
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x, y, 150, 16);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(getMessage()),
                         x + 20,

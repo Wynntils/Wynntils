@@ -47,7 +47,7 @@ public class LevelFilterWidget extends GuideFilterWidget {
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.literal("Level").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
                         getX(),

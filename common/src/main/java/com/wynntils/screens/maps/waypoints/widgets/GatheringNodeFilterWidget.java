@@ -72,7 +72,7 @@ public class GatheringNodeFilterWidget extends AbstractWidget {
                 : CommonColors.GRAY;
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(gatheringNodeType.sourceMaterial().name()),
                         getX() + 25,
@@ -84,7 +84,7 @@ public class GatheringNodeFilterWidget extends AbstractWidget {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(
                                 "Level " + gatheringNodeType.sourceMaterial().level()),

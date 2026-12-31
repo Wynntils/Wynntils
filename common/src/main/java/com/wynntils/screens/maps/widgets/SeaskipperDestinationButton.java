@@ -57,7 +57,7 @@ public class SeaskipperDestinationButton extends WynntilsButton {
         float y = this.getY() + this.height * 0.16f;
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.customSeaskipperScreen.destination",
@@ -80,7 +80,7 @@ public class SeaskipperDestinationButton extends WynntilsButton {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.customSeaskipperScreen.cost",

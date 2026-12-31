@@ -173,7 +173,7 @@ public final class MapFeatureRenderer {
             CustomColor color = attributes.labelColor().withAlpha(labelAlpha);
 
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(attributes.label()),
                             0,
@@ -192,7 +192,7 @@ public final class MapFeatureRenderer {
         boolean drawLevel = hovered && (drawIcon || drawLabel);
         if (level >= 1 && drawLevel) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString("[Lv. " + level + "]"),
                             0,
@@ -249,7 +249,7 @@ public final class MapFeatureRenderer {
         float textScale = TEXT_SCALE * featureRenderScale / labelScaleModifier;
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(attributes.label()),
                         centroid.x(),
@@ -265,7 +265,7 @@ public final class MapFeatureRenderer {
         if (hovered && !attributes.description().isEmpty()) {
             // The secondary label is rendered below the primary label, with the full scale
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(attributes.description()),
                             centroid.x(),
@@ -314,7 +314,7 @@ public final class MapFeatureRenderer {
 
         Vector2f midpoint = PathGeometry.midpoint(vertices);
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(attributes.label()),
                         midpoint.x(),
@@ -328,7 +328,7 @@ public final class MapFeatureRenderer {
             float y = midpoint.y() + TextRenderer.getInstance().getFont().lineHeight * TEXT_SCALE * featureRenderScale;
             if (attributes.level() > 0) {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromString("[Lv. " + attributes.level() + "]"),
                                 midpoint.x(),
@@ -343,7 +343,7 @@ public final class MapFeatureRenderer {
 
             if (!attributes.description().isEmpty()) {
                 TextRenderer.getInstance()
-                        .renderText(
+                        .text(
                                 guiGraphics,
                                 StyledText.fromString(attributes.description()),
                                 midpoint.x(),

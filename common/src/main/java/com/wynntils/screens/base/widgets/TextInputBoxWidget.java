@@ -151,7 +151,7 @@ public class TextInputBoxWidget extends AbstractWidget {
         boolean defaultText = Objects.equals(textBoxInput, "");
 
         TextRenderer.getInstance()
-                .renderAlignedTextInBox(
+                .alignedTextInBox(
                         guiGraphics,
                         StyledText.fromString(defaultText ? DEFAULT_TEXT.getString() : firstPortion),
                         textPadding,
@@ -166,7 +166,7 @@ public class TextInputBoxWidget extends AbstractWidget {
 
         if (!defaultText) {
             TextRenderer.getInstance()
-                    .renderAlignedHighlightedTextInBox(
+                    .alignedHighlightedTextInBox(
                             guiGraphics,
                             StyledText.fromString(highlightedPortion),
                             textPadding + firstWidth,
@@ -180,7 +180,7 @@ public class TextInputBoxWidget extends AbstractWidget {
                             VerticalAlignment.MIDDLE);
 
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(lastPortion),
                             textPadding + firstWidth + highlightedWidth,

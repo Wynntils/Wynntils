@@ -39,7 +39,7 @@ public class PlayerViewerPopupButton extends AbstractButton {
                 getHeight());
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable("screens.wynntils.playerViewerPopup.confirm")
                                 .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),

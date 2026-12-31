@@ -88,7 +88,7 @@ public class TimeTrialOverlay extends Overlay {
 
         for (StyledText line : lines) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             line,
                             renderX,
@@ -148,7 +148,7 @@ public class TimeTrialOverlay extends Overlay {
 
         for (StyledText line : previewLines) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             line,
                             renderX,

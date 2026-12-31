@@ -59,7 +59,7 @@ public class LoadoutSelectionButton extends AbstractWidget implements TooltipPro
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         this.text,
                         (this.x + this.width / 2f) + 24,

@@ -60,7 +60,7 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
         RenderUtils.rect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(crowdSourcedDataType.getTranslatedName()),
                         this.getX() + 14,

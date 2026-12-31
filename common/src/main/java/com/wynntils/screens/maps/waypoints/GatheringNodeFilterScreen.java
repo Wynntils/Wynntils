@@ -131,7 +131,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
         extractScroll(guiGraphics);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.gatheringNodeFilterGui.search")),
@@ -143,7 +143,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.gatheringNodeFilterGui.professionFilter")),
@@ -155,7 +155,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.gatheringNodeFilterGui.icon")),
@@ -167,7 +167,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.gatheringNodeFilterGui.resource")),
@@ -179,7 +179,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
                         TextShadow.NORMAL);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(
                                 Component.translatable("screens.wynntils.gatheringNodeFilterGui.level")),
@@ -192,7 +192,7 @@ public final class GatheringNodeFilterScreen extends WynntilsScreen {
 
         if (gatheringNodeTypes.isEmpty()) {
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromComponent(Component.translatable(
                                     "screens.wynntils.gatheringNodeFilterGui.noGatheringNodeTypes")),

@@ -49,7 +49,7 @@ public class EmoteConfigButton extends WynntilsButton {
         RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
 
         TextRenderer.getInstance()
-                .renderScrollingText(
+                .scrollingText(
                         guiGraphics,
                         StyledText.fromString(emote),
                         getX() + 4,
@@ -65,7 +65,7 @@ public class EmoteConfigButton extends WynntilsButton {
             int index = Models.Emote.getEmoteIndex(emote);
             String emoteNumber = index == 9 ? "0" : Integer.toString(index + 1);
             TextRenderer.getInstance()
-                    .renderText(
+                    .text(
                             guiGraphics,
                             StyledText.fromString(emoteNumber),
                             (getX() + width + 1)

@@ -62,7 +62,7 @@ public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
                 StyledText.fromUnformattedString(colorCache.getError())
             };
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             errorMessage,
                             getRenderX(),

@@ -176,7 +176,7 @@ public class InventoryEmeraldCountFeature extends Feature {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromString(emeraldText),
                         x + emeraldTextOffsetX,
@@ -218,7 +218,7 @@ public class InventoryEmeraldCountFeature extends Feature {
             }
 
             TextRenderer.getInstance()
-                    .renderAlignedTextInBox(
+                    .alignedTextInBox(
                             guiGraphics,
                             StyledText.fromString(emeraldAmount),
                             renderX,

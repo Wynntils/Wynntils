@@ -73,7 +73,7 @@ public class MakeNewLoadoutButton extends AbstractButton {
         RenderUtils.blitNineSlice(guiGraphics, background, x, y, this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         text,
                         (this.x + this.width / 2f),

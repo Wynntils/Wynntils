@@ -57,7 +57,7 @@ public class ProviderInfoScrollBarSelectorWidget extends AbstractWidget {
         }
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         this.text,
                         (this.x + this.width / 2f),

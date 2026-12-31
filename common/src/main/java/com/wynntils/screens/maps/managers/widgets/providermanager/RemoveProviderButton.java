@@ -47,7 +47,7 @@ public class RemoveProviderButton extends AbstractWidget implements TooltipProvi
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_WIDGET_BACKGROUND_RED, x, y, this.width, this.height);
 
         TextRenderer.getInstance()
-                .renderText(
+                .text(
                         guiGraphics,
                         StyledText.fromComponent(Component.translatable(
                                 "screens.wynntils.map.managers.providerManager.removeProviderButton.text")),
