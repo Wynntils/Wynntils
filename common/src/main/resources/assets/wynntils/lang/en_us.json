@@ -599,8 +599,6 @@
   "feature.wynntils.customTerritoryManagementScreen.sorts": "Quick Sorts",
   "feature.wynntils.customTerritoryManagementScreen.switchToListDisplay": "Switch to List Display",
   "feature.wynntils.customTerritoryManagementScreen.switchToMapDisplay": "Switch to Map Display",
-  "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper1": "Hold shift to see total surplus/deficit.",
-  "feature.wynntils.customTerritoryManagementScreen.territoryProductionHelper2": "Press control to toggle.",
   "feature.wynntils.customTerritoryManagementScreen.useTerritoryMap.description": "Display owned territories on a map, rather than a list.",
   "feature.wynntils.customTerritoryManagementScreen.useTerritoryMap.name": "Use Territory Map Display",
   "feature.wynntils.dataCrowdSourcing.button.copy": "Right click to copy the data to your clipboard.",

@@ -542,6 +542,7 @@ public final class GuildMapScreen extends AbstractMapScreen {
 
         // Manage on shift right click
         if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT
+                && KeyboardUtils.isShiftDown()
                 && hoveredFeature instanceof TerritoryArea territoryArea) {
             Handlers.Command.queueCommand(
                     "gu territory " + territoryArea.getTerritoryInfo().getName());
