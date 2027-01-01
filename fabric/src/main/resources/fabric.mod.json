@@ -48,6 +48,7 @@
     "wynntils.mixins.json",
     "wynntils.mixins.fabric.json"
   ],
+  "accessWidener": "wynntils.accessWidener",
   "name": "Wynntils",
   "suggests": {
     "flamingo": "*"

@@ -14,7 +14,7 @@ Wynntils
 
 Wynntils is a Wynncraft mod that seeks to enhance the user's gameplay with a variety of customizable options and additions.
 
-Wynntils is based on Minecraft 26.4 using Architectury, and supports **Fabric** and **NeoForge**. This repository contains a rewrite (originally codenamed Artemis) of the original Wynntils mod, now known as [Wynntils Legacy](https://github.com/Wynntils/Wynntils-Legacy) .
+Wynntils is based on Minecraft 26.4 and supports **Fabric**. This repository contains a rewrite (originally codenamed Artemis) of the original Wynntils mod, now known as [Wynntils Legacy](https://github.com/Wynntils/Wynntils-Legacy) .
 
 Downloading a release
 ========
@@ -33,14 +33,14 @@ Workspace Setup
 
 ### Initial Setup
 
-First of all, find which Java version the project is currently using. This info is in the file [gradle.propeties](gradle.properties).
+First of all, find which Java version the project is currently using. This info is in the file [gradle.properties](gradle.properties).
 
 To set up the workspace, just import the project as a gradle project into your IDE. You might have to run `./gradlew --refresh-dependencies` if your IDE does not automatically do it.
 
 If you're using IntelliJ IDEA (which many do), there are some initial settings you need to make (before running gradlew). First, in the project structure, you need to specify the SDK (Java) used, and use IntelliJ to download it for you if you need (choose JetBrains Runtime as it works best for this project). Set the language level accordingly. Second, in the settings (Build tools, Execution, Deployment -> Build Tools -> Gradle) make sure the Gradle JVM is set to the project SDK.
 
 ### Building
-To build the mod just run `./gradlew buildDependents` and the artifacts should be generated in `fabric/build/libs` and `neoforge/build/libs`. There are a lot of jars there, use the jar which has the respective loader at the end (eg. `wynntils-VERSION-fabric.jar`).
+To build the mod just run `./gradlew buildDependents` and the artifacts should be generated in `build/libs`. There are a lot of jars there, use the jar which includes the Minecraft version but does not end with "sources" (eg. `wynntils-VERSION-fabric+MC-MCVERSION.jar`).
 
 ### Code Formatting
 The code format is checked by Spotless using the Palantir engine. When opening a PR, Spotless checks will be run automatically by GitHub Actions. This bot runs the `spotlessApply` which fixes all formatting errors that it can find. If such errors are found, the bot will then push a commit to your branch with these fixes.
@@ -56,21 +56,12 @@ However, it can be nice to fix the formatting locally before pushing. There are 
 * Finally, you can also use the Palantir formatting directly. This will skip the additional non-Palantir rules we have in Spotless, but these are few and unlikely to affect most cases. For IntelliJ, there is the [Palantir plugin](https://plugins.jetbrains.com/plugin/13180-palantir-java-format) that is supposed to do that, but at the moment it unfortunately seems to be broken.
 
 ### Hot-swapping
-Using the Hotswap Agent is recommended if you want to do live code editing. Please note that at the moment, only version [Hotswap Agent 1.4.2](https://github.com/HotswapProjects/HotswapAgent/releases/tag/1.4.2-SNAPSHOT) works. See [Hotswap Agent installation instructions](http://hotswapagent.org/mydoc_quickstart-jdk17.html),
-but bear in mind that the instructions are incorrect (!). Don't "unpack" `hotswap-agent.jar`, instead
-rename the downloaded jar file to `hotswap-agent.jar`. Finally, add `wynntils.hotswap=true` in your personal `gradle.properties` file.
-By default, this is `C:\Users\<your username>\.gradle\gradle.properties` on Windows, or `~/.gradle/gradle.properties` on Linux/MacOS.
-If the file does not exist, you can create it yourself.
-Don't forget to set the correct Java installation for your run configurations, and make sure to use [these](https://i.imgur.com/4VMFCM0.png) settings in IntelliJ IDEA.
-After this, start the game using your run configurations, you should see some logs about HotswapAgent. If you don't see any, you did something wrong. To hotswap, hit the build button (build, not rerun, restart, etc.).
+See the [Fabric documentation](https://docs.fabricmc.net/develop/getting-started/intellij-idea/launching-the-game#hotswapping-classes) on how to set up hot-swapping for both regular classes and mixins.
 
 ### Run Configurations and Authenticating
-Architectury Loom currently only supports VSCode and IntelliJ IDEA. Eclipse is not supported by upstream at the moment. After running Initial Setup, run configurations should appear automatically (note that you might have to restart your IDE after Initial Setup).
+See the [Fabric documentation](https://docs.fabricmc.net/develop/getting-started/setting-up) for how to set up your IDE, IntelliJ is recommended but Visual Studio Code is also supported. After running Initial Setup, run configurations should appear automatically (note that you might have to restart your IDE after Initial Setup).
 
-The project has [DevAuth](https://github.com/DJtheRedstoner/DevAuth) set up by default. When you run the development run configurations, you will get a link to log in with your Microsoft account. After first login, you will be able to run the game like you would in a production environment. You can use an alt configuration by specifying `-Ddevauth.account=alt` in your JVM options, or by temporarily changing `.devauth/config.toml`.
-
-### Vineflower decompiler
-The project has [Vineflower for Loom](https://github.com/Juuxel/loom-vineflower) set-up automatically. This is done so to highly increase the quality of decompiled sources. To use it, run `./gradlew genSourcesWithVineflower`. After it finished, the decompiled Minecraft source will be in `minecraft-project-@common-merged-named-sources.jar` You have to attach these sources in Intellij IDEA for Vineflower to take effect.
+In order to authenticate with a Microsoft account for login, run `./gradlew microsoftLogin` and follow the instructions.
 
 License
 ========

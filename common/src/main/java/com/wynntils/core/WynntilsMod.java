@@ -248,8 +248,7 @@ public final class WynntilsMod {
     }
 
     private static void loadI18n() {
-        // Assume tests are run in the fabric directory
-        Path langFile = Path.of("../common/src/main/resources/assets/wynntils/lang/en_us.json");
+        Path langFile = Path.of("common/src/main/resources/assets/wynntils/lang/en_us.json");
         Type type = new TypeToken<Map<String, String>>() {}.getType();
         Map<String, String> langMap;
 
