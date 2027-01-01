@@ -160,7 +160,7 @@ spotless {
                 .updateYearWithLatest(true)
     }
     json {
-        ratchetFrom('origin/main')
+        ratchetFrom('origin/development')
         target "common/src/**/*.json"
         /*
          1. spotless replaces the Unicode escapes with the actual characters, worsening readability.
@@ -178,14 +178,14 @@ spotless {
         endWithNewline()
     }
     format "lang", {
-        ratchetFrom('origin/main')
+        ratchetFrom('origin/development')
         target "common/src/main/resources/assets/wynntils/lang/*.json"
         custom "No empty language json files", {
             it.replaceAll(/^\{\}\n$/, '')
         }
     }
     groovyGradle {
-        ratchetFrom('origin/main')
+        ratchetFrom('origin/development')
         target '*.gradle'
         trimTrailingWhitespace()
         leadingTabsToSpaces(4)
@@ -193,7 +193,7 @@ spotless {
     }
 
     format "misc", {
-        ratchetFrom('origin/main')
+        ratchetFrom('origin/development')
         // define the files to apply `misc` to
         target "*.gradle", "*.md", ".gitignore", "*.properties"
         targetExclude("CHANGELOG.md")

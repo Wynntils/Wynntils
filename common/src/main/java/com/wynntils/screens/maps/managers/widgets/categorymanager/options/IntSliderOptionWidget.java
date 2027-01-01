@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.maps.managers.widgets.categorymanager.options;
@@ -110,7 +110,7 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
         valueTextBox.setY(getY());
         valueTextBox.setWidth(TEXTBOX_WIDTH);
         valueTextBox.setHeight(this.height);
-        valueTextBox.extractWidgetRenderState(guiGraphics);
+        valueTextBox.extractRenderState(guiGraphics);
 
         int trackLeft = getTrackLeft();
         int trackRight = getTrackRight();

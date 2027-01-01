@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.maps.managers.widgets.categorymanager.options;
@@ -65,7 +65,7 @@ public class TextOptionWidget extends AbstractOptionWidget<String> {
         valueTextBox.setY(getY());
         valueTextBox.setWidth(getTextboxWidth());
         valueTextBox.setHeight(this.height);
-        valueTextBox.extractWidgetRenderState(guiGraphics);
+        valueTextBox.extractRenderState(guiGraphics);
     }
 
     @Override

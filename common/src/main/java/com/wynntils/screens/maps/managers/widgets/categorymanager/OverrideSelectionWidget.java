@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.maps.managers.widgets.categorymanager;
@@ -143,6 +143,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (!isVisible()) return false;
         if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
         if (isMouseOverHeader(event.x(), event.y())) {

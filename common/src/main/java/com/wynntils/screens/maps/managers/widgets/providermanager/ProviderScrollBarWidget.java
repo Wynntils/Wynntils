@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.maps.managers.widgets.providermanager;
@@ -133,7 +133,9 @@ public class ProviderScrollBarWidget extends ScrollBarWidget {
 
         if (isInsideViewport(event.x(), event.y())) {
             for (AbstractWidget abstractWidget : getWidgets()) {
-                if (abstractWidget.isHovered() && abstractWidget.mouseClicked(event, isDoubleClick)) {
+                if (abstractWidget.isVisible()
+                        && abstractWidget.isHovered()
+                        && abstractWidget.mouseClicked(event, isDoubleClick)) {
                     return true;
                 }
             }
