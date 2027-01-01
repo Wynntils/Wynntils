@@ -172,7 +172,7 @@ public final class PartyModel extends Model {
     public void onTick(TickEvent event) {
         if (System.currentTimeMillis() - partyListSentTime < PARTY_LIST_TIMEOUT_MS) return;
 
-        if (useCommands) {
+        if (useCommands && queryPartyMembers.get()) {
             if (partyListSentTime == 0 || !Models.WorldState.onWorld()) return;
 
             partyListSentTime = 0;
