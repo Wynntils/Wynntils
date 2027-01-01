@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -15,6 +15,7 @@ import com.wynntils.mc.event.ItemCountOverlayExtractEvent;
 import com.wynntils.mc.extension.GuiGraphicsExtractorExtension;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -99,6 +100,19 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
     @Unique
     public void wynntils$setContentScale(double contentScale) {
         wynntils$wynntilsContentScale = contentScale;
+    }
+
+    @Override
+    @Unique
+    public ScreenRectangle wynntils$contentToRealSpace(ScreenRectangle rectangle) {
+        int left = wynntils$contentToRealSpace(rectangle.left());
+        int top = wynntils$contentToRealSpace(rectangle.top());
+
+        return new ScreenRectangle(
+                left,
+                top,
+                wynntils$contentToRealSpace(rectangle.right()) - left,
+                wynntils$contentToRealSpace(rectangle.bottom()) - top);
     }
 
     @ModifyReturnValue(
