@@ -211,7 +211,9 @@ public final class PartyModel extends Model {
         boolean wasUsingCommands = useCommands;
         useCommands = !event.isExhaustive();
         if (useCommands) {
-            if (!wasUsingCommands) requestData();
+            if (!wasUsingCommands) {
+                requestData();
+            }
             return;
         }
 
@@ -241,8 +243,12 @@ public final class PartyModel extends Model {
             int index = partyMembers.indexOf(member);
             return index < 0 ? Integer.MAX_VALUE : index;
         }));
+
         String oldLeader = partyLeader;
-        if (newLeader != null) partyLeader = newLeader;
+        if (newLeader != null) {
+            partyLeader = newLeader;
+        }
+
         partyMembers = newParty;
         inParty = true;
         if (newLeader != null && !newLeader.equals(oldLeader)) {

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.players;
@@ -191,7 +191,9 @@ public final class FriendsModel extends Model {
         boolean wasUsingCommands = useCommands;
         useCommands = !event.isExhaustive();
         if (useCommands) {
-            if (!wasUsingCommands) requestData();
+            if (!wasUsingCommands) {
+                requestData();
+            }
             return;
         }
 

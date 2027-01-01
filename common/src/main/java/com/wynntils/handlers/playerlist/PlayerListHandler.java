@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.playerlist;
@@ -76,7 +76,9 @@ public final class PlayerListHandler extends Handler {
 
     @SubscribeEvent
     public void onPlayerRemoved(PlayerLogOutEvent event) {
-        if (inWorld) dirty = true;
+        if (inWorld) {
+            dirty = true;
+        }
     }
 
     @SubscribeEvent
@@ -88,7 +90,9 @@ public final class PlayerListHandler extends Handler {
 
         dirty = false;
         // PlayerInfoUpdateEvent runs before vanilla applies the packet. Read the resulting state once per tick.
-        if (inWorld) updateColumns(connection.getListedOnlinePlayers());
+        if (inWorld) {
+            updateColumns(connection.getListedOnlinePlayers());
+        }
     }
 
     void updateColumns(Collection<PlayerInfo> players) {
@@ -103,6 +107,7 @@ public final class PlayerListHandler extends Handler {
         for (Column column : columns.values()) {
             column.seen = false;
         }
+
         for (int start = 0; start < playerCount; start += rowsPerColumn) {
             Component title = listedPlayers.get(start).getTabListDisplayName();
             if (title == null) continue;
@@ -126,7 +131,9 @@ public final class PlayerListHandler extends Handler {
                 // We record online players to maximize the use of the tab list without using commands.
                 // We do not care about offline friends/guild- or party members since we won't interact.
                 hasMemberRows = true;
-                if (onlineStatus.get()) column.onlineRows.add(row);
+                if (onlineStatus.get()) {
+                    column.onlineRows.add(row);
+                }
             }
 
             boolean exhaustive = column.onlineRows.size() < MAX_ROWS - 1;
