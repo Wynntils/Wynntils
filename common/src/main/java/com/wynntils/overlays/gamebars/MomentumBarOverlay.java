@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays.gamebars;
@@ -16,18 +16,18 @@ import com.wynntils.handlers.bossbar.type.BossBarProgress;
 import com.wynntils.models.abilities.bossbars.MomentumBar;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
 public class MomentumBarOverlay extends BaseBarOverlay {
     @Persisted
-    private final Config<CustomColor> maximumColor = new Config<>(CommonColors.GREEN);
+    private final Config<CustomColor> maximumColor = new Config<>(CommonColors.GREEN).withShaderColors();
 
     public MomentumBarOverlay() {
         super(
@@ -57,8 +57,8 @@ public class MomentumBarOverlay extends BaseBarOverlay {
     }
 
     @Override
-    protected void renderBar(GuiGraphics guiGraphics, float renderY, float renderHeight, float progress) {
-        RenderUtils.drawColoredProgressBar(
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
+        RenderUtils.coloredProgressBar(
                 guiGraphics,
                 Texture.UNIVERSAL_BAR,
                 Models.Ability.momentumBar.isMax() ? this.maximumColor.get() : this.textColor.get(),
@@ -74,19 +74,18 @@ public class MomentumBarOverlay extends BaseBarOverlay {
     }
 
     @Override
-    protected void renderText(GuiGraphics guiGraphics, float renderY, String text) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(Models.Ability.momentumBar.getMomentum() + " ")
-                                .append(StyledText.fromComponent(Component.literal("\uE013")
-                                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        Models.Ability.momentumBar.isMax() ? this.maximumColor.get() : this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+    protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(Models.Ability.momentumBar.getMomentum() + " ")
+                        .append(StyledText.fromComponent(
+                                Component.literal("\uE013").withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                Models.Ability.momentumBar.isMax() ? this.maximumColor.get() : this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 }

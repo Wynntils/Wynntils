@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays.custombars;
@@ -10,7 +10,7 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.ObjectivesTextures;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class ExperienceTexturedCustomBarOverlay extends CustomBarOverlayBase {
     @Persisted(i18nKey = "overlay.wynntils.objectivesTexture")
@@ -31,8 +31,8 @@ public class ExperienceTexturedCustomBarOverlay extends CustomBarOverlayBase {
     }
 
     @Override
-    protected void renderBar(GuiGraphics guiGraphics, float renderY, float barHeight, float progress) {
-        RenderUtils.drawProgressBar(
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float barHeight, float progress) {
+        RenderUtils.progressBar(
                 guiGraphics,
                 getTexture(),
                 getRenderX(),

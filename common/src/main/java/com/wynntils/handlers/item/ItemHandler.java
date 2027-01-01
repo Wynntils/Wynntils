@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.item;
@@ -45,7 +45,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -75,7 +75,7 @@ public final class ItemHandler extends Handler {
     public static Optional<ItemAnnotation> getItemStackAnnotation(ItemStack itemStack) {
         if (itemStack == null) return Optional.empty();
 
-        ItemAnnotation annotation = ((ItemStackExtension) itemStack).getAnnotation();
+        ItemAnnotation annotation = ((ItemStackExtension) itemStack).wynntils$getAnnotation();
         return Optional.ofNullable(annotation);
     }
 
@@ -85,8 +85,8 @@ public final class ItemHandler extends Handler {
 
     public void updateItem(ItemStack itemStack, ItemAnnotation annotation, StyledText name) {
         ItemStackExtension itemStackExtension = (ItemStackExtension) itemStack;
-        itemStackExtension.setAnnotation(annotation);
-        itemStackExtension.setOriginalName(name);
+        itemStackExtension.wynntils$setAnnotation(annotation);
+        itemStackExtension.wynntils$setOriginalName(name);
         annotation.onUpdate(itemStack);
     }
 
@@ -95,11 +95,11 @@ public final class ItemHandler extends Handler {
         if (event.isCanceled()) return;
         pendingPowderTarget = null;
         ItemStack carried = event.getContainerMenu().getCarried();
-        if (!(((ItemStackExtension) carried).getAnnotation() instanceof PowderItem)) return;
+        if (!(((ItemStackExtension) carried).wynntils$getAnnotation() instanceof PowderItem)) return;
 
-        ItemAnnotation targetAnnotation = ((ItemStackExtension) event.getItemStack()).getAnnotation();
+        ItemAnnotation targetAnnotation = ((ItemStackExtension) event.getItemStack()).wynntils$getAnnotation();
         if (event.getMouseButton() == 1
-                && event.getClickType() == ClickType.PICKUP
+                && event.getContainerInput() == ContainerInput.PICKUP
                 && targetAnnotation instanceof PagedItemProperty
                 && targetAnnotation instanceof PowderedItemProperty) {
             pendingPowderTarget = new PendingPowderTarget(
@@ -127,14 +127,14 @@ public final class ItemHandler extends Handler {
         if (result.isEmpty()) return;
 
         ItemStackExtension sourceExtension = (ItemStackExtension) source;
-        ItemAnnotation annotation = sourceExtension.getAnnotation();
+        ItemAnnotation annotation = sourceExtension.wynntils$getAnnotation();
         if (annotation == null) return;
 
         if (source.isEmpty()) {
-            updateItem(result, annotation, sourceExtension.getOriginalName());
-            sourceExtension.setAnnotation(null);
+            updateItem(result, annotation, sourceExtension.wynntils$getOriginalName());
+            sourceExtension.wynntils$setAnnotation(null);
         } else {
-            sourceExtension.setAnnotation(null);
+            sourceExtension.wynntils$setAnnotation(null);
             annotate(source);
             annotate(result);
         }
@@ -238,7 +238,7 @@ public final class ItemHandler extends Handler {
             return;
         }
 
-        if (event.getClickType() == ClickType.SWAP && event.getMouseButton() == 40) {
+        if (event.getContainerInput() == ContainerInput.SWAP && event.getMouseButton() == 40) {
             pagedUpdates.pageChangeRequested(menu.containerId, System.nanoTime());
             return;
         }
@@ -268,7 +268,7 @@ public final class ItemHandler extends Handler {
         ItemStack previous = getPreviousPowderTarget(menu, slot, incoming);
         boolean playerInventory = menu == McUtils.inventoryMenu()
                 || menu.slots.get(slot).container == McUtils.player().getInventory();
-        boolean paged = ((ItemStackExtension) previous).getAnnotation() instanceof PagedItemProperty;
+        boolean paged = ((ItemStackExtension) previous).wynntils$getAnnotation() instanceof PagedItemProperty;
         // Identical lore cannot signal a page change. Paged annotations still need their lore for page parsing.
         boolean sameLoreComponents = !paged && hasSameLoreComponents(previous, incoming);
         List<StyledText> previousLore = sameLoreComponents ? null : LoreUtils.getLore(previous);
@@ -314,16 +314,16 @@ public final class ItemHandler extends Handler {
 
     private void onCarriedItemUpdate(ItemStack previous, ItemStack carried) {
         if (carried.isEmpty()) return;
-        if (((ItemStackExtension) carried).getAnnotation() != null) return;
+        if (((ItemStackExtension) carried).wynntils$getAnnotation() != null) return;
 
         ItemStackExtension previousExtension = (ItemStackExtension) previous;
-        if (previousExtension.getAnnotation() instanceof PagedItemProperty pagedItem
+        if (previousExtension.wynntils$getAnnotation() instanceof PagedItemProperty pagedItem
                 && similarStack(previous, carried)) {
-            StyledText originalName = previousExtension.getOriginalName();
+            StyledText originalName = previousExtension.wynntils$getOriginalName();
             if (isTooltipPlaceholder(carried)) {
                 // Wynncraft can send the bare item before sending its name and tooltip.
                 // Keep the cached pages, but do not parse the missing tooltip as page zero.
-                updateItem(carried, previousExtension.getAnnotation(), originalName);
+                updateItem(carried, previousExtension.wynntils$getAnnotation(), originalName);
                 return;
             }
             if (isTooltipPlaceholder(previous)
@@ -331,7 +331,7 @@ public final class ItemHandler extends Handler {
                             .getNormalized()
                             .equals(originalName)) {
                 ItemPageAnnotator.update(pagedItem, carried);
-                updateItem(carried, previousExtension.getAnnotation(), originalName);
+                updateItem(carried, previousExtension.wynntils$getAnnotation(), originalName);
                 return;
             }
         }
@@ -341,7 +341,7 @@ public final class ItemHandler extends Handler {
 
     private boolean isTooltipPlaceholder(ItemStack itemStack) {
         return !itemStack.has(DataComponents.CUSTOM_NAME)
-                && itemStack.getComponentsPatch().get(DataComponents.ITEM_NAME) == null
+                && !itemStack.hasNonDefault(DataComponents.ITEM_NAME)
                 && LoreUtils.getLore(itemStack).isEmpty();
     }
 
@@ -356,9 +356,9 @@ public final class ItemHandler extends Handler {
             List<StyledText> newLore,
             boolean sameLoreComponents) {
         // For e.g. FakeItemStacks we will already have an annotation
-        if (((ItemStackExtension) newItem).getAnnotation() != null) return;
+        if (((ItemStackExtension) newItem).wynntils$getAnnotation() != null) return;
 
-        ItemAnnotation annotation = ((ItemStackExtension) existingItem).getAnnotation();
+        ItemAnnotation annotation = ((ItemStackExtension) existingItem).wynntils$getAnnotation();
         if (annotation == null) {
             annotate(newItem);
             return;
@@ -372,7 +372,7 @@ public final class ItemHandler extends Handler {
         }
 
         // We need to check if the name has changed, and/or the lore has changed
-        StyledText originalName = ((ItemStackExtension) existingItem).getOriginalName();
+        StyledText originalName = ((ItemStackExtension) existingItem).wynntils$getOriginalName();
         StyledText existingName =
                 StyledText.fromComponent(existingItem.getHoverName()).getNormalized();
         StyledText newName = StyledText.fromComponent(newItem.getHoverName()).getNormalized();
@@ -487,7 +487,7 @@ public final class ItemHandler extends Handler {
 
                 WynntilsMod.warn("Problematic item:" + itemStack);
                 WynntilsMod.warn("Problematic item name:" + StyledText.fromComponent(itemStack.getHoverName()));
-                WynntilsMod.warn("Problematic item tags:" + itemStack.getTags());
+                WynntilsMod.warn("Problematic item tags:" + itemStack.tags());
 
                 McUtils.sendErrorToClient("Not all items will be properly parsed.");
             }

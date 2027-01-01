@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.consumers.overlays;
@@ -18,14 +18,13 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.HiddenConfig;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import com.wynntils.utils.type.ErrorOr;
 import com.wynntils.utils.type.RenderElementType;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.phys.Vec2;
 
@@ -119,40 +118,39 @@ public abstract class Overlay extends AbstractConfigurable implements Comparable
         return "Overlay";
     }
 
-    public abstract void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window);
+    public abstract void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window);
 
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        this.render(guiGraphics, deltaTracker, window);
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        this.extractOverlay(guiGraphics, window);
     }
 
-    protected void renderOrErrorMessage(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    protected void extractOverlayOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
         if (this.enabledTemplateCache != null && this.enabledTemplateCache.hasError()) {
-            renderEnabledTemplateErrorMessage(guiGraphics);
+            extractEnabledTemplateErrorMessage(guiGraphics);
         } else {
-            render(guiGraphics, deltaTracker, window);
+            extractOverlay(guiGraphics, window);
         }
     }
 
-    private void renderEnabledTemplateErrorMessage(GuiGraphics guiGraphics) {
+    private void extractEnabledTemplateErrorMessage(GuiGraphicsExtractor guiGraphics) {
         StyledText[] errorMessage = {
             StyledText.fromString(
                     "§c§l" + I18n.get("overlay.wynntils.overlay.enabledTemplate.error") + " " + getTranslatedName()),
             StyledText.fromUnformattedString(enabledTemplateCache.getError())
         };
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        errorMessage,
-                        getRenderX(),
-                        getRenderX() + getWidth(),
-                        getRenderY(),
-                        getRenderY() + getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                errorMessage,
+                getRenderX(),
+                getRenderX() + getWidth(),
+                getRenderY(),
+                getRenderY() + getHeight(),
+                0,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1);
     }
 
     protected void tick() {}

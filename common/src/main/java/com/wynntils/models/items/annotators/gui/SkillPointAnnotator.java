@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.items.annotators.gui;
@@ -32,18 +32,18 @@ public final class SkillPointAnnotator implements GuiItemAnnotator {
         String skillName = matcher.group(1);
         Skill skill = Skill.fromString(skillName);
 
-        Matcher m = LoreUtils.matchLoreLine(itemStack, 3, LORE_PATTERN);
-        if (!m.matches()) return null;
+        Matcher pointsMatcher = LoreUtils.matchLoreLine(itemStack, 3, LORE_PATTERN);
+        if (!pointsMatcher.matches()) return null;
 
-        int skillPoints = Integer.parseInt(m.group(1));
+        int skillPoints = Integer.parseInt(pointsMatcher.group(1));
 
-        int gearModifiedAmount = 0;
+        int gearSkillPoints = 0;
 
-        m = LoreUtils.matchLoreLine(itemStack, 4, MODIFIED_GEAR_PATTERN);
-        if (m.matches()) {
-            gearModifiedAmount = Integer.parseInt(m.group(1));
+        Matcher modifiedGearMatcher = LoreUtils.matchLoreLine(itemStack, 4, MODIFIED_GEAR_PATTERN);
+        if (modifiedGearMatcher.matches()) {
+            gearSkillPoints = Integer.parseInt(modifiedGearMatcher.group(1));
         }
 
-        return new SkillPointItem(skill, skillPoints, skillPoints - gearModifiedAmount);
+        return new SkillPointItem(skill, skillPoints, gearSkillPoints);
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.aspects;
@@ -33,6 +33,7 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -60,18 +61,16 @@ public class AspectContainerQueries {
     private static final int LAST_POSSIBLE_ASPECT_SLOT = 53;
 
     public void dumpAspectContainer(
-            Consumer<SavableAspectSet> supplier,
-            Consumer<String> onStatus,
-            Consumer<String> onError,
-            Consumer<String> onComplete) {
-        queryAspectContainer(new AspectContainerQueries.AspectContainerDumper(supplier), onStatus, onError, onComplete);
+            Consumer<String> onStatus, Consumer<String> onError, Consumer<Optional<SavableAspectSet>> onComplete) {
+        AspectContainerDumper dumper = new AspectContainerDumper();
+        queryAspectContainer(dumper, onStatus, onError, () -> onComplete.accept(dumper.getResult()));
     }
 
     private void queryAspectContainer(
             AspectContainerProcessor processor,
             Consumer<String> onStatus,
             Consumer<String> onError,
-            Consumer<String> onComplete) {
+            Runnable onComplete) {
         QueryBuilder builder = ScriptedContainerQuery.builder("Aspect Container Dumper")
                 .onError(msg -> {
                     onError.accept(msg);
@@ -80,27 +79,25 @@ public class AspectContainerQueries {
                 // Open character/compass menu
                 .then(QueryStep.useItemInHotbar(InventoryUtils.COMPASS_SLOT_NUM)
                         .expectContainer(CharacterInfoContainer.class))
-                .execute(() -> onStatus.accept("Compass menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.compassMenu")))
 
                 // Open ability menu
                 .then(QueryStep.clickOnSlot(ABILITY_TREE_SLOT).expectContainer(AbilityTreeContainer.class))
-                .execute(() -> onStatus.accept("Ability tree menu"))
-                .reprocess(container -> {
-                    ItemStack aspectItem = container.items().get(ASPECTS_BUTTON_SLOT);
-                    if (aspectItem.equals(ItemStack.EMPTY)) {
-                        throw new ContainerQueryException("You do not have aspects unlocked");
-                    }
-                })
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.abilityTreeMenu")))
 
-                // Open aspects menu
-                .then(QueryStep.clickOnSlot(ASPECTS_BUTTON_SLOT)
-                        .expectContainer(AbilityTreeContainer.class, AspectsContainer.class)
-                        .verifyContentChange((container, changes, changeType) ->
-                                Models.Container.getCurrentContainer() instanceof AspectsContainer)
-                        .processIncomingContainer(processor::processContainer))
-                .execute(() -> onStatus.accept("Aspects menu"));
+                // Open aspects menu, if aspects are unlocked
+                .conditionalThen(
+                        container -> !container.items().get(ASPECTS_BUTTON_SLOT).isEmpty(),
+                        QueryStep.clickOnSlot(ASPECTS_BUTTON_SLOT)
+                                .expectContainer(AbilityTreeContainer.class, AspectsContainer.class)
+                                .verifyContentChange((container, changes, changeType) ->
+                                        Models.Container.getCurrentContainer() instanceof AspectsContainer)
+                                .processIncomingContainer(container -> {
+                                    processor.processContainer(container);
+                                    onStatus.accept(I18n.get("model.wynntils.aspect.aspectsMenu"));
+                                }));
 
-        builder.execute(() -> onComplete.accept("Finished dumping aspects"));
+        builder.execute(onComplete);
         builder.build().executeQuery();
     }
 
@@ -120,16 +117,16 @@ public class AspectContainerQueries {
                 // Open compass menu
                 .then(QueryStep.useItemInHotbar(InventoryUtils.COMPASS_SLOT_NUM)
                         .expectContainer(CharacterInfoContainer.class))
-                .execute(() -> onStatus.accept("Compass menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.compassMenu")))
 
                 // Open ability menu
                 .then(QueryStep.clickOnSlot(ABILITY_TREE_SLOT).expectContainer(AbilityTreeContainer.class))
-                .execute(() -> onStatus.accept("Ability tree menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.abilityTreeMenu")))
                 .reprocess(container -> {
                     ItemStack aspectItem = container.items().get(ASPECTS_BUTTON_SLOT);
                     if (aspectItem.equals(ItemStack.EMPTY)) {
-                        onComplete.accept("You do not have aspects unlocked, continuing scan...");
-                        throw new ContainerQueryException("You do not have aspects unlocked, continuing scan...");
+                        onComplete.accept(I18n.get("model.wynntils.aspect.notUnlockedContinuing"));
+                        throw new ContainerQueryException(I18n.get("model.wynntils.aspect.notUnlockedContinuing"));
                     }
                 })
 
@@ -138,7 +135,7 @@ public class AspectContainerQueries {
                         .expectContainer(AbilityTreeContainer.class, AspectsContainer.class)
                         .verifyContentChange((container, changes, changeType) ->
                                 Models.Container.getCurrentContainer() instanceof AspectsContainer))
-                .execute(() -> onStatus.accept("Aspects menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.aspectsMenu")))
 
                 // Rewind to the first page
                 .repeat(
@@ -147,7 +144,8 @@ public class AspectContainerQueries {
                         QueryStep.clickOnSlot(PREVIOUS_PAGE_SLOT)
                                 .expectContainer(AspectsContainer.class)
                                 .accumulateSetSlotChanges(2)
-                                .processIncomingContainer(c -> onStatus.accept("Moving to first page")))
+                                .processIncomingContainer(
+                                        c -> onStatus.accept(I18n.get("model.wynntils.aspect.movingToFirstPage"))))
 
                 // Process page 1
                 .reprocess(scanner::processPage)
@@ -157,13 +155,13 @@ public class AspectContainerQueries {
                                 .expectContainer(AspectsContainer.class)
                                 .accumulateSetSlotChanges(2)
                                 .processIncomingContainer(c -> {
-                                    onStatus.accept("Scanning next page");
+                                    onStatus.accept(I18n.get("model.wynntils.aspect.scanningNextPage"));
                                     scanner.processPage(c);
                                 }));
 
         builder.execute(() -> {
             supplier.accept(scanner.getResult());
-            onComplete.accept("Finished scanning aspect pages");
+            onComplete.accept(I18n.get("model.wynntils.aspect.finishedScanning"));
         });
         builder.build().executeQuery();
     }
@@ -191,15 +189,15 @@ public class AspectContainerQueries {
                 // Open compass menu
                 .then(QueryStep.useItemInHotbar(InventoryUtils.COMPASS_SLOT_NUM)
                         .expectContainer(CharacterInfoContainer.class))
-                .execute(() -> onStatus.accept("Compass menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.compassMenu")))
 
                 // Open ability menu
                 .then(QueryStep.clickOnSlot(ABILITY_TREE_SLOT).expectContainer(AbilityTreeContainer.class))
-                .execute(() -> onStatus.accept("Ability tree menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.abilityTreeMenu")))
                 .reprocess(container -> {
                     ItemStack aspectItem = container.items().get(ASPECTS_BUTTON_SLOT);
                     if (aspectItem.equals(ItemStack.EMPTY)) {
-                        throw new ContainerQueryException("You do not have aspects unlocked");
+                        throw new ContainerQueryException(I18n.get("model.wynntils.aspect.notUnlocked"));
                     }
                 })
 
@@ -208,14 +206,14 @@ public class AspectContainerQueries {
                         .expectContainer(AbilityTreeContainer.class, AspectsContainer.class)
                         .verifyContentChange((container, changes, changeType) ->
                                 Models.Container.getCurrentContainer() instanceof AspectsContainer))
-                .execute(() -> onStatus.accept("Aspects menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.aspect.aspectsMenu")))
 
                 // skip everything if the desired aspects are already equipped
                 .reprocess(container -> {
                     List<String> equipped = getEquippedAspectNames(container);
                     if (areAspectsMatching(equipped, aspectsToEquip)) {
                         hasAlreadyEquippedAspects = true;
-                        onStatus.accept("Aspects already equipped");
+                        onStatus.accept(I18n.get("model.wynntils.aspect.alreadyEquipped"));
                     }
                 })
 
@@ -231,11 +229,12 @@ public class AspectContainerQueries {
                             }
                             return !slotsToUnequip.isEmpty();
                         },
-                        QueryStep.clickOnSlot(() -> slotsToUnequip.peekFirst())
+                        QueryStep.clickOnSlot(slotsToUnequip::peekFirst)
                                 .expectContainer(AspectsContainer.class)
                                 .accumulateSetSlotChanges(2)
                                 .processIncomingContainer(container -> {
-                                    onStatus.accept("Unequipped aspect from slot: " + slotsToUnequip.peekFirst());
+                                    onStatus.accept(
+                                            I18n.get("model.wynntils.aspect.unequipped", slotsToUnequip.peekFirst()));
                                     slotsToUnequip.removeFirst();
                                 }))
 
@@ -249,7 +248,8 @@ public class AspectContainerQueries {
                         QueryStep.clickOnSlot(PREVIOUS_PAGE_SLOT)
                                 .expectContainer(AspectsContainer.class)
                                 .accumulateSetSlotChanges(2)
-                                .processIncomingContainer(c -> onStatus.accept("Moving to first page")))
+                                .processIncomingContainer(
+                                        c -> onStatus.accept(I18n.get("model.wynntils.aspect.movingToFirstPage"))))
                 .execute(() -> {
                     if (!hasAlreadyEquippedAspects) currentPage = 1;
                 })
@@ -304,19 +304,21 @@ public class AspectContainerQueries {
                                         ItemStack stack = container.items().get(checkSlot);
 
                                         if (stack.isEmpty()) {
-                                            throw new ContainerQueryException("Failed to place aspect.");
+                                            throw new ContainerQueryException(
+                                                    I18n.get("model.wynntils.aspect.placeFailed"));
                                         }
 
                                         AspectItem aspect = Models.Item.asWynnItem(stack, AspectItem.class)
-                                                .orElseThrow(
-                                                        () -> new ContainerQueryException("Failed to place aspect."));
+                                                .orElseThrow(() -> new ContainerQueryException(
+                                                        I18n.get("model.wynntils.aspect.placeFailed")));
 
                                         if (!aspect.getName().equals(aspectName)) {
-                                            throw new ContainerQueryException("Failed to place aspect.");
+                                            throw new ContainerQueryException(
+                                                    I18n.get("model.wynntils.aspect.placeFailed"));
                                         }
 
                                         checkAspectSlotIdx = checkAspectSlotIdx + 1;
-                                        onStatus.accept("aspect placed: " + aspect.getName());
+                                        onStatus.accept(I18n.get("model.wynntils.aspect.placed", aspect.getName()));
 
                                         // Clear and re-scan the current page for any remaining desired aspects
                                         if (pageAspects != null) {
@@ -331,14 +333,14 @@ public class AspectContainerQueries {
                                         List<String> newSignature = getPageSignature(container);
                                         if (newSignature.equals(currentPageSignature)) {
                                             reachedLastPage = true;
-                                            onStatus.accept("Reached last page");
+                                            onStatus.accept(I18n.get("model.wynntils.aspect.reachedLastPage"));
                                             return;
                                         }
 
                                         currentPage++;
                                         currentPageSignature = newSignature;
                                         currentPageWasFull = isPageFull(container);
-                                        onStatus.accept("Scanning page " + currentPage);
+                                        onStatus.accept(I18n.get("model.wynntils.aspect.scanningPage", currentPage));
 
                                         // Scan the new page for desired aspects
                                         scanPageForAspects(container, aspectsToEquip, aspectLocations, currentPage);
@@ -350,12 +352,11 @@ public class AspectContainerQueries {
                     if (hasAlreadyEquippedAspects) return;
                     List<String> equipped = getEquippedAspectNames(container);
                     if (!areAspectsMatching(equipped, aspectsToEquip)) {
-                        throw new ContainerQueryException(
-                                "Failed to equip all aspects. Probably because an aspect name got changed");
+                        throw new ContainerQueryException(I18n.get("model.wynntils.aspect.equipFailed"));
                     }
                 });
 
-        builder.execute(() -> onComplete.accept("Finished loading aspects"));
+        builder.execute(() -> onComplete.accept(I18n.get("model.wynntils.aspect.finishedLoading")));
         builder.build().executeQuery();
     }
 
@@ -432,14 +433,11 @@ public class AspectContainerQueries {
         protected abstract void processContainer(ContainerContent content);
     }
 
-    /**
-     * Reads the equipped aspect slots from the container and emits a SavableAspectLoadout.
-     */
     private static class AspectContainerDumper extends AspectContainerProcessor {
-        private final Consumer<SavableAspectSet> supplier;
+        private SavableAspectSet result = null;
 
-        protected AspectContainerDumper(Consumer<SavableAspectSet> supplier) {
-            this.supplier = supplier;
+        private Optional<SavableAspectSet> getResult() {
+            return Optional.ofNullable(result);
         }
 
         @Override
@@ -474,7 +472,7 @@ public class AspectContainerQueries {
                 classType = Models.Character.getClassType();
             }
 
-            supplier.accept(new SavableAspectSet(currentAspects, classType));
+            result = new SavableAspectSet(currentAspects, classType);
         }
     }
 

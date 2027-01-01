@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2021-2026.
+ * Copyright © Wynntils 2021-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.ui;
@@ -24,15 +24,15 @@ import com.wynntils.screens.downloads.DownloadScreen;
 import com.wynntils.screens.update.UpdateScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -213,9 +213,9 @@ public class WynncraftButtonFeature extends Feature {
         }
 
         @Override
-        public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-            super.renderContents(guiGraphics, mouseX, mouseY, partialTicks);
-            RenderUtils.drawScalingTexturedRect(
+        public void extractContents(GuiGraphicsExtractor guiGraphics) {
+            super.extractContents(guiGraphics);
+            RenderUtils.blitScaled(
                     guiGraphics,
                     BUTTON_ICON,
                     CommonColors.WHITE.withAlpha(this.alpha),
@@ -227,33 +227,33 @@ public class WynncraftButtonFeature extends Feature {
                     64);
 
             if (warningType == WarningType.DOWNLOADS) {
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                StyledText.fromString("⚠"),
-                                this.getX() + 20,
-                                this.getY(),
-                                CommonColors.RED.withAlpha(this.alpha),
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.OUTLINE);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromString("⚠"),
+                        this.getX() + 20,
+                        this.getY(),
+                        CommonColors.RED.withAlpha(this.alpha),
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.OUTLINE);
             } else if (warningType == WarningType.UPDATE) {
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                StyledText.fromString("⟳"),
-                                this.getX() + 2,
-                                this.getY(),
-                                CommonColors.YELLOW.withAlpha(this.alpha),
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                TextShadow.OUTLINE,
-                                1.5f);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromString("⟳"),
+                        this.getX() + 2,
+                        this.getY(),
+                        CommonColors.YELLOW.withAlpha(this.alpha),
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        TextShadow.OUTLINE,
+                        1.5f);
             }
 
             if (isHovered) {
                 guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(tooltip, Component::getVisualOrderText), mouseX, mouseY);
+                        Lists.transform(tooltip, Component::getVisualOrderText),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             }
         }
     }

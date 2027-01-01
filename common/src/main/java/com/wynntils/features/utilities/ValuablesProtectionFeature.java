@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.utilities;
@@ -18,7 +18,7 @@ import com.wynntils.mc.event.ContainerClickEvent;
 import com.wynntils.mc.event.ContainerCloseEvent;
 import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.mc.event.SetSlotEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.containers.Container;
 import com.wynntils.models.containers.containers.BlacksmithSellContainer;
@@ -37,8 +37,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -46,7 +46,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -107,17 +107,17 @@ public class ValuablesProtectionFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onRenderSlot(SlotRenderEvent.Pre e) {
+    public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre e) {
         Container currentContainer = Models.Container.getCurrentContainer();
         if (currentContainerType != null && !currentContainerType.isInstance(currentContainer)) return;
         if (!slotsToWarn.contains(e.getSlot().index)) return;
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 e.getGuiGraphics(),
                 CIRCLE_TEXTURE,
                 CommonColors.RED,
-                e.getSlot().x - 16,
-                e.getSlot().y - 16,
+                e.itemX() - 16,
+                e.itemY() - 16,
                 48,
                 48,
                 0,
@@ -223,7 +223,7 @@ public class ValuablesProtectionFeature extends Feature {
                                             : "selling"))),
                     HorizontalAlignment.CENTER,
                     CommonColors.WHITE);
-            cs.addRenderableOnly(ctrlHintTextWidget);
+            cs.renderables.add(ctrlHintTextWidget);
         }
     }
 
@@ -270,7 +270,7 @@ public class ValuablesProtectionFeature extends Feature {
                                     I18n.get("feature.wynntils.valuablesProtection.selling")),
                             HorizontalAlignment.LEFT,
                             CommonColors.WHITE);
-                    cs.addRenderableOnly(ctrlHintTextWidget);
+                    cs.renderables.add(ctrlHintTextWidget);
                     hintTextY += 20;
                 }
 
@@ -299,7 +299,7 @@ public class ValuablesProtectionFeature extends Feature {
                         HorizontalAlignment.LEFT,
                         CommonColors.GRAY));
 
-                tmHintTextWidgets.forEach(cs::addRenderableOnly);
+                cs.renderables.addAll(tmHintTextWidgets);
             } else {
                 resetAll();
             }
@@ -341,8 +341,7 @@ public class ValuablesProtectionFeature extends Feature {
             emphasizeAnimationFrame += emphasizeDirection;
             if (emphasizeAnimationFrame == 4 || emphasizeAnimationFrame == -1) {
                 emphasizeDirection *= -1;
-                emphasizeAnimationFrame =
-                        Math.max(0, Math.min(3, emphasizeAnimationFrame)); // Keeps the frame within bounds
+                emphasizeAnimationFrame = Math.clamp(emphasizeAnimationFrame, 0, 3); // Keeps the frame within bounds
             }
         }
     }
@@ -383,24 +382,23 @@ public class ValuablesProtectionFeature extends Feature {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromString(text),
-                            getX(),
-                            getY(),
-                            getWidth(),
-                            textColor,
-                            horizontalAlignment,
-                            VerticalAlignment.BOTTOM,
-                            TextShadow.NORMAL);
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromString(text),
+                    getX(),
+                    getY(),
+                    getWidth(),
+                    textColor,
+                    horizontalAlignment,
+                    VerticalAlignment.BOTTOM,
+                    TextShadow.NORMAL);
         }
 
         @Override
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
 
-        protected void setTextColor(CustomColor textColor) {
+        private void setTextColor(CustomColor textColor) {
             this.textColor = textColor;
         }
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.buildloadouts.widgets;
@@ -16,7 +16,7 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -37,21 +37,21 @@ public class LoadoutMenuFavoriteButton extends AbstractWidget implements Tooltip
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x - 5, y - 5, this.width + 10, this.height + 10);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
         Loadout loadout = parent.getSelectedLoadout();
         if (loadout != null) {
             if (loadout.favorited()) {
-                RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_STAR_ICON, x + 4, y + 4);
+                RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_STAR_ICON, x + 4, y + 4);
             } else {
-                RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_STAR_ICON_OUTLINE, x + 4, y + 4);
+                RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_STAR_ICON_OUTLINE, x + 4, y + 4);
             }
         }
     }

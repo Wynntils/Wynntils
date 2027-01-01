@@ -1,9 +1,10 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.widgets.filters;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
@@ -16,8 +17,8 @@ import com.wynntils.services.itemfilter.type.StatFilter;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -26,7 +27,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -121,27 +122,26 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(provider.getDisplayName())
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX(),
-                        getY(),
-                        getWidth(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(provider.getDisplayName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX(),
+                getY(),
+                getWidth(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
-        enabledCheckbox.render(guiGraphics, mouseX, mouseY, partialTick);
+        enabledCheckbox.extractRenderState(guiGraphics);
         if (!enabledCheckbox.selected) return;
 
-        modeButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        modeButton.extractRenderState(guiGraphics);
         if (filterMode == FilterMode.CUSTOM) {
-            minSlider.render(guiGraphics, mouseX, mouseY, partialTick);
-            maxSlider.render(guiGraphics, mouseX, mouseY, partialTick);
+            minSlider.extractRenderState(guiGraphics);
+            maxSlider.extractRenderState(guiGraphics);
         }
     }
 
@@ -225,13 +225,12 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
     protected List<StatProviderAndFilterPair> getFilters() {
         if (!enabledCheckbox.selected) return List.of();
 
-        Optional<? extends StatFilter<?>> statFilter =
-                switch (filterMode) {
-                    case ANY -> Optional.of(anyFilterSupplier.get());
-                    case POSITIVE -> rangedFilterFactory.apply(">=1");
-                    case NEGATIVE -> rangedFilterFactory.apply("<=-1");
-                    case CUSTOM -> rangedFilterFactory.apply(minSlider.getValue() + "-" + maxSlider.getValue());
-                };
+        Optional<? extends StatFilter<?>> statFilter = switch (filterMode) {
+            case ANY -> Optional.of(anyFilterSupplier.get());
+            case POSITIVE -> rangedFilterFactory.apply(">=1");
+            case NEGATIVE -> rangedFilterFactory.apply("<=-1");
+            case CUSTOM -> rangedFilterFactory.apply(minSlider.getValue() + "-" + maxSlider.getValue());
+        };
 
         return statFilter
                 .map(filter -> List.of(new StatProviderAndFilterPair(provider, filter)))
@@ -332,15 +331,15 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         }
     }
 
-    private class ModeButton extends AbstractWidget {
+    private final class ModeButton extends AbstractWidget {
         private ModeButton() {
             super(0, 0, 128, 20, Component.empty());
             updateMessage();
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            RenderUtils.drawRect(
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+            RenderUtils.rect(
                     guiGraphics,
                     (isHovered ? CommonColors.LIGHT_GRAY : CommonColors.GRAY).withAlpha(0.5f),
                     getX(),
@@ -348,16 +347,15 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
                     getWidth(),
                     getHeight());
 
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(getMessage()),
-                            getX() + 4,
-                            getY() + 10,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(getMessage()),
+                    getX() + 4,
+                    getY() + 10,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (isHovered) {
                 guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
@@ -366,9 +364,9 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-            if (event.button() == 0) {
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 filterMode = nextMode(filterMode);
-            } else if (event.button() == 1) {
+            } else if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
                 filterMode = previousMode(filterMode);
             }
 
@@ -402,7 +400,7 @@ public class IntegerStatFilterWidget<T extends ItemStatProvider<?>> extends Guid
         protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {}
     }
 
-    private class StatSlider extends GuideFilterSlider<T> {
+    private final class StatSlider extends GuideFilterSlider<T> {
         private final boolean minSlider;
         private int statValue;
 

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.augment;
@@ -24,7 +24,7 @@ public class GuideInsulatorItemStack extends GuideAugmentItemStack {
 
     @Override
     public Component getHoverName() {
-        return Component.literal("Corkian Insulator").withStyle(getGearTier().getChatFormatting());
+        return Component.literal("Corkian Insulator").withColor(getGearTier().getTextColor());
     }
 
     @Override

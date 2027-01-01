@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.itemfilter.widgets;
@@ -18,15 +18,15 @@ import com.wynntils.services.itemfilter.type.StatValue;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import com.wynntils.utils.type.CappedValue;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -75,32 +75,35 @@ public class ProviderButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawRect(guiGraphics, getRectColor().withAlpha(100), getX(), getY(), width, height);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.rect(guiGraphics, getRectColor().withAlpha(100), getX(), getY(), width, height);
 
-        RenderUtils.drawRectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
+        RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width, getY() + height, 2);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(provider.getDisplayName()),
-                        getX() + 2,
-                        getY() + (height / 2f),
-                        width - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(provider.getDisplayName()),
+                getX() + 2,
+                getY() + (height / 2f),
+                width - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
         // Don't want to display tooltip when the tile is outside the mask from the screen
         if (isHovered
-                && (mouseY <= filterScreen.getProviderMaskTopY() || mouseY >= filterScreen.getProviderMaskBottomY())) {
+                && (guiGraphics.mouseY() <= filterScreen.getProviderMaskTopY()
+                        || guiGraphics.mouseY() >= filterScreen.getProviderMaskBottomY())) {
             isHovered = false;
         }
 
         if (this.isHovered) {
-            guiGraphics.setTooltipForNextFrame(Lists.transform(tooltip, Component::getVisualOrderText), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(
+                    Lists.transform(tooltip, Component::getVisualOrderText),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
     }
 

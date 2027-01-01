@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.profession;
@@ -31,6 +31,7 @@ import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -130,7 +131,7 @@ public class MaterialInfoRegistry {
     }
 
     private static String capitalized(String str) {
-        return str.charAt(0) + str.substring(1).toLowerCase();
+        return str.charAt(0) + str.substring(1).toLowerCase(Locale.ROOT);
     }
 
     private void handleMaterials(JsonObject json) {
@@ -219,13 +220,12 @@ public class MaterialInfoRegistry {
             if (jsonObject == null || jsonObject.isJsonNull()) return chances;
 
             for (Map.Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-                int tier =
-                        switch (entry.getKey()) {
-                            case "TIER_1" -> 1;
-                            case "TIER_2" -> 2;
-                            case "TIER_3" -> 3;
-                            default -> 0;
-                        };
+                int tier = switch (entry.getKey()) {
+                    case "TIER_1" -> 1;
+                    case "TIER_2" -> 2;
+                    case "TIER_3" -> 3;
+                    default -> 0;
+                };
 
                 chances.put(tier, entry.getValue().getAsInt());
             }

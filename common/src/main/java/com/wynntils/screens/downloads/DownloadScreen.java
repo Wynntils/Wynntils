@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.downloads;
@@ -21,15 +21,15 @@ import com.wynntils.utils.FileUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
@@ -101,7 +101,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                     (int) (dividedWidth * 10),
                     (c, b) -> toggleShowAgain(b)));
 
-            this.addRenderableWidget(new Button.Builder(
+            this.addRenderableWidget(Button.builder(
                             Component.translatable("screens.wynntils.downloads.connect"), (button -> connectToServer()))
                     .pos((int) dividedWidth, (int) (dividedHeight * 18))
                     .size((int) (dividedWidth * 14), 20)
@@ -109,7 +109,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
         }
 
         this.addRenderableWidget(
-                new Button.Builder(Component.translatable("screens.wynntils.downloads.back"), (button -> onClose()))
+                Button.builder(Component.translatable("screens.wynntils.downloads.back"), (button -> onClose()))
                         .pos((int) (dividedWidth * 5), (int) (dividedHeight * 24))
                         .size((int) (dividedWidth * 6), 20)
                         .build());
@@ -165,14 +165,14 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
         customInput.setTooltip(Tooltip.create(Component.translatable("screens.wynntils.downloads.customInputTooltip")));
         this.addRenderableWidget(customInput);
 
-        decrementTimeoutButton = new Button.Builder(Component.literal("-"), (b -> adjustTimeout(-1000)))
+        decrementTimeoutButton = Button.builder(Component.literal("-"), (b -> adjustTimeout(-1000)))
                 .pos((int) (dividedWidth * 5), (int) (dividedHeight * 52))
                 .size(20, 20)
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.downloads.timeoutDecrease")))
                 .build();
         this.addRenderableWidget(decrementTimeoutButton);
 
-        incrementTimeoutButton = new Button.Builder(Component.literal("+"), (b -> adjustTimeout(1000)))
+        incrementTimeoutButton = Button.builder(Component.literal("+"), (b -> adjustTimeout(1000)))
                 .pos((int) (dividedWidth * 9), (int) (dividedHeight * 52))
                 .size(20, 20)
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.downloads.timeoutIncrease")))
@@ -182,7 +182,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
         decrementTimeoutButton.active = Managers.Net.getTimeoutMillis() > 1000;
         incrementTimeoutButton.active = Managers.Net.getTimeoutMillis() < 30000;
 
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.downloads.reloadCaches")
                                 .withStyle(ChatFormatting.BLUE),
                         (b -> Managers.Url.loadUrls()))
@@ -191,7 +191,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.downloads.reloadCachesTooltip")))
                 .build());
 
-        clearCachesButton = new Button.Builder(
+        clearCachesButton = Button.builder(
                         Component.translatable("screens.wynntils.downloads.clearCaches", clearCount)
                                 .withStyle(ChatFormatting.RED),
                         (b -> {
@@ -214,21 +214,20 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.name")
-                                .withStyle(ChatFormatting.UNDERLINE)),
-                        dividedWidth * 32,
-                        dividedHeight * 6.5f,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        3f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.name")
+                        .withStyle(ChatFormatting.UNDERLINE)),
+                dividedWidth * 32,
+                dividedHeight * 6.5f,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                3f);
 
         RenderUtils.enableScissor(
                 guiGraphics,
@@ -238,12 +237,12 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                 WIDGETS_PER_PAGE * widgetHeight);
 
         for (Renderable renderable : downloadWidgets) {
-            renderable.render(guiGraphics, mouseX, mouseY, partialTick);
+            renderable.extractRenderState(guiGraphics);
         }
 
         RenderUtils.disableScissor(guiGraphics);
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 CommonColors.LIGHT_GRAY,
                 (dividedWidth * 48),
@@ -254,7 +253,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
         scrollY = (int) ((dividedHeight * WIDGET_TOP_Y)
                 + MathUtils.map(scrollOffset, 0, getMaxScrollOffset(), 0, (WIDGETS_PER_PAGE * widgetHeight) - 20));
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 draggingScroll ? CommonColors.BLACK : CommonColors.GRAY,
                 (dividedWidth * 48),
@@ -262,60 +261,61 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                 6,
                 20);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.info")
-                                .withStyle(ChatFormatting.UNDERLINE)),
-                        (dividedWidth * 56),
-                        (dividedHeight * WIDGET_TOP_Y) - 18,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.info")
+                        .withStyle(ChatFormatting.UNDERLINE)),
+                (dividedWidth * 56),
+                (dividedHeight * WIDGET_TOP_Y) - 18,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1.5f);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(infoText),
-                        (dividedWidth * 50),
-                        (dividedWidth * 63),
-                        (dividedHeight * WIDGET_TOP_Y),
-                        (dividedHeight * WIDGET_TOP_Y) + WIDGETS_PER_PAGE * widgetHeight,
-                        (dividedWidth * 13),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        0.7f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(infoText),
+                (dividedWidth * 50),
+                (dividedWidth * 63),
+                (dividedHeight * WIDGET_TOP_Y),
+                (dividedHeight * WIDGET_TOP_Y) + WIDGETS_PER_PAGE * widgetHeight,
+                (dividedWidth * 13),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                0.7f);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.timeout")),
-                        dividedWidth * 8,
-                        dividedHeight * 50,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.downloads.timeout")),
+                dividedWidth * 8,
+                dividedHeight * 50,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(String.valueOf(Managers.Net.getTimeoutMillis() / 1000)),
-                        dividedWidth * 8,
-                        dividedHeight * 52 + 10,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(String.valueOf(Managers.Net.getTimeoutMillis() / 1000)),
+                dividedWidth * 8,
+                dividedHeight * 52 + 10,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (MathUtils.isInside(
-                mouseX, mouseY, (int) (dividedWidth * 48), (int) ((dividedWidth * 48) + 6), scrollY, scrollY + 20)) {
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
+                (int) (dividedWidth * 48),
+                (int) ((dividedWidth * 48) + 6),
+                scrollY,
+                scrollY + 20)) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
@@ -393,7 +393,7 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return true;
@@ -454,8 +454,8 @@ public final class DownloadScreen extends WynntilsGridLayoutScreen {
                     ((dividedHeight * WIDGET_TOP_Y) + (downloadWidgets.indexOf(widget) * widgetHeight) - scrollOffset);
 
             widget.setY(newY);
-            widget.visible = newY >= ((dividedHeight * WIDGET_TOP_Y) - widgetHeight)
-                    && newY <= ((dividedHeight * WIDGET_TOP_Y) + (WIDGETS_PER_PAGE + 1) * widgetHeight);
+            widget.setVisible(newY >= ((dividedHeight * WIDGET_TOP_Y) - widgetHeight)
+                    && newY <= ((dividedHeight * WIDGET_TOP_Y) + (WIDGETS_PER_PAGE + 1) * widgetHeight));
         }
     }
 

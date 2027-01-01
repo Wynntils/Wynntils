@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.itemfilter;
@@ -34,8 +34,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -50,7 +50,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
@@ -95,7 +95,6 @@ public final class ItemFilterScreen extends WynntilsScreen {
     private FilterOptionsButton unusedButton;
     private FilterOptionsButton selectedFilterButton;
     private ProviderFilterListWidget filterWidget;
-    private TextInputBoxWidget focusedTextInput;
     private TextInputBoxWidget presetNameInput;
     private WynntilsButton nextPresetButton;
     private WynntilsButton previousPresetButton;
@@ -163,7 +162,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         this.itemSearchWidget.setTextBoxInput(previousSearchWidget.getTextBoxInput());
         // endregion
 
-        setFocusedTextInput(providerSearchWidget);
+        wynntils$setFocusedTextInput(providerSearchWidget);
 
         presets = Services.ItemFilter.presets.get();
     }
@@ -199,8 +198,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
 
         // region State buttons
         if (this.supportsSorting) {
-            toggleSortButton = new Button.Builder(
-                            Component.literal(sortMode ? "🔍" : "⇅"), (button -> toggleSortMode()))
+            toggleSortButton = Button.builder(Component.literal(sortMode ? "🔍" : "⇅"), (button -> toggleSortMode()))
                     .pos(108 + offsetX, 5 + offsetY)
                     .size(20, 20)
                     .tooltip(Tooltip.create(Component.translatable(
@@ -212,7 +210,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
             this.addRenderableWidget(toggleSortButton);
         }
 
-        Button returnButton = new Button.Builder(Component.literal("⏎"), (button -> onClose()))
+        Button returnButton = Button.builder(Component.literal("⏎"), (button -> onClose()))
                 .pos(Texture.ITEM_FILTER_BACKGROUND.width() - 18 + offsetX, -22 + offsetY)
                 .size(20, 20)
                 .tooltip(Tooltip.create(Component.translatable("screens.wynntils.itemFilter.return")))
@@ -222,7 +220,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
 
         boolean activeApply = applyButton != null && applyButton.active;
 
-        applyButton = new Button.Builder(Component.literal("✔").withStyle(ChatFormatting.GREEN), (button -> {
+        applyButton = Button.builder(Component.literal("✔").withStyle(ChatFormatting.GREEN), (button -> {
                     providersScrollOffset = 0;
                     sortScrollOffset = 0;
                     updateStateFromItemSearchWidget();
@@ -238,7 +236,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
         // endregion
 
         // region Preset buttons
-        savePresetButton = new Button.Builder(Component.literal("💾"), (button -> savePreset()))
+        savePresetButton = Button.builder(Component.literal("💾"), (button -> savePreset()))
                 .pos(330 + offsetX, 180 + offsetY)
                 .size(20, 20)
                 .build();
@@ -267,8 +265,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
                 offsetY));
 
         if (presets.size() <= MAX_PRESETS) {
-            previousPresetButton.visible = false;
-            nextPresetButton.visible = false;
+            previousPresetButton.setVisible(false);
+            nextPresetButton.setVisible(false);
         }
         // endregion
 
@@ -332,95 +330,89 @@ public final class ItemFilterScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         hovered = null;
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ITEM_FILTER_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.ITEM_FILTER_BACKGROUND, offsetX, offsetY);
 
         if (selectedProvider == null && !sortMode) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.translatable("screens.wynntils.itemFilter.unselectedFilter")),
-                            147 + offsetX,
-                            345 + offsetX,
-                            63 + offsetY,
-                            123 + offsetY,
-                            200,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.unselectedFilter")),
+                    147 + offsetX,
+                    345 + offsetX,
+                    63 + offsetY,
+                    123 + offsetY,
+                    200,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         } else if (sortMode && sorts.isEmpty()) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noSorts")),
-                            147 + offsetX,
-                            345 + offsetX,
-                            63 + offsetY,
-                            123 + offsetY,
-                            200,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noSorts")),
+                    147 + offsetX,
+                    345 + offsetX,
+                    63 + offsetY,
+                    123 + offsetY,
+                    200,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         }
 
         if (!sortMode) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.itemName")),
-                            150 + offsetX,
-                            10 + offsetY,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.itemName")),
+                    150 + offsetX,
+                    10 + offsetY,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL);
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.presetName")),
-                        150 + offsetX,
-                        185 + offsetY,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.presetName")),
+                150 + offsetX,
+                185 + offsetY,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
         for (Renderable renderable : renderables) {
-            renderable.render(guiGraphics, mouseX, mouseY, partialTick);
+            renderable.extractRenderState(guiGraphics);
 
             if (renderable instanceof WynntilsButton wynntilsButton) {
-                if (wynntilsButton.isMouseOver(mouseX, mouseY)) {
+                if (wynntilsButton.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                     hovered = renderable;
                 }
             }
         }
 
         if (providerButtons.isEmpty()) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noProviders")),
-                            8 + offsetX,
-                            127 + offsetX,
-                            28 + offsetY,
-                            169 + offsetY,
-                            118,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromComponent(Component.translatable("screens.wynntils.itemFilter.noProviders")),
+                    8 + offsetX,
+                    127 + offsetX,
+                    28 + offsetY,
+                    169 + offsetY,
+                    118,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
         } else {
             RenderUtils.enableScissor(guiGraphics, 6 + offsetX, 28 + offsetY, 122, MAX_PROVIDERS_PER_PAGE * 21 + 2);
 
             for (Renderable renderable : providerButtons) {
-                renderable.render(guiGraphics, mouseX, mouseY, partialTick);
+                renderable.extractRenderState(guiGraphics);
             }
 
             RenderUtils.disableScissor(guiGraphics);
@@ -429,34 +421,34 @@ public final class ItemFilterScreen extends WynntilsScreen {
         RenderUtils.enableScissor(guiGraphics, 149 + offsetX, 28 + offsetY, 172, MAX_SORTS_PER_PAGE * 21 + 2);
 
         for (Renderable renderable : sortButtons) {
-            renderable.render(guiGraphics, mouseX, mouseY, partialTick);
+            renderable.extractRenderState(guiGraphics);
         }
 
         RenderUtils.disableScissor(guiGraphics);
 
         for (Renderable renderable : presetButtons) {
-            renderable.render(guiGraphics, mouseX, mouseY, partialTick);
+            renderable.extractRenderState(guiGraphics);
 
             if (renderable instanceof WynntilsButton wynntilsButton) {
-                if (wynntilsButton.isMouseOver(mouseX, mouseY)) {
+                if (wynntilsButton.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                     hovered = renderable;
                 }
             }
         }
 
         if (itemStatProviders.size() > MAX_PROVIDERS_PER_PAGE) {
-            renderProvidersScroll(guiGraphics);
+            extractProvidersScroll(guiGraphics);
         }
 
         if (sortMode && sorts.size() > MAX_SORTS_PER_PAGE) {
-            renderSortScroll(guiGraphics);
+            extractSortScroll(guiGraphics);
         }
 
         if (draggingProviderScroll || draggingSortScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (MathUtils.isInside(
-                mouseX,
-                mouseY,
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
                 133 + offsetX,
                 133 + Texture.SCROLL_BUTTON.width() + offsetX,
                 (int) providerScrollY,
@@ -464,7 +456,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltips(guiGraphics, mouseX, mouseY);
+        extractTooltips(guiGraphics);
     }
 
     @Override
@@ -613,10 +605,11 @@ public final class ItemFilterScreen extends WynntilsScreen {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
 
         if (sortMode && mouseX >= 150 + offsetX) {
-            int newOffset = Math.max(0, Math.min(sortScrollOffset + scrollAmount, getMaxSortsScrollOffset()));
+            int newOffset = Math.clamp(sortScrollOffset + scrollAmount, 0, Math.max(0, getMaxSortsScrollOffset()));
             scrollSorts(newOffset);
         } else {
-            int newOffset = Math.max(0, Math.min(providersScrollOffset + scrollAmount, getMaxProviderScrollOffset()));
+            int newOffset =
+                    Math.clamp(providersScrollOffset + scrollAmount, 0, Math.max(0, getMaxProviderScrollOffset()));
             scrollProviders(newOffset);
         }
 
@@ -625,7 +618,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return focusedTextInput != null && focusedTextInput.charTyped(event);
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     @Override
@@ -638,17 +632,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
             applyButton.active = false;
         }
 
-        return focusedTextInput != null && focusedTextInput.keyPressed(event);
-    }
-
-    @Override
-    public TextInputBoxWidget getFocusedTextInput() {
-        return focusedTextInput;
-    }
-
-    @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
-        this.focusedTextInput = focusedTextInput;
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().keyPressed(event);
     }
 
     public void setFiltersForProvider(ItemStatProvider<?> provider, List<StatProviderAndFilterPair> filterPairs) {
@@ -924,8 +909,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
             int newY = 31 + offsetY + (providerButtons.indexOf(provider) * 21) - providersScrollOffset;
 
             provider.setY(newY);
-            provider.visible =
-                    newY >= (31 + offsetY - 21) && newY <= (31 + offsetY + (MAX_PROVIDERS_PER_PAGE + 1) * 21);
+            provider.setVisible(
+                    newY >= (31 + offsetY - 21) && newY <= (31 + offsetY + (MAX_PROVIDERS_PER_PAGE + 1) * 21));
         }
     }
 
@@ -936,7 +921,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
             int newY = 31 + offsetY + (sortButtons.indexOf(sort) * 21) - sortScrollOffset;
 
             sort.setY(newY);
-            sort.visible = newY >= (31 + offsetY - 21) && newY <= (31 + offsetY + (MAX_SORTS_PER_PAGE + 1) * 21);
+            sort.setVisible(newY >= (31 + offsetY - 21) && newY <= (31 + offsetY + (MAX_SORTS_PER_PAGE + 1) * 21));
         }
     }
 
@@ -1001,8 +986,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
                 updatePresetWidgets();
 
                 if (presets.size() <= MAX_PRESETS) {
-                    nextPresetButton.visible = false;
-                    previousPresetButton.visible = false;
+                    nextPresetButton.setVisible(false);
+                    previousPresetButton.setVisible(false);
                 }
             }
         }
@@ -1017,8 +1002,8 @@ public final class ItemFilterScreen extends WynntilsScreen {
         presetNameInput.setTextBoxInput("");
 
         if (presets.size() > MAX_PRESETS) {
-            nextPresetButton.visible = true;
-            previousPresetButton.visible = true;
+            nextPresetButton.setVisible(true);
+            previousPresetButton.setVisible(true);
         }
 
         updatePresetWidgets();
@@ -1034,7 +1019,7 @@ public final class ItemFilterScreen extends WynntilsScreen {
     private void toggleSortMode() {
         sortMode = !sortMode;
 
-        itemNameInput.visible = !sortMode;
+        itemNameInput.setVisible(!sortMode);
 
         if (sortMode) {
             if (filterWidget != null) {
@@ -1093,12 +1078,12 @@ public final class ItemFilterScreen extends WynntilsScreen {
                 && !itemSearchWidget.getTextBoxInput().isEmpty();
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // Preset and filter buttons have a small bit rendered underneath the background, that shouldn't show tooltip
         if (hovered instanceof PresetButton || hovered instanceof FilterOptionsButton) {
             if (MathUtils.isInside(
-                    mouseX,
-                    mouseY,
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY(),
                     offsetX,
                     Texture.ITEM_FILTER_BACKGROUND.width() + offsetX,
                     offsetY,
@@ -1116,10 +1101,12 @@ public final class ItemFilterScreen extends WynntilsScreen {
         if (tooltipLines.isEmpty()) return;
 
         guiGraphics.setTooltipForNextFrame(
-                Lists.transform(tooltipLines, Component::getVisualOrderText), mouseX, mouseY);
+                Lists.transform(tooltipLines, Component::getVisualOrderText),
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY());
     }
 
-    private void renderProvidersScroll(GuiGraphics guiGraphics) {
+    private void extractProvidersScroll(GuiGraphicsExtractor guiGraphics) {
         providerScrollY = 24
                 + offsetY
                 + MathUtils.map(
@@ -1129,18 +1116,17 @@ public final class ItemFilterScreen extends WynntilsScreen {
                         0,
                         177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, providerScrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 133 + offsetX, providerScrollY);
     }
 
-    private void renderSortScroll(GuiGraphics guiGraphics) {
-        RenderUtils.drawRect(
-                guiGraphics, CommonColors.LIGHT_GRAY, 330 + offsetX, 30 + offsetY, 6, MAX_SORTS_PER_PAGE * 21);
+    private void extractSortScroll(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.rect(guiGraphics, CommonColors.LIGHT_GRAY, 330 + offsetX, 30 + offsetY, 6, MAX_SORTS_PER_PAGE * 21);
 
         sortScrollY = 30
                 + offsetY
                 + MathUtils.map(sortScrollOffset, 0, getMaxSortsScrollOffset(), 0, MAX_SORTS_PER_PAGE * 21 - 20);
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 draggingSortScroll ? CommonColors.BLACK : CommonColors.GRAY,
                 330 + offsetX,

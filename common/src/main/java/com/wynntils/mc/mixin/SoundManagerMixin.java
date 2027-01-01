@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -21,8 +21,8 @@ public abstract class SoundManagerMixin {
                     "play(Lnet/minecraft/client/resources/sounds/SoundInstance;)Lnet/minecraft/client/sounds/SoundEngine$PlayResult;",
             at = @At("HEAD"),
             cancellable = true)
-    private void onSoundPlayed(SoundInstance sound, CallbackInfoReturnable<SoundEngine.PlayResult> cir) {
-        SoundPlayedEvent event = new SoundPlayedEvent(sound);
+    private void onSoundPlayed(SoundInstance instance, CallbackInfoReturnable<SoundEngine.PlayResult> cir) {
+        SoundPlayedEvent event = new SoundPlayedEvent(instance);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);

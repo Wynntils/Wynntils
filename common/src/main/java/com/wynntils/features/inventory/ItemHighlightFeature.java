@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.inventory;
@@ -13,8 +13,8 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.mc.event.DataComponentGetEvent;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.WynnItemData;
 import com.wynntils.models.items.items.game.EmeraldPouchItem;
@@ -163,26 +163,26 @@ public class ItemHighlightFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
-    public void onRenderSlot(SlotRenderEvent.Pre e) {
+    public void onSlotWidgetExtractPre(SlotWidgetExtractEvent.Pre e) {
         if (!inventoryHighlightEnabled.get()) return;
 
         CustomColor color = getHighlightColor(e.getSlot().getItem(), false);
         if (color == CustomColor.NONE) return;
 
-        int x = e.getSlot().x - 8;
-        int y = e.getSlot().y - 8;
+        int x = e.itemX() - 8;
+        int y = e.itemY() - 8;
 
         if (selectedItemHighlight.get()
                 && McUtils.inventory().getSelectedItem().equals(e.getSlot().getItem())) {
-            RenderUtils.drawSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
+            RenderUtils.blitSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
             return;
         }
 
-        RenderUtils.drawSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
+        RenderUtils.blitSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlot(HotbarSlotRenderEvent.Pre e) {
+    public void onHotbarSlotExtractPre(HotbarSlotExtractEvent.Pre e) {
         if (!hotbarHighlightEnabled.get()) return;
 
         CustomColor color = getHighlightColor(e.getItemStack(), true);
@@ -192,11 +192,11 @@ public class ItemHighlightFeature extends Feature {
         int y = e.getY() - 8;
 
         if (selectedItemHighlight.get() && McUtils.inventory().getSelectedItem().equals(e.getItemStack())) {
-            RenderUtils.drawSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
+            RenderUtils.blitSprite(e.getGuiGraphics(), Texture.HOTBAR_SELECTED_HIGHLIGHT, color, x, y);
             return;
         }
 
-        RenderUtils.drawSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
+        RenderUtils.blitSprite(e.getGuiGraphics(), highlightTexture.get().texture(), color, x, y);
     }
 
     @SubscribeEvent
@@ -206,18 +206,32 @@ public class ItemHighlightFeature extends Feature {
 
         CustomModelData itemStackModelData = event.getOriginalValue();
 
+        // This is called multiple times per frame for each rendered item, so don't create anything unless it is needed
+        if (!hasHiddenHighlight(itemStackModelData.strings())) return;
+
         // The index of model data matters, so instead of removing the tier string, just replace it with an empty string
         List<String> newStrings = itemStackModelData.strings().stream()
-                .map(s -> DEFAULT_HIGHLIGHT_KEYS.stream().anyMatch(s::startsWith)
-                                || (hideProfessionStar.get() && s.startsWith(PROFESSION_STAR_KEY))
-                        ? ""
-                        : s)
+                .map(s -> isHiddenHighlight(s) ? "" : s)
                 .toList();
 
-        if (!newStrings.equals(itemStackModelData.strings())) {
-            event.setValue(new CustomModelData(
-                    itemStackModelData.floats(), itemStackModelData.flags(), newStrings, itemStackModelData.colors()));
+        event.setValue(new CustomModelData(
+                itemStackModelData.floats(), itemStackModelData.flags(), newStrings, itemStackModelData.colors()));
+    }
+
+    private boolean hasHiddenHighlight(List<String> strings) {
+        for (int i = 0; i < strings.size(); i++) {
+            if (isHiddenHighlight(strings.get(i))) return true;
         }
+
+        return false;
+    }
+
+    private boolean isHiddenHighlight(String modelString) {
+        for (int i = 0; i < DEFAULT_HIGHLIGHT_KEYS.size(); i++) {
+            if (modelString.startsWith(DEFAULT_HIGHLIGHT_KEYS.get(i))) return true;
+        }
+
+        return hideProfessionStar.get() && modelString.startsWith(PROFESSION_STAR_KEY);
     }
 
     private CustomColor getHighlightColor(ItemStack itemStack, boolean hotbarHighlight) {

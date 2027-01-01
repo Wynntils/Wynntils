@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays.infobox;
@@ -14,13 +14,12 @@ import com.wynntils.core.persisted.config.HiddenConfig;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import com.wynntils.utils.type.ErrorOr;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 
 public class InfoBoxOverlay extends TextOverlay implements CustomNameProperty {
@@ -54,7 +53,7 @@ public class InfoBoxOverlay extends TextOverlay implements CustomNameProperty {
     }
 
     @Override
-    protected void renderOrErrorMessage(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    protected void extractOverlayOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
         if (colorCache.hasError()) {
             StyledText[] errorMessage = {
                 StyledText.fromString("§c§l"
@@ -63,23 +62,22 @@ public class InfoBoxOverlay extends TextOverlay implements CustomNameProperty {
                         + " " + getTranslatedName()),
                 StyledText.fromUnformattedString(colorCache.getError())
             };
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            errorMessage,
-                            getRenderX(),
-                            getRenderX() + getWidth(),
-                            getRenderY(),
-                            getRenderY() + getHeight(),
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            1);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    errorMessage,
+                    getRenderX(),
+                    getRenderX() + getWidth(),
+                    getRenderY(),
+                    getRenderY() + getHeight(),
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    1);
 
         } else {
-            super.renderOrErrorMessage(guiGraphics, deltaTracker, window);
+            super.extractOverlayOrErrorMessage(guiGraphics, window);
         }
     }
 

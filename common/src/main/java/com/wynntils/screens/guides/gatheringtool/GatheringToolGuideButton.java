@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.gatheringtool;
@@ -27,7 +27,7 @@ public class GatheringToolGuideButton extends GuideButton {
     // FIXME: This should be painted by ItemHighlightFeature instead...
     @Override
     protected CustomColor getColor() {
-        return CustomColor.fromChatFormatting(
-                toolItemStack.getGatheringToolInfo().gearTier().getChatFormatting());
+        return CustomColor.fromTextColor(
+                toolItemStack.getGatheringToolInfo().gearTier().getTextColor());
     }
 }

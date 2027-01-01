@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.dungeonkey;
@@ -7,7 +7,7 @@ package com.wynntils.screens.guides.dungeonkey;
 import com.wynntils.screens.guides.widgets.GuideButton;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.type.HorizontalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class DungeonKeyGuideButton extends GuideButton {
     private final GuideDungeonKeyItemStack guideDungeonKeyItemStack;
@@ -19,11 +19,11 @@ public class DungeonKeyGuideButton extends GuideButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor color = getColor();
-        renderBaseItem(guiGraphics, color);
+        extractBaseItem(guiGraphics, color);
 
-        renderTextOverlay(
+        extractTextOverlay(
                 guiGraphics,
                 guideDungeonKeyItemStack.getDungeon().getInitials(),
                 -1,
@@ -32,10 +32,10 @@ public class DungeonKeyGuideButton extends GuideButton {
                 color,
                 HorizontalAlignment.LEFT);
 
-        renderFavoriteIcon(guiGraphics);
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics, mouseX, mouseY);
+            extractTooltip(guiGraphics);
         }
     }
 

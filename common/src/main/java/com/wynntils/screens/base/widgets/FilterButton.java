@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.base.widgets;
@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
@@ -80,11 +80,11 @@ public class FilterButton extends WynntilsButton implements TooltipProvider {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawRect(guiGraphics, getButtonColor(), getX(), getY(), width, height);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.rect(guiGraphics, getButtonColor(), getX(), getY(), width, height);
 
         if (!this.dynamicTexture) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     texture,
                     getX() + (width - texture.width()) / 2f,
@@ -92,7 +92,7 @@ public class FilterButton extends WynntilsButton implements TooltipProvider {
             return;
         }
 
-        RenderUtils.drawHoverableTexturedRect(
+        RenderUtils.blitHoverable(
                 guiGraphics,
                 texture,
                 getX() + (width - texture.width()) / 2f,

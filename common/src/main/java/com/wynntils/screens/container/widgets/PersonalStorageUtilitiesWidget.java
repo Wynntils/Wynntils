@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.container.widgets;
@@ -13,15 +13,16 @@ import com.wynntils.models.containers.containers.personal.PersonalStorageContain
 import com.wynntils.models.containers.type.QuickJumpButtonIcon;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -56,15 +57,11 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
         editButton = new PersonalStorageEditModeButton(x + 86, y + 9, 14, 14, this);
 
         editInput = new TextInputBoxWidget(
-                getX() + 2,
-                getY() + 10,
-                getWidth() - 18,
-                FontRenderer.getInstance().getFont().lineHeight + 2,
-                null,
-                (ScreenExtension) screen);
+                getX() + 2, getY() + 10, getWidth() - 18, McUtils.mc().font.lineHeight + 2, null, (ScreenExtension)
+                        screen);
         editInput.setTextBoxInput(
                 Models.Bank.getPageCustomization(Models.Bank.getCurrentPage()).getName());
-        editInput.visible = false;
+        editInput.setVisible(false);
         screen.addRenderableWidget(editInput);
 
         updatePageName();
@@ -72,29 +69,28 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.BANK_PANEL, getX(), getY());
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blit(guiGraphics, Texture.BANK_PANEL, getX(), getY());
 
         if (!Models.Bank.isEditingMode()) {
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.literal(pageName).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT)),
-                            getX() + 4,
-                            getY() + 11,
-                            getWidth() - 18,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL,
-                            1f);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal(pageName).withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT)),
+                    getX() + 4,
+                    getY() + 11,
+                    getWidth() - 18,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL,
+                    1f);
         }
 
-        editButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        editInput.render(guiGraphics, mouseX, mouseY, partialTick);
+        editButton.extractRenderState(guiGraphics);
+        editInput.extractRenderState(guiGraphics);
 
-        quickJumpButtons.forEach(button -> button.render(guiGraphics, mouseX, mouseY, partialTick));
+        quickJumpButtons.forEach(button -> button.extractRenderState(guiGraphics));
     }
 
     @Override
@@ -118,7 +114,7 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
     }
 
     public void toggleEditMode(boolean on) {
-        editInput.visible = on;
+        editInput.setVisible(on);
         editInput.setTextBoxInput(
                 Models.Bank.getPageCustomization(Models.Bank.getCurrentPage()).getName());
 
@@ -148,6 +144,10 @@ public class PersonalStorageUtilitiesWidget extends AbstractWidget {
     public QuickJumpButtonIcon getPageIcon(int page) {
         var button = quickJumpButtons.get(page - 1);
         return button.getIcon();
+    }
+
+    public boolean hoveringEditWidgets() {
+        return editButton.isHovered() || editInput.isHovered();
     }
 
     private void addJumpButtons() {

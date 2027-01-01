@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip.builders;
@@ -17,7 +17,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
-public class EmeraldUnitTooltipBuilder extends TooltipBuilder {
+public final class EmeraldUnitTooltipBuilder extends TooltipBuilder {
     private final EmeraldUnits unit;
 
     private EmeraldUnitTooltipBuilder(EmeraldUnits unit, ItemSourceType sourceType, String source) {

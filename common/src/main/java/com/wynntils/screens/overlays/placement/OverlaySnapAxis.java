@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.overlays.placement;
@@ -99,8 +99,6 @@ final class OverlaySnapAxis {
         // Prefer the screen guide when an overlay lies on exactly the same line.
         return candidate.position() == target.position() && candidate.screen() && !target.screen();
     }
-
-    record SnapTarget(float position, boolean screen) {}
 
     private record SnapPoint(double position, Collection<SnapTarget> targets) {}
 }

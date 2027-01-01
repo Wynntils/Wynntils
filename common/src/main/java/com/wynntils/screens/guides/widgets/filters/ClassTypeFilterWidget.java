@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.widgets.filters;
@@ -15,8 +15,8 @@ import com.wynntils.services.itemfilter.type.ItemSearchQuery;
 import com.wynntils.services.itemfilter.type.ItemStatProvider;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -24,7 +24,7 @@ import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -40,19 +40,18 @@ public class ClassTypeFilterWidget extends GuideFilterWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal("Class").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX(),
-                        getY(),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal("Class").withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX(),
+                getY(),
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL);
 
-        classTypeButtons.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        classTypeButtons.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     @Override
@@ -143,25 +142,24 @@ public class ClassTypeFilterWidget extends GuideFilterWidget {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            RenderUtils.drawTexturedRect(guiGraphics, texture, getX(), getY());
+        protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+            RenderUtils.blit(guiGraphics, texture, getX(), getY());
 
-            FontRenderer.getInstance()
-                    .renderScrollingText(
-                            guiGraphics,
-                            StyledText.fromComponent(
-                                    Component.literal(classType.getName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            getX() + 18,
-                            getY() + 8,
-                            getWidth() - 20,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.LEFT,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.scrollingText(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal(classType.getName()).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                    getX() + 18,
+                    getY() + 8,
+                    getWidth() - 20,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.LEFT,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
             if (!isHovered && !state) return;
 
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     (state ? CommonColors.LIGHT_GREEN : CommonColors.WHITE).withAlpha(isHovered ? 0.7f : 0.5f),
                     getX(),

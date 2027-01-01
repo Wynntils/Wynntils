@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.playerviewer;
@@ -15,13 +15,13 @@ import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 
-public class GearSharingSettingsScreen extends WynntilsScreen {
+public final class GearSharingSettingsScreen extends WynntilsScreen {
     private final Screen previousScreen;
 
     private int offsetX;
@@ -52,12 +52,12 @@ public class GearSharingSettingsScreen extends WynntilsScreen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.PLAYER_VIEWER_BACKGROUND, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.PLAYER_VIEWER_BACKGROUND, offsetX, offsetY);
 
-        InventoryScreen.renderEntityInInventoryFollowsMouse(
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                 guiGraphics,
                 offsetX + 13,
                 offsetY - 4,
@@ -65,15 +65,13 @@ public class GearSharingSettingsScreen extends WynntilsScreen {
                 offsetY - 4 + Texture.PLAYER_VIEWER_BACKGROUND.height(),
                 30,
                 0.2f,
-                mouseX,
-                mouseY,
                 McUtils.player());
     }
 
     private void buildWidgets() {
         this.clearWidgets();
 
-        this.addRenderableWidget(new Button.Builder(
+        this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.gearSharingSettings.back"), (button -> onClose()))
                 .pos(offsetX + 1, offsetY - 21)
                 .size(Texture.PLAYER_VIEWER_BACKGROUND.width() - 2, 20)

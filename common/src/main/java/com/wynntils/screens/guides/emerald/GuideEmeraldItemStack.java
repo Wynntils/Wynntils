@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.emerald;
@@ -16,7 +16,7 @@ import net.minecraft.world.item.TooltipFlag;
 public abstract class GuideEmeraldItemStack extends GuideItemStack {
     private List<Component> generatedTooltip;
 
-    public GuideEmeraldItemStack(ItemStack itemStack, ItemAnnotation annotation, String baseName) {
+    protected GuideEmeraldItemStack(ItemStack itemStack, ItemAnnotation annotation, String baseName) {
         super(itemStack, annotation, baseName);
     }
 

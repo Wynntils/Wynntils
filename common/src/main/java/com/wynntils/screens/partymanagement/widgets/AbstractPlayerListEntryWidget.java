@@ -1,12 +1,12 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.partymanagement.widgets;
 
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -28,14 +28,14 @@ public abstract class AbstractPlayerListEntryWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         PlayerInfo playerInfo =
                 McUtils.mc().getConnection().getPlayerInfo(playerName); // Disconnected players will just be Steves
         Identifier skin = (playerInfo == null)
                 ? DefaultPlayerSkin.getDefaultTexture()
                 : playerInfo.getSkin().body().texturePath();
         // head rendering
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 skin,
                 this.getX() + (this.width / gridDivisions) - 8,
@@ -49,7 +49,7 @@ public abstract class AbstractPlayerListEntryWidget extends AbstractWidget {
                 64,
                 64);
         // hat rendering
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 skin,
                 this.getX() + (this.width / gridDivisions) - 8,

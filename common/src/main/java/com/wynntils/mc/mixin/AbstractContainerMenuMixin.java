@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -9,7 +9,7 @@ import com.wynntils.mc.event.ItemSwapHandsEvent;
 import com.wynntils.mc.event.SetCarriedItemEvent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -23,11 +23,13 @@ public class AbstractContainerMenuMixin {
     private ItemStack carried;
 
     @Inject(
-            method = "doClick(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V",
+            method =
+                    "doClick(IILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void doClickPre(int slotId, int button, ClickType clickType, Player player, CallbackInfo ci) {
-        if (clickType == ClickType.SWAP) {
+    private void doClickPre(
+            int slotIndex, int buttonNum, ContainerInput containerInput, Player player, CallbackInfo ci) {
+        if (containerInput == ContainerInput.SWAP) {
             ItemSwapHandsEvent event = new ItemSwapHandsEvent();
             MixinHelper.post(event);
             if (event.isCanceled()) {
@@ -38,7 +40,7 @@ public class AbstractContainerMenuMixin {
     }
 
     @Inject(method = "setCarried(Lnet/minecraft/world/item/ItemStack;)V", at = @At("HEAD"))
-    private void setCarriedPre(ItemStack stack, CallbackInfo ci) {
-        MixinHelper.post(new SetCarriedItemEvent(carried, stack));
+    private void setCarriedPre(ItemStack carried, CallbackInfo ci) {
+        MixinHelper.post(new SetCarriedItemEvent(this.carried, carried));
     }
 }

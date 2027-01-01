@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.utils.mc;
@@ -14,7 +14,7 @@ public final class KeyboardUtils {
     }
 
     public static boolean isKeyDown(int keyCode) {
-        return InputConstants.isKeyDown(McUtils.window(), keyCode);
+        return InputConstants.isKeyDown(keyCode);
     }
 
     public static boolean isShiftDown() {

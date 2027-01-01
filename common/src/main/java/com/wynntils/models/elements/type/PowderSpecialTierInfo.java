@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.elements.type;
@@ -25,7 +25,7 @@ public record PowderSpecialTierInfo(
                 ? ""
                 : BigDecimal.valueOf(valueTwo).stripTrailingZeros().toPlainString();
         MutableComponent formattedDescription = Component.empty();
-        description.visit(
+        description.visitUnbounded(
                 (style, text) -> {
                     formattedDescription.append(
                             Component.literal(text.replace("%1$s", firstValue).replace("%2$s", secondValue))

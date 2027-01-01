@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.functions.generic;
@@ -119,10 +119,12 @@ public final class ColorFunctions {
     public static class GradientShaderFunction extends Function<CustomColor> {
         @Override
         public CustomColor getValue(FunctionArguments arguments) {
-            return switch (arguments.getArgument("style").getIntegerValue()) {
-                case 2 -> WynncraftShaderColor.GRADIENT_2.color;
-                default -> WynncraftShaderColor.GRADIENT.color;
-            };
+            // Default to gradient style 1
+            if (arguments.getArgument("style").getIntegerValue() == 2) {
+                return WynncraftShaderColor.GRADIENT_2.color;
+            } else {
+                return WynncraftShaderColor.GRADIENT.color;
+            }
         }
 
         @Override

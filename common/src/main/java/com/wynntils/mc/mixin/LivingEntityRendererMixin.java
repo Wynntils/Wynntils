@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -10,7 +10,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.GetCameraEntityEvent;
-import com.wynntils.mc.event.PlayerRenderEvent;
+import com.wynntils.mc.event.PlayerSubmitEvent;
 import com.wynntils.mc.event.RenderTranslucentCheckEvent;
 import com.wynntils.utils.colors.CommonColors;
 import net.minecraft.client.model.Model;
@@ -18,10 +18,9 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,11 +31,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderState> {
     @Unique
-    private float wynntilsTranslucence;
+    private float wynntils$wynntilsTranslucence;
 
     @WrapOperation(
             method =
-                    "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+                    "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at =
                     @At(
                             value = "INVOKE",
@@ -45,28 +44,28 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderStat
     private RenderType onTranslucentCheck(
             LivingEntityRenderer<?, ?, ?> instance,
             LivingEntityRenderState state,
-            boolean bodyVisible,
-            boolean translucent,
-            boolean glowing,
+            boolean isBodyVisible,
+            boolean forceTransparent,
+            boolean appearGlowing,
             Operation<RenderType> original) {
         RenderTranslucentCheckEvent.Body event =
-                new RenderTranslucentCheckEvent.Body(translucent, state, translucent ? 0.15f : 1f);
+                new RenderTranslucentCheckEvent.Body(forceTransparent, state, forceTransparent ? 0.15f : 1f);
         MixinHelper.post(event);
 
         // Save translucence value for later use
-        wynntilsTranslucence = event.getTranslucence();
+        wynntils$wynntilsTranslucence = event.getTranslucence();
 
-        return original.call(instance, state, bodyVisible, translucent, glowing);
+        return original.call(instance, state, isBodyVisible, forceTransparent, appearGlowing);
     }
 
     @WrapOperation(
             method =
-                    "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+                    "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at =
                     @At(
                             value = "INVOKE",
                             target =
-                                    "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"))
+                                    "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"))
     private void onOpacityUse(
             SubmitNodeCollector instance,
             Model<? super T> model,
@@ -76,9 +75,8 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderStat
             int packedLight,
             int packedOverlay,
             int tintColor,
-            TextureAtlasSprite sprite,
+            UvMapping uvMapping,
             int outlineColor,
-            ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
             Operation<Void> original) {
         original.call(
                 instance,
@@ -88,26 +86,24 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntityRenderStat
                 renderType,
                 packedLight,
                 packedOverlay,
-                CommonColors.WHITE.withAlpha(wynntilsTranslucence).asInt(),
-                sprite,
-                outlineColor,
-                crumblingOverlay);
+                CommonColors.WHITE.withAlpha(wynntils$wynntilsTranslucence).asInt(),
+                uvMapping,
+                outlineColor);
     }
 
     @Inject(
             method =
-                    "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+                    "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At("RETURN"))
-    private void onRenderPost(
-            T livingEntityRenderState,
+    private void onSubmitPost(
+            T state,
             PoseStack poseStack,
             SubmitNodeCollector submitNodeCollector,
-            CameraRenderState cameraRenderState,
+            CameraRenderState camera,
             CallbackInfo ci) {
-        if (!(livingEntityRenderState instanceof AvatarRenderState avatarRenderState)) return;
+        if (!(state instanceof AvatarRenderState avatarRenderState)) return;
 
-        PlayerRenderEvent event =
-                new PlayerRenderEvent(avatarRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        PlayerSubmitEvent event = new PlayerSubmitEvent(avatarRenderState, poseStack, submitNodeCollector, camera);
         MixinHelper.post(event);
     }
 

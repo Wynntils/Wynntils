@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.mapdata.attributes.impl;
@@ -16,7 +16,14 @@ public final class MapPathAttributesImpl extends MapAttributesImpl implements Ma
             String description,
             MapVisibilityImpl labelVisibility,
             CustomColor labelColor,
-            TextShadow labelShadow) {
+            TextShadow labelShadow,
+            String pathIcon,
+            CustomColor pathColor,
+            Boolean hasPath,
+            CustomColor pathFillColor,
+            Float pathWidth,
+            CustomColor pathBorderColor,
+            Float pathBorderWidth) {
         super(
                 priority,
                 level,
@@ -32,7 +39,14 @@ public final class MapPathAttributesImpl extends MapAttributesImpl implements Ma
                 null,
                 null,
                 null,
-                null);
+                null,
+                pathIcon,
+                pathFillColor,
+                pathBorderColor,
+                pathBorderWidth,
+                pathWidth,
+                pathColor,
+                hasPath);
     }
 
     public MapPathAttributesImpl(MapAttributesImpl attributes) {

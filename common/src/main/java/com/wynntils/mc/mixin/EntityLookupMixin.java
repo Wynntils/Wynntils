@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2023.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -24,8 +24,8 @@ public abstract class EntityLookupMixin {
     private Map<UUID, EntityAccess> byUuid;
 
     @Inject(method = "add(Lnet/minecraft/world/level/entity/EntityAccess;)V", at = @At("HEAD"), cancellable = true)
-    private void addPre(EntityAccess entityAccess, CallbackInfo ci) {
-        AddEntityLookupEvent event = new AddEntityLookupEvent(entityAccess.getUUID(), byUuid);
+    private void addPre(EntityAccess entity, CallbackInfo ci) {
+        AddEntityLookupEvent event = new AddEntityLookupEvent(entity.getUUID(), byUuid);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

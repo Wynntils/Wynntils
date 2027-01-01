@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2024.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.items.annotators.gui;
@@ -16,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 public final class SkillCrystalAnnotator implements GuiItemAnnotator {
     private static final StyledText SKILL_CRYSTAL_NAME = StyledText.fromString("§2§lSkill Crystal");
     private static final Pattern SKILL_POINTS_PATTERN = Pattern.compile("^§7You have §a(\\d+)§7 skill points$");
+    // Test in SkillCrystalAnnotator_NOT_IN_TOWN_PATTERN
+    private static final Pattern NOT_IN_TOWN_PATTERN = Pattern.compile("^§cYou need to be inside a town$");
 
     @Override
     public ItemAnnotation getAnnotation(ItemStack itemStack, StyledText name) {
@@ -25,6 +27,9 @@ public final class SkillCrystalAnnotator implements GuiItemAnnotator {
         if (!matcher.matches()) return null;
 
         int count = Integer.parseInt(matcher.group(1));
-        return new SkillCrystalItem(count);
+        boolean canReset =
+                !LoreUtils.matchLoreLine(itemStack, 4, NOT_IN_TOWN_PATTERN).matches();
+
+        return new SkillCrystalItem(count, canReset);
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.cosmetics.type;
@@ -61,7 +61,7 @@ public final class WynntilsCapeLayer extends WynntilsLayer {
             float xRot) {
         if (!Managers.Feature.getFeatureInstance(WynntilsCosmeticsFeature.class).isEnabled()) return;
 
-        Entity entity = ((EntityRenderStateExtension) renderState).getEntity();
+        Entity entity = ((EntityRenderStateExtension) renderState).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         if (!Services.Cosmetics.shouldRenderCape(player, false)) return;
 
@@ -95,8 +95,7 @@ public final class WynntilsCapeLayer extends WynntilsLayer {
                             .withAlpha(translucentCheckEvent.getTranslucence())
                             .asInt(),
                     null,
-                    renderState.outlineColor,
-                    null);
+                    renderState.outlineColor);
             poseStack.popPose();
         }
     }
@@ -112,7 +111,8 @@ public final class WynntilsCapeLayer extends WynntilsLayer {
         }
     }
 
-    private boolean hasVisibleChestplate(AvatarRenderState renderState) {
+    // This is used by WaveyCapes to offset the cape position so keep it public and static
+    public static boolean hasVisibleChestplate(AvatarRenderState renderState) {
         boolean hasLayer = true;
 
         DyedItemColor dyeColor = renderState.chestEquipment.get(DataComponents.DYED_COLOR);

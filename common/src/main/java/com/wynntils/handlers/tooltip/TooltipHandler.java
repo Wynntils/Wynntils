@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip;
@@ -9,7 +9,9 @@ import com.wynntils.core.components.Managers;
 import com.wynntils.features.tooltips.ItemStatInfoFeature;
 import com.wynntils.handlers.tooltip.builders.CraftedConsumableTooltipBuilder;
 import com.wynntils.handlers.tooltip.builders.CraftedGearTooltipBuilder;
+import com.wynntils.handlers.tooltip.builders.CraftedItemRecipeTooltipBuilder;
 import com.wynntils.handlers.tooltip.builders.IdentifiableTooltipBuilder;
+import com.wynntils.handlers.tooltip.builders.LoadoutTooltipBuilder;
 import com.wynntils.handlers.tooltip.builders.MountTooltipBuilder;
 import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.handlers.tooltip.type.TooltipElement;
@@ -19,6 +21,8 @@ import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.items.items.game.MountItem;
 import com.wynntils.models.items.properties.IdentifiableItemProperty;
 import com.wynntils.models.items.properties.PagedItemProperty;
+import com.wynntils.models.profession.type.CraftedItemRecipe;
+import com.wynntils.services.loadout.type.Loadout;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -58,11 +62,23 @@ public final class TooltipHandler extends Handler {
             ItemStack itemStack, CraftedConsumableItem craftedConsumableItem) {
         return CraftedConsumableTooltipBuilder.buildFromItemStack(itemStack, craftedConsumableItem);
     }
+
+    public CraftedItemRecipeTooltipBuilder buildNew(
+            CraftedItemRecipe craftedItemRecipe, ItemSourceType sourceType, String source, int page) {
+        return CraftedItemRecipeTooltipBuilder.buildNewItem(craftedItemRecipe, sourceType, source, page);
+    }
     // endregion
 
     // region Mounts
     public MountTooltipBuilder buildNew(MountItem mountItem, ItemSourceType sourceType, String source) {
         return MountTooltipBuilder.buildNewItem(mountItem, sourceType, source);
+    }
+    // endregion
+
+    // region Loadouts
+    public LoadoutTooltipBuilder buildNew(
+            Loadout loadout, int warningCount, boolean trustedNames, ItemSourceType sourceType, String source) {
+        return LoadoutTooltipBuilder.buildNewLoadout(loadout, warningCount, trustedNames, sourceType, source);
     }
     // endregion
 

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.settings.widgets;
@@ -19,15 +19,15 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
@@ -77,12 +77,12 @@ public class ConfigTile extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        resetButton.render(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        resetButton.extractRenderState(guiGraphics);
 
-        renderDisplayName(guiGraphics);
+        extractDisplayName(guiGraphics);
 
-        RenderUtils.drawLine(
+        RenderUtils.line(
                 guiGraphics,
                 CommonColors.GRAY,
                 this.getX(),
@@ -91,25 +91,24 @@ public class ConfigTile extends WynntilsButton {
                 this.getY() + this.height,
                 1);
 
-        configOptionElement.render(guiGraphics, mouseX, mouseY, partialTick);
+        configOptionElement.extractRenderState(guiGraphics);
     }
 
     @Override
-    protected void handleCursor(GuiGraphics guiGraphics) {}
+    protected void handleCursor(GuiGraphicsExtractor guiGraphics) {}
 
-    private void renderDisplayName(GuiGraphics guiGraphics) {
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        displayName,
-                        getRenderX(),
-                        this.getY() + 3,
-                        this.width - 3,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        0.8f);
+    private void extractDisplayName(GuiGraphicsExtractor guiGraphics) {
+        TextRenderer.scrollingText(
+                guiGraphics,
+                displayName,
+                getRenderX(),
+                this.getY() + 3,
+                this.width - 3,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                0.8f);
     }
 
     @Override

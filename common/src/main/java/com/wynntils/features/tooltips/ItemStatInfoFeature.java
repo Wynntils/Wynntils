@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.tooltips;
@@ -21,7 +21,7 @@ import com.wynntils.handlers.tooltip.type.TooltipOptions;
 import com.wynntils.handlers.tooltip.type.TooltipOptions.IdentificationDisplay;
 import com.wynntils.handlers.tooltip.type.TooltipOptions.RollStyle;
 import com.wynntils.handlers.tooltip.type.TooltipOptions.WeightDisplay;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.models.gear.type.ItemWeightSource;
 import com.wynntils.models.items.WynnItem;
 import com.wynntils.models.items.properties.NamedItemProperty;
@@ -133,7 +133,7 @@ public class ItemStatInfoFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onTooltipPre(ItemTooltipRenderEvent.Pre event) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent event) {
         if (KeyboardUtils.isKeyDown(InputConstants.KEY_RSHIFT)) return;
 
         ItemStack itemStack = event.getItemStack();

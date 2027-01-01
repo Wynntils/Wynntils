@@ -128,7 +128,7 @@
   },
   {
     "id": "dataStaticAspects",
-    "md5": "62103b6d5644ecb59afba255f58060ec",
+    "md5": "2f66c5a56c55f261bd177f7d6950678d",
     "path": "Reference/aspects.json",
     "url": "https://cdn.wynntils.com/static/Reference/aspects.json"
   },
@@ -176,7 +176,7 @@
   },
   {
     "id": "dataStaticGear",
-    "md5": "30fecce596e2eca1ae3ccc6a0504dba2",
+    "md5": "3ddff820f6b88b1fe2c331ae797a069e",
     "path": "Reference/gear.json",
     "url": "https://cdn.wynntils.com/static/Reference/gear.json"
   },
@@ -260,7 +260,7 @@
   },
   {
     "id": "dataStaticMaps",
-    "md5": "60b7c8694dcb4f0275ee163d802c0fc3",
+    "md5": "e6c1e91b2611f2c956bd1225076967e2",
     "path": "Reference/maps.json",
     "url": "https://cdn.wynntils.com/static/Reference/maps.json"
   },
@@ -396,6 +396,18 @@
     "url": "https://cdn.wynntils.com/static/Data-Storage/urls.json"
   },
   {
+    "id": "dataStaticWynnbuilder",
+    "md5": "9c3a7b760645915c3cc32fbf74842620",
+    "path": "Reference/wynnbuilder.json",
+    "url": "https://cdn.wynntils.com/static/Reference/wynnbuilder.json"
+  },
+  {
+    "id": "dataStaticWynnbuilderCustomItemFields",
+    "md5": "70ec523a90d71eb03312167e796d9756",
+    "path": "Reference/wynnbuilder_custom_item_fields.json",
+    "url": "https://cdn.wynntils.com/static/Reference/wynnbuilder_custom_item_fields.json"
+  },
+  {
     "arguments": [
       "name"
     ],
@@ -434,6 +446,10 @@
     "encoding": "wiki",
     "id": "linkWikiLookup",
     "url": "https://wynncraft.wiki.gg/wiki/%{title}"
+  },
+  {
+    "id": "linkWynnbuilder",
+    "url": "https://wynnbuilder.github.io/builder/#"
   },
   {
     "arguments": [

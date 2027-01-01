@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.base.widgets;
@@ -10,7 +10,7 @@ import com.wynntils.screens.base.TextboxScreen;
 import com.wynntils.services.itemfilter.type.ItemProviderType;
 import com.wynntils.services.itemfilter.type.ItemSearchQuery;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -59,10 +59,10 @@ public class ItemSearchWidget extends SearchWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractWidgetRenderState(guiGraphics);
 
-        helperWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+        helperWidget.extractRenderState(guiGraphics);
     }
 
     @Override
@@ -75,8 +75,8 @@ public class ItemSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderText(
-            GuiGraphics guiGraphics,
+    protected void extractText(
+            GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
             String firstPortion,
@@ -88,7 +88,7 @@ public class ItemSearchWidget extends SearchWidget {
             int lastWidth,
             boolean defaultText) {
         if (defaultText || !getTextBoxInput().equals(searchQuery.queryString())) {
-            super.renderText(
+            super.extractText(
                     guiGraphics,
                     renderedText,
                     renderedTextStart,
@@ -120,45 +120,42 @@ public class ItemSearchWidget extends SearchWidget {
             lastPortionStyled = lastPortionStyled.append(getStyledText(charIndex++, c));
         }
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        firstPortionStyled,
-                        this.getX() + textPadding,
-                        this.getX() + this.width - textPadding - lastWidth - highlightedWidth,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                firstPortionStyled,
+                this.getX() + textPadding,
+                this.getX() + this.width - textPadding - lastWidth - highlightedWidth,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                TextShadow.NORMAL);
 
-        FontRenderer.getInstance()
-                .renderAlignedHighlightedTextInBox(
-                        guiGraphics,
-                        highlightedPortionStyled,
-                        this.getX() + textPadding + firstWidth,
-                        this.getX() + this.width - textPadding - lastWidth,
-                        this.getY() + VERTICAL_OFFSET,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        CommonColors.BLUE,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP);
+        TextRenderer.alignedHighlightedTextInBox(
+                guiGraphics,
+                highlightedPortionStyled,
+                this.getX() + textPadding + firstWidth,
+                this.getX() + this.width - textPadding - lastWidth,
+                this.getY() + VERTICAL_OFFSET,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                CommonColors.BLUE,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        lastPortionStyled,
-                        this.getX() + textPadding + firstWidth + highlightedWidth,
-                        this.getX() + this.width - textPadding,
-                        this.getY() + VERTICAL_OFFSET,
-                        0,
-                        defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                lastPortionStyled,
+                this.getX() + textPadding + firstWidth + highlightedWidth,
+                this.getX() + this.width - textPadding,
+                this.getY() + VERTICAL_OFFSET,
+                0,
+                defaultText ? CommonColors.LIGHT_GRAY : CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                TextShadow.NORMAL);
 
-        drawCursor(
+        extractCursor(
                 guiGraphics,
                 this.getX()
                         + font.width(renderedText.substring(0, Math.min(cursorPosition, renderedText.length())))

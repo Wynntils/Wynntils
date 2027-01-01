@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -14,8 +14,7 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class HeldItemCooldownOverlay extends Overlay {
     public HeldItemCooldownOverlay() {
@@ -30,18 +29,18 @@ public class HeldItemCooldownOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        float cooldownPercent = Models.CharacterStats.getItemCooldown(deltaTracker);
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        float cooldownPercent = Models.CharacterStats.getItemCooldown();
         if (cooldownPercent <= 0f) return;
-        renderOverlay(guiGraphics, cooldownPercent);
+        extractOverlay(guiGraphics, cooldownPercent);
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        renderOverlay(guiGraphics, 1F);
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractOverlay(guiGraphics, 1F);
     }
 
-    private void renderOverlay(GuiGraphics guiGraphics, float cooldownPercent) {
+    private void extractOverlay(GuiGraphicsExtractor guiGraphics, float cooldownPercent) {
         float width = getWidth();
         float x1 = getRenderX();
         float x2 = x1 + width;
@@ -51,13 +50,13 @@ public class HeldItemCooldownOverlay extends Overlay {
 
         // Draw guidelines
         float ym = y + height / 2f;
-        RenderUtils.drawLine(guiGraphics, color, x1, ym, x1 + width * 0.4f, ym, 1f);
-        RenderUtils.drawLine(guiGraphics, color, x2 - width * 0.4f, ym, x2, ym, 1f);
+        RenderUtils.line(guiGraphics, color, x1, ym, x1 + width * 0.4f, ym, 1f);
+        RenderUtils.line(guiGraphics, color, x2 - width * 0.4f, ym, x2, ym, 1f);
 
         // Draw bars
         float barWidth = 3f;
         float offset = (1f - cooldownPercent) * (width - barWidth) / 2f;
-        RenderUtils.drawRect(guiGraphics, color, x1 + offset, y, barWidth, height);
-        RenderUtils.drawRect(guiGraphics, color, x2 - barWidth - offset, y, barWidth, height);
+        RenderUtils.rect(guiGraphics, color, x1 + offset, y, barWidth, height);
+        RenderUtils.rect(guiGraphics, color, x2 - barWidth - offset, y, barWidth, height);
     }
 }

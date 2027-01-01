@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.consumers.overlays;
@@ -11,12 +11,11 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * An overlay, which main purpose is to display function templates.
@@ -69,34 +68,33 @@ public abstract class TextOverlay extends DynamicOverlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        renderTemplate(guiGraphics, cachedLines, getTextScale());
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractTemplate(guiGraphics, cachedLines, getTextScale());
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        renderTemplate(guiGraphics, calculateTemplateValue(getPreviewTemplate()), getTextScale());
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractTemplate(guiGraphics, calculateTemplateValue(getPreviewTemplate()), getTextScale());
     }
 
-    protected void renderTemplate(GuiGraphics guiGraphics, StyledText[] lines, float textScale) {
+    protected void extractTemplate(GuiGraphicsExtractor guiGraphics, StyledText[] lines, float textScale) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        FontRenderer.getInstance()
-                .renderAlignedHighlightedTextInBox(
-                        guiGraphics,
-                        lines,
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        fitText.get() ? this.getWidth() : 0,
-                        this.backgroundBorderWidth.get(),
-                        this.getRenderColor(),
-                        this.backgroundColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        this.textShadow.get(),
-                        textScale);
+        TextRenderer.alignedHighlightedTextInBox(
+                guiGraphics,
+                lines,
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                fitText.get() ? this.getWidth() : 0,
+                this.backgroundBorderWidth.get(),
+                this.getRenderColor(),
+                this.backgroundColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                this.textShadow.get(),
+                textScale);
     }
 
     @Override

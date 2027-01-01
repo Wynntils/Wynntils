@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays.gamebars;
@@ -14,11 +14,11 @@ import com.wynntils.handlers.bossbar.type.BossBarProgress;
 import com.wynntils.models.abilities.bossbars.MirrorImageBar;
 import com.wynntils.models.abilities.type.MirrorImageClone;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.stream.Collectors;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
@@ -51,22 +51,21 @@ public class MirrorImageBarOverlay extends BaseBarOverlay {
     }
 
     @Override
-    protected void renderText(GuiGraphics guiGraphics, float renderY, String text) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(Models.Ability.mirrorImageBar.getDuration() + "s ")
-                                .append(StyledText.fromComponent(
-                                        Component.literal(Models.Ability.mirrorImageBar.getClones().stream()
-                                                        .map(MirrorImageClone::getString)
-                                                        .collect(Collectors.joining()))
-                                                .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+    protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(Models.Ability.mirrorImageBar.getDuration() + "s ")
+                        .append(StyledText.fromComponent(
+                                Component.literal(Models.Ability.mirrorImageBar.getClones().stream()
+                                                .map(MirrorImageClone::getString)
+                                                .collect(Collectors.joining()))
+                                        .withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)))),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 }

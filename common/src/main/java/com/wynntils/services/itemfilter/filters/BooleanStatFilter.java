@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2025.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.itemfilter.filters;
@@ -8,7 +8,7 @@ import com.wynntils.services.itemfilter.type.StatFilter;
 import com.wynntils.services.itemfilter.type.StatFilterFactory;
 import java.util.Optional;
 
-public class BooleanStatFilter extends StatFilter<Boolean> {
+public final class BooleanStatFilter extends StatFilter<Boolean> {
     private final boolean value;
 
     private BooleanStatFilter(boolean value) {

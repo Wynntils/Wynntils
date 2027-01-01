@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -22,7 +22,7 @@ public class MantleShieldTrackerOverlay extends TextOverlay {
                     .formatted(MANTLE_SYMBOL, MANTLE_SYMBOL);
 
     @Persisted
-    private final Config<CustomColor> textColor = new Config<>(CommonColors.PURPLE);
+    private final Config<CustomColor> textColor = new Config<>(CommonColors.PURPLE).withShaderColors();
 
     public MantleShieldTrackerOverlay() {
         super(

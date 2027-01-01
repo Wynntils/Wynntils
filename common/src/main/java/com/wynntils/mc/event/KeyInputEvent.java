@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.event;
@@ -33,7 +33,7 @@ public class KeyInputEvent extends Event implements ICancellableEvent {
         return this.keyEvent.modifiers();
     }
 
-    public int getScanCode() {
-        return this.keyEvent.scancode();
+    public int getKeyCode() {
+        return this.keyEvent.keycode();
     }
 }

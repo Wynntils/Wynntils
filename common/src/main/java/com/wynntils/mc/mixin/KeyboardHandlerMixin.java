@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2021-2026.
+ * Copyright © Wynntils 2021-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -20,10 +20,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
     @Inject(method = "keyPress(JILnet/minecraft/client/input/KeyEvent;)V", at = @At("HEAD"), cancellable = true)
-    private void keyPressPre(long window, int action, KeyEvent keyEvent, CallbackInfo ci) {
-        KeyInputEvent event = new KeyInputEvent(keyEvent, action);
-        MixinHelper.post(event);
-        if (event.isCanceled()) {
+    private void keyPressPre(long handle, int action, KeyEvent event, CallbackInfo ci) {
+        KeyInputEvent keyInputEvent = new KeyInputEvent(event, action);
+        MixinHelper.post(keyInputEvent);
+        if (keyInputEvent.isCanceled()) {
             ci.cancel();
         }
     }
@@ -35,13 +35,13 @@ public abstract class KeyboardHandlerMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/KeyMapping;set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V"))
-    private void onKeyMappingSet(InputConstants.Key key, boolean held, Operation<Void> original) {
+    private void onKeyMappingSet(InputConstants.Key key, boolean state, Operation<Void> original) {
         KeyMappingEvent event =
-                new KeyMappingEvent(key, held ? KeyMappingEvent.Operation.SET : KeyMappingEvent.Operation.UNSET);
+                new KeyMappingEvent(key, state ? KeyMappingEvent.Operation.SET : KeyMappingEvent.Operation.UNSET);
         MixinHelper.post(event);
 
         if (!event.isCanceled()) {
-            original.call(key, held);
+            original.call(key, state);
         }
     }
 

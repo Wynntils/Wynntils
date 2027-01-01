@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.charm;
@@ -33,7 +33,6 @@ public class CharmGuideButton extends GuideButton {
 
     @Override
     protected CustomColor getColor() {
-        return CustomColor.fromChatFormatting(
-                charmItemStack.getCharmInfo().tier().getChatFormatting());
+        return CustomColor.fromTextColor(charmItemStack.getCharmInfo().tier().getTextColor());
     }
 }

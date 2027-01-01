@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.items.items.game;
@@ -67,7 +67,7 @@ public class GearItem extends GameItem
         parsedPages.add(currentPage);
         this.gearInfo = gearInfo;
         this.gearInstance = gearInstance;
-        this.shinyStat = shinyStat != null ? shinyStat : Optional.empty();
+        this.shinyStat = shinyStat;
     }
 
     public GearItem(GearInfo gearInfo, GearInstance gearInstance, int currentPage) {

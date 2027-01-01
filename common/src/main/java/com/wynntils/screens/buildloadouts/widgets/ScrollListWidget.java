@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.buildloadouts.widgets;
@@ -9,7 +9,7 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -32,7 +32,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
     private final int maxWidgetsPerPage;
     private float scrollY;
 
-    public ScrollListWidget(
+    protected ScrollListWidget(
             int x,
             int y,
             int width,
@@ -52,44 +52,63 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
     protected abstract List<AbstractWidget> getWidgets();
 
+    protected int getHeaderHeight() {
+        return 0;
+    }
+
+    protected boolean isScrollBarVisible() {
+        return true;
+    }
+
+    protected boolean isWidgetHovered(AbstractWidget widget) {
+        return widget.isVisible() && widget.isHovered();
+    }
+
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_LIGHT, x, y, this.width, this.height);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                guiGraphics,
-                Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR,
-                this.x + this.width - Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR.width() - SCROLL_BAR_WIDTH_PADDING / 2f,
-                y + SCROLL_BAR_HEIGHT_PADDING,
-                Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR.width(),
-                this.height - SCROLL_BAR_HEIGHT_PADDING * 2);
+        if (isScrollBarVisible()) {
+            RenderUtils.blitNineSlice(
+                    guiGraphics,
+                    Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR,
+                    this.x
+                            + this.width
+                            - Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR.width()
+                            - SCROLL_BAR_WIDTH_PADDING / 2f,
+                    y + SCROLL_BAR_HEIGHT_PADDING,
+                    Texture.BUILD_LOADOUTS_SCROLL_SIDE_BAR.width(),
+                    this.height - SCROLL_BAR_HEIGHT_PADDING * 2);
+        }
 
         RenderUtils.enableScissor(
                 guiGraphics,
                 this.x,
-                this.y + widgetHeightEdgePadding,
+                this.y + getHeaderHeight() + widgetHeightEdgePadding,
                 this.width,
-                this.height - widgetHeightEdgePadding * 2);
-        getWidgets().forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+                this.height - getHeaderHeight() - widgetHeightEdgePadding * 2);
+        getWidgets().forEach(widget -> widget.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
 
-        renderScroll(guiGraphics);
+        if (!isScrollBarVisible()) return;
+
+        extractScroll(guiGraphics);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
-        } else if (isOntopOfScrollDragButton(mouseX, mouseY)) {
+        } else if (isOntopOfScrollDragButton(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 
-    private void renderScroll(GuiGraphics guiGraphics) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         int maxScrollOffset = getMaxScrollOffset();
         scrollY = maxScrollOffset <= 0
                 ? getScrollTrackTop()
                 : MathUtils.map(scrollOffset, 0, maxScrollOffset, getScrollTrackTop(), getScrollTrackBottom());
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_SCOLL_BAR_BUTTON,
                 this.x + this.width - Texture.BUILD_LOADOUTS_SCOLL_BAR_BUTTON.width() - SCROLL_BAR_BUTTON_WIDTH_PADDING,
@@ -141,7 +160,7 @@ public abstract class ScrollListWidget extends AbstractWidget {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double deltaX, double deltaY) {
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scroll(newOffset);
 
         return true;
@@ -149,13 +168,13 @@ public abstract class ScrollListWidget extends AbstractWidget {
 
     private void scroll(int newOffset) {
         scrollOffset = newOffset;
-        int currentY = this.y + widgetHeightEdgePadding;
+        int currentY = this.y + getHeaderHeight() + widgetHeightEdgePadding;
 
         for (AbstractWidget widget : getWidgets()) {
             int newY = currentY - scrollOffset;
             widget.setY(newY);
-            widget.visible = (newY <= this.y + this.height + widgetHeight + widgetHeightPadding)
-                    && (newY >= this.y - widgetHeight - widgetHeightPadding);
+            widget.setVisible((newY <= this.y + this.height + widgetHeight + widgetHeightPadding)
+                    && (newY >= this.y - widgetHeight - widgetHeightPadding));
             currentY += widgetHeight + widgetHeightPadding;
         }
     }

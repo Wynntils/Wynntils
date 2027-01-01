@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip.builders;
@@ -84,9 +84,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 
-public class IdentifiableTooltipBuilder<T, U> extends TooltipBuilder {
+public final class IdentifiableTooltipBuilder<T, U> extends TooltipBuilder {
     private static final Pattern ITEM_NAME_PATTERN = Pattern.compile(
             "§f\uDAFF\uDFF0.\uDAFF\uDFCF§#00eb1cff.§f\uDB00\uDC05§[5bcdef](?<fullName>(?<isShiny>Shiny )?(?<itemName>.+))");
 
@@ -664,13 +665,12 @@ public class IdentifiableTooltipBuilder<T, U> extends TooltipBuilder {
         // Tomes don't have lore
         if (item.getItemInfo() instanceof TomeInfo) return lines;
 
-        Optional<StyledText> knownLore =
-                switch (item.getItemInfo()) {
-                    case GearInfo info -> info.metaInfo().lore();
-                    case TomeInfo info -> info.metaInfo().lore();
-                    case CharmInfo info -> info.metaInfo().lore();
-                    default -> Optional.empty();
-                };
+        Optional<StyledText> knownLore = switch (item.getItemInfo()) {
+            case GearInfo info -> info.metaInfo().lore();
+            case TomeInfo info -> info.metaInfo().lore();
+            case CharmInfo info -> info.metaInfo().lore();
+            default -> Optional.empty();
+        };
         StyledText parsedLore = item instanceof PagedItemProperty paged ? paged.getLore() : StyledText.EMPTY;
 
         lines.add(divider(getGearTier()));
@@ -848,7 +848,7 @@ public class IdentifiableTooltipBuilder<T, U> extends TooltipBuilder {
     }
 
     private CustomColor getRarityColor() {
-        return CustomColor.fromChatFormatting(getGearTier().getChatFormatting());
+        return CustomColor.fromTextColor(getGearTier().getTextColor());
     }
 
     private TooltipBannerIcon getRestrictionIcon() {
@@ -971,19 +971,18 @@ public class IdentifiableTooltipBuilder<T, U> extends TooltipBuilder {
     }
 
     @Override
-    protected ChatFormatting getSourceColor() {
-        return getGearTier().getChatFormatting();
+    protected TextColor getSourceColor() {
+        return getGearTier().getTextColor();
     }
 
     @Override
     protected void buildTooltip() {
-        List<TooltipElement> lines =
-                switch (page) {
-                    case 0 -> buildStatsPage();
-                    case 1 -> buildMiscStatsPage();
-                    case 2 -> buildLorePage();
-                    default -> List.of();
-                };
+        List<TooltipElement> lines = switch (page) {
+            case 0 -> buildStatsPage();
+            case 1 -> buildMiscStatsPage();
+            case 2 -> buildLorePage();
+            default -> List.of();
+        };
 
         this.tooltipLines = Handlers.Tooltip.alignTooltip(lines);
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip.builders;
@@ -25,7 +25,7 @@ import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 
-public class GatheringToolTooltipBuilder extends TooltipBuilder {
+public final class GatheringToolTooltipBuilder extends TooltipBuilder {
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.SQUARE, 4);
 
     private final GatheringToolInfo toolInfo;
@@ -52,12 +52,12 @@ public class GatheringToolTooltipBuilder extends TooltipBuilder {
                 Component.literal(toolInfo.name())
                         .withStyle(Style.EMPTY
                                 .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                                .withColor(CustomColor.fromChatFormatting(
-                                                toolInfo.gearTier().getChatFormatting())
+                                .withColor(CustomColor.fromTextColor(
+                                                toolInfo.gearTier().getTextColor())
                                         .asInt())),
                 BannerBoxFont.buildMessage(
                         toolInfo.gearTier().getName(),
-                        CustomColor.fromChatFormatting(toolInfo.gearTier().getChatFormatting()),
+                        CustomColor.fromTextColor(toolInfo.gearTier().getTextColor()),
                         CommonColors.BLACK,
                         ""),
                 BannerBoxFont.buildMessage(

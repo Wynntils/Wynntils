@@ -1,17 +1,18 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.buildloadouts;
 
 import com.google.common.collect.Lists;
 import com.wynntils.core.components.Models;
-import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.consumers.screens.BoundedWynntilsScreen;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.buildloadouts.type.MenuCategory;
 import com.wynntils.screens.buildloadouts.widgets.BuildLoadoutScrollListWidget;
+import com.wynntils.screens.buildloadouts.widgets.ImportLoadoutButton;
 import com.wynntils.screens.buildloadouts.widgets.ItemTooltipProvider;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuDeleteButton;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuFavoriteButton;
@@ -22,6 +23,7 @@ import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuOverviewWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuScrollListWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuSkillPointWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuUpdateButton;
+import com.wynntils.screens.buildloadouts.widgets.LoadoutMenuWynnBuilderButton;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutScrollListWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutSearchWidget;
 import com.wynntils.screens.buildloadouts.widgets.LoadoutSelectionButton;
@@ -36,22 +38,22 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public class BuildLoadoutsScreen extends WynntilsScreen {
+public final class BuildLoadoutsScreen extends BoundedWynntilsScreen {
     public static final CustomColor COMPLETED_COLOR = CustomColor.fromInt(0x4e9850);
     public static final CustomColor BUSY_COLOR = CustomColor.fromInt(0xffdf00);
     public static final CustomColor ERROR_COLOR = CustomColor.fromInt(0xbf3b46);
@@ -79,6 +81,7 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
     public NewLoadoutSelectionButton newAspectLoadoutButton;
     public NewLoadoutInfoWidget newLoadoutInfoWidget;
     public MakeNewLoadoutButton makeNewLoadoutButton;
+    public ImportLoadoutButton importLoadoutButton;
     public LoadoutMenuNameWidget loadoutMenuNameWidget;
     public LoadoutMenuLoadButton loadoutMenuLoadButton;
     public LoadoutMenuUpdateButton loadoutMenuUpdateButton;
@@ -88,6 +91,7 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
     public LoadoutMenuItemWidget loadoutMenuItemWidget;
     public BuildLoadoutScrollListWidget buildLoadoutScrollListWidget;
     public LoadoutMenuFavoriteButton loadoutMenuFavoriteButton;
+    public LoadoutMenuWynnBuilderButton loadoutMenuWynnBuilderButton;
     public LoadoutMenuScrollListWidget loadoutMenuScrollListWidget;
 
     private MenuCategory currentCategory = MenuCategory.BUILD_LOADOUT;
@@ -103,12 +107,22 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
     }
 
     @Override
+    protected int getDesignWidth() {
+        return Texture.BUILD_LOADOUTS_BACKGROUND.width();
+    }
+
+    @Override
+    protected int getDesignHeight() {
+        return Texture.BUILD_LOADOUTS_BACKGROUND.height();
+    }
+
+    @Override
     protected void doInit() {
         super.doInit();
         if (firstInit) {
             firstInit = false;
             // closes the background container and gets skillpoints.
-            Models.SkillPoint.populateSkillPoints();
+            Models.SkillPoint.populateSkillPoints(error -> {}, () -> {});
         }
 
         offsetX = (int) ((this.width - Texture.BUILD_LOADOUTS_BACKGROUND.width()) / 2f);
@@ -162,7 +176,12 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
                 new NewLoadoutButton(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY, this));
         selectionY += 20 + 3;
 
-        statusWidget = new StatusWidget(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY, this);
+        StatusWidget previousStatusWidget = statusWidget;
+        statusWidget = new StatusWidget(offsetX + WIDTH_OFFSET + 5, offsetY + HEIGHT_OFFSET + selectionY);
+        if (previousStatusWidget != null) {
+            // Keep the status when the window is resized
+            statusWidget.copyStatus(previousStatusWidget);
+        }
         this.addRenderableWidget(statusWidget);
         // end region
 
@@ -189,7 +208,7 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
                 (int) (offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f) - (180 / 2f)),
                 offsetY + HEIGHT_OFFSET + 50,
                 180,
-                (s) -> {},
+                (s) -> makeNewLoadoutButton.setButtonConfirm(false),
                 this);
         this.addRenderableWidget(newLoadoutInputWidget);
 
@@ -249,10 +268,12 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
         this.addRenderableWidget(newLoadoutInfoWidget);
 
         makeNewLoadoutButton = new MakeNewLoadoutButton(
-                (int) (offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f) - ((133 - 10) / 2f)),
-                offsetY + RIGHT_PAGE_HEIGHT - 15,
-                this);
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + 7, offsetY + RIGHT_PAGE_HEIGHT - 15, this);
         this.addRenderableWidget(makeNewLoadoutButton);
+
+        importLoadoutButton = new ImportLoadoutButton(
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + 140, offsetY + RIGHT_PAGE_HEIGHT - 15, this);
+        this.addRenderableWidget(importLoadoutButton);
         // end region
 
         // region Loadout Menu
@@ -268,6 +289,10 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
         loadoutMenuFavoriteButton = new LoadoutMenuFavoriteButton(
                 offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + RIGHT_PAGE_WIDTH - 25, offsetY + HEIGHT_OFFSET + 5, this);
         this.addRenderableWidget(loadoutMenuFavoriteButton);
+
+        loadoutMenuWynnBuilderButton = new LoadoutMenuWynnBuilderButton(
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + RIGHT_PAGE_WIDTH - 66, offsetY + HEIGHT_OFFSET + 5, this);
+        this.addRenderableWidget(loadoutMenuWynnBuilderButton);
 
         loadoutMenuLoadButton = new LoadoutMenuLoadButton(
                 offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET, offsetY + HEIGHT_OFFSET + RIGHT_PAGE_HEIGHT - 20, this);
@@ -319,11 +344,11 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBackgroundTexture(guiGraphics);
+    public void doBoundedExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        extractBackgroundTexture(guiGraphics);
         // region Backgrounds
         // background for widgets 1
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 offsetX + WIDTH_OFFSET,
@@ -332,7 +357,7 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
                 279 - 24);
 
         // background for widgets 2
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 offsetX + WIDTH_OFFSET + 133 + 3,
@@ -342,64 +367,61 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
         // end region
 
         if (getCurrentCategory() == MenuCategory.NEW_LOADOUT) {
-            renderNewLoadoutMenu(guiGraphics, mouseX, mouseY, partialTick);
+            extractNewLoadoutMenu(guiGraphics);
         } else if (getCurrentCategory() != MenuCategory.NEW_LOADOUT && getSelectedLoadout() != null) {
-            renderLoadoutMenu(guiGraphics, mouseX, mouseY, partialTick);
+            extractLoadoutMenu(guiGraphics);
         }
 
-        renderables.forEach(renderable -> renderable.render(guiGraphics, mouseX, mouseY, partialTick));
-        renderTooltips(guiGraphics, mouseX, mouseY);
+        renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
+        extractTooltips(guiGraphics);
     }
 
-    private void renderBackgroundTexture(GuiGraphics guiGraphics) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.BUILD_LOADOUTS_BACKGROUND, offsetX, offsetY);
+    private void extractBackgroundTexture(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blit(guiGraphics, Texture.BUILD_LOADOUTS_BACKGROUND, offsetX, offsetY);
     }
 
-    private void renderNewLoadoutMenu(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.newLoadoutText")
-                                        .withColor(0x1b3f94)), // "§#1b3f94ffNew Loadout"),
-                        offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f),
-                        offsetY + HEIGHT_OFFSET + 15,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE,
-                        1.5f);
+    private void extractNewLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.newLoadoutText")
+                                .withColor(0x1b3f94)), // "§#1b3f94ffNew Loadout"),
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f),
+                offsetY + HEIGHT_OFFSET + 15,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE,
+                1.5f);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.enterNameText")
-                                        .withColor(0x9e7f47)),
-                        offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f),
-                        offsetY + HEIGHT_OFFSET + 40,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
-
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(
-                                        "screens.wynntils.buildLoadouts.newLoadoutMenu.selectLoadoutText")
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.enterNameText")
                                 .withColor(0x9e7f47)),
-                        offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f),
-                        offsetY + HEIGHT_OFFSET + 95,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f),
+                offsetY + HEIGHT_OFFSET + 40,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
+
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.newLoadoutMenu.selectLoadoutText")
+                                .withColor(0x9e7f47)),
+                offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET + (RIGHT_PAGE_WIDTH / 2f),
+                offsetY + HEIGHT_OFFSET + 95,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
     }
 
-    private void renderLoadoutMenu(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void extractLoadoutMenu(GuiGraphicsExtractor guiGraphics) {
         // background for skillpoint, overview, and item widgets
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 offsetX + WIDGET_HOLDER_THREE_WIDTH_OFFSET,
@@ -408,29 +430,31 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
                 78);
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         for (GuiEventListener child : children()) {
-            if (child instanceof TooltipProvider tooltipProvider && child.isMouseOver(mouseX, mouseY)) {
+            if (child instanceof TooltipProvider tooltipProvider
+                    && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                 guiGraphics.setTooltipForNextFrame(
                         Lists.transform(tooltipProvider.getTooltipLines(), Component::getVisualOrderText),
-                        mouseX,
-                        mouseY);
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
                 break;
             }
-            if (child instanceof ItemTooltipProvider itemTooltipProvider && child.isMouseOver(mouseX, mouseY)) {
-                itemTooltipProvider.renderHoveredItemTooltip(guiGraphics, mouseX, mouseY);
+            if (child instanceof ItemTooltipProvider itemTooltipProvider
+                    && child.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
+                itemTooltipProvider.extractHoveredItemTooltip(guiGraphics);
                 break;
             }
         }
     }
 
     @Override
-    public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        TextInputBoxWidget focused = getFocusedTextInput();
-        boolean handled = super.doMouseClicked(event, isDoubleClick);
+    public boolean doBoundedMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        TextInputBoxWidget focused = wynntils$getFocusedTextInput();
+        boolean handled = super.doBoundedMouseClicked(event, isDoubleClick);
 
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
-            setFocusedTextInput(null);
+            wynntils$setFocusedTextInput(null);
         }
 
         return handled;
@@ -438,58 +462,62 @@ public class BuildLoadoutsScreen extends WynntilsScreen {
 
     private void updateMenu() {
         // new loadout
-        newLoadoutInputWidget.visible = false;
-        newBuildLoadoutButton.visible = false;
-        newAbilityTreeLoadoutButton.visible = false;
-        newSkillPointLoadoutButton.visible = false;
-        newAspectLoadoutButton.visible = false;
-        newLoadoutInfoWidget.visible = false;
-        makeNewLoadoutButton.visible = false;
+        newLoadoutInputWidget.setVisible(false);
+        newBuildLoadoutButton.setVisible(false);
+        newAbilityTreeLoadoutButton.setVisible(false);
+        newSkillPointLoadoutButton.setVisible(false);
+        newAspectLoadoutButton.setVisible(false);
+        newLoadoutInfoWidget.setVisible(false);
+        makeNewLoadoutButton.setVisible(false);
+        importLoadoutButton.setVisible(false);
 
         // loadouts
-        loadoutMenuNameWidget.visible = false;
-        loadoutMenuFavoriteButton.visible = false;
-        loadoutMenuLoadButton.visible = false;
-        loadoutMenuUpdateButton.visible = false;
-        loadoutMenuDeleteButton.visible = false;
-        loadoutMenuSkillPointWidget.visible = false;
-        loadoutMenuOverviewWidget.visible = false;
-        loadoutMenuItemWidget.visible = false;
-        loadoutMenuScrollListWidget.visible = false;
+        loadoutMenuNameWidget.setVisible(false);
+        loadoutMenuFavoriteButton.setVisible(false);
+        loadoutMenuWynnBuilderButton.setVisible(false);
+        loadoutMenuLoadButton.setVisible(false);
+        loadoutMenuUpdateButton.setVisible(false);
+        loadoutMenuDeleteButton.setVisible(false);
+        loadoutMenuSkillPointWidget.setVisible(false);
+        loadoutMenuOverviewWidget.setVisible(false);
+        loadoutMenuItemWidget.setVisible(false);
+        loadoutMenuScrollListWidget.setVisible(false);
 
         // build loadouts
-        buildLoadoutScrollListWidget.visible = false;
+        buildLoadoutScrollListWidget.setVisible(false);
 
         if (getCurrentCategory() == MenuCategory.NEW_LOADOUT) {
-            newLoadoutInputWidget.visible = true;
-            newBuildLoadoutButton.visible = true;
-            newAbilityTreeLoadoutButton.visible = true;
-            newSkillPointLoadoutButton.visible = true;
-            newAspectLoadoutButton.visible = true;
-            newLoadoutInfoWidget.visible = true;
-            makeNewLoadoutButton.visible = true;
+            newLoadoutInputWidget.setVisible(true);
+            newBuildLoadoutButton.setVisible(true);
+            newAbilityTreeLoadoutButton.setVisible(true);
+            newSkillPointLoadoutButton.setVisible(true);
+            newAspectLoadoutButton.setVisible(true);
+            newLoadoutInfoWidget.setVisible(true);
+            makeNewLoadoutButton.setVisible(true);
+            importLoadoutButton.setVisible(true);
         }
 
         if (getCurrentCategory() != MenuCategory.NEW_LOADOUT && getSelectedLoadout() != null) {
-            loadoutMenuNameWidget.visible = true;
-            loadoutMenuFavoriteButton.visible = true;
-            loadoutMenuLoadButton.visible = true;
-            loadoutMenuUpdateButton.visible = true;
-            loadoutMenuDeleteButton.visible = true;
-            loadoutMenuSkillPointWidget.visible = true;
-            loadoutMenuOverviewWidget.visible = true;
-            loadoutMenuItemWidget.visible = true;
+            loadoutMenuNameWidget.setVisible(true);
+            loadoutMenuFavoriteButton.setVisible(true);
+            loadoutMenuWynnBuilderButton.setVisible(true);
+            loadoutMenuLoadButton.setVisible(true);
+            loadoutMenuUpdateButton.setVisible(true);
+            loadoutMenuDeleteButton.setVisible(true);
+            loadoutMenuSkillPointWidget.setVisible(true);
+            loadoutMenuOverviewWidget.setVisible(true);
+            loadoutMenuItemWidget.setVisible(true);
         }
 
         if (getCurrentCategory() != MenuCategory.BUILD_LOADOUT
                 && getCurrentCategory() != MenuCategory.NEW_LOADOUT
                 && getSelectedLoadout() != null) {
-            loadoutMenuScrollListWidget.visible = true;
+            loadoutMenuScrollListWidget.setVisible(true);
             loadoutMenuScrollListWidget.populateWidgets();
         }
 
         if (getCurrentCategory() == MenuCategory.BUILD_LOADOUT && getSelectedLoadout() != null) {
-            buildLoadoutScrollListWidget.visible = true;
+            buildLoadoutScrollListWidget.setVisible(true);
             buildLoadoutScrollListWidget.populateWidgets();
         }
     }

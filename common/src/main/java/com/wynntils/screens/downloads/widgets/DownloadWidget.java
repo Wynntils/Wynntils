@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.downloads.widgets;
@@ -11,12 +11,12 @@ import com.wynntils.core.net.QueuedDownload;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -41,26 +41,23 @@ public class DownloadWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         DownloadDependencyGraph.DownloadDependencyGraphState managerState = Managers.Download.graphState();
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics, CommonColors.GRAY.withAlpha(isHovered ? 200 : 100), getX(), getY(), width, height);
 
         DownloadDependencyGraph.NodeState downloadState = Managers.Download.getDownloadState(download);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromString(downloadName),
-                        getX() + width / 2f,
-                        getY() + height / 2f,
-                        downloadState == DownloadDependencyGraph.NodeState.COMPLETED
-                                ? CommonColors.GREEN
-                                : CommonColors.RED,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromString(downloadName),
+                getX() + width / 2f,
+                getY() + height / 2f,
+                downloadState == DownloadDependencyGraph.NodeState.COMPLETED ? CommonColors.GREEN : CommonColors.RED,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         handleCursor(guiGraphics);
 
@@ -72,7 +69,7 @@ public class DownloadWidget extends AbstractWidget {
             float arcY = getY() + (height / 2f) - outerRadius;
             int innerRadius = (int) (outerRadius * 0.85f);
 
-            RenderUtils.drawArc(
+            RenderUtils.arc(
                     guiGraphics,
                     CommonColors.BLACK,
                     getX() + getWidth() - height,
@@ -84,7 +81,7 @@ public class DownloadWidget extends AbstractWidget {
         }
 
         if (isHovered) {
-            guiGraphics.setTooltipForNextFrame(DOWNLOAD_TOOLTIP, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(DOWNLOAD_TOOLTIP, guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 

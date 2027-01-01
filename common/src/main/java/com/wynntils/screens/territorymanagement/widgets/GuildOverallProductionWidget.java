@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.territorymanagement.widgets;
@@ -14,11 +14,12 @@ import com.wynntils.utils.type.CappedValue;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 public class GuildOverallProductionWidget extends AbstractWidget {
     private final TerritoryManagementHolder holder;
@@ -29,7 +30,7 @@ public class GuildOverallProductionWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         if (!Managers.Feature.getFeatureInstance(CustomTerritoryManagementScreenFeature.class)
                 .screenTerritoryProductionTooltip
                 .get()) {
@@ -88,40 +89,28 @@ public class GuildOverallProductionWidget extends AbstractWidget {
 
         lines.add(Component.literal(""));
 
-        long emeraldDelta = emeraldProduction - emeraldUsage;
-        long oreDelta = oreProduction - oreUsage;
-        long woodDelta = woodProduction - woodUsage;
-        long fishDelta = fishProduction - fishUsage;
-        long cropDelta = cropsProduction - cropsUsage;
         // Show overall cost
         lines.add(Component.literal("Overall Cost (per hour):").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.literal("%.1fk Emeralds (%.1f%%)"
-                        .formatted(emeraldUsage / 1000d, (double) emeraldUsage / emeraldProduction * 100d))
-                .withStyle(ChatFormatting.GREEN)
-                .append(Component.literal(" [%s%.1fk]".formatted(emeraldDelta >= 0 ? "+" : "", emeraldDelta / 1000d))
-                        .withStyle(emeraldDelta >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED)));
-        lines.add(Component.literal(
-                        "Ⓑ %.1fk Ore (%.1f%%)".formatted(oreUsage / 1000d, (double) oreUsage / oreProduction * 100d))
-                .withStyle(ChatFormatting.WHITE)
-                .append(Component.literal(" [%s%.1fk]".formatted(oreDelta >= 0 ? "+" : "", oreDelta / 1000d))
-                        .withStyle(oreDelta >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED)));
-        lines.add(Component.literal("Ⓒ %.1fk Wood (%.1f%%)"
-                        .formatted(woodUsage / 1000d, (double) woodUsage / woodProduction * 100d))
-                .withStyle(ChatFormatting.GOLD)
-                .append(Component.literal(" [%s%.1fk]".formatted(woodDelta >= 0 ? "+" : "", woodDelta / 1000d))
-                        .withStyle(woodDelta >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED)));
-        lines.add(Component.literal("Ⓚ %.1fk Fish (%.1f%%)"
-                        .formatted(fishUsage / 1000d, (double) fishUsage / fishProduction * 100d))
-                .withStyle(ChatFormatting.AQUA)
-                .append(Component.literal(" [%s%.1fk]".formatted(fishDelta >= 0 ? "+" : "", fishDelta / 1000d))
-                        .withStyle(fishDelta >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED)));
-        lines.add(Component.literal("Ⓙ %.1fk Crops (%.1f%%)"
-                        .formatted(cropsUsage / 1000d, (double) cropsUsage / cropsProduction * 100d))
-                .withStyle(ChatFormatting.YELLOW)
-                .append(Component.literal(" [%s%.1fk]".formatted(cropDelta >= 0 ? "+" : "", cropDelta / 1000d))
-                        .withStyle(cropDelta >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED)));
+        addOverallCostLine(lines, "", "Emeralds", emeraldUsage, emeraldProduction, ChatFormatting.GREEN);
+        addOverallCostLine(lines, "Ⓑ ", "Ore", oreUsage, oreProduction, ChatFormatting.WHITE);
+        addOverallCostLine(lines, "Ⓒ ", "Wood", woodUsage, woodProduction, ChatFormatting.GOLD);
+        addOverallCostLine(lines, "Ⓚ ", "Fish", fishUsage, fishProduction, ChatFormatting.AQUA);
+        addOverallCostLine(lines, "Ⓙ ", "Crops", cropsUsage, cropsProduction, ChatFormatting.YELLOW);
 
-        RenderUtils.renderTooltip(guiGraphics, lines, this.getX(), this.getY());
+        RenderUtils.tooltip(guiGraphics, lines, this.getX(), this.getY());
+    }
+
+    private static void addOverallCostLine(
+            List<Component> lines, String symbol, String name, long usage, int production, ChatFormatting color) {
+        MutableComponent line = Component.literal("%s%.1fk %s (%.1f%%)"
+                        .formatted(symbol, usage / 1000d, name, (double) usage / production * 100d))
+                .withStyle(color);
+
+        long delta = production - usage;
+        line.append(Component.literal(" [%s%.1fk]".formatted(delta >= 0 ? "+" : "", delta / 1000d))
+                .withStyle(delta >= 0 ? ChatFormatting.BLUE : ChatFormatting.RED));
+
+        lines.add(line);
     }
 
     @Override

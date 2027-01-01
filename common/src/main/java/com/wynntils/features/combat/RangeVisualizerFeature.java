@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.combat;
@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.mc.event.PlayerRenderEvent;
+import com.wynntils.mc.event.PlayerSubmitEvent;
 import com.wynntils.mc.event.SubmitCustomGeometryEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
@@ -41,7 +41,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -77,8 +77,8 @@ public class RangeVisualizerFeature extends Feature {
 
     // Handles rendering for other players and ourselves in third person
     @SubscribeEvent
-    public void onPlayerRender(PlayerRenderEvent e) {
-        Entity entity = ((EntityRenderStateExtension) e.getAvatarRenderState()).getEntity();
+    public void onPlayerSubmit(PlayerSubmitEvent e) {
+        Entity entity = ((EntityRenderStateExtension) e.getAvatarRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         // We render the circle for ourselves in onSubmitCustomGeometry if first person rendering is enabled
         if (player.equals(McUtils.player()) && renderInFirstPerson.get()) return;
@@ -297,44 +297,44 @@ public class RangeVisualizerFeature extends Feature {
             consumer.addVertex(pose.pose(), x, yOffset, z)
                     .setColor(color)
                     .setUv(0.5f, 0.5f)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(pose, normalX, 0, normalZ);
             consumer.addVertex(pose.pose(), x, yOffset + HEIGHT, z)
                     .setColor(color)
                     .setUv(0.5f, 0.5f)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(pose, normalX, 0, normalZ);
             consumer.addVertex(pose.pose(), x2, yOffset + HEIGHT, z2)
                     .setColor(color)
                     .setUv(0.5f, 0.5f)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(pose, normalX, 0, normalZ);
             consumer.addVertex(pose.pose(), x2, yOffset, z2)
                     .setColor(color)
                     .setUv(0.5f, 0.5f)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(pose, normalX, 0, normalZ);
 
             // The beacon pipeline culls back faces, so add the other side too
             consumer.addVertex(pose.pose(), x2, yOffset, z2)
                     .setColor(color)
                     .setUv(0.5f, 0.5f)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(pose, -normalX, 0, -normalZ);
             consumer.addVertex(pose.pose(), x2, yOffset + HEIGHT, z2)
                     .setColor(color)
                     .setUv(0.5f, 0.5f)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(pose, -normalX, 0, -normalZ);
             consumer.addVertex(pose.pose(), x, yOffset + HEIGHT, z)
                     .setColor(color)
                     .setUv(0.5f, 0.5f)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(pose, -normalX, 0, -normalZ);
             consumer.addVertex(pose.pose(), x, yOffset, z)
                     .setColor(color)
                     .setUv(0.5f, 0.5f)
-                    .setLight(LightTexture.FULL_BRIGHT)
+                    .setLight(LightCoordsUtil.FULL_BRIGHT)
                     .setNormal(pose, -normalX, 0, -normalZ);
         }
     }

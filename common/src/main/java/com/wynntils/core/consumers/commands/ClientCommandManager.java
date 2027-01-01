@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.consumers.commands;
@@ -12,12 +12,12 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import com.wynntils.commands.BombBellCommand;
+import com.wynntils.commands.BuildCommand;
 import com.wynntils.commands.CompassCommand;
 import com.wynntils.commands.ConfigCommand;
 import com.wynntils.commands.FeatureCommand;
 import com.wynntils.commands.FunctionCommand;
 import com.wynntils.commands.LocateCommand;
-import com.wynntils.commands.LootrunCommand;
 import com.wynntils.commands.MapCommand;
 import com.wynntils.commands.OnlineMembersCommand;
 import com.wynntils.commands.PingCommand;
@@ -36,7 +36,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -95,9 +95,8 @@ public final class ClientCommandManager extends Manager {
                 builder -> addNode(event.getRoot(), builder.build()), context, commandInstanceSet);
     }
 
-    public void addNode(
-            RootCommandNode<SharedSuggestionProvider> root, CommandNode<? extends SharedSuggestionProvider> node) {
-        root.addChild((CommandNode<SharedSuggestionProvider>) node);
+    public void addNode(RootCommandNode<SuggestionContext> root, CommandNode<?> node) {
+        root.addChild((CommandNode<SuggestionContext>) node);
     }
 
     public void addNodeToClientDispatcher(LiteralArgumentBuilder<CommandSourceStack> nodeBuilder) {
@@ -114,7 +113,7 @@ public final class ClientCommandManager extends Manager {
 
         if (source == null) return false;
 
-        final ParseResults<CommandSourceStack> parse = clientDispatcher.parse(reader, source);
+        final ParseResults<CommandSourceStack> parse = ClientCommandBox.parse(clientDispatcher, reader, source);
 
         if (!parse.getExceptions().isEmpty()
                 || (parse.getContext().getCommand() == null
@@ -181,12 +180,12 @@ public final class ClientCommandManager extends Manager {
 
     private void registerAllCommands() {
         registerCommand(new BombBellCommand());
+        registerCommand(new BuildCommand());
         registerCommand(new CompassCommand());
         registerCommand(new ConfigCommand());
         registerCommand(new FeatureCommand());
         registerCommand(new FunctionCommand());
         registerCommand(new LocateCommand());
-        registerCommand(new LootrunCommand());
         registerCommand(new MapCommand());
         registerCommand(new OnlineMembersCommand());
         registerCommand(new PingCommand());

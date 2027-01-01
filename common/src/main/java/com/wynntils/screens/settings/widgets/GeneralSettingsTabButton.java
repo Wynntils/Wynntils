@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.settings.widgets;
@@ -9,7 +9,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public abstract class GeneralSettingsTabButton extends BasicTexturedButton {
@@ -47,16 +47,16 @@ public abstract class GeneralSettingsTabButton extends BasicTexturedButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         // Don't count as hovered if mouse is hovering the book as the tags render
         // slightly underneath the book
         if (isHovered
-                && ((offsetDirection == OffsetDirection.UP && mouseY >= offsetY)
+                && ((offsetDirection == OffsetDirection.UP && guiGraphics.mouseY() >= offsetY)
                         || (offsetDirection == OffsetDirection.RIGHT
-                                && mouseX <= offsetX + Texture.CONFIG_BOOK_BACKGROUND.width())
+                                && guiGraphics.mouseX() <= offsetX + Texture.CONFIG_BOOK_BACKGROUND.width())
                         || (offsetDirection == OffsetDirection.DOWN
-                                && mouseY <= offsetY + Texture.CONFIG_BOOK_BACKGROUND.height())
-                        || (offsetDirection == OffsetDirection.LEFT && mouseX >= offsetX))) {
+                                && guiGraphics.mouseY() <= offsetY + Texture.CONFIG_BOOK_BACKGROUND.height())
+                        || (offsetDirection == OffsetDirection.LEFT && guiGraphics.mouseX() >= offsetX))) {
             isHovered = false;
         }
 
@@ -88,17 +88,17 @@ public abstract class GeneralSettingsTabButton extends BasicTexturedButton {
             yOffset = hoverOffset;
         }
 
-        RenderUtils.drawTexturedRect(guiGraphics, tagTexture, this.getX() + xOffset, this.getY() + yOffset);
+        RenderUtils.blit(guiGraphics, tagTexture, this.getX() + xOffset, this.getY() + yOffset);
 
         // Render icon on tag
         if (offsetDirection == OffsetDirection.UP || offsetDirection == OffsetDirection.DOWN) {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     iconTexture,
                     getX() + (getWidth() - iconTexture.width()) / 2f + xOffset,
                     getY() + 14 + yOffset);
         } else {
-            RenderUtils.drawTexturedRect(
+            RenderUtils.blit(
                     guiGraphics,
                     iconTexture,
                     getX() + 14 + xOffset,

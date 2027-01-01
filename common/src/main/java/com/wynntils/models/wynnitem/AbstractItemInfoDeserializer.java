@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.wynnitem;
@@ -72,7 +72,7 @@ public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserialize
         GearRestrictions restrictions = parseRestrictions(json);
         ItemMaterial material = parseMaterial(json);
 
-        if (material == null || material.itemStack().isEmpty()) {
+        if (material == null) {
             WynntilsMod.warn("Failed to parse material for " + json.get("name").getAsString());
             material = ItemMaterial.fromItemId("minecraft:air", 0);
         }
@@ -260,17 +260,18 @@ public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserialize
 
                 JsonObject value = icon.get("value").getAsJsonObject();
 
-                if (value.has("name")) {
-                    Optional<Float> modelDataOpt =
-                            Services.CustomModel.getFloat(value.get("name").getAsString());
+                String modelName = JsonUtils.getNullableJsonString(value, "name");
+                if (modelName != null) {
+                    Optional<Float> modelDataOpt = Services.CustomModel.getFloat(modelName);
 
                     if (modelDataOpt.isPresent()) {
                         return ItemMaterial.fromItemId(
                                 value.get("id").getAsString(),
-                                modelDataOpt.get().intValue());
+                                modelDataOpt.get().intValue(),
+                                modelName);
                     } else {
                         // Some items use the custom model data format but are just vanilla blocks/items
-                        switch (value.get("name").getAsString()) {
+                        switch (modelName) {
                             case "helmet.creeper" -> {
                                 return ItemMaterial.fromItemId("minecraft:creeper_head", 0);
                             }
@@ -324,7 +325,7 @@ public abstract class AbstractItemInfoDeserializer<T> implements JsonDeserialize
                     return ItemMaterial.fromItemId("minecraft:air", 0);
                 }
 
-                return ItemMaterial.fromItemId(value.get("id").getAsString(), customModelDataInt);
+                return ItemMaterial.fromItemId(value.get("id").getAsString(), customModelDataInt, modelName);
             }
             case "skin" -> {
                 return ItemMaterial.fromPlayerHeadUUID(icon.get("value").getAsString());

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.tome;
@@ -33,6 +33,6 @@ public class TomeGuideButton extends GuideButton {
 
     @Override
     protected CustomColor getColor() {
-        return CustomColor.fromChatFormatting(tomeItemStack.getTomeInfo().tier().getChatFormatting());
+        return CustomColor.fromTextColor(tomeItemStack.getTomeInfo().tier().getTextColor());
     }
 }

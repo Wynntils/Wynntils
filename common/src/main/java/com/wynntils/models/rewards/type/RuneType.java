@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.rewards.type;
@@ -13,7 +13,7 @@ public enum RuneType {
     TOL(CustomColor.fromInt(0xb8fcb3)),
     EK(CustomColor.fromInt(0xffd39e));
 
-    private CustomColor color;
+    private final CustomColor color;
 
     RuneType(CustomColor color) {
         this.color = color;

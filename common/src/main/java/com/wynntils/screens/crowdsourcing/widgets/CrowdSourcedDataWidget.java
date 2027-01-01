@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.crowdsourcing.widgets;
@@ -16,8 +16,8 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -55,31 +55,29 @@ public class CrowdSourcedDataWidget extends WynntilsButton implements TooltipPro
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor backgroundColor = this.isHovered ? BUTTON_COLOR.b() : BUTTON_COLOR.a();
-        RenderUtils.drawRect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
+        RenderUtils.rect(guiGraphics, backgroundColor, this.getX(), this.getY(), this.width, this.height);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(crowdSourcedDataType.getTranslatedName()),
-                        this.getX() + 14,
-                        this.getY() + 1,
-                        this.width - 15,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(crowdSourcedDataType.getTranslatedName()),
+                this.getX() + 14,
+                this.getY() + 1,
+                this.width - 15,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE,
+                1f);
 
-        Texture stateTexture =
-                switch (Managers.CrowdSourcedData.getDataCollectionState(crowdSourcedDataType)) {
-                    case FALSE -> Texture.ACTIVITY_CANNOT_START;
-                    case TRUE -> Texture.ACTIVITY_FINISHED;
-                    case NULL -> Texture.QUESTION_MARK;
-                };
+        Texture stateTexture = switch (Managers.CrowdSourcedData.getDataCollectionState(crowdSourcedDataType)) {
+            case FALSE -> Texture.ACTIVITY_CANNOT_START;
+            case TRUE -> Texture.ACTIVITY_FINISHED;
+            case NULL -> Texture.QUESTION_MARK;
+        };
 
-        RenderUtils.drawTexturedRect(guiGraphics, stateTexture, this.getX() + 1, this.getY() + 1);
+        RenderUtils.blit(guiGraphics, stateTexture, this.getX() + 1, this.getY() + 1);
     }
 
     @Override

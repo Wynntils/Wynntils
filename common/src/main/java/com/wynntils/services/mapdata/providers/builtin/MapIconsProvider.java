@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.mapdata.providers.builtin;
@@ -37,24 +37,35 @@ public class MapIconsProvider extends BuiltInProvider {
             new BuiltInIcon("wynntils:icon:lootchest:tier-4", Texture.CHEST_T4),
             new BuiltInIcon("wynntils:icon:lootrun:loot", Texture.SPELUNK),
             new BuiltInIcon("wynntils:icon:lootrun:slay", Texture.SLAY),
+            new BuiltInIcon("wynntils:icon:lootrun:target", Texture.TARGET),
             new BuiltInIcon("wynntils:icon:lootrun:destroy", Texture.DESTROY),
             new BuiltInIcon("wynntils:icon:lootrun:defend", Texture.DEFEND),
+            new BuiltInIcon("wynntils:icon:path:arrows", Texture.LOOTRUN_LINE),
+            new BuiltInIcon("wynntils:icon:ping:attack-here", Texture.HADES_WHEEL_ATTACK_HERE_ICON),
+            new BuiltInIcon("wynntils:icon:ping:focus", Texture.HADES_WHEEL_FOCUS_ICON),
+            new BuiltInIcon("wynntils:icon:ping:group-up", Texture.HADES_WHEEL_GROUP_UP_ICON),
+            new BuiltInIcon("wynntils:icon:ping:look-here", Texture.HADES_WHEEL_LOOK_HERE_ICON),
+            new BuiltInIcon("wynntils:icon:ping:need-help", Texture.HADES_WHEEL_NEED_HELP_ICON),
+            new BuiltInIcon("wynntils:icon:ping:wait-here", Texture.HADES_WHEEL_WAIT_HERE_ICON),
             new BuiltInIcon("wynntils:icon:player:head", Texture.PLAYER_HEAD),
             new BuiltInIcon("wynntils:icon:service:blacksmith", Texture.BLACKSMITH),
             new BuiltInIcon("wynntils:icon:service:booth-shop", Texture.BOOTH_SHOP),
             new BuiltInIcon("wynntils:icon:service:fast-travel", Texture.FAST_TRAVEL),
             new BuiltInIcon("wynntils:icon:service:housing-balloon", Texture.HOUSING_BALLOON),
             new BuiltInIcon("wynntils:icon:service:identifier", Texture.ITEM_IDENTIFIER),
+            new BuiltInIcon("wynntils:icon:service:item-upgrader", Texture.ITEM_UPGRADER),
             new BuiltInIcon("wynntils:icon:service:merchant:armor", Texture.ARMOR_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:dungeon", Texture.DUNGEON_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:dungeon-scroll", Texture.DUNGEON_SCROLL_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:emerald", Texture.EMERALD_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:exchange", Texture.EXCHANGE_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:liquid-emerald", Texture.LIQUID_MERCHANT),
+            new BuiltInIcon("wynntils:icon:service:merchant:mount", Texture.MOUNT_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:potion", Texture.POTION_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:scroll", Texture.SCROLL_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:tool", Texture.TOOL_MERCHANT),
             new BuiltInIcon("wynntils:icon:service:merchant:weapon", Texture.WEAPON_MERCHANT),
+            new BuiltInIcon("wynntils:icon:service:mount-enclosure", Texture.MOUNT_ENCLOSURE),
             new BuiltInIcon("wynntils:icon:service:party-finder", Texture.PARTY_FINDER),
             new BuiltInIcon("wynntils:icon:service:profession:alchemism", Texture.ALCHEMIST_STATION),
             new BuiltInIcon("wynntils:icon:service:profession:armoring", Texture.ARMORING_STATION),

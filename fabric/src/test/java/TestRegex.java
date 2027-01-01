@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 import com.wynntils.core.WynntilsMod;
@@ -34,6 +34,7 @@ import com.wynntils.models.items.annotators.gui.ArchetypeAbilitiesAnnotator;
 import com.wynntils.models.items.annotators.gui.CharacterAnnotator;
 import com.wynntils.models.items.annotators.gui.GambitAnnotator;
 import com.wynntils.models.items.annotators.gui.LeaderboardSeasonAnnotator;
+import com.wynntils.models.items.annotators.gui.SkillCrystalAnnotator;
 import com.wynntils.models.items.annotators.gui.SkillPointAnnotator;
 import com.wynntils.models.items.annotators.gui.TerritoryUpgradeAnnotator;
 import com.wynntils.models.lootrun.LootrunBeaconModel;
@@ -57,6 +58,7 @@ import com.wynntils.models.worlds.BombModel;
 import com.wynntils.models.worlds.WorldStateModel;
 import com.wynntils.models.worlds.bossbars.InfoBar;
 import com.wynntils.models.wynnitem.parsing.WynnItemParser;
+import com.wynntils.services.wynnbuilder.WynnBuilderService;
 import com.wynntils.utils.mc.StyledTextUtils;
 import java.lang.reflect.Field;
 import java.util.regex.Matcher;
@@ -946,6 +948,12 @@ public class TestRegex {
     }
 
     @Test
+    public void SkillCrystalAnnotator_NOT_IN_TOWN_PATTERN() {
+        PatternTester p = new PatternTester(SkillCrystalAnnotator.class, "NOT_IN_TOWN_PATTERN");
+        p.shouldMatch("§cYou need to be inside a town");
+    }
+
+    @Test
     public void SkillPointAnnotator_SKILL_POINT_PATTERN() {
         PatternTester p = new PatternTester(SkillPointAnnotator.class, "SKILL_POINT_PATTERN");
         p.shouldMatch("\uDB00\uDC07§dUpgrade your §2\uE001 Strength§d skill");
@@ -1592,5 +1600,46 @@ public class TestRegex {
                 "§#00bdbfff\uE00D\uE002 The Shapes in the Dark World Event starts in 6m 59s! §7(509 blocks away) §d§nClick to track");
         p.shouldMatch(
                 "§#00bdbfff\uE00D\uE002 The Corrupted Spring World Event starts in 2m 59s! §7(271 blocks away) §d§nClick to track");
+    }
+
+    @Test
+    public void WynnBuilderService_LINK_PATTERN() {
+        PatternTester p = new PatternTester(WynnBuilderService.class, "LINK_PATTERN");
+        p.shouldMatch(
+                "https://wynnbuilder.github.io/builder/#Cb0rkkvWHycp3ZRgpUnRgZfHCDIvHamn8lRgpkWa1mwpDsNlk-BjMHREpu0");
+        p.shouldMatch("https://hppeng-wynn.github.io/builder/#CN0A6sTudjxWcOtnLpkZaGa4256QdWmcTE71s20+-peDVpM");
+        p.shouldMatch("https://wynnbuilder-beta.github.io/builder/#Cb00+-");
+
+        p.shouldFind(
+                "https://wynnbuilder.github.io/builder/#Cb0rkkvWHycp3ZRgpUnRgZfHCDIvHamn8lRgpkWa1mwpDsNlk-BjMHREpu0\n"
+                        + "> Wynnbuilder build:\n"
+                        + "> Shawl of Gaea\n"
+                        + "> Lithosphere\n"
+                        + "> Writhing Growth\n"
+                        + "> Boulderstorm\n"
+                        + "> Vivisected\n"
+                        + "> Vivisected\n"
+                        + "> Ironleaf Bangle\n"
+                        + "> Recalcitrance\n"
+                        + "> Trance [f7f7e7]\n"
+                        + "> (Has Aspects)",
+                1);
+
+        p.shouldFind(
+                "https://hppeng-wynn.github.io/builder/#CN0A6sTudjxWcOtnLpkZaGa4256QdWmcTE71s20+-peDVpM\n"
+                        + "> Wynnbuilder build:\n"
+                        + "> Blue Mask\n"
+                        + "> Time Rift\n"
+                        + "> Water Sanctuary\n"
+                        + "> Moontower\n"
+                        + "> Deeper Abyss\n"
+                        + "> Deeper Abyss\n"
+                        + "> Diamond Hydro Bracelet\n"
+                        + "> Contrast\n"
+                        + "> Warp [a6a6a6]",
+                1);
+
+        p.shouldNotMatch("https://www.google.com/");
+        p.shouldNotMatch("https://example.com/?https://wynnbuilder.github.io/builder/#Cb00+-");
     }
 }

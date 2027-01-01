@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip.builders;
@@ -37,7 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
-public class IngredientTooltipBuilder extends TooltipBuilder {
+public final class IngredientTooltipBuilder extends TooltipBuilder {
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.SQUARE, 4);
 
     private static final int EFFECTIVENESS_DESCRIPTION_LENGTH = 160;
@@ -148,10 +148,8 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
     }
 
     private List<TooltipElement> buildStatLines() {
-        List<TooltipElement> lines = new ArrayList<>();
-
         List<TooltipElement> effectLines = buildEffectsAndRequirements();
-        lines.addAll(effectLines);
+        List<TooltipElement> lines = new ArrayList<>(effectLines);
 
         if (!effectLines.isEmpty()) {
             lines.add(TooltipLine.empty());
@@ -251,18 +249,16 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
     }
 
     private MutableComponent getPaddedProfessionIcon(ProfessionType profession) {
-        String prefix =
-                switch (profession) {
-                    case ALCHEMISM, ARMOURING, JEWELING -> "\uDB00\uDC01";
-                    default -> "";
-                };
+        String prefix = switch (profession) {
+            case ALCHEMISM, ARMOURING, JEWELING -> "\uDB00\uDC01";
+            default -> "";
+        };
 
-        String suffix =
-                switch (profession) {
-                    case COOKING, JEWELING, SCRIBING, WOODWORKING -> "\uDAFF\uDFFE";
-                    case ALCHEMISM, ARMOURING, WEAPONSMITHING -> "\uDAFF\uDFFF";
-                    default -> "";
-                };
+        String suffix = switch (profession) {
+            case COOKING, JEWELING, SCRIBING, WOODWORKING -> "\uDAFF\uDFFE";
+            case ALCHEMISM, ARMOURING, WEAPONSMITHING -> "\uDAFF\uDFFF";
+            default -> "";
+        };
 
         return Component.empty()
                 .withStyle(Style.EMPTY.withFont(CommonFonts.SPACE_FONT))
@@ -272,23 +268,20 @@ public class IngredientTooltipBuilder extends TooltipBuilder {
     }
 
     private String getPaddedProfessionName(ProfessionType profession) {
-        String suffix =
-                switch (profession) {
-                    case ALCHEMISM, ARMOURING, COOKING, WEAPONSMITHING -> "\uDB00\uDC04 ";
-                    case JEWELING, TAILORING -> "\uDB00\uDC05 ";
-                    case SCRIBING -> "\uDB00\uDC06 ";
-                    case WOODWORKING -> "\uDB00\uDC0B ";
-                    default -> " ";
-                };
+        String suffix = switch (profession) {
+            case ALCHEMISM, ARMOURING, COOKING, WEAPONSMITHING -> "\uDB00\uDC04 ";
+            case JEWELING, TAILORING -> "\uDB00\uDC05 ";
+            case SCRIBING -> "\uDB00\uDC06 ";
+            case WOODWORKING -> "\uDB00\uDC0B ";
+            default -> " ";
+        };
 
         return " " + profession.getDisplayName() + suffix;
     }
 
     @Override
     protected void buildTooltip() {
-        List<TooltipElement> lines = new ArrayList<>();
-
-        lines.addAll(buildHeaderLines());
+        List<TooltipElement> lines = new ArrayList<>(buildHeaderLines());
         lines.add(TooltipLine.empty());
 
         if (sourceType != ItemSourceType.GUIDE || currentPage == 0) {

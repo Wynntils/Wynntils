@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.text;
@@ -10,7 +10,7 @@ import java.util.Optional;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
-public class FontLookup {
+public final class FontLookup {
     private static final Map<FontDescription.Resource, String> FONT_TO_CODE_MAP = new HashMap<>();
     private static final Map<String, FontDescription.Resource> CODE_TO_FONT_MAP = new HashMap<>();
 

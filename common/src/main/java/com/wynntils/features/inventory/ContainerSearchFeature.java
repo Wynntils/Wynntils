@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.inventory;
@@ -22,7 +22,7 @@ import com.wynntils.mc.event.ContainerSetContentEvent;
 import com.wynntils.mc.event.ContainerSetSlotEvent;
 import com.wynntils.mc.event.InventoryKeyPressEvent;
 import com.wynntils.mc.event.ScreenInitEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.mc.extension.ScreenExtension;
 import com.wynntils.models.containers.containers.ContentBookContainer;
 import com.wynntils.models.containers.containers.CosmeticContainer;
@@ -180,7 +180,7 @@ public class ContainerSearchFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)
-    public void onRenderSlot(SlotRenderEvent.Post e) {
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post e) {
         ItemStack itemStack = e.getSlot().getItem();
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
@@ -188,7 +188,7 @@ public class ContainerSearchFeature extends Feature {
         Boolean result = wynnItemOpt.get().getData().get(WynnItemData.SEARCHED_KEY);
         if (result == null || !result) return;
 
-        RenderUtils.drawArc(e.getGuiGraphics(), highlightColor.get(), e.getSlot().x, e.getSlot().y, 1f, 6, 8);
+        RenderUtils.arc(e.getGuiGraphics(), highlightColor.get(), e.itemX(), e.itemY(), 1f, 6, 8);
     }
 
     @SubscribeEvent
@@ -264,7 +264,7 @@ public class ContainerSearchFeature extends Feature {
     @SubscribeEvent
     public void onInventoryKeyPress(InventoryKeyPressEvent event) {
         // Don't want to be able to search whilst the edit widget is open
-        if ((event.getKeyCode() == InputConstants.KEY_RETURN || event.getKeyCode() == InputConstants.KEY_NUMPADENTER)
+        if ((event.getKey() == InputConstants.KEY_RETURN || event.getKey() == InputConstants.KEY_NUMPADENTER)
                 && !Models.Bank.isEditingMode()) {
             if (lastSearchWidget == null
                     || lastSearchWidget.getTextBoxInput().isEmpty()
@@ -275,7 +275,7 @@ public class ContainerSearchFeature extends Feature {
             // Set widget as unfocused so number input actions can be performed after searching
             abstractContainerScreen.clearFocus();
             TextboxScreen textboxScreen = (TextboxScreen) abstractContainerScreen;
-            textboxScreen.setFocusedTextInput(null);
+            textboxScreen.wynntils$setFocusedTextInput(null);
 
             // Default to forwards
             direction = 1;
@@ -289,10 +289,11 @@ public class ContainerSearchFeature extends Feature {
             }
 
             // Set direction based on hovered slot
-            if (abstractContainerScreen.hoveredSlot != null) {
-                if (abstractContainerScreen.hoveredSlot.index == currentContainer.getNextItemSlot()) {
+            if (abstractContainerScreen.getHoveredSlot() != null) {
+                if (abstractContainerScreen.getHoveredSlot().slot().index == currentContainer.getNextItemSlot()) {
                     direction = 1;
-                } else if (abstractContainerScreen.hoveredSlot.index == currentContainer.getPreviousItemSlot()) {
+                } else if (abstractContainerScreen.getHoveredSlot().slot().index
+                        == currentContainer.getPreviousItemSlot()) {
                     direction = -1;
                 }
             }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.ui;
@@ -41,10 +41,10 @@ public class EmoteWheelFeature extends Feature implements ExternalConfigurationS
     public final Config<WheelButtonStyle> buttonStyle = new Config<>(WheelButtonStyle.BUTTON);
 
     @Persisted
-    public final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE);
+    public final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE).withShaderColors();
 
     @Persisted
-    public final Config<CustomColor> textColorHovered = new Config<>(CommonColors.WHITE);
+    public final Config<CustomColor> textColorHovered = new Config<>(CommonColors.WHITE).withShaderColors();
 
     @Persisted
     public final Config<TextShadow> textShadow = new Config<>(TextShadow.OUTLINE);

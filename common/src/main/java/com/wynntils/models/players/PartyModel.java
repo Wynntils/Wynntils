@@ -14,6 +14,7 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.chat.event.ChatMessageEvent;
 import com.wynntils.handlers.playerlist.event.PlayerListColumnUpdatedEvent;
 import com.wynntils.handlers.scoreboard.ScoreboardPart;
+import com.wynntils.mc.event.CommandSentEvent;
 import com.wynntils.mc.event.SetPlayerTeamEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.players.event.HadesRelationsUpdateEvent;
@@ -114,11 +115,16 @@ public final class PartyModel extends Model {
     private boolean partyColumnMissing;
     private boolean missingColumnRequestPending;
 
+    private static final int PARTY_LIST_TIMEOUT_MS = 2000;
+    private static final int MAX_PARTY_LIST_RETRIES = 3;
+
     @Persisted
     public final Config<Boolean> queryPartyMembers = new Config<>(true);
 
     private boolean expectingPartyMessage = false; // Whether the client is expecting a response from "/party list"
     private long lastPartyRequest = 0; // The last time the client requested party data
+    private long partyListSentTime = 0; // When the unanswered "/party list" was sent, 0 if there is none
+    private int partyListRetries = 0; // How many times the current request has been retried
 
     private boolean inParty; // Whether the player is in a party
     private String partyLeader = null; // The name of the party leader
@@ -151,8 +157,33 @@ public final class PartyModel extends Model {
         if (event.getNewState() == WorldState.WORLD) {
             requestData();
         } else {
+            partyListSentTime = 0;
             resetData();
         }
+    }
+
+    @SubscribeEvent
+    public void onCommandSent(CommandSentEvent event) {
+        if (expectingPartyMessage && event.getCommand().equals("party list")) {
+            partyListSentTime = System.currentTimeMillis();
+        }
+    }
+
+    @SubscribeEvent
+    public void onTick(TickEvent event) {
+        if (partyListSentTime == 0 || !Models.WorldState.onWorld()) return;
+        if (System.currentTimeMillis() - partyListSentTime < PARTY_LIST_TIMEOUT_MS) return;
+
+        partyListSentTime = 0;
+
+        if (partyListRetries >= MAX_PARTY_LIST_RETRIES) {
+            WynntilsMod.warn("Got no response to the party list request, giving up.");
+            return;
+        }
+
+        partyListRetries++;
+        WynntilsMod.info("Got no response to the party list request, retrying.");
+        sendPartyListRequest();
     }
 
     @SubscribeEvent
@@ -165,6 +196,7 @@ public final class PartyModel extends Model {
             if (tryParseNoPartyMessage(chatMessage) || tryParsePartyList(chatMessage)) {
                 event.cancelChat();
                 expectingPartyMessage = false;
+                partyListSentTime = 0;
                 return;
             }
         }
@@ -453,8 +485,7 @@ public final class PartyModel extends Model {
 
         missingColumnRequestPending = partyColumnMissing;
 
-        long now = System.currentTimeMillis();
-        if (now - lastPartyRequest < REQUEST_RATELIMIT) {
+        if (System.currentTimeMillis() - lastPartyRequest < REQUEST_RATELIMIT) {
             if (!partyColumnMissing) {
                 WynntilsMod.info("Skipping party list request because it was requested less than 250ms ago.");
             }
@@ -462,8 +493,13 @@ public final class PartyModel extends Model {
         }
 
         missingColumnRequestPending = false;
+        partyListRetries = 0;
+        sendPartyListRequest();
+    }
+
+    private void sendPartyListRequest() {
         expectingPartyMessage = true;
-        lastPartyRequest = now;
+        lastPartyRequest = System.currentTimeMillis();
         Handlers.Command.queueCommand("party list");
     }
 
