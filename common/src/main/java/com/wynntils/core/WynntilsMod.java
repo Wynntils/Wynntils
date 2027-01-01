@@ -35,6 +35,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.locale.Language;
@@ -46,17 +49,13 @@ import org.apache.commons.lang3.reflect.FieldUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * The common implementation of Wynntils
- */
-public final class WynntilsMod {
+public final class WynntilsMod implements ClientModInitializer {
     public static final String MOD_ID = "wynntils";
     public static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static final File MOD_STORAGE_ROOT = new File(McUtils.getGameDirectory(), MOD_ID);
 
-    private static ModLoader modLoader;
     private static String version = "";
     private static boolean developmentBuild = false;
     private static boolean developmentEnvironment;
@@ -65,8 +64,14 @@ public final class WynntilsMod {
     private static boolean initCompleted = false;
     private static final Map<Class<? extends CoreComponent>, List<CoreComponent>> componentMap = new HashMap<>();
 
-    public static ModLoader getModLoader() {
-        return modLoader;
+    @Override
+    public void onInitializeClient() {
+        FabricLoader loader = FabricLoader.getInstance();
+        ModContainer mod = loader.getModContainer(MOD_ID).orElseThrow();
+        init(
+                mod.getMetadata().getVersion().getFriendlyString(),
+                loader.isDevelopmentEnvironment(),
+                mod.getOrigin().getPaths().getFirst().toFile());
     }
 
     public static void unregisterEventListener(Object object) {
@@ -191,21 +196,19 @@ public final class WynntilsMod {
         }
     }
 
-    public static void init(ModLoader loader, String modVersion, boolean isDevelopmentEnvironment, File modFile) {
+    private static void init(String modVersion, boolean isDevelopmentEnvironment, File modFile) {
         modJar = modFile;
 
         // Note that at this point, no resources (including I18n) are available, so we postpone features until then
 
         // Setup mod core properties
-        modLoader = loader;
         developmentEnvironment = isDevelopmentEnvironment;
 
         parseVersion(modVersion);
 
         LOGGER.info(
-                "Wynntils: Starting version {} (using {} on Minecraft {})",
+                "Wynntils: Starting version {} (using Fabric on Minecraft {})",
                 version,
-                modLoader,
                 SharedConstants.getCurrentVersion().name());
 
         WynntilsMod.eventBus = EventBusWrapper.createEventBus();
@@ -235,7 +238,7 @@ public final class WynntilsMod {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
 
-        init(null, "SNAPSHOT", true, null);
+        init("SNAPSHOT", true, null);
 
         loadI18n();
 
@@ -330,10 +333,5 @@ public final class WynntilsMod {
         }
 
         postEvent(new WynntilsCrashEvent(fullName, type, throwable));
-    }
-
-    public enum ModLoader {
-        NEOFORGE,
-        FABRIC
     }
 }

@@ -113,7 +113,7 @@ public final class WynntilsAccountService extends Service {
             Map<String, String> arguments = new HashMap<>();
             arguments.put("key", secretKey);
             arguments.put("username", McUtils.mc().getUser().getName());
-            arguments.put("version", String.format("A%s %s", WynntilsMod.getVersion(), WynntilsMod.getModLoader()));
+            arguments.put("version", "A" + WynntilsMod.getVersion() + " FABRIC");
 
             ApiResponse apiAuthResponse = Managers.Net.callApi(UrlId.API_ATHENA_AUTH_RESPONSE, arguments);
             apiAuthResponse.handleJsonObject(authJson -> {

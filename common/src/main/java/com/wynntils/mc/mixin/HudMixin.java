@@ -118,6 +118,12 @@ public abstract class HudMixin {
         }
     }
 
+    @Inject(method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
+    private void onExtractHotbarAndDecorationsPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.HOTBAR));
+    }
+
     @Inject(
             method = "extractSelectedItemName(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("HEAD"),

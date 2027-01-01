@@ -31,11 +31,10 @@ public final class NetManager extends Manager {
 
     private static final File CACHE_DIR = WynntilsMod.getModStorageDir("cache");
     private static final String USER_AGENT = String.format(
-            "Wynntils Artemis\\%s+MC-%s (%s) %s",
+            "Wynntils Artemis\\%s+MC-%s (%s) FABRIC",
             WynntilsMod.getVersion(),
             SharedConstants.getCurrentVersion().name(),
-            WynntilsMod.isDevelopmentEnvironment() ? "dev" : "client",
-            WynntilsMod.getModLoader());
+            WynntilsMod.isDevelopmentEnvironment() ? "dev" : "client");
 
     @Persisted
     private final Storage<Integer> timeoutMillis = new Storage<>(10000);

@@ -34,10 +34,10 @@
   "description": "The best Wynncraft mod you'll probably find!",
   "entrypoints": {
     "client": [
-      "com.wynntils.fabric.WynntilsModFabric"
+      "com.wynntils.core.WynntilsMod"
     ],
     "modmenu": [
-      "com.wynntils.fabric.config.ModMenuIntegration"
+      "com.wynntils.config.ModMenuIntegration"
     ]
   },
   "environment": "*",
@@ -45,8 +45,7 @@
   "id": "${mod_id}",
   "license": "LGPL-3.0-only",
   "mixins": [
-    "wynntils.mixins.json",
-    "wynntils.mixins.fabric.json"
+    "wynntils.mixins.json"
   ],
   "accessWidener": "wynntils.accessWidener",
   "name": "Wynntils",
