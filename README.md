@@ -63,6 +63,8 @@ See the [Fabric documentation](https://docs.fabricmc.net/develop/getting-started
 
 In order to authenticate with a Microsoft account for login, run `./gradlew microsoftLogin` and follow the instructions.
 
+If you want to use multiple accounts, you can run `./gradlew microsoftLogin --profile=<name>` to login with a named account, then configure the run configuration to use the desired profile.
+
 License
 ========
 
