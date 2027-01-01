@@ -1,154 +1,206 @@
 plugins {
-    id "architectury-plugin" version "${architectury_plugin_version}"
-    id "dev.architectury.loom-no-remap" version "${architectury_loom_version}" apply false
+    id "com.gradleup.shadow" version "${shadow_version}"
+    id "net.fabricmc.fabric-loom" version "${loom_version}"
     id "com.diffplug.spotless" version "${spotless_version}"
 }
-
-architectury {
-    minecraft = minecraft_version
-}
-
-// Add "wynntils.hotswap=true" to your personal gradle properties file to use hotswap.
-// By default, this is C:\Users\<your username>\.gradle\gradle.properties on Windows
-// or ~/.gradle/gradle.properties on Linux/MacOS.
-def usingHotswapAgent = project.hasProperty("wynntils.hotswap") ? project.getProperty("wynntils.hotswap") == "true" : false
 
 // On the release branches, this string will be automatically updated by the bots
 // Do not change this in the main branch!
 version = "5.0.0-beta.0"
 
-subprojects {
-    apply plugin: "dev.architectury.loom-no-remap"
+base {
+    archivesName = archives_base_name
+}
 
-    repositories {
-        maven { url = "https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1" }
-        maven { url = "https://jitpack.io" }
+repositories {
+    maven { url = "https://jitpack.io" }
+    maven { url = "https://api.modrinth.com/maven" }
+    maven { url = "https://maven.neoforged.net/releases" }
+}
+
+sourceSets {
+    main {
+        java.setSrcDirs(["common/src/main/java"])
+        resources.setSrcDirs(["common/src/main/resources"])
     }
-
-    loom {
-        silentMojangMappingsLicense()
-
-        accessWidenerPath = file("src/main/resources/wynntils.accessWidener")
-
-        runs {
-            client {
-                if (usingHotswapAgent) {
-                    vmArgs "-XX:+AllowEnhancedClassRedefinition"
-                    // https://youtrack.jetbrains.com/issue/JBR-7351/JVM-CodeCache-will-not-be-cleaned-using-G1GC-if-Hotswap-Agent-is-enabled-since-JBR-6419-jbr21.351
-                    vmArgs "-XX:+ClassUnloading"
-                    vmArgs "-XX:HotswapAgent=fatjar"
-                }
-                vmArgs "-ea" // run dev builds with asserts
-                vmArgs "-Ddevauth.enabled=true" // enable devauth
-                vmArgs "-Ddevauth.account=main"
-                client()
-            }
-        }
-    }
-
-    dependencies {
-        minecraft "com.mojang:minecraft:${minecraft_version}"
+    test {
+        java.setSrcDirs(["common/src/test/java"])
+        resources.setSrcDirs(["common/src/test/resources"])
     }
 }
 
-allprojects {
-    apply plugin: "java"
-    apply plugin: "architectury-plugin"
-    apply plugin: "com.diffplug.spotless"
+loom {
+    accessWidenerPath = file("common/src/main/resources/wynntils.accessWidener")
 
-    base {
-        archivesName = archives_base_name
+    runs {
+        client {
+            vmArgs "-XX:+AllowEnhancedClassRedefinition"
+            // Temporary workaround for https://youtrack.jetbrains.com/issue/JBR-10786
+            vmArgs "-XX:TieredStopAtLevel=1"
+            vmArgs "-ea"
+        }
     }
-    version = rootProject.version
+}
 
-    repositories {
-        maven { url "https://jitpack.io" }
+configurations {
+    shadowImplementation
+    implementation.extendsFrom shadowImplementation
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    // Resource loader needs base
+    include(implementation(fabricApi.module("fabric-api-base", fabric_version)))
+    include(implementation(fabricApi.module("fabric-resource-loader-v1", fabric_version)))
+
+    compileOnly("maven.modrinth:modmenu:${modmenu_version}")
+
+    shadowImplementation("net.neoforged:bus:${neoforge_eventbus_version}") {
+        exclude group: "org.ow2.asm"
+        exclude group: "org.apache.logging.log4j"
+        exclude group: "cpw.mods", module: "modlauncher"
     }
 
-    tasks.withType(JavaCompile).configureEach {
-        options.encoding = "UTF-8"
+    // Hades Protocol
+    if (file("${rootDir}/../Hades/build/libs/HadesProtocol-${hades_version}.jar").exists()) {
+        shadowImplementation(files("${rootDir}/../Hades/build/libs/HadesProtocol-${hades_version}.jar"))
+    } else {
+        shadowImplementation("com.github.wynntils:hades:v${hades_version}") { transitive false }
     }
+    shadowImplementation("com.github.wynntils:antiope:v${antiope_version}") { transitive false }
 
+    include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:${mixinextras_version}")))
+
+    testImplementation("net.fabricmc:fabric-loader-junit:${fabric_loader_version}")
+    testImplementation("org.junit.jupiter:junit-jupiter:${junit_version}")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+test {
+    useJUnitPlatform()
+}
+
+processResources {
+    var replaceProperties = [
+            mod_version                : rootProject.version,
+            minecraft_version          : fabric_minecraft_version_range,
+            fabric_loader_version      : fabric_loader_version,
+            mod_id                     : mod_id
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching("fabric.mod.json") {
+        expand replaceProperties
+    }
+}
+
+shadow {
+    addShadowVariantIntoJavaComponent = false
+}
+
+jar {
+    archiveClassifier = "raw"
+}
+
+shadowJar {
+    dependsOn(jar)
+    mainSpec.sourcePaths.clear()
+    from(zipTree(jar.archiveFile))
+
+    configurations = [project.configurations.shadowImplementation]
+
+    archiveClassifier = "fabric+MC-${minecraft_version}"
+    from rootProject.file("LICENSE")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(java_version))
+    }
+    withSourcesJar()
+}
+
+sourcesJar {
+    archiveClassifier = "fabric+MC-${minecraft_version}-sources"
+}
+
+spotless {
     java {
-        toolchain {
-            languageVersion.set(JavaLanguageVersion.of(java_version))
+        // define the steps to apply to Java source code
+        importOrder()
+        removeUnusedImports()
+        palantirJavaFormat(spotless_palantir_version)
+        trimTrailingWhitespace()
+        endWithNewline()
+        toggleOffOn()
+        ratchetFrom('origin/development')
+        // Custom rule from https://github.com/apache/geode
+        custom "Refuse wildcard imports", {
+            if (it =~ /\nimport .*\*;/) {
+                throw new AssertionError("Do not use wildcard imports. 'spotlessApply' cannot resolve this issue.")
+            }
         }
-        withSourcesJar()
+        custom "Refuse IntelliJ annotations", {
+            if (it =~ /\nimport org\.jetbrains\.annotations\./) {
+                throw new AssertionError("Do not use IntelliJ annotations. 'spotlessApply' cannot resolve this issue.")
+            }
+        }
+        custom "No empty line after opening curly brace", {
+            it.replaceAll(/\{\n\n/, '{\n')
+        }
+        licenseHeader("/*\n" +
+                " * Copyright © Wynntils \$YEAR.\n" +
+                " * This file is released under LGPLv3. See LICENSE for full license details.\n" +
+                " */")
+                .updateYearWithLatest(true)
+    }
+    json {
+        ratchetFrom('origin/development')
+        target "common/src/**/*.json"
+        /*
+         1. spotless replaces the Unicode escapes with the actual characters, worsening readability.
+         2. schemaVersion must be at the top or else Fabric will complain
+         */
+        targetExclude(
+                "common/src/main/resources/assets/wynntils/font/**/*.json",
+                "common/src/main/resources/assets/wynntils/fontmaps/*.json",
+                "common/src/main/resources/fabric.mod.json")
+        gson()
+                .indentWithSpaces(2)
+                .sortByKeys()
+                .version(spotless_gson_version)
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+    format "lang", {
+        ratchetFrom('origin/development')
+        target "common/src/main/resources/assets/wynntils/lang/*.json"
+        custom "No empty language json files", {
+            it.replaceAll(/^\{\}\n$/, '')
+        }
+    }
+    groovyGradle {
+        ratchetFrom('origin/development')
+        target '*.gradle'
+        trimTrailingWhitespace()
+        leadingTabsToSpaces(4)
+        endWithNewline()
     }
 
-    spotless {
-        java {
-            // define the steps to apply to Java source code
-            importOrder()
-            removeUnusedImports()
-            palantirJavaFormat(spotless_palantir_version)
-            trimTrailingWhitespace()
-            endWithNewline()
-            toggleOffOn()
-            ratchetFrom('origin/main')
-            // Custom rule from https://github.com/apache/geode
-            custom "Refuse wildcard imports", {
-                if (it =~ /\nimport .*\*;/) {
-                    throw new AssertionError("Do not use wildcard imports. 'spotlessApply' cannot resolve this issue.")
-                }
-            }
-            custom "Refuse IntelliJ annotations", {
-                if (it =~ /\nimport org\.jetbrains\.annotations\./) {
-                    throw new AssertionError("Do not use IntelliJ annotations. 'spotlessApply' cannot resolve this issue.")
-                }
-            }
-            custom "No empty line after opening curly brace", {
-                it.replaceAll(/\{\n\n/, '{\n')
-            }
-            licenseHeader("/*\n" +
-                    " * Copyright © Wynntils \$YEAR.\n" +
-                    " * This file is released under LGPLv3. See LICENSE for full license details.\n" +
-                    " */")
-                    .updateYearWithLatest(true)
-        }
-        json {
-            ratchetFrom('origin/main')
-            target "src/**/*.json"
-            /*
-             1. spotless replaces the Unicode escapes with the actual characters, worsening readability.
-             2. schemaVersion must be at the top or else Fabric will complain
-             */
-            targetExclude(
-                    "src/main/resources/assets/wynntils/font/**/*.json",
-                    "src/main/resources/assets/wynntils/fontmaps/*.json",
-                    "src/main/resources/fabric.mod.json")
-            gson()
-                    .indentWithSpaces(2)
-                    .sortByKeys()
-                    .version(spotless_gson_version)
-            trimTrailingWhitespace()
-            endWithNewline()
-        }
-        format "lang", {
-            ratchetFrom('origin/main')
-            target "src/main/resources/assets/wynntils/lang/*.json"
-            custom "No empty language json files", {
-                it.replaceAll(/^\{\}\n$/, '')
-            }
-        }
-        groovyGradle {
-            ratchetFrom('origin/main')
-            target '**/*.gradle'
-            trimTrailingWhitespace()
-            leadingTabsToSpaces(4)
-            endWithNewline()
-        }
+    format "misc", {
+        ratchetFrom('origin/development')
+        // define the files to apply `misc` to
+        target "*.gradle", "*.md", ".gitignore", "*.properties"
+        targetExclude("CHANGELOG.md")
 
-        format "misc", {
-            ratchetFrom('origin/main')
-            // define the files to apply `misc` to
-            target "*.gradle", "*.md", ".gitignore", "*.properties"
-            targetExclude("CHANGELOG.md")
-
-            // define the steps to apply to those files
-            trimTrailingWhitespace()
-            leadingTabsToSpaces()
-            endWithNewline()
-        }
+        // define the steps to apply to those files
+        trimTrailingWhitespace()
+        leadingTabsToSpaces()
+        endWithNewline()
     }
 }
