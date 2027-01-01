@@ -555,8 +555,13 @@ public final class CategoryManagementScreen extends BoundedWynntilsScreen {
         }
 
         for (AbstractOptionWidget<?> widget : optionsScrollBar.getRegisteredWidgets()) {
-            if (widget.isMouseOverTextBox(event.x(), event.y())) {
-                wynntils$setFocusedTextInput(widget.getTextInputBoxWidget(event.x(), event.y()));
+            if (!widget.isMouseOverTextBox(event.x(), event.y())) continue;
+
+            TextInputBoxWidget textBox = widget.getTextInputBoxWidget(event.x(), event.y());
+            if (widget.display && widget.isVisible() && optionsScrollBar.isInsideViewport(event.x(), event.y())) {
+                wynntils$setFocusedTextInput(textBox);
+            } else if (wynntils$getFocusedTextInput() == textBox) {
+                wynntils$setFocusedTextInput(null);
             }
         }
 
