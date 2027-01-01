@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.maps.managers;
@@ -7,7 +7,7 @@ package com.wynntils.screens.maps.managers;
 import com.google.common.collect.Lists;
 import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
-import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.consumers.screens.BoundedWynntilsScreen;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.maps.managers.type.OptionCategory;
@@ -49,7 +49,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public final class CategoryManagementScreen extends WynntilsScreen {
+public final class CategoryManagementScreen extends BoundedWynntilsScreen {
     private static final int WIDTH_OFFSET = 15;
     private static final int HEIGHT_OFFSET = 18;
 
@@ -145,6 +145,16 @@ public final class CategoryManagementScreen extends WynntilsScreen {
         this.width = width;
         this.height = height;
         super.rebuildWidgets();
+    }
+
+    @Override
+    protected int getDesignWidth() {
+        return Texture.MANAGER_BACKGROUND.width();
+    }
+
+    @Override
+    protected int getDesignHeight() {
+        return Texture.MANAGER_BACKGROUND.height();
     }
 
     @Override
@@ -526,7 +536,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+    public void doBoundedExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         extractBackgroundTexture(guiGraphics);
 
         renderables.forEach(renderable -> renderable.extractRenderState(guiGraphics));
@@ -538,7 +548,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+    public boolean doBoundedMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         // Handle overrideSelectionWidget first to prevent overlap issues with optionsScrollBar
         if (overrideSelectionWidget.mouseClicked(event, isDoubleClick)) {
             return true;
@@ -551,7 +561,7 @@ public final class CategoryManagementScreen extends WynntilsScreen {
         }
 
         TextInputBoxWidget focused = wynntils$getFocusedTextInput();
-        boolean handled = super.doMouseClicked(event, isDoubleClick);
+        boolean handled = super.doBoundedMouseClicked(event, isDoubleClick);
 
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
             wynntils$setFocusedTextInput(null);
