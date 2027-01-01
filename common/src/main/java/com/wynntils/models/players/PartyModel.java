@@ -40,7 +40,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
 /**
@@ -171,19 +170,24 @@ public final class PartyModel extends Model {
 
     @SubscribeEvent
     public void onTick(TickEvent event) {
-        if (partyListSentTime == 0 || !Models.WorldState.onWorld()) return;
         if (System.currentTimeMillis() - partyListSentTime < PARTY_LIST_TIMEOUT_MS) return;
 
-        partyListSentTime = 0;
+        if (useCommands) {
+            if (partyListSentTime == 0 || !Models.WorldState.onWorld()) return;
 
-        if (partyListRetries >= MAX_PARTY_LIST_RETRIES) {
-            WynntilsMod.warn("Got no response to the party list request, giving up.");
-            return;
+            partyListSentTime = 0;
+
+            if (partyListRetries >= MAX_PARTY_LIST_RETRIES) {
+                WynntilsMod.warn("Got no response to the party list request, giving up.");
+                return;
+            }
+
+            partyListRetries++;
+            WynntilsMod.info("Got no response to the party list request, retrying.");
+            sendPartyListRequest();
+        } else if (missingColumnRequestPending) {
+            requestData();
         }
-
-        partyListRetries++;
-        WynntilsMod.info("Got no response to the party list request, retrying.");
-        sendPartyListRequest();
     }
 
     @SubscribeEvent
@@ -231,8 +235,8 @@ public final class PartyModel extends Model {
 
             String username = matcher.group("username");
             newParty.add(username);
-            char role = matcher.group("role").charAt(0);
-            if (role == ChatFormatting.RED.getChar()) {
+            String role = "§" + matcher.group("role").charAt(0);
+            if (role.equals(ChatFormatting.RED.toString())) {
                 newLeader = username;
             }
         }
@@ -266,13 +270,6 @@ public final class PartyModel extends Model {
         useCommands = false;
         partyColumnMissing = true;
         missingColumnRequestPending = true;
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onTick(TickEvent event) {
-        if (!missingColumnRequestPending || System.currentTimeMillis() - lastPartyRequest < REQUEST_RATELIMIT) return;
-
-        requestData();
     }
 
     private boolean tryParsePartyMessages(StyledText styledText) {

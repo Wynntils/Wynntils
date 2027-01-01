@@ -125,7 +125,7 @@ public final class PlayerListHandler extends Handler {
                 Component row = listedPlayers.get(index).getTabListDisplayName();
                 if (row == null) continue;
 
-                Optional<Boolean> onlineStatus = row.visit(PlayerListHandler::getOnlineStatus, Style.EMPTY);
+                Optional<Boolean> onlineStatus = row.visitUnbounded(PlayerListHandler::getOnlineStatus, Style.EMPTY);
                 if (onlineStatus.isEmpty()) continue;
 
                 // We record online players to maximize the use of the tab list without using commands.
