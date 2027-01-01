@@ -57,8 +57,8 @@ public final class PlayerListHandler extends Handler {
     public void onWorldStateChange(WorldStateEvent event) {
         inWorld = event.getNewState() == WorldState.WORLD;
         for (Column column : columns.values()) {
-            column.previousUpdate = null;
-            column.reportedMissing = false;
+            column.setPreviousUpdate(null);
+            column.setReportedMissing(false);
         }
         dirty = inWorld;
     }
@@ -105,7 +105,7 @@ public final class PlayerListHandler extends Handler {
         int rowsPerColumn = columnCount == 0 ? 0 : (playerCount + columnCount - 1) / columnCount;
 
         for (Column column : columns.values()) {
-            column.seen = false;
+            column.setSeen(false);
         }
 
         for (int start = 0; start < playerCount; start += rowsPerColumn) {
@@ -116,9 +116,9 @@ public final class PlayerListHandler extends Handler {
             Column column = columns.get(name);
             if (column == null) continue;
 
-            column.seen = true;
-            column.reportedMissing = false;
-            column.onlineRows.clear();
+            column.setSeen(true);
+            column.setReportedMissing(false);
+            column.getOnlineRows().clear();
             boolean hasMemberRows = false;
             int end = Math.min(start + rowsPerColumn, playerCount);
             for (int index = start + 1; index < end; index++) {
@@ -132,29 +132,29 @@ public final class PlayerListHandler extends Handler {
                 // We do not care about offline friends/guild- or party members since we won't interact.
                 hasMemberRows = true;
                 if (onlineStatus.get()) {
-                    column.onlineRows.add(row);
+                    column.getOnlineRows().add(row);
                 }
             }
 
-            boolean exhaustive = column.onlineRows.size() < MAX_ROWS - 1;
+            boolean exhaustive = column.getOnlineRows().size() < MAX_ROWS - 1;
             boolean empty = !hasMemberRows;
-            PlayerListColumnUpdatedEvent previous = column.previousUpdate;
+            PlayerListColumnUpdatedEvent previous = column.getPreviousUpdate();
             if (previous != null
                     && previous.isExhaustive() == exhaustive
                     && previous.isEmpty() == empty
-                    && column.onlineRows.equals(previous.getRows())) continue;
+                    && column.getOnlineRows().equals(previous.getRows())) continue;
 
-            column.previousUpdate = new PlayerListColumnUpdatedEvent(name, column.onlineRows, exhaustive, empty);
-            WynntilsMod.postEvent(column.previousUpdate);
+            column.setPreviousUpdate(new PlayerListColumnUpdatedEvent(name, column.getOnlineRows(), exhaustive, empty));
+            WynntilsMod.postEvent(column.getPreviousUpdate());
         }
         listedPlayers.clear();
 
         for (Map.Entry<String, Column> entry : columns.entrySet()) {
             Column column = entry.getValue();
-            if (column.seen || column.reportedMissing) continue;
+            if (column.isSeen() || column.isReportedMissing()) continue;
 
-            column.previousUpdate = null;
-            column.reportedMissing = true;
+            column.setPreviousUpdate(null);
+            column.setReportedMissing(true);
             WynntilsMod.postEvent(new PlayerListColumnUpdatedEvent.Missing(entry.getKey()));
         }
     }
@@ -166,12 +166,5 @@ public final class PlayerListHandler extends Handler {
         return OFFLINE_COLOR.equals(style.getColor()) || text.stripLeading().startsWith(ChatFormatting.GRAY.toString())
                 ? OFFLINE_ROW
                 : ONLINE_ROW;
-    }
-
-    private static final class Column {
-        private final List<Component> onlineRows = new ArrayList<>(MAX_ROWS - 1);
-        private PlayerListColumnUpdatedEvent previousUpdate;
-        private boolean seen;
-        private boolean reportedMissing;
     }
 }
