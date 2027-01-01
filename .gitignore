@@ -11,6 +11,10 @@ classes/
 run/
 .devauth/
 logs/
+mods/
+# Old architectury run folders
+fabric/
+neoforge/
 
 # IDEs
 .idea/
