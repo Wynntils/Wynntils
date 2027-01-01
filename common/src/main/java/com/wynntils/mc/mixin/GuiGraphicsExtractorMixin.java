@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -15,7 +15,9 @@ import com.wynntils.mc.event.ItemCountOverlayExtractEvent;
 import com.wynntils.mc.extension.GuiGraphicsExtractorExtension;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3x2fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -101,11 +103,39 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
         wynntils$wynntilsContentScale = contentScale;
     }
 
+    @Override
+    @Unique
+    public ScreenRectangle wynntils$contentToRealSpace(ScreenRectangle rectangle) {
+        int left = wynntils$contentToRealSpace(rectangle.left());
+        int top = wynntils$contentToRealSpace(rectangle.top());
+
+        return new ScreenRectangle(
+                left,
+                top,
+                wynntils$contentToRealSpace(rectangle.right()) - left,
+                wynntils$contentToRealSpace(rectangle.bottom()) - top);
+    }
+
     @ModifyReturnValue(
             method = {"mouseX()I", "mouseY()I"},
             at = @At("RETURN"))
     private int mouseToContentSpace(int original) {
         return (int) Math.floor(original / wynntils$wynntilsContentScale);
+    }
+
+    // Scissors are whole GUI pixels, and rounding a scaled one down cuts off the right and bottom edge of the content
+    @WrapOperation(
+            method = "enableScissor(IIII)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/gui/navigation/ScreenRectangle;transformAxisAligned(Lorg/joml/Matrix3x2fc;)Lnet/minecraft/client/gui/navigation/ScreenRectangle;"))
+    private ScreenRectangle roundContentScissorOutwards(
+            ScreenRectangle rectangle, Matrix3x2fc pose, Operation<ScreenRectangle> original) {
+        if (wynntils$wynntilsContentScale == 1.0) return original.call(rectangle, pose);
+
+        return rectangle.transformMaxBounds(pose);
     }
 
     // The scissor stack is in real GUI space, but the mouse position is in content space

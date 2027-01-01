@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.maps.managers.widgets.categorymanager;
@@ -110,13 +110,17 @@ public class OptionsScrollBarWidget extends ScrollBarWidget {
         if (!isInsideViewport(event.x(), event.y())) return false;
 
         for (AbstractOptionWidget<?> abstractOptionWidget : getWidgets()) {
-            if (abstractOptionWidget.isHovered() && abstractOptionWidget.mouseClicked(event, isDoubleClick)) {
+            if (isOptionHovered(abstractOptionWidget) && abstractOptionWidget.mouseClicked(event, isDoubleClick)) {
                 pressedWidget = abstractOptionWidget;
                 return true;
             }
         }
 
         return false;
+    }
+
+    private boolean isOptionHovered(AbstractOptionWidget<?> option) {
+        return option.isVisible() && option.isHovered();
     }
 
     @Override
@@ -142,7 +146,7 @@ public class OptionsScrollBarWidget extends ScrollBarWidget {
         }
 
         for (AbstractOptionWidget<?> abstractOptionWidget : getWidgets()) {
-            if (abstractOptionWidget.isHovered()
+            if (isOptionHovered(abstractOptionWidget)
                     && abstractOptionWidget.mouseScrolled(mouseX, mouseY, deltaX, deltaY)) {
                 return true;
             }

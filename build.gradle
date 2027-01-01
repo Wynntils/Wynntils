@@ -85,7 +85,7 @@ allprojects {
             trimTrailingWhitespace()
             endWithNewline()
             toggleOffOn()
-            ratchetFrom('origin/main')
+            ratchetFrom('origin/development')
             // Custom rule from https://github.com/apache/geode
             custom "Refuse wildcard imports", {
                 if (it =~ /\nimport .*\*;/) {
@@ -107,7 +107,7 @@ allprojects {
                     .updateYearWithLatest(true)
         }
         json {
-            ratchetFrom('origin/main')
+            ratchetFrom('origin/development')
             target "src/**/*.json"
             /*
              1. spotless replaces the Unicode escapes with the actual characters, worsening readability.
@@ -125,14 +125,14 @@ allprojects {
             endWithNewline()
         }
         format "lang", {
-            ratchetFrom('origin/main')
+            ratchetFrom('origin/development')
             target "src/main/resources/assets/wynntils/lang/*.json"
             custom "No empty language json files", {
                 it.replaceAll(/^\{\}\n$/, '')
             }
         }
         groovyGradle {
-            ratchetFrom('origin/main')
+            ratchetFrom('origin/development')
             target '**/*.gradle'
             trimTrailingWhitespace()
             leadingTabsToSpaces(4)
@@ -140,7 +140,7 @@ allprojects {
         }
 
         format "misc", {
-            ratchetFrom('origin/main')
+            ratchetFrom('origin/development')
             // define the files to apply `misc` to
             target "*.gradle", "*.md", ".gitignore", "*.properties"
             targetExclude("CHANGELOG.md")
