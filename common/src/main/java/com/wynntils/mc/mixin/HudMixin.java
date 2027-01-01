@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -116,6 +116,12 @@ public abstract class HudMixin {
         if (event.isCanceled()) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "extractHotbarAndDecorations(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("HEAD"))
+    private void onExtractHotbarAndDecorationsPre(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        MixinHelper.post(
+                new ExtractRenderStateEvent.Pre(graphics, this.minecraft.getWindow(), RenderElementType.HOTBAR));
     }
 
     @Inject(
