@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -14,9 +14,9 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.models.statuseffects.event.StatusEffectsChangedEvent;
 import com.wynntils.models.statuseffects.type.StatusEffect;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -28,8 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public class StatusEffectsOverlay extends Overlay {
@@ -89,39 +88,35 @@ public class StatusEffectsOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        FontRenderer.getInstance()
-                .renderTextsWithAlignment(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        renderCache,
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                renderCache,
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        FontRenderer.getInstance()
-                .renderTextsWithAlignment(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        List.of(
-                                new TextRenderTask(
-                                        StyledText.fromString("§8⬤ §7 Purification 00:02"), textRenderSetting),
-                                new TextRenderTask(StyledText.fromString("§8⬤ §7 Exploding 01:12"), textRenderSetting),
-                                new TextRenderTask(StyledText.fromString("§8⬤ §7 Thorns 00:12"), textRenderSetting),
-                                new TextRenderTask(
-                                        StyledText.fromString("§8⬤ §7 Soul Point Regen 00:12"), textRenderSetting)),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        fontScale.get());
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                List.of(
+                        new TextRenderTask(StyledText.fromString("§8⬤ §7 Purification 00:02"), textRenderSetting),
+                        new TextRenderTask(StyledText.fromString("§8⬤ §7 Exploding 01:12"), textRenderSetting),
+                        new TextRenderTask(StyledText.fromString("§8⬤ §7 Thorns 00:12"), textRenderSetting),
+                        new TextRenderTask(StyledText.fromString("§8⬤ §7 Soul Point Regen 00:12"), textRenderSetting)),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                fontScale.get());
     }
 
     @Override
@@ -204,12 +199,11 @@ public class StatusEffectsOverlay extends Overlay {
                 return this.effect.asString();
             }
 
-            StyledText modifierText =
-                    switch (stackingBehaviour.get()) {
-                        case SUM -> getStackedSum();
-                        case GROUP -> getStackedGroup();
-                        case NONE -> StyledText.EMPTY; // This shouldn't be reached
-                    };
+            StyledText modifierText = switch (stackingBehaviour.get()) {
+                case SUM -> getStackedSum();
+                case GROUP -> getStackedGroup();
+                case NONE -> StyledText.EMPTY; // This shouldn't be reached
+            };
 
             return this.effect
                     .getPrefix()

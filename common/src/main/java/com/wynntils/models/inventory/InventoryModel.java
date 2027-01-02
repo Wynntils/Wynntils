@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.inventory;
@@ -19,6 +19,7 @@ import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.models.worlds.type.WorldState;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.type.CappedValue;
+import com.wynntils.utils.wynn.InventoryUtils;
 import com.wynntils.utils.wynn.ItemUtils;
 import com.wynntils.utils.wynn.WynnUtils;
 import java.util.ArrayList;
@@ -26,6 +27,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -66,6 +69,16 @@ public final class InventoryModel extends Model {
         }
 
         return equippedItemsCache;
+    }
+
+    public Optional<ItemStack> getHeldOrHotbarWeapon() {
+        return getHeldAndHotbarItems().filter(ItemUtils::isUsableWeapon).findFirst();
+    }
+
+    public Stream<ItemStack> getHeldAndHotbarItems() {
+        Stream<ItemStack> hotbar =
+                IntStream.range(0, Inventory.getSelectionSize()).mapToObj(McUtils.inventory()::getItem);
+        return Stream.concat(Stream.of(InventoryUtils.getItemInHand()), hotbar);
     }
 
     /**

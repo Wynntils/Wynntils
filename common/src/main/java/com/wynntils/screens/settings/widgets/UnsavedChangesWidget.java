@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.settings.widgets;
@@ -7,14 +7,14 @@ package com.wynntils.screens.settings.widgets;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.settings.BaseWynntilsBookSettingsScreen;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -33,39 +33,38 @@ public class UnsavedChangesWidget extends AbstractWidget {
                 Texture.SETTINGS_WARNING_BACKGROUND.height(),
                 Component.literal("Unsaved Changes Widget"));
 
-        yesButton = new Button.Builder(Component.literal("Yes"), (button -> settingsScreen.handleSaveChoice(true)))
+        yesButton = Button.builder(Component.literal("Yes"), (button -> settingsScreen.handleSaveChoice(true)))
                 .pos(getX() + 10, getY() + 70)
                 .size(60, 20)
                 .build();
 
-        noButton = new Button.Builder(Component.literal("No"), (button -> settingsScreen.handleSaveChoice(false)))
+        noButton = Button.builder(Component.literal("No"), (button -> settingsScreen.handleSaveChoice(false)))
                 .pos(getX() + getWidth() - 70, getY() + 70)
                 .size(60, 20)
                 .build();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blit(guiGraphics, Texture.SETTINGS_WARNING_BACKGROUND, getX(), getY());
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.settingsScreen.saveChanges")
-                                .withStyle(ChatFormatting.BOLD)),
-                        getX() + 5,
-                        getX() + getWidth() - 10,
-                        getY() + 30,
-                        getY() + getHeight() - 30,
-                        Texture.SETTINGS_WARNING_BACKGROUND.width() - 10,
-                        CommonColors.RED,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1.25f);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.settingsScreen.saveChanges")
+                        .withStyle(ChatFormatting.BOLD)),
+                getX() + 5,
+                getX() + getWidth() - 10,
+                getY() + 30,
+                getY() + getHeight() - 30,
+                Texture.SETTINGS_WARNING_BACKGROUND.width() - 10,
+                CommonColors.RED,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1.25f);
 
-        yesButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        noButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        yesButton.extractRenderState(guiGraphics);
+        noButton.extractRenderState(guiGraphics);
     }
 
     @Override

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2025.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -20,9 +20,9 @@ public class ItemEntityRendererMixin {
                     "extractRenderState(Lnet/minecraft/world/entity/item/ItemEntity;Lnet/minecraft/client/renderer/entity/state/ItemEntityRenderState;F)V",
             at = @At("RETURN"))
     private void onExtractRenderState(
-            ItemEntity itemEntity, ItemEntityRenderState itemEntityRenderState, float f, CallbackInfo ci) {
-        if (itemEntityRenderState.item instanceof ItemStackRenderStateExtension) {
-            ((ItemStackRenderStateExtension) itemEntityRenderState.item).setItemStack(itemEntity.getItem());
+            ItemEntity entity, ItemEntityRenderState state, float partialTicks, CallbackInfo ci) {
+        if (state.item instanceof ItemStackRenderStateExtension) {
+            ((ItemStackRenderStateExtension) state.item).wynntils$setItemStack(entity.getItem());
         }
     }
 }

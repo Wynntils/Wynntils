@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.overlays.placement;
@@ -13,8 +13,9 @@ import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -23,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.LockIconButton;
@@ -54,8 +55,8 @@ public final class OverlayPositionPanel {
             TextboxScreen screen,
             Consumer<Boolean> placementLockChanged) {
         this.overlay = overlay;
-        x = Math.max(0, Math.min(mouseX + 8, screenWidth - WIDTH));
-        y = Math.max(0, Math.min(mouseY + 8, screenHeight - HEIGHT));
+        x = Math.clamp(mouseX + 8, 0, Math.max(0, screenWidth - WIDTH));
+        y = Math.clamp(mouseY + 8, 0, Math.max(0, screenHeight - HEIGHT));
 
         addNumber(
                 screen, "x", x + 8, y + 32, overlay.getRenderX(), false, value -> moveTo(value, overlay.getRenderY()));
@@ -141,21 +142,17 @@ public final class OverlayPositionPanel {
         placementLockButton.setTooltip(Tooltip.create(lockLabel()));
     }
 
-    public void render(GuiGraphics graphics) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
-                graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromString(FontRenderer.getInstance()
-                                .getFont()
-                                .plainSubstrByWidth(overlay.getTranslatedName(), WIDTH - 36)),
-                        x + 8,
-                        y + 7,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        RenderUtils.blitNineSlice(graphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND, x, y, WIDTH, HEIGHT);
+        TextRenderer.text(
+                graphics,
+                StyledText.fromString(McUtils.mc().font.plainSubstrByWidth(overlay.getTranslatedName(), WIDTH - 36)),
+                x + 8,
+                y + 7,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
         label(graphics, "x", x + 8, y + 22);
         label(graphics, "y", x + 106, y + 22);
         label(graphics, "width", x + 8, y + 58);
@@ -163,17 +160,16 @@ public final class OverlayPositionPanel {
         label(graphics, "alignment", x + 8, y + 100);
     }
 
-    private void label(GuiGraphics graphics, String key, int labelX, int labelY) {
-        FontRenderer.getInstance()
-                .renderText(
-                        graphics,
-                        StyledText.fromComponent(text(key)),
-                        labelX,
-                        labelY,
-                        TEXT_COLOR,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+    private void label(GuiGraphicsExtractor graphics, String key, int labelX, int labelY) {
+        TextRenderer.text(
+                graphics,
+                StyledText.fromComponent(text(key)),
+                labelX,
+                labelY,
+                TEXT_COLOR,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
     }
 
     private Component horizontalLabel() {

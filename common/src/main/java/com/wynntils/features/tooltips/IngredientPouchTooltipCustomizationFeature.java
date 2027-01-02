@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.tooltips;
@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.wynnfonts.BannerSymbolFont;
-import com.wynntils.mc.event.ItemTooltipRenderEvent;
+import com.wynntils.mc.event.ItemTooltipExtractEvent;
 import com.wynntils.models.emeralds.type.EmeraldUnits;
 import com.wynntils.models.ingredients.type.IngredientInfo;
 import com.wynntils.models.items.items.gui.IngredientPouchItem;
@@ -61,7 +61,7 @@ public class IngredientPouchTooltipCustomizationFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onTooltipPre(ItemTooltipRenderEvent.Pre event) {
+    public void onItemTooltipExtract(ItemTooltipExtractEvent event) {
         Optional<IngredientPouchItem> ingredientPouchItemOpt =
                 Models.Item.asWynnItem(event.getItemStack(), IngredientPouchItem.class);
 
@@ -164,18 +164,17 @@ public class IngredientPouchTooltipCustomizationFeature extends Feature {
     }
 
     private Comparator<Pair<IngredientInfo, Integer>> comparatorFor(SortOption option) {
-        Comparator<Pair<IngredientInfo, Integer>> comparator =
-                switch (option) {
-                    case RARITY ->
-                        Comparator.comparingInt((Pair<IngredientInfo, Integer> pair) ->
-                                        pair.a().tier())
-                                .reversed();
-                    case LEVEL ->
-                        Comparator.comparingInt((Pair<IngredientInfo, Integer> pair) ->
-                                        pair.a().level())
-                                .reversed();
-                    case NAME -> Comparator.comparing(pair -> pair.a().name());
-                };
+        Comparator<Pair<IngredientInfo, Integer>> comparator = switch (option) {
+            case RARITY ->
+                Comparator.comparingInt(
+                                (Pair<IngredientInfo, Integer> pair) -> pair.a().tier())
+                        .reversed();
+            case LEVEL ->
+                Comparator.comparingInt(
+                                (Pair<IngredientInfo, Integer> pair) -> pair.a().level())
+                        .reversed();
+            case NAME -> Comparator.comparing(pair -> pair.a().name());
+        };
 
         return invertSort.get() ? comparator.reversed() : comparator;
     }

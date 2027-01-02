@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.widgets;
@@ -8,15 +8,15 @@ import com.wynntils.core.text.CommonStyles;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.BasicTexturedButton;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -31,8 +31,8 @@ public class GuideActionButton extends BasicTexturedButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 isHovered ? Texture.GUIDE_WIDGET_BACKGROUND_HOVERED : Texture.GUIDE_WIDGET_BACKGROUND,
                 getX(),
@@ -40,19 +40,18 @@ public class GuideActionButton extends BasicTexturedButton {
                 getWidth(),
                 getHeight());
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(message),
-                        getX() + 2,
-                        getX() + getWidth() - 2,
-                        getY(),
-                        getY() + getHeight(),
-                        getWidth() - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(message),
+                getX() + 2,
+                getX() + getWidth() - 2,
+                getY(),
+                getY() + getHeight(),
+                getWidth() - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override

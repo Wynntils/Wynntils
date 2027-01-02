@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2021-2026.
+ * Copyright © Wynntils 2021-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.consumers.features;
@@ -15,8 +15,6 @@ import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.features.DiscordRichPresenceFeature;
 import com.wynntils.features.ExtendedSeasonLeaderboardFeature;
 import com.wynntils.features.HideCrosshairInCutscenesFeature;
-import com.wynntils.features.HideTripwiresFeature;
-import com.wynntils.features.LootrunFeature;
 import com.wynntils.features.TerritoryDefenseMessageFeature;
 import com.wynntils.features.ValuableFoundFeature;
 import com.wynntils.features.chat.BombBellRelayFeature;
@@ -30,6 +28,7 @@ import com.wynntils.features.chat.InputTranscriptionFeature;
 import com.wynntils.features.chat.MessageFilterFeature;
 import com.wynntils.features.chat.RemoveWynncraftChatWrapFeature;
 import com.wynntils.features.chat.RevealNicknamesFeature;
+import com.wynntils.features.chat.WynnBuilderLinkPreviewFeature;
 import com.wynntils.features.combat.AbbreviateMobHealthFeature;
 import com.wynntils.features.combat.AutoAttackFeature;
 import com.wynntils.features.combat.ChestBlockerFeature;
@@ -83,11 +82,10 @@ import com.wynntils.features.inventory.ItemTextOverlayFeature;
 import com.wynntils.features.inventory.LootchestTextFeature;
 import com.wynntils.features.inventory.PersonalStorageUtilitiesFeature;
 import com.wynntils.features.inventory.UnidentifiedItemIconFeature;
-import com.wynntils.features.map.BeaconBeamFeature;
 import com.wynntils.features.map.GuildMapFeature;
 import com.wynntils.features.map.MainMapFeature;
 import com.wynntils.features.map.MinimapFeature;
-import com.wynntils.features.map.WorldWaypointDistanceFeature;
+import com.wynntils.features.map.WorldMarkersFeature;
 import com.wynntils.features.overlays.AbilityCooldownsOverlayFeature;
 import com.wynntils.features.overlays.AnnihilationSunOverlayFeature;
 import com.wynntils.features.overlays.ArcherBeastTrackerOverlayFeature;
@@ -146,12 +144,12 @@ import com.wynntils.features.trademarket.TradeMarketQuickSearchFeature;
 import com.wynntils.features.ui.AutoExpandUseItems;
 import com.wynntils.features.ui.BulkBuyFeature;
 import com.wynntils.features.ui.ContainerScrollFeature;
+import com.wynntils.features.ui.CraftedPreviewFeature;
 import com.wynntils.features.ui.CraftingProfessionLevelProgressBarFeature;
 import com.wynntils.features.ui.CustomGuildLogScreenFeature;
 import com.wynntils.features.ui.CustomLoadingScreenFeature;
 import com.wynntils.features.ui.CustomSeaskipperScreenFeature;
 import com.wynntils.features.ui.CustomTerritoryManagementScreenFeature;
-import com.wynntils.features.ui.CustomTradeMarketResultScreenFeature;
 import com.wynntils.features.ui.EmoteWheelFeature;
 import com.wynntils.features.ui.LobbyUptimeFeature;
 import com.wynntils.features.ui.MountJumpBarFeature;
@@ -175,11 +173,11 @@ import com.wynntils.features.utilities.ValuablesProtectionFeature;
 import com.wynntils.features.utilities.XpGainMessageFeature;
 import com.wynntils.features.wynntils.BetaWarningFeature;
 import com.wynntils.features.wynntils.ChangelogFeature;
-import com.wynntils.features.wynntils.CharacterInfoIndicatorFeature;
 import com.wynntils.features.wynntils.CommandsFeature;
 import com.wynntils.features.wynntils.DataCrowdSourcingFeature;
 import com.wynntils.features.wynntils.DownloadProgressFeature;
 import com.wynntils.features.wynntils.FixPacketBugsFeature;
+import com.wynntils.features.wynntils.ToggleWarningFeature;
 import com.wynntils.features.wynntils.UpdatesFeature;
 import com.wynntils.features.wynntils.WeeklyConfigBackupFeature;
 import com.wynntils.features.wynntils.WynntilsHintMessagesFeature;
@@ -246,9 +244,6 @@ public final class FeatureManager extends Manager {
         registerFeature(new PlayerInfoFooterDebuggerFeature());
         registerFeature(new TextureRecorderFeature());
 
-        // always on
-        registerFeature(new LootrunFeature());
-
         // region chat
         registerFeature(new BombBellRelayFeature());
         registerFeature(new ChatCoordinatesFeature());
@@ -261,6 +256,7 @@ public final class FeatureManager extends Manager {
         registerFeature(new MessageFilterFeature());
         registerFeature(new RemoveWynncraftChatWrapFeature());
         registerFeature(new RevealNicknamesFeature());
+        registerFeature(new WynnBuilderLinkPreviewFeature());
         // endregion
 
         // region combat
@@ -320,11 +316,10 @@ public final class FeatureManager extends Manager {
         // endregion
 
         // region map
-        registerFeature(new BeaconBeamFeature());
         registerFeature(new GuildMapFeature());
         registerFeature(new MainMapFeature());
         registerFeature(new MinimapFeature());
-        registerFeature(new WorldWaypointDistanceFeature());
+        registerFeature(new WorldMarkersFeature());
         // endregion
 
         // region overlays
@@ -401,12 +396,12 @@ public final class FeatureManager extends Manager {
         registerFeature(new AutoExpandUseItems());
         registerFeature(new BulkBuyFeature());
         registerFeature(new ContainerScrollFeature());
+        registerFeature(new CraftedPreviewFeature());
         registerFeature(new CraftingProfessionLevelProgressBarFeature());
         registerFeature(new CustomGuildLogScreenFeature());
         registerFeature(new CustomLoadingScreenFeature());
         registerFeature(new CustomSeaskipperScreenFeature());
         registerFeature(new CustomTerritoryManagementScreenFeature());
-        registerFeature(new CustomTradeMarketResultScreenFeature());
         registerFeature(new EmoteWheelFeature());
         registerFeature(new LobbyUptimeFeature());
         registerFeature(new MountJumpBarFeature());
@@ -437,21 +432,20 @@ public final class FeatureManager extends Manager {
         // region wynntils
         registerFeature(new BetaWarningFeature());
         registerFeature(new ChangelogFeature());
-        registerFeature(new CharacterInfoIndicatorFeature());
         registerFeature(new CommandsFeature());
         registerFeature(new DataCrowdSourcingFeature());
         registerFeature(new DownloadProgressFeature());
         registerFeature(new FixPacketBugsFeature());
-        registerFeature(new WynntilsTelemetryFeature());
+        registerFeature(new ToggleWarningFeature());
         registerFeature(new UpdatesFeature());
         registerFeature(new WeeklyConfigBackupFeature());
         registerFeature(new WynntilsHintMessagesFeature());
+        registerFeature(new WynntilsTelemetryFeature());
         // endregion
 
         // region uncategorized
         registerFeature(new DiscordRichPresenceFeature());
         registerFeature(new ExtendedSeasonLeaderboardFeature());
-        registerFeature(new HideTripwiresFeature());
         registerFeature(new TerritoryDefenseMessageFeature());
         registerFeature(new ValuableFoundFeature());
         // endregion

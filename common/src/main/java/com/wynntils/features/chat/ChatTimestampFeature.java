@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.chat;
@@ -11,7 +11,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.mc.event.AddGuiMessageLineEvent;
-import com.wynntils.mc.event.ChatComponentRenderEvent;
+import com.wynntils.mc.event.ChatComponentExtractEvent;
 import com.wynntils.mc.extension.GuiMessageExtension;
 import com.wynntils.mc.extension.GuiMessageLineExtension;
 import com.wynntils.utils.colors.CommonColors;
@@ -21,7 +21,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.GuiMessage;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -54,26 +54,27 @@ public class ChatTimestampFeature extends Feature {
     @SubscribeEvent
     public void onGuiMessageLineAdd(AddGuiMessageLineEvent event) {
         GuiMessageExtension messageExtension = (GuiMessageExtension) (Object) event.getMessage();
-        ((GuiMessageLineExtension) (Object) event.getLine()).setCreated(messageExtension.getCreated());
+        ((GuiMessageLineExtension) (Object) event.getLine())
+                .wynntils$setCreated(messageExtension.wynntils$getCreated());
 
         if (formatter == null) return;
 
         GuiMessageLineExtension extension = (GuiMessageLineExtension) (Object) event.getLine();
 
-        extension.setTimestamp(Component.empty()
+        extension.wynntils$setTimestamp(Component.empty()
                 .append(Component.literal("[").withStyle(ChatFormatting.DARK_GRAY))
-                .append(Component.literal(extension.getCreated().format(formatter))
+                .append(Component.literal(extension.wynntils$getCreated().format(formatter))
                         .withStyle(ChatFormatting.GRAY))
                 .append(Component.literal("] ").withStyle(ChatFormatting.DARK_GRAY)));
     }
 
     @SubscribeEvent
-    public void onChatComponentRenderPre(ChatComponentRenderEvent.Pre event) {
+    public void onChatComponentExtractPre(ChatComponentExtractEvent.Pre event) {
         timestampWidth = 0;
 
         for (GuiMessage.Line line : event.getChatComponent().trimmedMessages) {
             GuiMessageLineExtension extension = (GuiMessageLineExtension) (Object) line;
-            Optional<Pair<Component, Integer>> timestamp = extension.getTimestamp();
+            Optional<Pair<Component, Integer>> timestamp = extension.wynntils$getTimestamp();
 
             if (timestamp.isEmpty()) continue;
 
@@ -82,7 +83,7 @@ public class ChatTimestampFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onChatComponentTranslate(ChatComponentRenderEvent.Translate event) {
+    public void onChatComponentExtractTranslate(ChatComponentExtractEvent.Translate event) {
         if (timestampWidth != 0) {
             // Moves the vanilla chatbox to the right
             event.setX(event.getX() + 4 + timestampWidth);
@@ -90,7 +91,7 @@ public class ChatTimestampFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onChatComponentRenderBackground(ChatComponentRenderEvent.Background event) {
+    public void onChatComponentExtractBackground(ChatComponentExtractEvent.Background event) {
         if (timestampWidth == 0) return;
 
         event.getGuiGraphics().pose().pushMatrix();
@@ -108,20 +109,22 @@ public class ChatTimestampFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onChatComponentRenderText(ChatComponentRenderEvent.Text event) {
+    public void onChatComponentExtractText(ChatComponentExtractEvent.Text event) {
         if (timestampWidth == 0) return;
 
         GuiMessageLineExtension extension = (GuiMessageLineExtension) (Object) event.getLine();
 
-        if (extension.getTimestamp().isEmpty()) return;
+        if (extension.wynntils$getTimestamp().isEmpty()) return;
 
         event.getGuiGraphics().pose().pushMatrix();
-        event.getGuiGraphics().pose().translate(-(extension.getTimestamp().get().b() + 4f), 0f);
+        event.getGuiGraphics()
+                .pose()
+                .translate(-(extension.wynntils$getTimestamp().get().b() + 4f), 0f);
 
         event.getGuiGraphics()
-                .drawString(
+                .text(
                         event.getFont(),
-                        extension.getTimestamp().get().a(),
+                        extension.wynntils$getTimestamp().get().a(),
                         0,
                         event.getRenderY(),
                         (event.getTextOpacity()));

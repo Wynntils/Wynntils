@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.combat;
@@ -20,6 +20,7 @@ import com.wynntils.mc.event.ChangeCarriedItemEvent;
 import com.wynntils.mc.event.DestroyBlockEvent;
 import com.wynntils.mc.event.PlayerAttackEvent;
 import com.wynntils.mc.event.PlayerInteractEvent;
+import com.wynntils.mc.event.PlayerPunchEvent;
 import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.event.UseItemEvent;
@@ -142,6 +143,13 @@ public class QuickCastFeature extends Feature {
     }
 
     @SubscribeEvent
+    public void onPunch(PlayerPunchEvent event) {
+        if (shouldSuppressAttackInput(Models.SpellCaster.isSendingInputs(), shouldSuppressNormalAttackTriggerInput())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public void onAttack(PlayerAttackEvent event) {
         if (shouldSuppressAttackInput(Models.SpellCaster.isSendingInputs(), shouldSuppressNormalAttackTriggerInput())) {
             event.setCanceled(true);
@@ -166,14 +174,6 @@ public class QuickCastFeature extends Feature {
 
     @SubscribeEvent
     public void onInteract(PlayerInteractEvent.Interact event) {
-        if (shouldSuppressMainHandInput(
-                Models.SpellCaster.isSendingInputs(), shouldSuppressNormalUseTriggerInput(), event.getHand())) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public void onInteractAt(PlayerInteractEvent.InteractAt event) {
         if (shouldSuppressMainHandInput(
                 Models.SpellCaster.isSendingInputs(), shouldSuppressNormalUseTriggerInput(), event.getHand())) {
             event.setCanceled(true);
@@ -527,62 +527,4 @@ public class QuickCastFeature extends Feature {
     private record SpellBinding(KeyBind keyBind, List<CombatClickType> clicks) {}
 
     private record SpellSelection(int index, SpellBinding spellBinding, boolean notifyInvalidWeapon) {}
-
-    static final class QuickCastMeleeInsertionState {
-        private boolean standaloneMeleeQueued;
-        private boolean bufferedStandaloneMelee;
-        private boolean pendingStandaloneMeleePress;
-
-        boolean shouldPrependMelee(boolean autoInsertionEnabled, boolean meleeReady) {
-            return autoInsertionEnabled && meleeReady && !standaloneMeleeQueued;
-        }
-
-        boolean hasBufferedStandaloneMelee() {
-            return bufferedStandaloneMelee;
-        }
-
-        boolean hasPendingStandaloneMeleePress() {
-            return pendingStandaloneMeleePress;
-        }
-
-        boolean shouldQueueStandaloneMelee(boolean meleeReady) {
-            return meleeReady;
-        }
-
-        void onStandaloneMeleePressed() {
-            pendingStandaloneMeleePress = true;
-        }
-
-        void onStandaloneMeleeCooldownBlocked() {
-            bufferedStandaloneMelee = true;
-            pendingStandaloneMeleePress = false;
-        }
-
-        void onStandaloneMeleeQueued() {
-            standaloneMeleeQueued = true;
-            bufferedStandaloneMelee = false;
-            pendingStandaloneMeleePress = false;
-        }
-
-        void onStandaloneMeleeRejected() {
-            pendingStandaloneMeleePress = false;
-        }
-
-        void onSpellSelected() {
-            bufferedStandaloneMelee = false;
-            pendingStandaloneMeleePress = false;
-        }
-
-        void onSpellQueued() {
-            standaloneMeleeQueued = false;
-            bufferedStandaloneMelee = false;
-            pendingStandaloneMeleePress = false;
-        }
-
-        void clear() {
-            standaloneMeleeQueued = false;
-            bufferedStandaloneMelee = false;
-            pendingStandaloneMeleePress = false;
-        }
-    }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.container;
@@ -58,6 +58,8 @@ public interface ContainerQueryStep {
 
     /** A way to identify this query. It is used to help avoid queueing the same query twice. */
     String getName();
+
+    float getProgress();
 
     default int getNextOperationDelayTicks() {
         return 5;

@@ -6,13 +6,15 @@ bin/
 libs/
 classes/
 .gradle/
-.architectury-transformer/
-fabric/.fabric/processedMods
 
 # Data generated while running Minecraft or tests
 run/
 .devauth/
-*/logs/*
+logs/
+mods/
+# Old architectury run folders
+fabric/
+neoforge/
 
 # IDEs
 .idea/

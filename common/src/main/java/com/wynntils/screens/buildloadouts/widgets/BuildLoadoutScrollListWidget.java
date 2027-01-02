@@ -1,27 +1,19 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.buildloadouts.widgets;
 
-import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.handlers.tooltip.type.ItemSourceType;
 import com.wynntils.models.character.type.SavableTome;
-import com.wynntils.models.items.FakeItemStack;
-import com.wynntils.models.items.WynnItem;
-import com.wynntils.models.items.items.game.TomeItem;
 import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.screens.buildloadouts.type.ScrollListCategory;
 import com.wynntils.services.loadout.type.Loadout;
-import com.wynntils.utils.EncodedByteBuffer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
-import com.wynntils.utils.type.ErrorOr;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -90,8 +82,8 @@ public class BuildLoadoutScrollListWidget extends ScrollListWidget implements It
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitNineSlice(
                 guiGraphics,
                 Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND,
                 x - 5,
@@ -99,11 +91,11 @@ public class BuildLoadoutScrollListWidget extends ScrollListWidget implements It
                 this.width + 10,
                 this.height + 10 + 1 + 15);
 
-        abilityTreeButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        aspectsButton.render(guiGraphics, mouseX, mouseY, partialTick);
-        tomesButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        abilityTreeButton.extractRenderState(guiGraphics);
+        aspectsButton.extractRenderState(guiGraphics);
+        tomesButton.extractRenderState(guiGraphics);
 
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractWidgetRenderState(guiGraphics);
     }
 
     @Override
@@ -128,10 +120,11 @@ public class BuildLoadoutScrollListWidget extends ScrollListWidget implements It
     }
 
     @Override
-    public void renderHoveredItemTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    public void extractHoveredItemTooltip(GuiGraphicsExtractor guiGraphics) {
         for (AbstractWidget widget : getWidgets()) {
-            if (widget instanceof ItemTooltipProvider itemTooltipProvider && widget.isMouseOver(mouseX, mouseY)) {
-                itemTooltipProvider.renderHoveredItemTooltip(guiGraphics, mouseX, mouseY);
+            if (widget instanceof ItemTooltipProvider itemTooltipProvider && isWidgetHovered(widget)) {
+                parent.extractInRealSpace(
+                        guiGraphics, () -> itemTooltipProvider.extractHoveredItemTooltip(guiGraphics));
                 return;
             }
         }
@@ -188,7 +181,8 @@ public class BuildLoadoutScrollListWidget extends ScrollListWidget implements It
 
         if (selectedScrollListCategory == ScrollListCategory.TOMES && selectedLoadout.hasTomes()) {
             for (SavableTome tome : selectedLoadout.tomes().getAllTomes()) {
-                ItemStack tomeStack = decodeTomeItemStack(tome).orElse(ItemStack.EMPTY);
+                ItemStack tomeStack =
+                        LoadoutMenuItemWidget.decodeItemStack(tome).orElse(ItemStack.EMPTY);
                 itemWidgets.add(new LoadoutMenuScrollListTomeWidget(
                         StyledText.fromString(tome.itemName()),
                         tomeStack,
@@ -201,21 +195,5 @@ public class BuildLoadoutScrollListWidget extends ScrollListWidget implements It
                         parent));
             }
         }
-    }
-
-    private Optional<ItemStack> decodeTomeItemStack(SavableTome tome) {
-        if (tome == null || tome.encoded() == null || tome.encoded().isEmpty()) return Optional.empty();
-
-        EncodedByteBuffer encodedByteBuffer = EncodedByteBuffer.fromBase64String(tome.encoded());
-        ErrorOr<WynnItem> errorOrItem = Models.ItemEncoding.decodeItem(encodedByteBuffer, null);
-        if (errorOrItem.hasError()) return Optional.empty();
-
-        WynnItem item = errorOrItem.getValue();
-
-        if (item instanceof TomeItem tomeItem) {
-            return Optional.of(new FakeItemStack(tomeItem, ItemSourceType.ENCODED, "From loadout"));
-        }
-
-        return Optional.empty();
     }
 }

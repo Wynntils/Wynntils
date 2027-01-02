@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.augment;
@@ -35,7 +35,7 @@ public class GuideAmplifierItemStack extends GuideAugmentItemStack {
     @Override
     public Component getHoverName() {
         return Component.literal("Corkian Amplifier " + MathUtils.toRoman(amplifierInfo.tier()))
-                .withStyle(getGearTier().getChatFormatting());
+                .withColor(getGearTier().getTextColor());
     }
 
     @Override

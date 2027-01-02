@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.net;
@@ -37,6 +37,7 @@ public enum UrlId {
     DATA_STATIC_COMBAT_LOCATIONS("dataStaticCombatLocations"),
     DATA_STATIC_COMBAT_MAPFEATURES("dataStaticCombatMapFeatures"),
     DATA_STATIC_DESTINATIONS("dataStaticDestinations"),
+    DATA_STATIC_GATHERING_NODE_MAPFEATURES("dataStaticGatheringNodeMapFeatures"),
     DATA_STATIC_GATHERING_NODES("dataStaticGatheringNodes"),
     DATA_STATIC_GEAR("dataStaticGear"),
     DATA_STATIC_HINTS("dataStaticHints"),
@@ -51,9 +52,11 @@ public enum UrlId {
     DATA_STATIC_MODEL_DATA("dataStaticModelData"),
     DATA_STATIC_MOUNT_COLORS("dataStaticMountColors"),
     DATA_STATIC_QUESTS("dataStaticQuests"),
+    DATA_STATIC_RECIPES("dataStaticRecipes"),
     DATA_STATIC_PLACE_MAPFEATURES("dataStaticPlaceMapFeatures"),
     DATA_STATIC_PLACES("dataStaticPlaces"),
     DATA_STATIC_SEASKIPPER_DESTINATIONS("dataStaticSeaskipperDestinations"),
+    DATA_STATIC_SEASKIPPER_DESTINATION_AREAS("dataStaticSeaskipperDestinationAreas"),
     DATA_STATIC_SERVICES("dataStaticServices"),
     DATA_STATIC_SERVICE_MAPFEATURES("dataStaticServiceMapFeatures"),
     DATA_STATIC_SERVICES_CROWDSOURCED("dataStaticServicesCrowdsourced"),
@@ -64,12 +67,15 @@ public enum UrlId {
     DATA_STATIC_TOMES("dataStaticTomes"),
     DATA_STATIC_TOOLS("dataStaticTools"),
     DATA_STATIC_URLS("dataStaticUrls"),
+    DATA_STATIC_WYNNBUILDER("dataStaticWynnbuilder"),
+    DATA_STATIC_WYNNBUILDER_CUSTOM_ITEM_FIELDS("dataStaticWynnbuilderCustomItemFields"),
     DATA_WYNNCRAFT_GUILD("dataWynncraftGuild"),
     DATA_WYNNCRAFT_LEADERBOARD("dataWynncraftLeaderboard"),
     DATA_WYNNCRAFT_PLAYER("dataWynncraftPlayer"),
     DATA_WYNNCRAFT_PLAYER_FULL_RESULTS("dataWynncraftPlayerFullResults"),
     DATA_WYNNCRAFT_TERRITORY_LIST("dataWynncraftTerritoryListV3"),
     LINK_WIKI_LOOKUP("linkWikiLookup"),
+    LINK_WYNNBUILDER("linkWynnbuilder"),
     LINK_WYNNCRAFT_ITEM_LOOKUP("linkWynncraftItemLookup"),
     LINK_WYNNCRAFT_PLAYER_STATS("linkWynncraftPlayerStats"),
     LINK_WYNNTILS_DISCORD_INVITE("linkWynntilsDiscordInvite"),

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -20,15 +20,15 @@ import com.wynntils.core.text.fonts.wynnfonts.WynntilsTimeTrialsFont;
 import com.wynntils.models.timetrials.type.TimeTrialInfo;
 import com.wynntils.models.timetrials.type.TimeTrialState;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -66,47 +66,43 @@ public class TimeTrialOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (lines.isEmpty()) return;
 
         float scale = fontScale.get();
         float lineSpacing = LINE_SPACING * scale;
-        float totalHeight =
-                (lines.size() - 1) * lineSpacing + FontRenderer.getInstance().getFont().lineHeight * scale;
+        float totalHeight = (lines.size() - 1) * lineSpacing + McUtils.mc().font.lineHeight * scale;
 
         HorizontalAlignment horizontalAlignment = this.getRenderHorizontalAlignment();
-        float renderX =
-                switch (horizontalAlignment) {
-                    case LEFT -> this.getRenderX();
-                    case CENTER -> this.getRenderX() + this.getWidth() / 2f;
-                    case RIGHT -> this.getRenderX() + this.getWidth();
-                };
+        float renderX = switch (horizontalAlignment) {
+            case LEFT -> this.getRenderX();
+            case CENTER -> this.getRenderX() + this.getWidth() / 2f;
+            case RIGHT -> this.getRenderX() + this.getWidth();
+        };
 
-        float renderY =
-                switch (this.getRenderVerticalAlignment()) {
-                    case TOP -> this.getRenderY();
-                    case MIDDLE -> this.getRenderY() + (this.getHeight() - totalHeight) / 2f;
-                    case BOTTOM -> this.getRenderY() + this.getHeight() - totalHeight;
-                };
+        float renderY = switch (this.getRenderVerticalAlignment()) {
+            case TOP -> this.getRenderY();
+            case MIDDLE -> this.getRenderY() + (this.getHeight() - totalHeight) / 2f;
+            case BOTTOM -> this.getRenderY() + this.getHeight() - totalHeight;
+        };
 
         for (StyledText line : lines) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            line,
-                            renderX,
-                            renderY,
-                            CommonColors.WHITE,
-                            horizontalAlignment,
-                            VerticalAlignment.TOP,
-                            textShadow.get(),
-                            scale);
+            TextRenderer.text(
+                    guiGraphics,
+                    line,
+                    renderX,
+                    renderY,
+                    CommonColors.WHITE,
+                    horizontalAlignment,
+                    VerticalAlignment.TOP,
+                    textShadow.get(),
+                    scale);
             renderY += lineSpacing;
         }
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         List<StyledText> previewLines = new ArrayList<>();
 
         MutableComponent elapsedTimeLine = Component.empty()
@@ -133,36 +129,32 @@ public class TimeTrialOverlay extends Overlay {
 
         float scale = fontScale.get();
         float lineSpacing = LINE_SPACING * scale;
-        float totalHeight = (previewLines.size() - 1) * lineSpacing
-                + FontRenderer.getInstance().getFont().lineHeight * scale;
+        float totalHeight = (previewLines.size() - 1) * lineSpacing + McUtils.mc().font.lineHeight * scale;
 
         HorizontalAlignment horizontalAlignment = this.getRenderHorizontalAlignment();
-        float renderX =
-                switch (horizontalAlignment) {
-                    case LEFT -> this.getRenderX();
-                    case CENTER -> this.getRenderX() + this.getWidth() / 2f;
-                    case RIGHT -> this.getRenderX() + this.getWidth();
-                };
+        float renderX = switch (horizontalAlignment) {
+            case LEFT -> this.getRenderX();
+            case CENTER -> this.getRenderX() + this.getWidth() / 2f;
+            case RIGHT -> this.getRenderX() + this.getWidth();
+        };
 
-        float renderY =
-                switch (this.getRenderVerticalAlignment()) {
-                    case TOP -> this.getRenderY();
-                    case MIDDLE -> this.getRenderY() + (this.getHeight() - totalHeight) / 2f;
-                    case BOTTOM -> this.getRenderY() + this.getHeight() - totalHeight;
-                };
+        float renderY = switch (this.getRenderVerticalAlignment()) {
+            case TOP -> this.getRenderY();
+            case MIDDLE -> this.getRenderY() + (this.getHeight() - totalHeight) / 2f;
+            case BOTTOM -> this.getRenderY() + this.getHeight() - totalHeight;
+        };
 
         for (StyledText line : previewLines) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            line,
-                            renderX,
-                            renderY,
-                            CommonColors.WHITE,
-                            horizontalAlignment,
-                            VerticalAlignment.TOP,
-                            textShadow.get(),
-                            scale);
+            TextRenderer.text(
+                    guiGraphics,
+                    line,
+                    renderX,
+                    renderY,
+                    CommonColors.WHITE,
+                    horizontalAlignment,
+                    VerticalAlignment.TOP,
+                    textShadow.get(),
+                    scale);
             renderY += lineSpacing;
         }
     }

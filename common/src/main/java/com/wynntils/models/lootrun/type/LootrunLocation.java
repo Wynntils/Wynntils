@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.lootrun.type;
@@ -20,7 +20,7 @@ public enum LootrunLocation {
 
     private static final int START_LOCATION_RADIUS = 20;
 
-    private BlockPos blockPos;
+    private final BlockPos blockPos;
 
     LootrunLocation(BlockPos blockPos) {
         this.blockPos = blockPos;

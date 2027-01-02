@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.overlays.selection.widgets;
@@ -19,13 +19,13 @@ import com.wynntils.screens.overlays.selection.OverlaySettingsScreen;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -95,7 +95,7 @@ public class OverlayButton extends WynntilsButton {
         if (overlay instanceof CustomNameProperty customNameOverlay) {
             editInput = new TextInputBoxWidget(x, y, width, height, null, settingsScreen);
 
-            editInput.visible = false;
+            editInput.setVisible(false);
             String currentName = customNameOverlay.getCustomName().get();
 
             if (currentName.isEmpty()) {
@@ -107,34 +107,34 @@ public class OverlayButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         boolean enabled = Managers.Overlay.isEnabled(overlay);
 
-        RenderUtils.drawRect(guiGraphics, getRectColor(enabled).withAlpha(100), getX(), getY(), width, height);
+        RenderUtils.rect(guiGraphics, getRectColor(enabled).withAlpha(100), getX(), getY(), width, height);
 
-        RenderUtils.drawRectBorders(
+        RenderUtils.rectBorders(
                 guiGraphics, getBorderColor(enabled), getX(), getY(), getX() + width, getY() + height, 2);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(textToRender),
-                        getX() + 2,
-                        getY() + (height / 2f),
-                        width - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(textToRender),
+                getX() + 2,
+                getY() + (height / 2f),
+                width - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
         if (editInput != null) {
-            editInput.render(guiGraphics, mouseX, mouseY, partialTick);
+            editInput.extractRenderState(guiGraphics);
         }
 
         // Don't want to display tooltip when the tile is outside the mask from the screen
         if (isHovered
-                && (mouseY <= settingsScreen.getConfigMaskTopY() || mouseY >= settingsScreen.getConfigMaskBottomY())) {
+                && (guiGraphics.mouseY() <= settingsScreen.getConfigMaskTopY()
+                        || guiGraphics.mouseY() >= settingsScreen.getConfigMaskBottomY())) {
             isHovered = false;
         }
 
@@ -151,15 +151,15 @@ public class OverlayButton extends WynntilsButton {
                                                 overlay.getParentTranslatedName())),
                                         200),
                                 Component::getVisualOrderText),
-                        mouseX,
-                        mouseY);
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             } else {
                 guiGraphics.setTooltipForNextFrame(
                         Lists.transform(
-                                (editInput != null && editInput.visible) ? SAVE_NAME_TOOLTIP : descriptionTooltip,
+                                (editInput != null && editInput.isVisible()) ? SAVE_NAME_TOOLTIP : descriptionTooltip,
                                 Component::getVisualOrderText),
-                        mouseX,
-                        mouseY);
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             }
         }
     }
@@ -171,14 +171,14 @@ public class OverlayButton extends WynntilsButton {
             return false;
         }
 
-        if (editInput != null && editInput.visible && editInput.mouseClicked(event, isDoubleClick)) {
+        if (editInput != null && editInput.isVisible() && editInput.mouseClicked(event, isDoubleClick)) {
             return true;
         }
 
         if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (isSelected() && editInput != null) {
-                editInput.visible = true;
-                settingsScreen.setFocusedTextInput(editInput);
+                editInput.setVisible(true);
+                settingsScreen.wynntils$setFocusedTextInput(editInput);
             } else {
                 settingsScreen.selectOverlay(overlay);
             }
@@ -206,8 +206,8 @@ public class OverlayButton extends WynntilsButton {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == InputConstants.KEY_RETURN && editInput != null && editInput.visible) {
-            editInput.visible = false;
+        if (event.key() == InputConstants.KEY_RETURN && editInput != null && editInput.isVisible()) {
+            editInput.setVisible(false);
 
             if (overlay instanceof CustomNameProperty customNameOverlay) {
                 customNameOverlay.setCustomName(editInput.getTextBoxInput());
@@ -240,7 +240,7 @@ public class OverlayButton extends WynntilsButton {
 
     public void hideEditInput() {
         if (editInput != null) {
-            editInput.visible = false;
+            editInput.setVisible(false);
         }
     }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.ui;
@@ -11,7 +11,7 @@ import com.wynntils.core.consumers.features.ProfileDefault;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.handlers.actionbar.event.ActionBarUpdatedEvent;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.models.characterstats.actionbar.segments.MeterTransitionSegment;
 import com.wynntils.models.mount.type.MountType;
 import com.wynntils.utils.mc.McUtils;
@@ -20,7 +20,7 @@ import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.type.RenderElementType;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -36,14 +36,14 @@ public class MountJumpBarFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderPost(RenderEvent.Post event) {
+    public void onExtractRenderStatePost(ExtractRenderStateEvent.Post event) {
         if (event.getType() != RenderElementType.ACTION_BAR) return;
         if (Models.Mount.getCurrentMountType().isEmpty()
                 || Models.Mount.getCurrentMountType().get() == MountType.WYVERN) {
             return;
         }
 
-        GuiGraphics guiGraphics = event.getGuiGraphics();
+        GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
         int renderX = this.getRenderX(McUtils.window());
         int renderY = this.getRenderY(McUtils.window());
 
@@ -59,7 +59,7 @@ public class MountJumpBarFeature extends Feature {
             progress = 0.565f + (0.435f * ((rawProgress - 0.5f) / 0.5f));
         }
 
-        RenderUtils.drawProgressBar(
+        RenderUtils.progressBar(
                 guiGraphics,
                 Texture.MOUNT_JUMP_BAR,
                 renderX,

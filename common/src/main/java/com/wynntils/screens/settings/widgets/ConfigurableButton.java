@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.settings.widgets;
@@ -22,14 +22,14 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -112,9 +112,9 @@ public class ConfigurableButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         // Don't want to display tooltip when the tile is outside the mask from the screen
-        if (isHovered && (mouseY <= maskTopY || mouseY >= maskBottomY)) {
+        if (isHovered && (guiGraphics.mouseY() <= maskTopY || guiGraphics.mouseY() >= maskBottomY)) {
             isHovered = false;
         }
 
@@ -152,34 +152,38 @@ public class ConfigurableButton extends WynntilsButton {
             textToRender += ChatFormatting.GRAY + " [" + matchingConfigs + "]";
         }
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(textToRender),
-                        this.getX() + indent,
-                        this.getY(),
-                        this.width - indent - 11,
-                        color,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NORMAL,
-                        1f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(textToRender),
+                this.getX() + indent,
+                this.getY(),
+                this.width - indent - 11,
+                color,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NORMAL,
+                1f);
         if (showToggleCheckbox) {
-            enabledCheckbox.render(guiGraphics, mouseX, mouseY, partialTick);
+            enabledCheckbox.extractRenderState(guiGraphics);
         }
-        ecsButton.ifPresent(
-                basicHoverableButton -> basicHoverableButton.render(guiGraphics, mouseX, mouseY, partialTick));
+        ecsButton.ifPresent(basicHoverableButton -> basicHoverableButton.extractRenderState(guiGraphics));
 
         if (isHovered) {
             if (showToggleCheckbox && enabledCheckbox.isHovered()) {
                 guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(toggleTooltip, Component::getVisualOrderText), mouseX, mouseY);
+                        Lists.transform(toggleTooltip, Component::getVisualOrderText),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             } else if (ecsButton.isPresent() && ecsButton.get().isHovered()) {
                 guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(ecsTooltip, Component::getVisualOrderText), mouseX, mouseY);
+                        Lists.transform(ecsTooltip, Component::getVisualOrderText),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             } else if (configurable instanceof Feature) {
                 guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(descriptionTooltip, Component::getVisualOrderText), mouseX, mouseY);
+                        Lists.transform(descriptionTooltip, Component::getVisualOrderText),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
             }
         }
     }

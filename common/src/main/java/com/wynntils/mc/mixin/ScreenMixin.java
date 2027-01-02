@@ -1,20 +1,16 @@
 /*
- * Copyright © Wynntils 2021-2026.
+ * Copyright © Wynntils 2021-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
 
-import com.wynntils.core.consumers.screens.WynntilsScreen;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.PauseMenuInitEvent;
 import com.wynntils.mc.event.ScreenInitEvent;
 import com.wynntils.mc.event.TitleScreenInitEvent;
 import com.wynntils.mc.event.TitleScreenRebuildEvent;
 import com.wynntils.mc.extension.ScreenExtension;
+import com.wynntils.screens.base.TextboxScreen;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
-import com.wynntils.utils.mc.McUtils;
-import net.minecraft.CrashReport;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public abstract class ScreenMixin implements ScreenExtension {
     @Unique
-    private TextInputBoxWidget wynntilsFocusedTextInput;
+    private TextInputBoxWidget wynntils$wynntilsFocusedTextInput;
 
     @Inject(method = "init(II)V", at = @At("HEAD"))
     private void initPre(int width, int height, CallbackInfo info) {
@@ -66,10 +62,6 @@ public abstract class ScreenMixin implements ScreenExtension {
         }
 
         MixinHelper.post(new ScreenInitEvent.Post((Screen) (Object) this, false));
-
-        if ((Object) this instanceof PauseScreen pauseScreen) {
-            MixinHelper.post(new PauseMenuInitEvent(pauseScreen));
-        }
     }
 
     @Inject(
@@ -90,33 +82,19 @@ public abstract class ScreenMixin implements ScreenExtension {
     private void onFirstScreenInitPost(CallbackInfo ci) {
         // This is called only once, when the screen is first initialized
         MixinHelper.post(new ScreenInitEvent.Post((Screen) (Object) this, true));
-
-        if ((Object) this instanceof PauseScreen pauseScreen) {
-            MixinHelper.post(new PauseMenuInitEvent(pauseScreen));
-        }
-    }
-
-    @Inject(
-            method = "Lnet/minecraft/client/gui/screens/Screen;fillCrashDetails(Lnet/minecraft/CrashReport;)V",
-            at = @At("HEAD"),
-            cancellable = true)
-    private void wrapScreenErrorPre(CrashReport crashReport, CallbackInfo ci) {
-        if (!(McUtils.screen() instanceof WynntilsScreen wynntilsScreen)) return;
-
-        // This is too involved in error handling to worth risk sending events
-        wynntilsScreen.wrapCurrentScreenError(crashReport);
-        ci.cancel();
     }
 
     @Override
     @Unique
-    public TextInputBoxWidget getFocusedTextInput() {
-        return wynntilsFocusedTextInput;
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
+        return wynntils$wynntilsFocusedTextInput;
     }
 
     @Override
     @Unique
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
-        this.wynntilsFocusedTextInput = focusedTextInput;
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+        TextboxScreen.updateFocus(this.wynntils$wynntilsFocusedTextInput, focusedTextInput);
+
+        this.wynntils$wynntilsFocusedTextInput = focusedTextInput;
     }
 }

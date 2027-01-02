@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.augment;
@@ -21,7 +21,8 @@ public abstract class GuideAugmentItemStack extends GuideItemStack {
 
     private List<Component> generatedTooltip;
 
-    public GuideAugmentItemStack(ItemStack itemStack, ItemAnnotation annotation, String baseName, GearTier gearTier) {
+    protected GuideAugmentItemStack(
+            ItemStack itemStack, ItemAnnotation annotation, String baseName, GearTier gearTier) {
         super(itemStack, annotation, baseName);
 
         this.gearTier = gearTier;

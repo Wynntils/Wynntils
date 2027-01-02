@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -18,8 +18,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Optional;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 
 public class PowderSpecialBarOverlay extends Overlay {
@@ -49,19 +48,19 @@ public class PowderSpecialBarOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         Optional<PowderSpecialInfo> powderSpecialInfoOpt = Models.CharacterStats.getPowderSpecialInfo();
         if (powderSpecialInfoOpt.isEmpty()) return;
 
-        renderWithSpecificSpecial(
+        extractWithSpecificSpecial(
                 guiGraphics,
                 powderSpecialInfoOpt.get().charge() * 10f,
                 powderSpecialInfoOpt.get().powder());
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        renderWithSpecificSpecial(guiGraphics, 4, Powder.THUNDER);
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        extractWithSpecificSpecial(guiGraphics, 4, Powder.THUNDER);
     }
 
     @Override
@@ -69,9 +68,9 @@ public class PowderSpecialBarOverlay extends Overlay {
         Models.CharacterStats.setHidePowder(Managers.Overlay.isEnabled(this) && !this.shouldDisplayOriginal.get());
     }
 
-    private void renderWithSpecificSpecial(
-            GuiGraphics guiGraphics, float powderSpecialCharge, Powder powderSpecialType) {
-        RenderUtils.drawTexturedRect(
+    private void extractWithSpecificSpecial(
+            GuiGraphicsExtractor guiGraphics, float powderSpecialCharge, Powder powderSpecialType) {
+        RenderUtils.blit(
                 guiGraphics,
                 POWDER_SPECIAL_BAR_TEXTURE,
                 getRenderX(),

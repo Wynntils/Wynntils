@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.secrets.widgets;
@@ -12,11 +12,11 @@ import com.wynntils.screens.base.widgets.MaskedTextInputWidget;
 import com.wynntils.services.secrets.type.WynntilsSecret;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -41,7 +41,7 @@ public class SecretInputWidget extends AbstractWidget {
                 (s) -> Services.Secrets.setSecret(wynntilsSecret, s),
                 textboxScreen,
                 Services.Secrets.getSecret(wynntilsSecret));
-        this.openLinkButton = new Button.Builder(Component.literal("🌐"), (b) -> {
+        this.openLinkButton = Button.builder(Component.literal("🌐"), (b) -> {
                     Managers.Net.openLink(wynntilsSecret.getUrl());
                 })
                 .size(20, 20)
@@ -52,25 +52,26 @@ public class SecretInputWidget extends AbstractWidget {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(EnumUtils.toNiceString(wynntilsSecret)),
-                        getX(),
-                        getY() + getHeight() / 2f,
-                        120,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(EnumUtils.toNiceString(wynntilsSecret)),
+                getX(),
+                getY() + getHeight() / 2f,
+                120,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
-        maskedTextInputWidget.render(guiGraphics, mouseX, mouseY, partialTick);
-        openLinkButton.render(guiGraphics, mouseX, mouseY, partialTick);
+        maskedTextInputWidget.extractRenderState(guiGraphics);
+        openLinkButton.extractRenderState(guiGraphics);
 
         if (isHovered && !openLinkButton.isHovered()) {
             guiGraphics.setTooltipForNextFrame(
-                    Component.translatable(wynntilsSecret.getDescriptionKey()), mouseX, mouseY);
+                    Component.translatable(wynntilsSecret.getDescriptionKey()),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
     }
 

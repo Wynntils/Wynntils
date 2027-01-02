@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.combat;
@@ -12,12 +12,13 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.models.spells.event.SpellEvent;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.type.CappedValue;
+import com.wynntils.utils.type.RenderElementType;
 import java.util.Optional;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -81,14 +82,15 @@ public class SpellCastVignetteFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRender(RenderEvent.Post event) {
+    public void onExtractRenderStatePost(ExtractRenderStateEvent.Post event) {
+        if (event.getType() != RenderElementType.GUI_POST) return;
         if (!renderVignette.get() || intensity <= 0f) return;
 
         int shownTicks = SHOW_VIGNETTE_TICKS - vignetteTimer;
         int fade = vignetteFadeTime.get() - shownTicks;
         if (fade > 0) {
             float alpha = intensity * ((float) fade / vignetteFadeTime.get());
-            RenderUtils.renderVignetteOverlay(event.getGuiGraphics(), vignetteColor.get(), alpha);
+            RenderUtils.vignetteOverlay(event.getGuiGraphics(), vignetteColor.get(), alpha);
         }
     }
 }

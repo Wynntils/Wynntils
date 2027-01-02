@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.inventory;
@@ -14,8 +14,8 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.core.text.fonts.CommonFonts;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.activities.type.Dungeon;
 import com.wynntils.models.elements.type.Skill;
 import com.wynntils.models.items.WynnItem;
@@ -38,15 +38,15 @@ import com.wynntils.models.mount.type.ConfigMountStat;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.ComponentUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.wynn.ColorScaleUtils;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
@@ -164,20 +164,21 @@ public class ItemTextOverlayFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderSlot(SlotRenderEvent.Post e) {
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post e) {
         if (!inventoryTextOverlayEnabled.get()) return;
 
-        drawTextOverlay(e.getGuiGraphics(), e.getSlot().getItem(), e.getSlot().x, e.getSlot().y, false);
+        extractTextOverlay(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY(), false);
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlot(HotbarSlotRenderEvent.Post e) {
+    public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post e) {
         if (!hotbarTextOverlayEnabled.get()) return;
 
-        drawTextOverlay(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY(), true);
+        extractTextOverlay(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY(), true);
     }
 
-    private void drawTextOverlay(GuiGraphics guiGraphics, ItemStack itemStack, int slotX, int slotY, boolean hotbar) {
+    private void extractTextOverlay(
+            GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY, boolean hotbar) {
         Optional<WynnItem> wynnItemOpt = Models.Item.getWynnItem(itemStack);
         if (wynnItemOpt.isEmpty()) return;
 
@@ -198,7 +199,7 @@ public class ItemTextOverlayFeature extends Feature {
         guiGraphics.pose().scale(textOverlay.scale(), textOverlay.scale());
         float x = (slotX + textOverlay.xOffset()) / textOverlay.scale();
         float y = (slotY + textOverlay.yOffset()) / textOverlay.scale();
-        FontRenderer.getInstance().renderText(guiGraphics, x, y, textOverlay.task());
+        TextRenderer.text(guiGraphics, x, y, textOverlay.task());
         guiGraphics.pose().popMatrix();
     }
 
@@ -274,13 +275,12 @@ public class ItemTextOverlayFeature extends Feature {
 
         @Override
         public TextOverlay getTextOverlay() {
-            CustomColor highlightColor =
-                    switch (item.getTier()) {
-                        case 2 -> TIER_2_HIGHLIGHT_COLOR;
-                        case 3 -> TIER_3_HIGHLIGHT_COLOR;
-                        case 4 -> TIER_4_HIGHLIGHT_COLOR;
-                        default -> TIER_1_HIGHLIGHT_COLOR;
-                    };
+            CustomColor highlightColor = switch (item.getTier()) {
+                case 2 -> TIER_2_HIGHLIGHT_COLOR;
+                case 3 -> TIER_3_HIGHLIGHT_COLOR;
+                case 4 -> TIER_4_HIGHLIGHT_COLOR;
+                default -> TIER_1_HIGHLIGHT_COLOR;
+            };
             String text = valueToString(item.getTier(), aspectTierRomanNumerals.get());
 
             TextRenderSetting style =
@@ -584,7 +584,7 @@ public class ItemTextOverlayFeature extends Feature {
             StyledText text = StyledText.fromComponent(
                     Component.literal(skill.getSymbol()).withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)));
             TextRenderSetting style = TextRenderSetting.DEFAULT
-                    .withCustomColor(CustomColor.fromChatFormatting(skill.getColorCode()))
+                    .withCustomColor(CustomColor.fromTextColor(skill.getTextColor()))
                     .withTextShadow(skillIconShadow.get());
 
             return new TextOverlay(new TextRenderTask(text, style), -1, 1, 0.9f);
@@ -610,7 +610,7 @@ public class ItemTextOverlayFeature extends Feature {
             StyledText text = StyledText.fromComponent(
                     Component.literal(skill.getSymbol()).withStyle(Style.EMPTY.withFont(CommonFonts.COMMON_FONT)));
             TextRenderSetting style = TextRenderSetting.DEFAULT
-                    .withCustomColor(CustomColor.fromChatFormatting(skill.getColorCode()))
+                    .withCustomColor(CustomColor.fromTextColor(skill.getTextColor()))
                     .withTextShadow(skillIconShadow.get());
 
             return new TextOverlay(new TextRenderTask(text, style), -1, 1, 0.9f);

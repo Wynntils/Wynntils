@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.base;
@@ -13,14 +13,14 @@ import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.CharacterEvent;
@@ -69,50 +69,48 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
                 this);
     }
 
-    protected void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderStates(GuiGraphicsExtractor guiGraphics) {
         this.hovered = null;
         for (Renderable renderable : new ArrayList<>(this.renderables)) {
-            renderable.render(guiGraphics, mouseX, mouseY, partialTick);
+            renderable.extractRenderState(guiGraphics);
 
             if (renderable instanceof WynntilsButton button) {
-                if (button.isMouseOver(mouseX, mouseY)) {
+                if (button.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY())) {
                     this.hovered = button;
                 }
             }
         }
     }
 
-    protected void renderPageInfo(GuiGraphics guiGraphics, int currentPage, int maxPage) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString((currentPage) + " / " + (maxPage)),
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.height() - 25 + offsetY,
-                        0,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.CENTER,
-                        TextShadow.NONE);
+    protected void extractPageInfo(GuiGraphicsExtractor guiGraphics, int currentPage, int maxPage) {
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString((currentPage) + " / " + (maxPage)),
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.width() + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.height() - 25 + offsetY,
+                0,
+                CommonColors.BLACK,
+                HorizontalAlignment.CENTER,
+                TextShadow.NONE);
     }
 
-    protected void renderNoElementsHelper(GuiGraphics guiGraphics, String key) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(key),
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + 15f + offsetX,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() - 15f + offsetX,
-                        offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.height() + offsetY,
-                        Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 30f,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+    protected void extractNoElementsHelper(GuiGraphicsExtractor guiGraphics, String key) {
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(key),
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f + 15f + offsetX,
+                Texture.CONTENT_BOOK_BACKGROUND.width() - 15f + offsetX,
+                offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.height() + offsetY,
+                Texture.CONTENT_BOOK_BACKGROUND.width() / 2f - 30f,
+                CommonColors.BLACK,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
     }
 
-    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         List<Component> tooltipLines = List.of();
 
         if (this.hovered instanceof TooltipProvider tooltipWidget) {
@@ -122,7 +120,9 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
         if (tooltipLines.isEmpty()) return;
 
         guiGraphics.setTooltipForNextFrame(
-                Lists.transform(tooltipLines, Component::getVisualOrderText), mouseX, mouseY);
+                Lists.transform(tooltipLines, Component::getVisualOrderText),
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY());
     }
 
     @Override
@@ -252,13 +252,13 @@ public abstract class WynntilsListScreen<E, B extends WynntilsButton> extends Wy
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return this.searchWidget;
     }
 
     // Dummy impl
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {}
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {}
 
     protected int getElementsPerPage() {
         return 13;

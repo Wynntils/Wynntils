@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.container.widgets;
@@ -12,7 +12,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -37,8 +37,8 @@ public class PersonalStorageEditModeButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawScalingTexturedRect(
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.EDIT_NAME_ICON.identifier(),
                 this.getX(),
@@ -52,7 +52,9 @@ public class PersonalStorageEditModeButton extends WynntilsButton {
             List<Component> tooltipToUse = Models.Bank.isEditingMode() ? CONFIRM_TOOLTIP : EDIT_TOOLTIP;
 
             guiGraphics.setTooltipForNextFrame(
-                    Lists.transform(tooltipToUse, Component::getVisualOrderText), mouseX, mouseY);
+                    Lists.transform(tooltipToUse, Component::getVisualOrderText),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
     }
 

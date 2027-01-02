@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.emotewheel;
@@ -14,8 +14,8 @@ import com.wynntils.features.ui.EmoteWheelFeature;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -25,7 +25,7 @@ import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -105,13 +105,13 @@ public class EmoteWheelScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         if (!emoteWheelFeature.openEmoteWheelKeybind.getKeyMapping().isDown() && canInteract) {
             onClose();
             return;
         }
 
-        hoveredEmoji = (getHoveredEmoji(mouseX, mouseY));
+        hoveredEmoji = getHoveredEmoji(guiGraphics.mouseX(), guiGraphics.mouseY());
 
         for (int i = 0; i < BUTTON_POSITIONS.size(); i++) {
             Pair<Integer, Integer> centerPos = BUTTON_POSITIONS.get(i);
@@ -122,13 +122,12 @@ public class EmoteWheelScreen extends WynntilsScreen {
 
             // Render button background
             if (buttonTexture != null) {
-                RenderUtils.drawScalingTexturedRect(
-                        guiGraphics, buttonTexture, color, buttonX, buttonY, buttonSize, buttonSize);
+                RenderUtils.blitScaled(guiGraphics, buttonTexture, color, buttonX, buttonY, buttonSize, buttonSize);
             } else {
                 if (buttonStyle == WheelButtonStyle.WHEEL) {
-                    renderWheelStyle(guiGraphics, color, i);
+                    extractWheelStyle(guiGraphics, color, i);
                 } else {
-                    RenderUtils.drawRoundedRect(guiGraphics, color, buttonX, buttonY, buttonSize, buttonSize, 0, (int)
+                    RenderUtils.roundedRect(guiGraphics, color, buttonX, buttonY, buttonSize, buttonSize, 0, (int)
                             (buttonRadius * scale));
                 }
             }
@@ -141,36 +140,34 @@ public class EmoteWheelScreen extends WynntilsScreen {
             // Render button name
             String emoteName = !doesEmoteExistInWheel(i) ? "" : emotes.get(i);
             float textMargin = 3;
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            StyledText.fromPart(new StyledTextPart(emoteName, Style.EMPTY, null, Style.EMPTY)),
-                            buttonX + textMargin,
-                            buttonX2 - textMargin,
-                            buttonY,
-                            buttonY2,
-                            buttonSize - textMargin * 2,
-                            fontColor,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            textShadow,
-                            (float) (0.9F * scale));
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    StyledText.fromPart(new StyledTextPart(emoteName, Style.EMPTY, null, Style.EMPTY)),
+                    buttonX + textMargin,
+                    buttonX2 - textMargin,
+                    buttonY,
+                    buttonY2,
+                    buttonSize - textMargin * 2,
+                    fontColor,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    textShadow,
+                    (float) (0.9F * scale));
 
             // Render button number
             if (emoteWheelFeature.showNumbers.get()) {
                 String emoteNumber = i == 9 ? "0" : Integer.toString(i + 1);
                 float numberTextScale = (float) (0.8F * scale);
-                FontRenderer.getInstance()
-                        .renderText(
-                                guiGraphics,
-                                StyledText.fromPart(new StyledTextPart(emoteNumber, Style.EMPTY, null, Style.EMPTY)),
-                                buttonX2 - (font.width(emoteNumber) * numberTextScale) - 1,
-                                buttonY2 - (font.lineHeight * numberTextScale) - 1,
-                                fontColor,
-                                HorizontalAlignment.CENTER,
-                                VerticalAlignment.MIDDLE,
-                                textShadow,
-                                numberTextScale);
+                TextRenderer.text(
+                        guiGraphics,
+                        StyledText.fromPart(new StyledTextPart(emoteNumber, Style.EMPTY, null, Style.EMPTY)),
+                        buttonX2 - (font.width(emoteNumber) * numberTextScale) - 1,
+                        buttonY2 - (font.lineHeight * numberTextScale) - 1,
+                        fontColor,
+                        HorizontalAlignment.CENTER,
+                        VerticalAlignment.MIDDLE,
+                        textShadow,
+                        numberTextScale);
             }
         }
     }
@@ -229,7 +226,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
         return hoveredEmoji == index ? textHoverColor : textColor;
     }
 
-    private void renderWheelStyle(GuiGraphics guiGraphics, CustomColor color, int buttonNum) {
+    private void extractWheelStyle(GuiGraphicsExtractor guiGraphics, CustomColor color, int buttonNum) {
         float segmentFillPercent = ((float) 1 / numOfEmotes);
         double segmentAngleDegrees = (360.0 / numOfEmotes);
         int innerRadius = (int) ((DIST_FROM_CENTER - 5 - (double) BUTTON_SIZE / 2) * scale);
@@ -241,7 +238,7 @@ public class EmoteWheelScreen extends WynntilsScreen {
         int yOffset = (int) (buttonRadius * scale * Math.sin(buttonAngle));
         float maxArcSegments = getMaxArcSegments();
 
-        RenderUtils.drawArc(
+        RenderUtils.arc(
                 guiGraphics,
                 color,
                 centerX - outerRadius + xOffset,
@@ -338,16 +335,16 @@ public class EmoteWheelScreen extends WynntilsScreen {
     }
 
     @Override
-    protected void renderBlurredBackground(GuiGraphics guiGraphics) {
+    protected void extractBlurredBackground(GuiGraphicsExtractor guiGraphics) {
         if (!canInteract) {
-            super.renderBlurredBackground(guiGraphics);
+            super.extractBlurredBackground(guiGraphics);
         }
     }
 
     @Override
-    protected void renderMenuBackground(GuiGraphics partialTick) {
+    protected void extractMenuBackground(GuiGraphicsExtractor partialTick) {
         if (!canInteract) {
-            super.renderMenuBackground(partialTick);
+            super.extractMenuBackground(partialTick);
         }
     }
 }

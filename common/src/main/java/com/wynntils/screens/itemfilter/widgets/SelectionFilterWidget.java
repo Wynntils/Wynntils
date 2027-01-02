@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.itemfilter.widgets;
@@ -10,13 +10,13 @@ import com.wynntils.services.itemfilter.filters.StringStatFilter;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -50,26 +50,24 @@ public final class SelectionFilterWidget extends GeneralFilterWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawRect(guiGraphics, getRectColor().withAlpha(100), getX(), getY(), width - 18, height);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.rect(guiGraphics, getRectColor().withAlpha(100), getX(), getY(), width - 18, height);
 
-        RenderUtils.drawRectBorders(
-                guiGraphics, getBorderColor(), getX(), getY(), getX() + width - 18, getY() + height, 2);
+        RenderUtils.rectBorders(guiGraphics, getBorderColor(), getX(), getY(), getX() + width - 18, getY() + height, 2);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(valueName),
-                        getX() + 2,
-                        getY() + (height / 2f),
-                        width - 4,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(valueName),
+                getX() + 2,
+                getY() + (height / 2f),
+                width - 4,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
-        usedCheckbox.render(guiGraphics, mouseX, mouseY, partialTick);
+        usedCheckbox.extractRenderState(guiGraphics);
     }
 
     @Override

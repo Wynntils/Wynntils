@@ -1,19 +1,19 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.EntityNameTagRenderEvent;
+import com.wynntils.mc.event.EntityNameDisplaySubmitEvent;
 import com.wynntils.mc.extension.EntityExtension;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
 import com.wynntils.utils.colors.CustomColor;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,9 +26,9 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             method =
                     "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
             at = @At("RETURN"))
-    private void onExtractRenderState(T entity, S entityRenderState, float f, CallbackInfo ci) {
-        if (entityRenderState instanceof EntityRenderStateExtension) {
-            ((EntityRenderStateExtension) entityRenderState).setEntity(entity);
+    private void onExtractRenderState(T entity, S state, float partialTicks, CallbackInfo ci) {
+        if (state instanceof EntityRenderStateExtension) {
+            ((EntityRenderStateExtension) state).wynntils$setEntity(entity);
         }
     }
 
@@ -36,27 +36,28 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
             method =
                     "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
             at = @At("TAIL"))
-    private void onExtractRenderStatePost(Entity entity, EntityRenderState state, float partialTick, CallbackInfo ci) {
+    private void onExtractRenderStatePost(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
         EntityExtension entityExt = (EntityExtension) entity;
 
-        if (entityExt.getGlowColor() != CustomColor.NONE) {
+        if (entityExt.wynntils$getGlowColor() != CustomColor.NONE) {
             state.outlineColor = entityExt.getGlowColorInt();
         }
     }
 
     @Inject(
             method =
-                    "submitNameTag(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+                    "submitNameDisplay(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;I)V",
             at = @At("HEAD"),
             cancellable = true)
-    private void onNameTagSubmitPre(
-            S renderState,
+    private void onSubmitNameDisplayPre(
+            S state,
             PoseStack poseStack,
-            SubmitNodeCollector nodeCollector,
-            CameraRenderState cameraRenderState,
+            SubmitNodeCollector submitNodeCollector,
+            CameraRenderState camera,
+            int offset,
             CallbackInfo ci) {
-        EntityNameTagRenderEvent event =
-                new EntityNameTagRenderEvent(renderState, poseStack, nodeCollector, cameraRenderState);
+        EntityNameDisplaySubmitEvent event =
+                new EntityNameDisplaySubmitEvent(state, poseStack, submitNodeCollector, camera);
         MixinHelper.post(event);
         if (event.isCanceled()) {
             ci.cancel();

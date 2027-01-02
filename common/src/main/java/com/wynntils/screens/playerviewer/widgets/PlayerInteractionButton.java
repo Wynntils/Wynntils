@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.playerviewer.widgets;
@@ -10,7 +10,7 @@ import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -36,15 +36,17 @@ public abstract class PlayerInteractionButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderContents(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        super.extractContents(guiGraphics);
 
         // +3 to center icon with 1px border in 16x16 button
-        RenderUtils.drawTexturedRect(guiGraphics, icon, this.getX() + 3, this.getY() + 3);
+        RenderUtils.blit(guiGraphics, icon, this.getX() + 3, this.getY() + 3);
 
         if (isHovered) {
             guiGraphics.setTooltipForNextFrame(
-                    Lists.transform(tooltipText, Component::getVisualOrderText), mouseX, mouseY);
+                    Lists.transform(tooltipText, Component::getVisualOrderText),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.resourcepack;
@@ -288,7 +288,7 @@ public final class ResourcePackModel extends Model {
         }
 
         return Optional.of(new MultiPackResourceManager(
-                PackType.CLIENT_RESOURCES, List.of(wynncraftPack.get().open())));
+                PackType.CLIENT_RESOURCES, wynncraftPack.get().open().toList()));
     }
 
     private int[] getPixels(NativeImage image) {

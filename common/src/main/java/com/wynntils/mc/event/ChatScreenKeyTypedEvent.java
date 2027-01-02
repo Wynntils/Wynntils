@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.event;
@@ -19,12 +19,12 @@ public class ChatScreenKeyTypedEvent extends Event implements ICancellableEvent 
         return keyEvent;
     }
 
-    public int getKeyCode() {
+    public int getInput() {
         return keyEvent.input();
     }
 
-    public int getScanCode() {
-        return keyEvent.scancode();
+    public int getKeyCode() {
+        return keyEvent.keycode();
     }
 
     public int getModifiers() {

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
     @Inject(method = "onScroll(JDD)V", at = @At("HEAD"), cancellable = true)
-    private void onScroll(long windowPointer, double xOffset, double yOffset, CallbackInfo ci) {
-        MouseScrollEvent event = new MouseScrollEvent((double) windowPointer, xOffset, yOffset);
+    private void onScroll(long handle, double xoffset, double yoffset, CallbackInfo ci) {
+        MouseScrollEvent event = new MouseScrollEvent((double) handle, xoffset, yoffset);
         MixinHelper.post(event);
 
         if (event.isCanceled()) {
@@ -35,13 +35,13 @@ public abstract class MouseHandlerMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/client/KeyMapping;set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V"))
-    private void onKeyMappingSet(InputConstants.Key key, boolean held, Operation<Void> original) {
+    private void onKeyMappingSet(InputConstants.Key key, boolean state, Operation<Void> original) {
         KeyMappingEvent event =
-                new KeyMappingEvent(key, held ? KeyMappingEvent.Operation.SET : KeyMappingEvent.Operation.UNSET);
+                new KeyMappingEvent(key, state ? KeyMappingEvent.Operation.SET : KeyMappingEvent.Operation.UNSET);
         MixinHelper.post(event);
 
         if (!event.isCanceled()) {
-            original.call(key, held);
+            original.call(key, state);
         }
     }
 

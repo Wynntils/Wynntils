@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.cosmetics.type;
@@ -46,7 +46,7 @@ public final class WynntilsElytraLayer extends WynntilsLayer {
             float xRot) {
         if (!Managers.Feature.getFeatureInstance(WynntilsCosmeticsFeature.class).isEnabled()) return;
 
-        Entity entity = ((EntityRenderStateExtension) renderState).getEntity();
+        Entity entity = ((EntityRenderStateExtension) renderState).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
         if (!Services.Cosmetics.shouldRenderCape(player, true)) return;
 
@@ -62,7 +62,7 @@ public final class WynntilsElytraLayer extends WynntilsLayer {
 
         RenderType renderType = translucentCheckEvent.getTranslucence() == 1.0f
                 ? RenderTypes.armorCutoutNoCull(texture)
-                : RenderTypes.armorTranslucent(texture);
+                : RenderTypes.wolfArmorCracks(texture);
 
         nodeCollector.submitModel(
                 elytraModel,
@@ -75,8 +75,7 @@ public final class WynntilsElytraLayer extends WynntilsLayer {
                         .withAlpha(translucentCheckEvent.getTranslucence())
                         .asInt(),
                 null,
-                renderState.outlineColor,
-                null);
+                renderState.outlineColor);
 
         poseStack.popPose();
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.itemfilter.widgets;
@@ -9,15 +9,15 @@ import com.wynntils.screens.itemfilter.ItemFilterScreen;
 import com.wynntils.services.itemfilter.type.SortDirection;
 import com.wynntils.services.itemfilter.type.SortInfo;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import com.wynntils.utils.type.Pair;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -39,21 +39,19 @@ public class SortWidget extends AbstractWidget {
 
         this.sortInfo = sortInfo;
 
-        Button sortButton = new Button.Builder(
+        Button sortButton = Button.builder(
                         Component.literal(sortInfo.direction() == SortDirection.DESCENDING ? "v" : "ʌ"),
                         (button) -> toggleSortDirection())
                 .pos(x + width - 50, y)
                 .size(30, 20)
                 .build();
 
-        Button upButton = new Button.Builder(
-                        Component.literal("🠝"), (button) -> filterScreen.reorderSort(sortInfo, -1))
+        Button upButton = Button.builder(Component.literal("🠝"), (button) -> filterScreen.reorderSort(sortInfo, -1))
                 .pos(x + width - 20, y)
                 .size(10, 20)
                 .build();
 
-        Button downButton = new Button.Builder(
-                        Component.literal("🠟"), (button) -> filterScreen.reorderSort(sortInfo, 1))
+        Button downButton = Button.builder(Component.literal("🠟"), (button) -> filterScreen.reorderSort(sortInfo, 1))
                 .pos(x + width - 10, y)
                 .size(10, 20)
                 .build();
@@ -68,8 +66,8 @@ public class SortWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawRectBorders(
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.rectBorders(
                 guiGraphics,
                 sortInfo.direction() == SortDirection.DESCENDING ? CommonColors.WHITE : CommonColors.BLACK,
                 getX(),
@@ -78,21 +76,20 @@ public class SortWidget extends AbstractWidget {
                 getY() + height,
                 1);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromString(sortInfo.provider().getDisplayName()),
-                        getX() + 2,
-                        getY() + (height / 2f),
-                        width - 54,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL,
-                        1.0f);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromString(sortInfo.provider().getDisplayName()),
+                getX() + 2,
+                getY() + (height / 2f),
+                width - 54,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL,
+                1.0f);
 
         for (Button button : buttons) {
-            button.render(guiGraphics, mouseX, mouseY, partialTick);
+            button.extractRenderState(guiGraphics);
         }
     }
 

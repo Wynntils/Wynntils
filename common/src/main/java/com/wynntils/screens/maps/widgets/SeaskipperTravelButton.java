@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.maps.widgets;
@@ -12,7 +12,7 @@ import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.RenderDirection;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
@@ -30,8 +30,8 @@ public class SeaskipperTravelButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawScalingHoverableTexturedRect(
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitScaledHoverable(
                 guiGraphics,
                 Texture.TRAVEL_BUTTON,
                 this.getX(),
@@ -44,10 +44,13 @@ public class SeaskipperTravelButton extends WynntilsButton {
         if (isHovered && seaskipperScreen.getSelectedDestination() != null) {
             List<Component> tooltip = List.of(Component.translatable(
                             "screens.wynntils.customSeaskipperScreen.travelToDestination",
-                            seaskipperScreen.getSelectedDestination().getName())
+                            seaskipperScreen.getSelectedDestination().profile().destination())
                     .withStyle(ChatFormatting.GRAY));
 
-            guiGraphics.setTooltipForNextFrame(Lists.transform(tooltip, Component::getVisualOrderText), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(
+                    Lists.transform(tooltip, Component::getVisualOrderText),
+                    guiGraphics.mouseX(),
+                    guiGraphics.mouseY());
         }
     }
 }

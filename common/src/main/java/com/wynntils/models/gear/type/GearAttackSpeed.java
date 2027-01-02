@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.gear.type;
@@ -64,5 +64,9 @@ public enum GearAttackSpeed {
 
     public int getEncodingId() {
         return encodingId;
+    }
+
+    public GearAttackSpeed[] craftingSpeeds() {
+        return new GearAttackSpeed[] {SLOW, NORMAL, FAST};
     }
 }

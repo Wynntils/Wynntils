@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.mapdata.providers.builtin;
@@ -7,6 +7,9 @@ package com.wynntils.services.mapdata.providers.builtin;
 import com.google.common.base.CaseFormat;
 import com.wynntils.models.activities.type.ActivityType;
 import com.wynntils.models.containers.type.LootChestTier;
+import com.wynntils.models.profession.providers.GatheringNodeProvider;
+import com.wynntils.models.profession.type.MaterialType;
+import com.wynntils.services.hades.type.PlayerPingIcon;
 import com.wynntils.services.hades.type.PlayerRelation;
 import com.wynntils.services.mapdata.attributes.DefaultMapAttributes;
 import com.wynntils.services.mapdata.attributes.MapMarkerOptionsBuilder;
@@ -19,6 +22,7 @@ import com.wynntils.services.mapdata.features.builtin.PlaceLocation;
 import com.wynntils.services.mapdata.features.builtin.ServiceLocation;
 import com.wynntils.services.mapdata.type.MapCategory;
 import com.wynntils.services.mapdata.type.MapIcon;
+import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
@@ -43,11 +47,19 @@ public class CategoriesProvider extends BuiltInProvider {
         for (PlaceLocation.PlaceType layer : PlaceLocation.PlaceType.values()) {
             PROVIDED_CATEGORIES.add(new PlaceCategory(layer));
         }
+        PROVIDED_CATEGORIES.add(new GatheringCategory());
+        for (MaterialType materialType : MaterialType.values()) {
+            PROVIDED_CATEGORIES.add(new GatheringProfessionCategory(materialType));
+        }
         for (int tier = 1; tier <= LootChestTier.values().length; tier++) {
             PROVIDED_CATEGORIES.add(new FoundChestCategory(tier));
         }
         for (PlayerRelation relation : PlayerRelation.values()) {
             PROVIDED_CATEGORIES.add(new RemotePlayerCategory(relation));
+        }
+        PROVIDED_CATEGORIES.add(new PingCategory());
+        for (PlayerPingIcon pingIcon : PlayerPingIcon.values()) {
+            PROVIDED_CATEGORIES.add(new PingTypeCategory(pingIcon));
         }
         PROVIDED_CATEGORIES.add(new ActivityCategory());
         for (ActivityType activityType : ActivityType.values()) {
@@ -59,6 +71,7 @@ public class CategoriesProvider extends BuiltInProvider {
         PROVIDED_CATEGORIES.add(new SeaskipperDestinationCategory());
         PROVIDED_CATEGORIES.add(new LootrunCategory());
         PROVIDED_CATEGORIES.add(new GuildAttackCategory());
+        PROVIDED_CATEGORIES.add(new GuildAttackAreaCategory());
         PROVIDED_CATEGORIES.add(new UserMarkerCategory());
     }
 
@@ -333,6 +346,72 @@ public class CategoriesProvider extends BuiltInProvider {
         }
     }
 
+    private static final class GatheringCategory implements MapCategory {
+        @Override
+        public String getCategoryId() {
+            return GatheringNodeProvider.GATHERING_CATEGORY_ID;
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of("Gathering Nodes");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<Integer> getPriority() {
+                    return Optional.of(100);
+                }
+
+                @Override
+                public Optional<MapVisibility> getLabelVisibility() {
+                    return Optional.of(DefaultMapAttributes.LABEL_NEVER);
+                }
+            });
+        }
+    }
+
+    private static final class GatheringProfessionCategory implements MapCategory {
+        private final MaterialType materialType;
+
+        private GatheringProfessionCategory(MaterialType materialType) {
+            this.materialType = materialType;
+        }
+
+        @Override
+        public String getCategoryId() {
+            return GatheringNodeProvider.getProfessionCategoryId(materialType);
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of(materialType.getProfessionType().getDisplayName() + " Nodes");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<String> getIconId() {
+                    return Optional.of("wynntils:icon:gathering:"
+                            + materialType.getProfessionType().name().toLowerCase(Locale.ROOT));
+                }
+
+                @Override
+                public Optional<CustomColor> getLabelColor() {
+                    return Optional.of(CustomColor.fromChatFormatting(materialType.getLabelColor()));
+                }
+
+                @Override
+                public Optional<MapVisibility> getIconVisibility() {
+                    return Optional.of(DefaultMapAttributes.ICON_ALWAYS);
+                }
+            });
+        }
+    }
+
     private static final class PlaceCategory implements MapCategory {
         private static final MapVisibility PROVINCE_VISIBILITY =
                 MapVisibility.builder().withMax(32f);
@@ -445,7 +524,7 @@ public class CategoriesProvider extends BuiltInProvider {
 
         @Override
         public String getCategoryId() {
-            return "wynntils:player:" + relation.name().toLowerCase();
+            return "wynntils:player:" + relation.name().toLowerCase(Locale.ROOT);
         }
 
         @Override
@@ -459,6 +538,84 @@ public class CategoriesProvider extends BuiltInProvider {
                 @Override
                 public Optional<CustomColor> getLabelColor() {
                     return Optional.of(relation.getRelationColor());
+                }
+            });
+        }
+    }
+
+    private static final class PingCategory implements MapCategory {
+        @Override
+        public String getCategoryId() {
+            return "wynntils:ping";
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of("Player Pings");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<Integer> getPriority() {
+                    return Optional.of(950);
+                }
+
+                @Override
+                public Optional<Boolean> getHasMarker() {
+                    return Optional.of(true);
+                }
+
+                @Override
+                public Optional<MapMarkerOptions> getMarkerOptions() {
+                    return Optional.of(new MapMarkerOptionsBuilder()
+                            .withHasIcon(true)
+                            .withHasDistance(true)
+                            .withBeaconColor(CustomColor.NONE));
+                }
+
+                @Override
+                public Optional<MapVisibility> getIconVisibility() {
+                    return Optional.of(DefaultMapAttributes.ICON_ALWAYS);
+                }
+
+                @Override
+                public Optional<MapVisibility> getLabelVisibility() {
+                    return Optional.of(DefaultMapAttributes.LABEL_ALWAYS);
+                }
+            });
+        }
+    }
+
+    private static final class PingTypeCategory implements MapCategory {
+        private final PlayerPingIcon pingIcon;
+
+        private PingTypeCategory(PlayerPingIcon pingIcon) {
+            this.pingIcon = pingIcon;
+        }
+
+        @Override
+        public String getCategoryId() {
+            return "wynntils:ping:" + pingIcon.getMapDataId();
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of(EnumUtils.toNiceString(pingIcon) + " Pings");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<String> getIconId() {
+                    return Optional.of("wynntils:icon:ping:" + pingIcon.getMapDataId());
+                }
+
+                @Override
+                public Optional<CustomColor> getLabelColor() {
+                    return Optional.of(pingIcon.getColor());
                 }
             });
         }
@@ -485,7 +642,8 @@ public class CategoriesProvider extends BuiltInProvider {
 
                 @Override
                 public Optional<MapMarkerOptions> getMarkerOptions() {
-                    return Optional.of(new MapMarkerOptionsBuilder().withHasDistance(true));
+                    return Optional.of(
+                            new MapMarkerOptionsBuilder().withHasDistance(true).withHasLabel(true));
                 }
 
                 @Override
@@ -534,7 +692,7 @@ public class CategoriesProvider extends BuiltInProvider {
 
                 @Override
                 public Optional<CustomColor> getLabelColor() {
-                    return Optional.of(activityType.getColor());
+                    return Optional.ofNullable(activityType.getColor());
                 }
 
                 @Override
@@ -603,6 +761,28 @@ public class CategoriesProvider extends BuiltInProvider {
                             .withHasIcon(true)
                             .withHasLabel(true)
                             .withHasDistance(true));
+                }
+            });
+        }
+    }
+
+    private static final class GuildAttackAreaCategory implements MapCategory {
+        @Override
+        public String getCategoryId() {
+            return "wynntils:territory:attack:area";
+        }
+
+        @Override
+        public Optional<String> getName() {
+            return Optional.of("Guild Attack Areas");
+        }
+
+        @Override
+        public Optional<MapAttributes> getAttributes() {
+            return Optional.of(new AbstractMapAttributes() {
+                @Override
+                public Optional<Boolean> getHasMarker() {
+                    return Optional.of(true);
                 }
             });
         }

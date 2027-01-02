@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.inventory;
@@ -12,14 +12,14 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.mc.event.HotbarSlotRenderEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.HotbarSlotExtractEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.items.items.game.EmeraldPouchItem;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.type.CappedValue;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -39,18 +39,18 @@ public class EmeraldPouchFillArcFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderHotbarSlot(HotbarSlotRenderEvent.Post e) {
+    public void onHotbarSlotExtractPost(HotbarSlotExtractEvent.Post e) {
         if (!renderFillArcHotbar.get()) return;
-        drawFilledArc(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
+        extractFilledArc(e.getGuiGraphics(), e.getItemStack(), e.getX(), e.getY());
     }
 
     @SubscribeEvent
-    public void onRenderSlot(SlotRenderEvent.Post e) {
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post e) {
         if (!renderFillArcInventory.get()) return;
-        drawFilledArc(e.getGuiGraphics(), e.getSlot().getItem(), e.getSlot().x, e.getSlot().y);
+        extractFilledArc(e.getGuiGraphics(), e.getSlot().getItem(), e.itemX(), e.itemY());
     }
 
-    private void drawFilledArc(GuiGraphics guiGraphics, ItemStack itemStack, int slotX, int slotY) {
+    private void extractFilledArc(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int slotX, int slotY) {
         Optional<EmeraldPouchItem> optionalItem = Models.Item.asWynnItem(itemStack, EmeraldPouchItem.class);
 
         if (optionalItem.isEmpty()) return;
@@ -67,6 +67,6 @@ public class EmeraldPouchFillArcFeature extends Feature {
         float ringFraction = Math.min(1f, capacityFraction);
 
         // draw
-        RenderUtils.drawArc(guiGraphics, color, slotX - 2, slotY - 2, ringFraction, 8, 10);
+        RenderUtils.arc(guiGraphics, color, slotX - 2, slotY - 2, ringFraction, 8, 10);
     }
 }

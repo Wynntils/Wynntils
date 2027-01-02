@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.ui;
@@ -15,7 +15,7 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.storage.Storage;
 import com.wynntils.mc.event.ScreenInitEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.containers.Container;
 import com.wynntils.models.containers.containers.CraftingStationContainer;
 import com.wynntils.models.containers.containers.personal.PersonalStorageContainer;
@@ -83,11 +83,7 @@ public class ProfessionHighlightFeature extends Feature {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public void onRenderSlot(SlotRenderEvent.Post event) {
-        Screen screen = event.getScreen();
-
-        if (!(screen instanceof AbstractContainerScreen<?>)) return;
-
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post event) {
         if (!(Models.Container.getCurrentContainer()
                 instanceof HighlightableProfessionProperty highlightableProfessionProperty)) {
             return;
@@ -109,8 +105,12 @@ public class ProfessionHighlightFeature extends Feature {
         if (selectedProfession == null) return;
         if (!professionItemPropertyOpt.get().getProfessionTypes().contains(selectedProfession)) return;
 
-        RenderUtils.drawSprite(
-                event.getGuiGraphics(), Texture.HIGHLIGHT_WYNN, highlightColor.get(), slot.x - 8, slot.y - 8);
+        RenderUtils.blitSprite(
+                event.getGuiGraphics(),
+                Texture.HIGHLIGHT_WYNN,
+                highlightColor.get(),
+                event.itemX() - 8,
+                event.itemY() - 8);
     }
 
     private void setSelectedProfession(ProfessionType professionType) {
@@ -147,6 +147,11 @@ public class ProfessionHighlightFeature extends Feature {
             // Personal storage container textures extend past the normal renderX
             // so the widgets need to be shifted more to the right
             renderX += 10;
+        } else if (Models.Container.getCurrentContainer() instanceof CraftingStationContainer
+                && Managers.Feature.getFeatureInstance(CraftedPreviewFeature.class)
+                        .isEnabled()) {
+            // We render the tooltip for crafted previews on the right, so put the button on the left instead
+            renderX -= containerScreen.imageWidth + 24;
         }
 
         // Add the button to the top right side of the container

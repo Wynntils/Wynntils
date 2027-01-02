@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.maps.widgets;
@@ -10,7 +10,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 public class MapButton extends BasicTexturedButton {
@@ -19,8 +19,7 @@ public class MapButton extends BasicTexturedButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawTexturedRect(
-                guiGraphics, texture, isHovered ? CommonColors.GRAY : CommonColors.WHITE, getX(), getY());
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blit(guiGraphics, texture, isHovered ? CommonColors.GRAY : CommonColors.WHITE, getX(), getY());
     }
 }

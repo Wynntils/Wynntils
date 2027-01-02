@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.map;
@@ -31,6 +31,18 @@ public class GuildMapFeature extends Feature implements ExternalConfigurationScr
 
     @Persisted
     public final Config<CustomColor> pointerColor = new Config<>(new CustomColor(1f, 1f, 1f, 1f));
+
+    @Persisted
+    public final Config<Boolean> showQueueTime = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> showPredictedDefences = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> showPredictedBonuses = new Config<>(true);
+
+    @Persisted
+    public final Config<Boolean> showPredictedStats = new Config<>(true);
 
     @RegisterKeyBind
     public final KeyBind openGuildMapKeybind = KeyBindDefinition.OPEN_GUILD_MAP.create(this::openGuildMap);

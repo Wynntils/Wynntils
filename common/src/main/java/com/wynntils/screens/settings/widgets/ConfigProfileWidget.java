@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.settings.widgets;
@@ -12,13 +12,13 @@ import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
@@ -36,7 +36,7 @@ public class ConfigProfileWidget extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         if (this.isHovered) {
             currentScale += 0.01f;
         } else {
@@ -56,7 +56,7 @@ public class ConfigProfileWidget extends WynntilsButton {
         boolean selectedProfile = profile == Managers.Config.getSelectedProfile();
 
         if (selectedProfile) {
-            RenderUtils.drawRectBorders(
+            RenderUtils.rectBorders(
                     guiGraphics,
                     CommonColors.ORANGE,
                     getX(),
@@ -66,41 +66,40 @@ public class ConfigProfileWidget extends WynntilsButton {
                     5);
         }
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.CONFIG_PROFILE_BACKGROUND, getX(), getY());
+        RenderUtils.blit(guiGraphics, Texture.CONFIG_PROFILE_BACKGROUND, getX(), getY());
 
         // TODO: Background texture for profiles
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(profile))
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        getX() + Texture.CONFIG_PROFILE_BACKGROUND.width() / 2f,
-                        getY() + 16,
-                        selectedProfile ? CommonColors.PURPLE : CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE,
-                        1.5f);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(EnumUtils.toNiceString(profile)).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                getX() + Texture.CONFIG_PROFILE_BACKGROUND.width() / 2f,
+                getY() + 16,
+                selectedProfile ? CommonColors.PURPLE : CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE,
+                1.5f);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable(profile.getShortDescription())),
-                        getX() + 8,
-                        getX() + getWidth() - 16,
-                        getY() + getHeight() - 80,
-                        getY() + getHeight() - 20,
-                        getWidth() - 24,
-                        CommonColors.DARK_GRAY,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.BOTTOM,
-                        TextShadow.NONE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable(profile.getShortDescription())),
+                getX() + 8,
+                getX() + getWidth() - 16,
+                getY() + getHeight() - 80,
+                getY() + getHeight() - 20,
+                getWidth() - 24,
+                CommonColors.DARK_GRAY,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.BOTTOM,
+                TextShadow.NONE);
 
         guiGraphics.pose().popMatrix();
 
         if (isHovered) {
-            guiGraphics.setTooltipForNextFrame(Component.translatable(profile.getDescription()), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(
+                    Component.translatable(profile.getDescription()), guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 

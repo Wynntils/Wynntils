@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.persisted.upfixers;
@@ -12,6 +12,7 @@ import com.wynntils.core.components.Manager;
 import com.wynntils.core.persisted.PersistedValue;
 import com.wynntils.core.persisted.upfixers.config.AbilityCooldownRedirectToFeatureUpfixer;
 import com.wynntils.core.persisted.upfixers.config.ChatRedirectHorseToMountUpfixer;
+import com.wynntils.core.persisted.upfixers.config.ColorChatFormattingToCustomColorUpfixer;
 import com.wynntils.core.persisted.upfixers.config.CombatXpGainToXpGainUpfixer;
 import com.wynntils.core.persisted.upfixers.config.ContentTrackerTextOverlayUpfixer;
 import com.wynntils.core.persisted.upfixers.config.CoordinateOverlayToCoordinatesOverlayUpfixer;
@@ -28,6 +29,7 @@ import com.wynntils.core.persisted.upfixers.config.HorseMountFeatureToMountKeybi
 import com.wynntils.core.persisted.upfixers.config.ItemHighlightFeatureCosmeticToStoreUpfixer;
 import com.wynntils.core.persisted.upfixers.config.ItemStatInfoConfigRenameUpfixer;
 import com.wynntils.core.persisted.upfixers.config.ItemStatInfoRollStyleUpfixer;
+import com.wynntils.core.persisted.upfixers.config.LootrunPathSettingsUpfixer;
 import com.wynntils.core.persisted.upfixers.config.MapToMainMapRenamedConfigsUpfixer;
 import com.wynntils.core.persisted.upfixers.config.MaxItensityToMaxIntensityUpfixer;
 import com.wynntils.core.persisted.upfixers.config.MobTotemTimerOverlayFeatureToBonusTotemTimerOverlayFeature;
@@ -50,6 +52,9 @@ import com.wynntils.core.persisted.upfixers.config.TowerAuraVignetteAndOverlayMo
 import com.wynntils.core.persisted.upfixers.config.TowerAuraVignetteNameUpfixer;
 import com.wynntils.core.persisted.upfixers.config.TradeMarketAutoOpenChatToTradeMarketQuickSearchUpfixer;
 import com.wynntils.core.persisted.upfixers.config.UniversalBarOverlayColorToColorTemplateUpfixer;
+import com.wynntils.core.persisted.upfixers.config.WorldMarkersFeatureRenamesUpfixer;
+import com.wynntils.core.persisted.upfixers.config.WorldMarkersRenameUpfixer;
+import com.wynntils.core.persisted.upfixers.config.WorldMarkersWaypointConfigsRenameUpfixer;
 import com.wynntils.core.persisted.upfixers.config.WynntilsContentBookReplaceToShiftBehaviourUpfixer;
 import com.wynntils.core.persisted.upfixers.storage.BankPageNameToBankPagePropertyUpfixer;
 import com.wynntils.core.persisted.upfixers.storage.BankToAccountBankUpfixer;
@@ -114,6 +119,11 @@ public class UpfixerManager extends Manager {
         registerConfigUpfixer(new ItemStatInfoRollStyleUpfixer());
         registerConfigUpfixer(new MountEnergyToMountTraitsOverlayUpfixer());
         registerConfigUpfixer(new TerritoryLookupApiInfoToTerritorySourceUpfixer());
+        registerConfigUpfixer(new ColorChatFormattingToCustomColorUpfixer());
+        registerConfigUpfixer(new WorldMarkersRenameUpfixer());
+        registerConfigUpfixer(new WorldMarkersWaypointConfigsRenameUpfixer());
+        registerConfigUpfixer(new WorldMarkersFeatureRenamesUpfixer());
+        registerConfigUpfixer(new LootrunPathSettingsUpfixer());
 
         // Register storage upfixers here, in order of run priority
         registerStorageUpfixer(new BankToAccountBankUpfixer());

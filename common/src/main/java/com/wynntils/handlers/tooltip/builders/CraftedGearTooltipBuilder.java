@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip.builders;
@@ -35,13 +35,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 
-public class CraftedGearTooltipBuilder extends TooltipBuilder {
+public final class CraftedGearTooltipBuilder extends TooltipBuilder {
     private static final Pattern ITEM_NAME_PATTERN =
             Pattern.compile("§f\uDAFF\uDFF0.\uDAFF\uDFCF§#00eb1cff.§f\uDB00\uDC05§3(?<itemName>.+)");
 
@@ -87,7 +87,7 @@ public class CraftedGearTooltipBuilder extends TooltipBuilder {
                 itemName,
                 Style.EMPTY
                         .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                        .withColor(GearTier.CRAFTED.getChatFormatting()));
+                        .withColor(GearTier.CRAFTED.getTextColor()));
 
         lines.addAll(buildHeader(
                 ItemEmblem.fromCraftedItem(item.getGearType()),
@@ -95,7 +95,7 @@ public class CraftedGearTooltipBuilder extends TooltipBuilder {
                 nameComponent,
                 BannerBoxFont.buildMessage(
                         GearTier.CRAFTED.getApiName(),
-                        CustomColor.fromChatFormatting(GearTier.CRAFTED.getChatFormatting()),
+                        CustomColor.fromTextColor(GearTier.CRAFTED.getTextColor()),
                         CommonColors.BLACK,
                         ""),
                 BannerBoxFont.buildMessage(
@@ -314,19 +314,18 @@ public class CraftedGearTooltipBuilder extends TooltipBuilder {
     }
 
     @Override
-    protected ChatFormatting getSourceColor() {
-        return GearTier.CRAFTED.getChatFormatting();
+    protected TextColor getSourceColor() {
+        return GearTier.CRAFTED.getTextColor();
     }
 
     @Override
     protected void buildTooltip() {
-        List<TooltipElement> lines =
-                switch (page) {
-                    case 0 -> buildStatsPage();
-                    case 1 -> buildMiscStatsPage();
-                    case 2 -> buildLorePage();
-                    default -> List.of();
-                };
+        List<TooltipElement> lines = switch (page) {
+            case 0 -> buildStatsPage();
+            case 1 -> buildMiscStatsPage();
+            case 2 -> buildLorePage();
+            default -> List.of();
+        };
 
         this.tooltipLines = Handlers.Tooltip.alignTooltip(lines);
     }
