@@ -10,6 +10,7 @@ import com.wynntils.handlers.playerlist.event.PlayerListColumnUpdatedEvent;
 import com.wynntils.mc.event.PlayerInfoEvent.PlayerLogOutEvent;
 import com.wynntils.mc.event.PlayerInfoUpdateEvent;
 import com.wynntils.mc.event.TickEvent;
+import com.wynntils.mc.mixin.accessors.PlayerTabOverlayAccessor;
 import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.models.worlds.type.WorldState;
 import com.wynntils.utils.mc.McUtils;
@@ -21,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
@@ -50,7 +50,7 @@ public final class PlayerListHandler extends Handler {
     private boolean inWorld;
 
     public void registerColumn(String title) {
-        columns.putIfAbsent(title, new Column());
+        columns.putIfAbsent(title, new Column(MAX_ROWS - 1));
     }
 
     @SubscribeEvent
@@ -97,7 +97,7 @@ public final class PlayerListHandler extends Handler {
 
     void updateColumns(Collection<PlayerInfo> players) {
         listedPlayers.addAll(players);
-        listedPlayers.sort(PlayerTabOverlay.PLAYER_COMPARATOR);
+        listedPlayers.sort(PlayerTabOverlayAccessor.getPlayerComparator());
 
         // Use the same column boundaries as the vanilla overlay.
         int playerCount = Math.min(listedPlayers.size(), MAX_PLAYERS);

@@ -71,6 +71,7 @@
     "accessors.LerpingBossEventAccessor",
     "accessors.MinecraftAccessor",
     "accessors.OptionsAccessor",
+    "accessors.PlayerTabOverlayAccessor",
     "accessors.TooltipAccessor"
   ],
   "compatibilityLevel": "JAVA_17",
