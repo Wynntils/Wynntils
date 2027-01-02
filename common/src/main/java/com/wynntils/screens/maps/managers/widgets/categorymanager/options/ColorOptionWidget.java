@@ -118,7 +118,7 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
         // Value text box
         valueTextBox.setX(textBoxX);
         valueTextBox.setY(elementY);
-        valueTextBox.extractWidgetRenderState(guiGraphics);
+        valueTextBox.extractRenderState(guiGraphics);
 
         // Edit button
         RenderUtils.blitNineSlice(
@@ -151,7 +151,18 @@ public class ColorOptionWidget extends AbstractOptionWidget<CustomColor> {
             McUtils.setScreen(ColorPickerScreen.create(McUtils.screen(), valueTextBox, showShaderColors));
             return true;
         }
-        return false;
+
+        return valueTextBox.mouseClicked(event, isDoubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        return valueTextBox.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        return valueTextBox.mouseReleased(event);
     }
 
     @Override

@@ -1,16 +1,8 @@
 pluginManagement {
     repositories {
         maven { url "https://maven.fabricmc.net/" }
-        maven { url "https://maven.architectury.dev/" }
-        maven { url 'https://maven.neoforged.net/releases'}
         gradlePluginPortal()
     }
 }
-
-include("common")
-include("fabric")
-// TODO: Re-enable NeoForge when they fix https://github.com/neoforged/NeoForge/issues/3673
-// See https://github.com/Wynntils/Wynntils/pull/4443 for all changes needed to revert
-//include("neoforge")
 
 rootProject.name = "Wynntils"

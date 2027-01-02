@@ -143,6 +143,7 @@ public class OverrideSelectionWidget extends AbstractWidget {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (!isVisible()) return false;
         if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false;
 
         if (isMouseOverHeader(event.x(), event.y())) {

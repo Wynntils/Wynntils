@@ -65,7 +65,7 @@ public class TextOptionWidget extends AbstractOptionWidget<String> {
         valueTextBox.setY(getY());
         valueTextBox.setWidth(getTextboxWidth());
         valueTextBox.setHeight(this.height);
-        valueTextBox.extractWidgetRenderState(guiGraphics);
+        valueTextBox.extractRenderState(guiGraphics);
     }
 
     @Override

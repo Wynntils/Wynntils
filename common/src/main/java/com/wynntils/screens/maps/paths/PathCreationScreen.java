@@ -5,7 +5,7 @@
 package com.wynntils.screens.maps.paths;
 
 import com.wynntils.core.components.Services;
-import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.consumers.screens.BoundedWynntilsScreen;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.maps.FeatureCategoryScreen;
@@ -53,7 +53,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
-public final class PathCreationScreen extends WynntilsScreen {
+public final class PathCreationScreen extends BoundedWynntilsScreen {
     private static final int INFO_BUTTON_X = 541;
 
     private final Screen previous;
@@ -91,6 +91,16 @@ public final class PathCreationScreen extends WynntilsScreen {
         }
 
         return new PathCreationScreen(previous);
+    }
+
+    @Override
+    protected int getDesignWidth() {
+        return Texture.MANAGER_BACKGROUND.width();
+    }
+
+    @Override
+    protected int getDesignHeight() {
+        return Texture.MANAGER_BACKGROUND.height();
     }
 
     @Override
@@ -324,7 +334,7 @@ public final class PathCreationScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+    public void doBoundedExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
         TextRenderer.text(
@@ -390,7 +400,7 @@ public final class PathCreationScreen extends WynntilsScreen {
     }
 
     @Override
-    public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+    public boolean doBoundedMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         for (PathOptionsScrollBarWidget panel : List.of(worldOptions, mapOptions)) {
             if (!panel.isInsideViewport(event.x(), event.y())) {
                 continue;
@@ -403,7 +413,7 @@ public final class PathCreationScreen extends WynntilsScreen {
             }
         }
 
-        boolean handled = super.doMouseClicked(event, isDoubleClick);
+        boolean handled = super.doBoundedMouseClicked(event, isDoubleClick);
         TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
             wynntils$setFocusedTextInput(null);

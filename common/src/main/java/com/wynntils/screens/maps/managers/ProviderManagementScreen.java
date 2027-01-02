@@ -6,7 +6,7 @@ package com.wynntils.screens.maps.managers;
 
 import com.google.common.collect.Lists;
 import com.wynntils.core.components.Services;
-import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.consumers.screens.BoundedWynntilsScreen;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.TooltipProvider;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
@@ -45,7 +45,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-public final class ProviderManagementScreen extends WynntilsScreen {
+public final class ProviderManagementScreen extends BoundedWynntilsScreen {
     private static final int WIDTH_OFFSET = 15;
     private static final int HEIGHT_OFFSET = 18;
 
@@ -95,6 +95,16 @@ public final class ProviderManagementScreen extends WynntilsScreen {
         this.width = width;
         this.height = height;
         super.rebuildWidgets();
+    }
+
+    @Override
+    protected int getDesignWidth() {
+        return Texture.MANAGER_BACKGROUND.width();
+    }
+
+    @Override
+    protected int getDesignHeight() {
+        return Texture.MANAGER_BACKGROUND.height();
     }
 
     @Override
@@ -173,7 +183,7 @@ public final class ProviderManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+    public void doBoundedExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         extractBackgroundTexture(guiGraphics);
 
         extractNewProviderMenu(guiGraphics);
@@ -315,9 +325,9 @@ public final class ProviderManagementScreen extends WynntilsScreen {
     }
 
     @Override
-    public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+    public boolean doBoundedMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         TextInputBoxWidget focusedBefore = wynntils$getFocusedTextInput();
-        boolean handled = super.doMouseClicked(event, isDoubleClick);
+        boolean handled = super.doBoundedMouseClicked(event, isDoubleClick);
 
         TextInputBoxWidget focusedAfter = wynntils$getFocusedTextInput();
         if (focusedAfter != null && focusedAfter == focusedBefore && !focusedAfter.isMouseOver(event.x(), event.y())) {

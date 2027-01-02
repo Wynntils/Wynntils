@@ -113,7 +113,7 @@ public class FloatSliderOptionWidget extends AbstractOptionWidget<Float> {
         valueTextBox.setY(getY());
         valueTextBox.setWidth(TEXTBOX_WIDTH);
         valueTextBox.setHeight(this.height);
-        valueTextBox.extractWidgetRenderState(guiGraphics);
+        valueTextBox.extractRenderState(guiGraphics);
 
         int trackLeft = getTrackLeft();
         int trackRight = getTrackRight();

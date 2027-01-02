@@ -12,10 +12,18 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.wynntils.core.events.MixinHelper;
 import com.wynntils.mc.event.ItemCooldownExtractEvent;
 import com.wynntils.mc.event.ItemCountOverlayExtractEvent;
+import com.wynntils.mc.event.TooltipExtractEvent;
 import com.wynntils.mc.extension.GuiGraphicsExtractorExtension;
+import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3x2fc;
+import org.joml.Vector2ic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,6 +35,63 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorExtension {
     @Unique
     private double wynntils$wynntilsContentScale = 1.0;
+
+    @Inject(
+            method =
+                    "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;I)V",
+            at = @At("HEAD"))
+    private void tooltipPre(
+            Font font,
+            List<ClientTooltipComponent> lines,
+            int xo,
+            int yo,
+            ClientTooltipPositioner positioner,
+            Identifier style,
+            int linesBeforeExtraSpace,
+            CallbackInfo ci) {
+        MixinHelper.post(
+                new TooltipExtractEvent.Pre((GuiGraphicsExtractor) (Object) this, lines, linesBeforeExtraSpace));
+    }
+
+    @WrapOperation(
+            method =
+                    "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;I)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;positionTooltip(IIIIII)Lorg/joml/Vector2ic;"))
+    private Vector2ic wrapTooltipPositioning(
+            ClientTooltipPositioner instance,
+            int screenWidth,
+            int screenHeight,
+            int mouseX,
+            int mouseY,
+            int tooltipWidth,
+            int tooltipHeight,
+            Operation<Vector2ic> operation) {
+        TooltipExtractEvent.Position event = new TooltipExtractEvent.Position((GuiGraphicsExtractor) (Object) this);
+        MixinHelper.post(event);
+
+        ClientTooltipPositioner positioner = event.getPositioner() != null ? event.getPositioner() : instance;
+        return operation.call(positioner, screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight);
+    }
+
+    @Inject(
+            method =
+                    "tooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;I)V",
+            at = @At("RETURN"))
+    private void tooltipPost(
+            Font font,
+            List<ClientTooltipComponent> lines,
+            int xo,
+            int yo,
+            ClientTooltipPositioner positioner,
+            Identifier style,
+            int linesBeforeExtraSpace,
+            CallbackInfo ci) {
+        MixinHelper.post(new TooltipExtractEvent.Post((GuiGraphicsExtractor) (Object) this));
+    }
 
     @ModifyVariable(
             method =
@@ -101,11 +166,39 @@ public abstract class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorE
         wynntils$wynntilsContentScale = contentScale;
     }
 
+    @Override
+    @Unique
+    public ScreenRectangle wynntils$contentToRealSpace(ScreenRectangle rectangle) {
+        int left = wynntils$contentToRealSpace(rectangle.left());
+        int top = wynntils$contentToRealSpace(rectangle.top());
+
+        return new ScreenRectangle(
+                left,
+                top,
+                wynntils$contentToRealSpace(rectangle.right()) - left,
+                wynntils$contentToRealSpace(rectangle.bottom()) - top);
+    }
+
     @ModifyReturnValue(
             method = {"mouseX()I", "mouseY()I"},
             at = @At("RETURN"))
     private int mouseToContentSpace(int original) {
         return (int) Math.floor(original / wynntils$wynntilsContentScale);
+    }
+
+    // Scissors are whole GUI pixels, and rounding a scaled one down cuts off the right and bottom edge of the content
+    @WrapOperation(
+            method = "enableScissor(IIII)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/client/gui/navigation/ScreenRectangle;transformAxisAligned(Lorg/joml/Matrix3x2fc;)Lnet/minecraft/client/gui/navigation/ScreenRectangle;"))
+    private ScreenRectangle roundContentScissorOutwards(
+            ScreenRectangle rectangle, Matrix3x2fc pose, Operation<ScreenRectangle> original) {
+        if (wynntils$wynntilsContentScale == 1.0) return original.call(rectangle, pose);
+
+        return rectangle.transformMaxBounds(pose);
     }
 
     // The scissor stack is in real GUI space, but the mouse position is in content space

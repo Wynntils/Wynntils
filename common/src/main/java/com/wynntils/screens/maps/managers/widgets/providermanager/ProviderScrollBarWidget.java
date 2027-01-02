@@ -133,7 +133,9 @@ public class ProviderScrollBarWidget extends ScrollBarWidget {
 
         if (isInsideViewport(event.x(), event.y())) {
             for (AbstractWidget abstractWidget : getWidgets()) {
-                if (abstractWidget.isHovered() && abstractWidget.mouseClicked(event, isDoubleClick)) {
+                if (abstractWidget.isVisible()
+                        && abstractWidget.isHovered()
+                        && abstractWidget.mouseClicked(event, isDoubleClick)) {
                     return true;
                 }
             }

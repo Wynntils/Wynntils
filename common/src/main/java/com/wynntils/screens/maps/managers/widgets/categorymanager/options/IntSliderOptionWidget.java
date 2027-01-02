@@ -110,7 +110,7 @@ public class IntSliderOptionWidget extends AbstractOptionWidget<Integer> {
         valueTextBox.setY(getY());
         valueTextBox.setWidth(TEXTBOX_WIDTH);
         valueTextBox.setHeight(this.height);
-        valueTextBox.extractWidgetRenderState(guiGraphics);
+        valueTextBox.extractRenderState(guiGraphics);
 
         int trackLeft = getTrackLeft();
         int trackRight = getTrackRight();

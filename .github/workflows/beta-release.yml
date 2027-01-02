@@ -54,9 +54,6 @@ jobs:
         with:
           path: |
             .gradle/loom-cache
-            common/.gradle/loom-cache
-            fabric/.gradle/loom-cache
-#            neoforge/.gradle/loom-cache
           key: ${{ runner.os }}-loom-v2-${{ hashFiles('**/*.gradle', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-loom-v2-${{ hashFiles('**/*.gradle', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}-
@@ -86,8 +83,7 @@ jobs:
         with:
           name: build
           path: |
-            **/build/libs/*-fabric+MC-*.jar
-#            **/build/libs/*-neoforge+MC-*.jar
+            build/libs/*-fabric+MC-*.jar
           if-no-files-found: error
           overwrite: true
 
@@ -131,6 +127,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: build
+          path: build/libs
 
       - name: Get current date
         id: date
@@ -165,8 +162,7 @@ jobs:
           draft: false
           prerelease: true
           files: |
-            **/build/libs/*-fabric+MC-*.jar
-#            **/build/libs/*-neoforge+MC-*.jar
+            build/libs/*-fabric+MC-*.jar
 
       - name: Generate artifact links
         id: artifact_links
@@ -176,7 +172,7 @@ jobs:
 
           {
             echo "links<<EOF"
-            find . \( -path "*/build/libs/*-fabric+MC-*[0-9].jar" -o -path "*/build/libs/*-neoforge+MC-*[0-9].jar" \) \
+            find build/libs -name "*-fabric+MC-*[0-9].jar" \
               | sort \
               | while IFS= read -r f; do
                   NAME=$(basename "$f")
@@ -245,9 +241,6 @@ jobs:
 
   release-external:
     name: Release to Modrinth and CurseForge
-    strategy:
-      matrix:
-        modloader: [fabric]
     runs-on: ubuntu-latest
     needs: [build, set-version, release-github]
     steps:
@@ -262,6 +255,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: build
+          path: build/libs
 
       - name: Read raw changelog
         id: changelog
@@ -281,10 +275,10 @@ jobs:
           curseforge-token: ${{ secrets.CF_API_TOKEN }}
 
           files: |
-            **/build/libs/*-${{ matrix.modloader }}+MC-*[0-9].jar
-            **/build/libs/*-${{ matrix.modloader }}+MC-*-sources.jar
+            build/libs/*-fabric+MC-*[0-9].jar
+            build/libs/*-fabric+MC-*-sources.jar
 
-          name: Wynntils (${{ matrix.modloader }}) v${{ needs.set-version.outputs.tag }}
+          name: Wynntils (fabric) v${{ needs.set-version.outputs.tag }}
           version: v${{ needs.set-version.outputs.tag }}
           version-type: beta
           game-versions: |
@@ -292,5 +286,5 @@ jobs:
           environment: client
           changelog: ${{ steps.changelog.outputs.raw }}
 
-          loaders: ${{ matrix.modloader }}
+          loaders: fabric
           java: 25

@@ -5,7 +5,7 @@
 package com.wynntils.screens.maps.paths;
 
 import com.wynntils.core.components.Services;
-import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.consumers.screens.BoundedWynntilsScreen;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.maps.managers.widgets.StyledButton;
@@ -36,7 +36,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
-public final class PathNoteScreen extends WynntilsScreen {
+public final class PathNoteScreen extends BoundedWynntilsScreen {
     private static final Identifier DEFAULT_FONT = Identifier.withDefaultNamespace("default");
     private static final int WIDTH = 576;
     private static final int HEIGHT = 320;
@@ -92,6 +92,16 @@ public final class PathNoteScreen extends WynntilsScreen {
     }
 
     @Override
+    protected int getDesignWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    protected int getDesignHeight() {
+        return HEIGHT;
+    }
+
+    @Override
     protected void doInit() {
         super.doInit();
         wynntils$setFocusedTextInput(null);
@@ -144,7 +154,7 @@ public final class PathNoteScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+    public void doBoundedExtractRenderState(GuiGraphicsExtractor guiGraphics) {
         RenderUtils.blit(guiGraphics, Texture.MANAGER_BACKGROUND, x, y);
         RenderUtils.blitNineSlice(guiGraphics, Texture.MANAGER_SCROLL_BAR_HEADER, x + 15, y + 18, 150, 16);
         TextRenderer.text(
@@ -195,7 +205,7 @@ public final class PathNoteScreen extends WynntilsScreen {
     }
 
     @Override
-    public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+    public boolean doBoundedMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (editingNote) {
             for (ColorOptionWidget widget : List.of(colorWidget, shadowWidget)) {
                 if (widget.isMouseOverTextBox(event.x(), event.y())) {
@@ -204,7 +214,7 @@ public final class PathNoteScreen extends WynntilsScreen {
             }
         }
 
-        boolean handled = super.doMouseClicked(event, isDoubleClick);
+        boolean handled = super.doBoundedMouseClicked(event, isDoubleClick);
         TextInputBoxWidget focused = wynntils$getFocusedTextInput();
         if (focused != null && !focused.isMouseOver(event.x(), event.y())) {
             wynntils$setFocusedTextInput(null);
