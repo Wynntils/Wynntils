@@ -68,6 +68,11 @@ public final class BossBarHandler extends Handler {
 
         private void trackBar(UUID id, LerpingBossEvent bossEvent, Pair<TrackedBar, Matcher> match) {
             TrackedBar trackedBar = match.a();
+            trackBar(id, bossEvent, trackedBarOpt.get());
+        }
+
+        private void trackBar(UUID id, LerpingBossEvent bossEvent, Pair<TrackedBar, Matcher> match) {
+            TrackedBar trackedBar = match.a();
             trackedBar.setEvent(bossEvent);
 
             // Allow for others to try and cancel event
@@ -76,12 +81,15 @@ public final class BossBarHandler extends Handler {
 
             if (barAddEvent.isCanceled()) {
                 event.getBossEvents().remove(id);
+                event.getBossEvents().remove(id);
                 trackedBar.setRendered(false);
                 event.setCanceled(true);
             } else {
                 trackedBar.setRendered(true);
             }
 
+            trackedBar.onUpdateName(match.b());
+            trackedBar.onUpdateProgress(trackedBar.getTargetProgress());
             trackedBar.onUpdateName(match.b());
             trackedBar.onUpdateProgress(trackedBar.getTargetProgress());
 
@@ -102,8 +110,10 @@ public final class BossBarHandler extends Handler {
 
         private Optional<Pair<TrackedBar, Matcher>> matchBar(Component name) {
             StyledText nameText = StyledText.fromComponent(name);
+            StyledText nameText = StyledText.fromComponent(name);
             return knownBars.stream()
                     .flatMap(trackedBar -> trackedBar.patterns.stream().map(pattern -> new Pair<>(trackedBar, pattern)))
+                    .map(pair -> new Pair<>(pair.a(), nameText.getMatcher(pair.b())))
                     .map(pair -> new Pair<>(pair.a(), nameText.getMatcher(pair.b())))
                     .filter(pair -> pair.b().matches())
                     .findFirst();
@@ -128,7 +138,16 @@ public final class BossBarHandler extends Handler {
         @Override
         public void updateName(UUID id, Component name) {
             // Some bars can start with a placeholder shared by unrelated bars
+            // Some bars can start with a placeholder shared by unrelated bars
             if (!presentBars.containsKey(id)) {
+                LerpingBossEvent bossEvent = event.getBossEvents().get(id);
+                if (bossEvent == null) return;
+
+                matchBar(name).ifPresent(match -> {
+                    bossEvent.setName(name);
+                    trackBar(id, bossEvent, match);
+                });
+                return;
                 LerpingBossEvent bossEvent = event.getBossEvents().get(id);
                 if (bossEvent == null) return;
 
@@ -140,6 +159,8 @@ public final class BossBarHandler extends Handler {
             }
 
             handleBarUpdate(id, trackedBar -> {
+                // Only parse the identified bar's values.
+                trackedBar.getEvent().setName(name);
                 // Only parse the identified bar's values.
                 trackedBar.getEvent().setName(name);
                 StyledText nameText = StyledText.fromComponent(name);
