@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays.custombars;
@@ -12,16 +12,15 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.UniversalTexture;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import com.wynntils.utils.type.ErrorOr;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.language.I18n;
 
 public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
@@ -53,7 +52,7 @@ public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
     }
 
     @Override
-    protected void renderOrErrorMessage(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    protected void extractOverlayOrErrorMessage(GuiGraphicsExtractor guiGraphics, Window window) {
         if (colorCache.hasError()) {
             StyledText[] errorMessage = {
                 StyledText.fromString("§c§l"
@@ -62,29 +61,28 @@ public class UniversalTexturedCustomBarOverlay extends CustomBarOverlayBase {
                         + " " + getTranslatedName()),
                 StyledText.fromUnformattedString(colorCache.getError())
             };
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            errorMessage,
-                            getRenderX(),
-                            getRenderX() + getWidth(),
-                            getRenderY(),
-                            getRenderY() + getHeight(),
-                            0,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            1);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    errorMessage,
+                    getRenderX(),
+                    getRenderX() + getWidth(),
+                    getRenderY(),
+                    getRenderY() + getHeight(),
+                    0,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    1);
 
         } else {
-            super.renderOrErrorMessage(guiGraphics, deltaTracker, window);
+            super.extractOverlayOrErrorMessage(guiGraphics, window);
         }
     }
 
     @Override
-    protected void renderBar(GuiGraphics guiGraphics, float renderY, float renderHeight, float progress) {
-        RenderUtils.drawColoredProgressBar(
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
+        RenderUtils.coloredProgressBar(
                 guiGraphics,
                 Texture.UNIVERSAL_BAR,
                 colorCache.getValue(),

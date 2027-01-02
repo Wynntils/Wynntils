@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays.gamebars;
@@ -18,13 +18,12 @@ import com.wynntils.handlers.bossbar.event.BossBarAddedEvent;
 import com.wynntils.handlers.bossbar.type.BossBarProgress;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.UniversalTexture;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public abstract class BaseBarOverlay extends Overlay {
     @Persisted(i18nKey = "feature.wynntils.gameBarsOverlay.overlay.baseBar.textShadow")
@@ -44,7 +43,7 @@ public abstract class BaseBarOverlay extends Overlay {
 
     // hacky override of custom color
     @Persisted(i18nKey = "feature.wynntils.gameBarsOverlay.overlay.baseBar.textColor")
-    protected final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE);
+    protected final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE).withShaderColors();
 
     protected float currentProgress = 0f;
 
@@ -86,28 +85,28 @@ public abstract class BaseBarOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderedProgress = Math.round((flip.get() ? -1 : 1) * currentProgress * 100) / 100f;
-        renderAll(guiGraphics, renderedProgress);
+        extractBarAndText(guiGraphics, renderedProgress);
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
         if (progress() == null) {
-            renderAll(guiGraphics, 50);
+            extractBarAndText(guiGraphics, 50);
             return;
         }
         float renderedProgress = Math.round((flip.get() ? -1 : 1) * currentProgress * 100) / 100f;
-        renderAll(guiGraphics, renderedProgress);
+        extractBarAndText(guiGraphics, renderedProgress);
     }
 
-    private void renderAll(GuiGraphics guiGraphics, float renderedProgress) {
+    private void extractBarAndText(GuiGraphicsExtractor guiGraphics, float renderedProgress) {
         float barHeight = textureHeight() * (this.getWidth() / 81);
         float renderY = getModifiedRenderY(barHeight + 10);
 
-        renderText(guiGraphics, renderY, text());
+        extractText(guiGraphics, renderY, text());
 
-        renderBar(guiGraphics, renderY + 10, barHeight, renderedProgress);
+        extractBar(guiGraphics, renderY + 10, barHeight, renderedProgress);
     }
 
     protected String text() {
@@ -132,8 +131,8 @@ public abstract class BaseBarOverlay extends Overlay {
         };
     }
 
-    protected void renderBar(GuiGraphics guiGraphics, float renderY, float renderHeight, float progress) {
-        RenderUtils.drawColoredProgressBar(
+    protected void extractBar(GuiGraphicsExtractor guiGraphics, float renderY, float renderHeight, float progress) {
+        RenderUtils.coloredProgressBar(
                 guiGraphics,
                 Texture.UNIVERSAL_BAR,
                 this.textColor.get(),
@@ -148,17 +147,16 @@ public abstract class BaseBarOverlay extends Overlay {
                 progress);
     }
 
-    protected void renderText(GuiGraphics guiGraphics, float renderY, String text) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(text),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        renderY,
-                        0,
-                        this.textColor.get(),
-                        this.getRenderHorizontalAlignment(),
-                        this.textShadow.get());
+    protected void extractText(GuiGraphicsExtractor guiGraphics, float renderY, String text) {
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(text),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                renderY,
+                0,
+                this.textColor.get(),
+                this.getRenderHorizontalAlignment(),
+                this.textShadow.get());
     }
 }

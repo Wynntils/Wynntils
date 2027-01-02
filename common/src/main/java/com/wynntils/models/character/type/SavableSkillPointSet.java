@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.character.type;
@@ -50,6 +50,15 @@ public record SavableSkillPointSet(
 
     public int getMinimumCombatLevel() {
         return (int) Math.ceil(getSkillPointsSum() / 2.0) + 1;
+    }
+
+    public List<SavableGear> getGear() {
+        List<SavableGear> gear = new ArrayList<>(armourNames);
+        gear.addAll(accessoryNames);
+        if (weapon != null) {
+            gear.add(weapon);
+        }
+        return gear;
     }
 
     public boolean isBuild() {

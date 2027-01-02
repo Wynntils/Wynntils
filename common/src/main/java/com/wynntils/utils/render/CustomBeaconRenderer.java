@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.utils.render;
@@ -15,8 +15,8 @@ import net.minecraft.util.Mth;
 
 public class CustomBeaconRenderer extends BeaconRenderer {
     // This is the same as BeaconRenderer.submitBeaconBeam with some changes to not complain about
-    // non final variables in lambdas and changing the first RenderTypes.beaconBeam call to use true
-    // for the translucent argument
+    // non final variables in lambdas and changing the RenderTypes from beaconBeam text so that Wynncraft's
+    // shader colors apply to beacon beams
     public static void submitBeaconBeam(
             final PoseStack poseStack,
             final SubmitNodeCollector submitNodeCollector,
@@ -34,7 +34,7 @@ public class CustomBeaconRenderer extends BeaconRenderer {
         float scroll = height < 0 ? animationTime : -animationTime;
         float texVOff = Mth.frac(scroll * 0.2F - Mth.floor(scroll * 0.1F));
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(animationTime * 2.25F - 45.0F));
+        poseStack.rotate(Axis.YP.rotationDegrees(animationTime * 2.25F - 45.0F));
         float wsx = -solidBeamRadius;
         float esz = -solidBeamRadius;
         float vv2 = -1.0F + texVOff;
@@ -42,7 +42,7 @@ public class CustomBeaconRenderer extends BeaconRenderer {
 
         submitNodeCollector.submitCustomGeometry(
                 poseStack,
-                RenderTypes.beaconBeam(beamLocation, true),
+                RenderTypes.text(beamLocation),
                 (pose, buffer) -> renderPart(
                         pose,
                         buffer,
@@ -73,11 +73,11 @@ public class CustomBeaconRenderer extends BeaconRenderer {
 
         submitNodeCollector.submitCustomGeometry(
                 poseStack,
-                RenderTypes.beaconBeam(beamLocation, true),
+                RenderTypes.text(beamLocation),
                 (pose, buffer) -> renderPart(
                         pose,
                         buffer,
-                        ARGB.color(32, color),
+                        ARGB.color(ARGB.alpha(color) * 32 / 255, color),
                         beamStart,
                         beamEnd,
                         glowWnx,

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.itemfilter.statproviders;
@@ -73,46 +73,42 @@ public class ActualStatProvider extends ItemStatProvider<StatValue> {
             return Optional.of("Health & Mana");
         }
 
-        if (key.equals("MISC_WALK_SPEED")
-                || key.equals("MISC_SPRINT")
-                || key.equals("MISC_SPRINT_REGEN")
-                || key.equals("MISC_JUMP_HEIGHT")) {
-            return Optional.of("Movement");
-        }
-
-        if (key.equals("MISC_ATTACK_SPEED")
-                || key.equals("MISC_MAIN_ATTACK_RANGE")
-                || key.equals("MISC_REFLECTION")
-                || key.equals("MISC_THORNS")
-                || key.equals("MISC_EXPLODING")
-                || key.equals("MISC_POISON")
-                || key.equals("MISC_KNOCKBACK")
-                || key.equals("MISC_SLOW_ENEMY")
-                || key.equals("MISC_WEAKEN_ENEMY")) {
-            return Optional.of("Combat");
-        }
-
-        if (key.equals("MISC_STEALING")
-                || key.equals("MISC_COMBAT_EXPERIENCE")
-                || key.equals("MISC_LOOT")
-                || key.equals("MISC_LOOT_QUALITY")
-                || key.equals("MISC_GATHERING_EXPERIENCE")
-                || key.equals("MISC_GATHERING_SPEED")
-                || key.equals("MISC_SLAYING_XP")
-                || key.equals("MISC_GATHERING_XP")
-                || key.equals("MISC_DUNGEON_XP")
-                || key.equals("MISC_LEVELED_XP_BONUS")
-                || key.equals("MISC_LEVELED_LOOT_BONUS")) {
-            return Optional.of("Bonuses");
-        }
-
-        if (key.equals("DEFENCE_EARTH")
-                || key.equals("DEFENCE_THUNDER")
-                || key.equals("DEFENCE_WATER")
-                || key.equals("DEFENCE_FIRE")
-                || key.equals("DEFENCE_AIR")
-                || key.equals("DEFENCE_ELEMENTAL")) {
-            return Optional.of("Defence");
+        switch (key) {
+            case "MISC_WALK_SPEED", "MISC_SPRINT", "MISC_SPRINT_REGEN", "MISC_JUMP_HEIGHT" -> {
+                return Optional.of("Movement");
+            }
+            case "MISC_ATTACK_SPEED",
+                    "MISC_MAIN_ATTACK_RANGE",
+                    "MISC_REFLECTION",
+                    "MISC_THORNS",
+                    "MISC_EXPLODING",
+                    "MISC_POISON",
+                    "MISC_KNOCKBACK",
+                    "MISC_SLOW_ENEMY",
+                    "MISC_WEAKEN_ENEMY" -> {
+                return Optional.of("Combat");
+            }
+            case "MISC_STEALING",
+                    "MISC_COMBAT_EXPERIENCE",
+                    "MISC_LOOT",
+                    "MISC_LOOT_QUALITY",
+                    "MISC_GATHERING_EXPERIENCE",
+                    "MISC_GATHERING_SPEED",
+                    "MISC_SLAYING_XP",
+                    "MISC_GATHERING_XP",
+                    "MISC_DUNGEON_XP",
+                    "MISC_LEVELED_XP_BONUS",
+                    "MISC_LEVELED_LOOT_BONUS" -> {
+                return Optional.of("Bonuses");
+            }
+            case "DEFENCE_EARTH",
+                    "DEFENCE_THUNDER",
+                    "DEFENCE_WATER",
+                    "DEFENCE_FIRE",
+                    "DEFENCE_AIR",
+                    "DEFENCE_ELEMENTAL" -> {
+                return Optional.of("Defence");
+            }
         }
 
         if (key.startsWith("SPELL_")) {

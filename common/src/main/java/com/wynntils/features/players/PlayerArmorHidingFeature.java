@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.players;
@@ -10,7 +10,7 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
 import com.wynntils.services.cosmetics.event.PlayerArmorVisibilityEvent;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -41,7 +41,7 @@ public class PlayerArmorHidingFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onPlayerArmorRender(PlayerRenderLayerEvent.Armor event) {
+    public void onPlayerArmorSubmit(PlayerLayerSubmitEvent.Armor event) {
         switch (event.getSlot()) {
             case HEAD -> {
                 if (!hideHelmets.get()) return;
@@ -50,7 +50,7 @@ public class PlayerArmorHidingFeature extends Feature {
                     return;
                 }
 
-                Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).getEntity();
+                Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).wynntils$getEntity();
                 if (!(entity instanceof AbstractClientPlayer player)) return;
 
                 // Only cancel if the helmet item isn't cosmetic.
@@ -87,7 +87,7 @@ public class PlayerArmorHidingFeature extends Feature {
                     return;
                 }
 
-                Entity entity = ((EntityRenderStateExtension) event.getRenderState()).getEntity();
+                Entity entity = ((EntityRenderStateExtension) event.getRenderState()).wynntils$getEntity();
                 if (!(entity instanceof AbstractClientPlayer player)) return;
 
                 // Only not visible if the item isn't cosmetic.

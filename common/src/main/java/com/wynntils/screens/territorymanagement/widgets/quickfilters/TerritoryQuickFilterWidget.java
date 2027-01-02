@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.territorymanagement.widgets.quickfilters;
@@ -12,7 +12,7 @@ import com.wynntils.screens.territorymanagement.TerritoryManagementScreen;
 import com.wynntils.services.itemfilter.type.ItemStatProvider;
 import com.wynntils.services.itemfilter.type.StatProviderAndFilterPair;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -39,20 +39,19 @@ public abstract class TerritoryQuickFilterWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        boolean isHovered = this.isMouseOver(mouseX, mouseY);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        boolean isHovered = this.isMouseOver(guiGraphics.mouseX(), guiGraphics.mouseY());
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                getFilterName().withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)),
-                        this.getX() + 5,
-                        this.getY() + 5,
-                        getFilterColor(),
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.OUTLINE);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        getFilterName().withStyle(isHovered ? ChatFormatting.BOLD : ChatFormatting.RESET)),
+                this.getX() + 5,
+                this.getY() + 5,
+                getFilterColor(),
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.OUTLINE);
 
         if (isHovered) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -7,11 +7,11 @@ package com.wynntils.mc.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.wynntils.core.events.MixinHelper;
-import com.wynntils.mc.event.ChatComponentRenderEvent;
+import com.wynntils.mc.event.ChatComponentExtractEvent;
 import com.wynntils.utils.mc.McUtils;
-import net.minecraft.client.GuiMessage;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,15 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "net.minecraft.client.gui.components.ChatComponent$1")
 public abstract class ChatComponentTextMixin {
     @Unique
-    private GuiMessage.Line currentLine;
+    private GuiMessage.Line wynntils$currentLine;
 
-    @Inject(method = "accept(Lnet/minecraft/client/GuiMessage$Line;IF)V", at = @At("HEAD"))
-    private void captureLine(GuiMessage.Line line, int ix, float fx, CallbackInfo ci) {
-        this.currentLine = line;
+    @Inject(method = "accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V", at = @At("HEAD"))
+    private void captureLine(GuiMessage.Line line, int lineIndex, float alpha, CallbackInfo ci) {
+        this.wynntils$currentLine = line;
     }
 
     @WrapOperation(
-            method = "accept(Lnet/minecraft/client/GuiMessage$Line;IF)V",
+            method = "accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V",
             at =
                     @At(
                             value = "INVOKE",
@@ -44,7 +44,7 @@ public abstract class ChatComponentTextMixin {
             float opacity,
             FormattedCharSequence text,
             Operation<Boolean> original) {
-        GuiGraphics graphics = null;
+        GuiGraphicsExtractor graphics = null;
 
         if (access instanceof ChatComponent.DrawingBackgroundGraphicsAccess bg) {
             graphics = bg.graphics;
@@ -52,9 +52,9 @@ public abstract class ChatComponentTextMixin {
             graphics = fg.graphics;
         }
 
-        if (graphics != null && this.currentLine != null) {
-            MixinHelper.post(new ChatComponentRenderEvent.Text(
-                    graphics, this.currentLine, McUtils.mc().font, y, ARGB.white(opacity)));
+        if (graphics != null && this.wynntils$currentLine != null) {
+            MixinHelper.post(new ChatComponentExtractEvent.Text(
+                    graphics, this.wynntils$currentLine, McUtils.mc().font, y, ARGB.white(opacity)));
         }
 
         return original.call(access, y, opacity, text);

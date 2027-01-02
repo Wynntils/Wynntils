@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.extension;
@@ -7,15 +7,15 @@ package com.wynntils.mc.extension;
 import com.wynntils.utils.colors.CustomColor;
 
 public interface EntityExtension {
-    CustomColor getGlowColor();
+    CustomColor wynntils$getGlowColor();
 
-    void setGlowColor(CustomColor color);
+    void wynntils$setGlowColor(CustomColor color);
 
     default int getGlowColorInt() {
-        return getGlowColor().asInt();
+        return wynntils$getGlowColor().asInt();
     }
 
-    boolean isRendered();
+    boolean wynntils$isRendered();
 
-    void setRendered(boolean rendered);
+    void wynntils$setRendered(boolean rendered);
 }

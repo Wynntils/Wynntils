@@ -8,11 +8,11 @@ Following these guidelines helps to communicate that you respect the time of the
 
 ### What kinds of contributions do we look for?
 
-We generally welcome almost any kind of contribution. New features and bugfixes are generally accepted. If you are looking for something to work on, but you don't have an idea, feel free to look at [our issues page](https://github.com/Wynntils/Wynntils/issues) or ask in [our discord.](https://discord.gg/wynntils). However, before attempting to fix any of the issues, please make a comment on the issue. There are some really complicated issues listed, and we wouldn't want you to get caught up in them.
+We generally welcome almost any kind of contribution. New features and bugfixes are generally accepted. If you are looking for something to work on, but you don't have an idea, feel free to look at [our issues page](https://github.com/Wynntils/Wynntils/issues) or ask in [our discord.](https://discord.gg/SZuNem8). However, before attempting to fix any of the issues, please make a comment on the issue. There are some really complicated issues listed, and we wouldn't want you to get caught up in them.
 
 ### What kinds of contributions do we NOT look for?
 
-Please, don't use the issue tracker for support questions. [Our discord](https://discord.gg/wynntils-mod) should be used for getting support.
+Please, don't use the issue tracker for support questions. [Our discord](https://discord.gg/SZuNem8) should be used for getting support.
 
 # Ground Rules
 
@@ -30,7 +30,7 @@ You are free to use AI in the generation of your code, however we ask that you r
 
 # Your First Contribution
 
-At this point, you're ready to make your changes! Feel free to ask for help; everyone is a beginner at first :smile_cat:. A great place for this is either in your pull request, or in [our discord.](https://discord.gg/wynntils)
+At this point, you're ready to make your changes! Feel free to ask for help; everyone is a beginner at first :smile_cat:. A great place for this is either in your pull request, or in [our discord.](https://discord.gg/SZuNem8)
 
 # Getting started
 
@@ -50,7 +50,7 @@ We use [conventional commit](https://www.conventionalcommits.org/en/v1.0.0/) mes
 
 # How to report a bug
 
-If you find a security vulnerability, do NOT open an issue. Open a ticket in [our discord](https://discord.gg/wynntils) instead.
+If you find a security vulnerability, do NOT open an issue. Open a ticket in [our discord](https://discord.gg/SZuNem8) instead.
 
 You are free to create issues as long as you check whether you are using the latest version of the mod, are willing to write up a description of your issue. Please check [this section](#what-kinds-of-contributions-do-we-not-look-for) on what not to make issues for.
 
@@ -68,7 +68,7 @@ When filing an issue, make sure to answer these seven questions. We should be ab
 
 # How to suggest a feature or enhancement
 
-[Our discord](https://discord.gg/wynntils) should be used for suggesting features or enhancements.
+[Our discord](https://discord.gg/SZuNem8) should be used for suggesting features or enhancements.
 
 # Code review process
 

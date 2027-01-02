@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -21,7 +21,7 @@ public class ArcherBeastTrackerOverlay extends TextOverlay {
                     + "{IF(GREATER_THAN(SNAKE_COUNT;0);CONCAT(\"\\nSnakes: \";STRING(SNAKE_COUNT));\"\")}";
 
     @Persisted
-    private final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE);
+    private final Config<CustomColor> textColor = new Config<>(CommonColors.WHITE).withShaderColors();
 
     public ArcherBeastTrackerOverlay() {
         super(

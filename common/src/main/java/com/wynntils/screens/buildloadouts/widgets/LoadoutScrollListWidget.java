@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.buildloadouts.widgets;
@@ -12,7 +12,7 @@ import com.wynntils.screens.buildloadouts.BuildLoadoutsScreen;
 import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -22,7 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 
@@ -57,8 +57,8 @@ public class LoadoutScrollListWidget extends ScrollListWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractWidgetRenderState(guiGraphics);
 
         StyledText text = null;
         if (searchEmpty) {
@@ -71,18 +71,17 @@ public class LoadoutScrollListWidget extends ScrollListWidget {
         }
 
         if (text != null) {
-            FontRenderer.getInstance()
-                    .renderAlignedTextInBox(
-                            guiGraphics,
-                            text,
-                            this.x + this.width / 2f - 5,
-                            this.y + TEXT_HEIGHT_PADDING,
-                            this.y + this.height - TEXT_HEIGHT_PADDING,
-                            this.width - TEXT_WIDTH_PADDING * 2 - 10,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.TOP,
-                            TextShadow.NORMAL);
+            TextRenderer.alignedTextInBox(
+                    guiGraphics,
+                    text,
+                    this.x + this.width / 2f - 5,
+                    this.y + TEXT_HEIGHT_PADDING,
+                    this.y + this.height - TEXT_HEIGHT_PADDING,
+                    this.width - TEXT_WIDTH_PADDING * 2 - 10,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.TOP,
+                    TextShadow.NORMAL);
         }
     }
 

@@ -1,23 +1,26 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.colorpicker;
 
 import com.wynntils.core.consumers.screens.WynntilsScreen;
+import com.wynntils.core.text.fonts.wynnfonts.WynntilsColorSwatchFont;
 import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.colorpicker.widgets.AlphaSlider;
 import com.wynntils.screens.colorpicker.widgets.HueSlider;
 import com.wynntils.screens.colorpicker.widgets.PresetColorButton;
 import com.wynntils.screens.colorpicker.widgets.SaturationBrightnessWidget;
+import com.wynntils.screens.colorpicker.widgets.ShaderColorPresetButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
+import com.wynntils.utils.colors.WynncraftShaderColor;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -46,6 +49,15 @@ public final class ColorPickerScreen extends WynntilsScreen {
             CommonColors.ORANGE,
             CommonColors.WHITE);
 
+    private static final List<WynncraftShaderColor> SHADER_COLORS = List.of(
+            WynncraftShaderColor.BLINK,
+            WynncraftShaderColor.FADE,
+            WynncraftShaderColor.GRADIENT,
+            WynncraftShaderColor.GRADIENT_2,
+            WynncraftShaderColor.RAINBOW,
+            WynncraftShaderColor.SHINE);
+
+    private final boolean showShaderColors;
     private final Screen previousScreen;
     private final TextInputBoxWidget inputWidget;
 
@@ -62,17 +74,28 @@ public final class ColorPickerScreen extends WynntilsScreen {
     private int offsetX;
     private int offsetY;
 
-    private ColorPickerScreen(Screen previousScreen, TextInputBoxWidget inputWidget) {
+    private ColorPickerScreen(
+            Screen previousScreen, TextInputBoxWidget inputWidget, boolean showShaderColors, CustomColor initialColor) {
         super(Component.literal("Color Picker Screen"));
 
         this.previousScreen = previousScreen;
+        this.showShaderColors = showShaderColors;
         this.inputWidget = inputWidget;
 
-        color = CustomColor.fromHexString(inputWidget.getTextBoxInput());
+        color = initialColor;
     }
 
-    public static Screen create(Screen previousScreen, TextInputBoxWidget inputWidget) {
-        return new ColorPickerScreen(previousScreen, inputWidget);
+    public static Screen create(Screen previousScreen, TextInputBoxWidget inputWidget, boolean showShaderColors) {
+        return create(
+                previousScreen,
+                inputWidget,
+                showShaderColors,
+                CustomColor.fromHexString(inputWidget.getTextBoxInput()));
+    }
+
+    public static Screen create(
+            Screen previousScreen, TextInputBoxWidget inputWidget, boolean showShaderColors, CustomColor initialColor) {
+        return new ColorPickerScreen(previousScreen, inputWidget, showShaderColors, initialColor);
     }
 
     @Override
@@ -94,29 +117,27 @@ public final class ColorPickerScreen extends WynntilsScreen {
         alphaSlider = new AlphaSlider(offsetX + 11, offsetY + 133, 420, 20, color.a() / 255.0, this);
         this.addRenderableWidget(alphaSlider);
 
-        this.addRenderableWidget(
-                new Button.Builder(Component.translatable("screens.wynntils.colorPicker.cancel"), (button) -> onClose())
-                        .pos(offsetX + 40, offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
-                        .size(150, 20)
-                        .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("common.wynntils.cancel"), (button) -> onClose())
+                .pos(offsetX + 40, offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
+                .size(150, 20)
+                .build());
 
-        this.addRenderableWidget(
-                new Button.Builder(Component.translatable("screens.wynntils.colorPicker.save"), (button) -> {
-                            inputWidget.setTextBoxInput(color.toHexString());
-                            onClose();
-                        })
-                        .pos(
-                                offsetX + Texture.COLOR_PICKER_BACKGROUND.width() - 190,
-                                offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
-                        .size(150, 20)
-                        .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("common.wynntils.save"), (button) -> {
+                    inputWidget.setTextBoxInput(color.toHexString());
+                    onClose();
+                })
+                .pos(
+                        offsetX + Texture.COLOR_PICKER_BACKGROUND.width() - 190,
+                        offsetY + Texture.COLOR_PICKER_BACKGROUND.height() + 5)
+                .size(150, 20)
+                .build());
 
         colorInput = new TextInputBoxWidget(offsetX + 11, offsetY + 84, 60, 18, null, this);
         colorInput.setTextBoxInput(color.toHexString());
         this.addRenderableWidget(colorInput);
 
         this.addRenderableWidget(
-                new Button.Builder(Component.literal("✔").withStyle(ChatFormatting.GREEN), (button) -> applyColor())
+                Button.builder(Component.literal("✔").withStyle(ChatFormatting.GREEN), (button) -> applyColor())
                         .pos(offsetX + 74, offsetY + 83)
                         .size(20, 20)
                         .build());
@@ -135,6 +156,13 @@ public final class ColorPickerScreen extends WynntilsScreen {
                 y += 20;
             }
         }
+
+        if (showShaderColors) {
+            for (int i = 0; i < SHADER_COLORS.size(); i++) {
+                addRenderableWidget(new ShaderColorPresetButton(
+                        offsetX + 357 + (i % 3) * 24, offsetY + 161 + (i / 3) * 20, SHADER_COLORS.get(i), this));
+            }
+        }
     }
 
     @Override
@@ -143,12 +171,16 @@ public final class ColorPickerScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.COLOR_PICKER_BACKGROUND, offsetX, offsetY);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blit(
+                guiGraphics,
+                showShaderColors ? Texture.COLOR_PICKER_SHADERS_BACKGROUND : Texture.COLOR_PICKER_BACKGROUND,
+                offsetX,
+                offsetY);
 
-        renderSelectedColor(guiGraphics, offsetX + 11, offsetY + 15);
+        extractSelectedColor(guiGraphics, offsetX + 11, offsetY + 15);
 
-        this.renderables.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
+        this.renderables.forEach(widget -> widget.extractRenderState(guiGraphics));
     }
 
     public void setSaturation(float saturation) {
@@ -214,7 +246,11 @@ public final class ColorPickerScreen extends WynntilsScreen {
         setColor(newColor);
     }
 
-    private void renderSelectedColor(GuiGraphics guiGraphics, int x, int y) {
-        RenderUtils.drawRect(guiGraphics, color, x, y, 82, 66);
+    private void extractSelectedColor(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        if (showShaderColors && SHADER_COLORS.stream().anyMatch(shader -> shader.color.equals(color))) {
+            WynntilsColorSwatchFont.extractSwatch(guiGraphics, x, y, 82, 66, color);
+        } else {
+            RenderUtils.rect(guiGraphics, color, x, y, 82, 66);
+        }
     }
 }

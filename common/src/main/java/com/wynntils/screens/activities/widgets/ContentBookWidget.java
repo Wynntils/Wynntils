@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.activities.widgets;
@@ -20,8 +20,8 @@ import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
 import com.wynntils.utils.render.type.TextShadow;
@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -108,7 +108,7 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
         final CustomColor gradientColor = activityInfo.status() == ActivityStatus.UNAVAILABLE
                 ? UNAVAILABLE_COLOR
                 : activityInfo.type().getColor();
@@ -121,25 +121,23 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
                 gradientColor,
                 gradientColor.withAlpha(0),
                 RenderDirection.HORIZONTAL);
-        guiGraphics.renderItem(itemStack, getX(), getY());
+        guiGraphics.item(itemStack, getX(), getY());
 
         nameStyle = nameStyle.withBold(this.isHovered || activityInfo.trackingState() == ActivityTrackingState.TRACKED);
 
-        FontRenderer.getInstance()
-                .renderScrollingText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.literal(activityInfo.name()).withStyle(nameStyle)),
-                        getX() + 18,
-                        getY() + 8,
-                        width - 18,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.scrollingText(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(activityInfo.name()).withStyle(nameStyle)),
+                getX() + 18,
+                getY() + 8,
+                width - 18,
+                CommonColors.WHITE,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
 
         if (holder.inTutorial) {
-            RenderUtils.drawRotatingBorderSegment(
+            RenderUtils.rotatingBorderSegment(
                     guiGraphics, CommonColors.RED, getX(), getY(), getX() + width, getY() + height, 2, 0.25f);
         }
 
@@ -147,7 +145,7 @@ public class ContentBookWidget extends AbstractWidget implements TooltipProvider
 
         if (searchMatch) return;
 
-        RenderUtils.drawRect(guiGraphics, CommonColors.BLACK.withAlpha(100), getX(), getY(), width, height);
+        RenderUtils.rect(guiGraphics, CommonColors.BLACK.withAlpha(100), getX(), getY(), width, height);
     }
 
     @Override

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.spells;
@@ -418,12 +418,6 @@ public final class SpellCasterModel extends Model {
             boolean weaponSwing,
             long generation) {}
 
-    interface DirectClickTransport {
-        void sendDirectRightClickInput();
-
-        void sendLeftClickInput(boolean weaponSwing);
-    }
-
     private static final class MouseDirectClickTransport implements DirectClickTransport {
         @Override
         public void sendDirectRightClickInput() {
@@ -434,20 +428,5 @@ public final class SpellCasterModel extends Model {
         public void sendLeftClickInput(boolean weaponSwing) {
             MouseUtils.sendLeftClickInput(weaponSwing);
         }
-    }
-
-    @FunctionalInterface
-    interface ClickSender {
-        void send(CombatClickType click, boolean usesRightClick, boolean isArcher, boolean weaponSwing);
-    }
-
-    @FunctionalInterface
-    interface DelayStrategy {
-        void sleep(int delayMs) throws InterruptedException;
-    }
-
-    @FunctionalInterface
-    interface BeforeDispatchHook {
-        void beforeDispatch(CombatClickType click) throws InterruptedException;
     }
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -17,14 +17,13 @@ import com.wynntils.models.spells.event.SpellEvent;
 import com.wynntils.models.spells.type.SpellDirection;
 import com.wynntils.models.worlds.event.WorldStateEvent;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Arrays;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
@@ -108,41 +107,39 @@ public class SpellInputsOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (spellText.isEmpty()) return;
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        spellText,
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        this.getRenderY(),
-                        this.getRenderY() + this.getHeight(),
-                        this.getWidth(),
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                spellText,
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                this.getRenderY(),
+                this.getRenderY() + this.getHeight(),
+                this.getWidth(),
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        buildUnicodeInputs(new SpellDirection[] {SpellDirection.LEFT, SpellDirection.RIGHT}, true),
-                        this.getRenderX(),
-                        this.getRenderX() + this.getWidth(),
-                        this.getRenderY(),
-                        this.getRenderY() + this.getHeight(),
-                        this.getWidth(),
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        textShadow.get(),
-                        fontScale.get());
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                buildUnicodeInputs(new SpellDirection[] {SpellDirection.LEFT, SpellDirection.RIGHT}, true),
+                this.getRenderX(),
+                this.getRenderX() + this.getWidth(),
+                this.getRenderY(),
+                this.getRenderY() + this.getHeight(),
+                this.getWidth(),
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                textShadow.get(),
+                fontScale.get());
     }
 
     private StyledText buildUnicodeInputs(SpellDirection[] dirs, boolean small) {

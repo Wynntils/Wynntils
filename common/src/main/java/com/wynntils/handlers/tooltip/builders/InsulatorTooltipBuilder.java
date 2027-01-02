@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip.builders;
@@ -15,13 +15,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public class InsulatorTooltipBuilder extends AugmentTooltipBuilder {
+public final class InsulatorTooltipBuilder extends AugmentTooltipBuilder {
     private InsulatorTooltipBuilder(GearTier gearTier, ItemSourceType sourceType, String source) {
-        super(
-                Component.literal("Corkian Insulator").withStyle(gearTier.getChatFormatting()),
-                gearTier,
-                sourceType,
-                source);
+        super(Component.literal("Corkian Insulator").withColor(gearTier.getTextColor()), gearTier, sourceType, source);
     }
 
     public static InsulatorTooltipBuilder buildNewItem(GearTier gearTier, ItemSourceType sourceType, String source) {

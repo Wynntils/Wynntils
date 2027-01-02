@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.base.widgets;
@@ -9,7 +9,7 @@ import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import java.util.function.Consumer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 
 public class ListSearchWidget extends SearchWidget {
@@ -19,8 +19,8 @@ public class ListSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphics guiGraphics) {
-        RenderUtils.drawScalingTexturedRect(
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.LIST_SEARCH.identifier(),
                 this.getX(),
@@ -32,8 +32,8 @@ public class ListSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderText(
-            GuiGraphics guiGraphics,
+    protected void extractText(
+            GuiGraphicsExtractor guiGraphics,
             String renderedText,
             int renderedTextStart,
             String firstPortion,
@@ -48,7 +48,7 @@ public class ListSearchWidget extends SearchWidget {
 
         guiGraphics.pose().translate(getXOffset(), getYOffset());
 
-        super.renderText(
+        super.extractText(
                 guiGraphics,
                 renderedText,
                 renderedTextStart,

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.inventory;
@@ -40,10 +40,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 @ConfigCategory(Category.INVENTORY)
 public class PersonalStorageUtilitiesFeature extends Feature {
     @Persisted
-    private final Config<CustomColor> selectedQuickJumpColor = new Config<>(CommonColors.GREEN);
+    private final Config<CustomColor> selectedQuickJumpColor = new Config<>(CommonColors.GREEN).withShaderColors();
 
     @Persisted
-    private final Config<CustomColor> lockedQuickJumpColor = new Config<>(CommonColors.GRAY);
+    private final Config<CustomColor> lockedQuickJumpColor = new Config<>(CommonColors.GRAY).withShaderColors();
 
     private static final int STORAGE_TYPE_SLOT = 47;
     private static final Pattern PAGE_PATTERN = Pattern.compile("§7- §f.*§8 Page (\\d+)");
@@ -125,12 +125,15 @@ public class PersonalStorageUtilitiesFeature extends Feature {
             }
         }
 
+        // Don't toggle edit mode if the user is hovering over the edit widgets
+        if (widget.hoveringEditWidgets()) return;
+
         widget.toggleEditMode(false);
     }
 
     @SubscribeEvent
     public void onInventoryKeyPress(InventoryKeyPressEvent event) {
-        if (event.getKeyCode() != InputConstants.KEY_RETURN) return;
+        if (event.getKey() != InputConstants.KEY_RETURN) return;
         if (!Models.Bank.isEditingMode()) return;
 
         this.saveEditModeChanges();

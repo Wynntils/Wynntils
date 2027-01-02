@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.buildloadouts.widgets;
@@ -17,8 +17,8 @@ import com.wynntils.services.loadout.type.Loadout;
 import com.wynntils.services.loadout.type.LoadoutSaveStep;
 import com.wynntils.services.loadout.type.LoadoutType;
 import com.wynntils.utils.colors.CommonColors;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -28,11 +28,12 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
 public class LoadoutMenuUpdateButton extends AbstractButton implements TooltipProvider {
@@ -51,23 +52,22 @@ public class LoadoutMenuUpdateButton extends AbstractButton implements TooltipPr
     }
 
     @Override
-    protected void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
         handleCursor(guiGraphics);
 
-        RenderUtils.drawNineSliceScalingTexturedRect(
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE, x, y, this.width, this.height);
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(
-                                Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.updateButton.text")),
-                        (this.x + this.width / 2f),
-                        (this.y + this.height / 2f),
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NORMAL);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.translatable("screens.wynntils.buildLoadouts.loadoutMenu.updateButton.text")),
+                (this.x + this.width / 2f),
+                (this.y + this.height / 2f),
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NORMAL);
     }
 
     @Override
@@ -141,26 +141,27 @@ public class LoadoutMenuUpdateButton extends AbstractButton implements TooltipPr
 
     private LoadoutSaveStep skillPointsSaveStep(String name) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Saving skill points...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.savingSkillPoints"));
             try {
                 Models.SkillPoint.saveCurrentSkillPointsAndItems(name);
-                onComplete.accept("Skill points saved successfully!");
+                onComplete.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.skillPointsSaved"));
             } catch (Exception e) {
-                onError.accept("Failed to save skill points: " + e.getMessage());
+                onError.accept(
+                        I18n.get("screens.wynntils.buildLoadouts.statusWidget.skillPointsSaveFailed", e.getMessage()));
             }
         };
     }
 
     private LoadoutSaveStep abilityTreeSaveStep(String name) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Updating ability tree...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.updatingAbilityTree"));
             Models.AbilityTree.saveCurrentAbilityTree(name, onStatus, onError, onComplete);
         };
     }
 
     private LoadoutSaveStep aspectsSaveStep(String name) {
         return (onStatus, onError, onComplete) -> {
-            onStatus.accept("Updating aspects...");
+            onStatus.accept(I18n.get("screens.wynntils.buildLoadouts.statusWidget.updatingAspects"));
             Models.Aspect.saveCurrentAspectLoadout(name, onStatus, onError, onComplete);
         };
     }

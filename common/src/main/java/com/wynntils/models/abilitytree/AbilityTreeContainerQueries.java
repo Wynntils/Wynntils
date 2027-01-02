@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.abilitytree;
@@ -36,6 +36,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -88,11 +89,11 @@ public class AbilityTreeContainerQueries {
                 // Open character/compass menu
                 .then(QueryStep.useItemInHotbar(InventoryUtils.COMPASS_SLOT_NUM)
                         .expectContainer(CharacterInfoContainer.class))
-                .execute(() -> onStatus.accept("Compass menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.abilityTree.compassMenu")))
 
                 // Open ability menu
                 .then(QueryStep.clickOnSlot(ABILITY_TREE_SLOT).expectContainer(AbilityTreeContainer.class))
-                .execute(() -> onStatus.accept("Ability tree menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.abilityTree.abilityTreeMenu")))
                 .execute(() -> this.pageCount = 0)
                 .repeat(
                         c -> ScriptedContainerQuery.containerHasSlot(
@@ -101,12 +102,12 @@ public class AbilityTreeContainerQueries {
                                 .expectContainer(AbilityTreeContainer.class)
                                 .accumulateSetSlotChanges(2)
                                 .processIncomingContainer(c -> {
-                                    onStatus.accept("Moving to first page");
+                                    onStatus.accept(I18n.get("model.wynntils.abilityTree.movingToFirstPage"));
                                 }))
                 .reprocess(processor::processPage)
                 .execute(() -> this.pageCount++)
-                .execute(() ->
-                        onStatus.accept("Read page: " + this.pageCount + "/" + Models.AbilityTree.ABILITY_TREE_PAGES));
+                .execute(() -> onStatus.accept(I18n.get(
+                        "model.wynntils.abilityTree.readPage", this.pageCount, Models.AbilityTree.ABILITY_TREE_PAGES)));
 
         for (int page = 2; page <= Models.AbilityTree.ABILITY_TREE_PAGES; page++) {
             builder.then(QueryStep.clickOnSlot(NEXT_PAGE_SLOT)
@@ -114,11 +115,13 @@ public class AbilityTreeContainerQueries {
                             .accumulateSetSlotChanges(2))
                     .reprocess(processor::processPage)
                     .execute(() -> this.pageCount++)
-                    .execute(() -> onStatus.accept(
-                            "Read page: " + this.pageCount + "/" + Models.AbilityTree.ABILITY_TREE_PAGES));
+                    .execute(() -> onStatus.accept(I18n.get(
+                            "model.wynntils.abilityTree.readPage",
+                            this.pageCount,
+                            Models.AbilityTree.ABILITY_TREE_PAGES)));
         }
 
-        builder.execute(() -> onComplete.accept("Finished dumping ability tree"));
+        builder.execute(() -> onComplete.accept(I18n.get("model.wynntils.abilityTree.finishedDumping")));
         builder.build().executeQuery();
     }
 
@@ -140,7 +143,7 @@ public class AbilityTreeContainerQueries {
                 // Open character/compass menu
                 .then(QueryStep.useItemInHotbar(InventoryUtils.COMPASS_SLOT_NUM)
                         .expectContainer(CharacterInfoContainer.class))
-                .execute(() -> onStatus.accept("Compass menu"))
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.abilityTree.compassMenu")))
 
                 // Check ability points and abiliy shards in compass menu
                 .reprocess(container -> {
@@ -160,7 +163,8 @@ public class AbilityTreeContainerQueries {
                         if (abilityShardItem.isEmpty()) continue;
 
                         if (!abilityShardItem.get().getQuestRequirement()) {
-                            throw new ContainerQueryException("You do not meet the quest requirement.");
+                            throw new ContainerQueryException(
+                                    I18n.get("model.wynntils.abilityTree.questRequirementNotMet"));
                         }
 
                         amount += itemStack.getCount();
@@ -171,18 +175,20 @@ public class AbilityTreeContainerQueries {
                     }
 
                     if (needsAbilityTreeReset && !hasAbilityShards && statusEffect == null) {
-                        throw new ContainerQueryException("insufficient ability shards (need 3)");
+                        throw new ContainerQueryException(
+                                I18n.get("model.wynntils.abilityTree.insufficientShards", REQUIRED_ABILITY_SHARDS));
                     }
                 })
 
                 // Open ability menu
                 .then(QueryStep.clickOnSlot(ABILITY_TREE_SLOT).expectContainer(AbilityTreeContainer.class))
-                .execute(() -> onStatus.accept("Ability tree menu"));
+                .execute(() -> onStatus.accept(I18n.get("model.wynntils.abilityTree.abilityTreeMenu")));
 
         if (statusEffect != null) {
             AtomicBoolean sawAnimationEnd = new AtomicBoolean(false);
 
-            builder.execute(() -> onStatus.accept("Has Tree Manipulation resetting tree via shift click"));
+            builder.execute(
+                    () -> onStatus.accept(I18n.get("model.wynntils.abilityTree.resettingWithTreeManipulation")));
 
             // Conditional: Only shift-click reset if we need to
             builder.conditionalThen(
@@ -202,13 +208,14 @@ public class AbilityTreeContainerQueries {
                                 }
                                 return changeType == ContainerContentChangeType.SET_CONTENT;
                             })
-                            .processIncomingContainer(container -> onStatus.accept("Ability tree has been reset")));
+                            .processIncomingContainer(
+                                    container -> onStatus.accept(I18n.get("model.wynntils.abilityTree.reset"))));
         }
 
         if (statusEffect == null) {
             // Conditional reset steps: each only executes if needsReset is true
             // If needsReset is false, each conditionalThen skips its wrapped step and continues
-            builder.execute(() -> onStatus.accept("Opening ability tree reset menu"));
+            builder.execute(() -> onStatus.accept(I18n.get("model.wynntils.abilityTree.openingResetMenu")));
 
             builder.conditionalThen(
                     container -> needsAbilityTreeReset,
@@ -216,7 +223,8 @@ public class AbilityTreeContainerQueries {
                             .expectContainer(AbilityTreeContainer.class, AbilityTreeResetContainer.class)
                             .verifyContentChange((container, changes, changeType) ->
                                     Models.Container.getCurrentContainer() instanceof AbilityTreeResetContainer)
-                            .processIncomingContainer(c -> onStatus.accept("Ability tree reset menu opened")));
+                            .processIncomingContainer(
+                                    c -> onStatus.accept(I18n.get("model.wynntils.abilityTree.resetMenuOpened"))));
 
             builder.conditionalThen(
                     container -> needsAbilityTreeReset,
@@ -236,7 +244,8 @@ public class AbilityTreeContainerQueries {
                             .expectContainer(AbilityTreeResetContainer.class, AbilityTreeContainer.class)
                             .verifyContentChange((container, changes, changeType) ->
                                     Models.Container.getCurrentContainer() instanceof AbilityTreeContainer)
-                            .processIncomingContainer(c -> onStatus.accept("Ability tree has been reset")));
+                            .processIncomingContainer(
+                                    c -> onStatus.accept(I18n.get("model.wynntils.abilityTree.reset"))));
         }
 
         // Rewind to page 1
@@ -247,7 +256,7 @@ public class AbilityTreeContainerQueries {
                         .expectContainer(AbilityTreeContainer.class)
                         .accumulateSetSlotChanges(2)
                         .processIncomingContainer(c -> {
-                            onStatus.accept("Moving to first page");
+                            onStatus.accept(I18n.get("model.wynntils.abilityTree.movingToFirstPage"));
                         }));
 
         int currentPage = 1;
@@ -280,7 +289,8 @@ public class AbilityTreeContainerQueries {
             // Click the node
             // ABILITY_TREE_SHIFT_CLICK_RESET_SLOT is not the last slot if the ability has an archetype attached to it.
             // then it will be the archetype slot, but this does not matter for confirming if it's unlocked.
-            builder.execute(() -> onStatus.accept("Unlocking " + nodeName + " (" + progress + "/" + totalNodes + ")"));
+            builder.execute(() ->
+                    onStatus.accept(I18n.get("model.wynntils.abilityTree.unlocking", nodeName, progress, totalNodes)));
             builder.then(QueryStep.clickOnSlot(targetSlot)
                     .expectContainer(AbilityTreeContainer.class)
                     .verifyContentChange((container, changes, changeType) -> changeType
@@ -294,8 +304,7 @@ public class AbilityTreeContainerQueries {
                 AbilityTreeNodeType type = AbilityTreeNodeType.fromItemStack(item);
                 if (type == null || type.getState() != AbilityTreeNodeState.UNLOCKED) {
                     throw new ContainerQueryException(
-                            "Node unlock failed at slot " + verifySlot + " (expected UNLOCKED, found " + type
-                                    + "). Probably because the ability tree got updated.");
+                            I18n.get("model.wynntils.abilityTree.unlockFailedState", verifySlot, type));
                 }
 
                 StyledText nameStyledText = StyledText.fromComponent(item.getHoverName());
@@ -313,14 +322,13 @@ public class AbilityTreeContainerQueries {
 
                 String foundName = actualName.getString(StyleType.NONE);
                 if (!foundName.equals(node.name())) {
-                    throw new ContainerQueryException(
-                            "Node unlock failed at slot " + verifySlot + " (expected name '" + node.name()
-                                    + "', found '" + foundName + "'). Probably because the ability tree got updated.");
+                    throw new ContainerQueryException(I18n.get(
+                            "model.wynntils.abilityTree.unlockFailedName", verifySlot, node.name(), foundName));
                 }
             });
         }
 
-        builder.execute(() -> onComplete.accept("Ability tree loadout applied successfully"));
+        builder.execute(() -> onComplete.accept(I18n.get("model.wynntils.abilityTree.loadoutApplied")));
 
         builder.build().executeQuery();
     }

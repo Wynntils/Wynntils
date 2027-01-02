@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.settings.widgets;
@@ -9,7 +9,7 @@ import com.wynntils.screens.base.TextboxScreen;
 import com.wynntils.screens.base.widgets.ColorPickerWidget;
 import com.wynntils.utils.colors.CustomColor;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -26,14 +26,15 @@ public class CustomColorSettingsButton extends TextInputBoxSettingsWidget<Custom
             int maskBottomY) {
         super(x, y, config, tooltip, textboxScreen, maskTopY, maskBottomY);
 
-        colorPickerWidget = new ColorPickerWidget(getX() + getWidth() + 4, getY(), 20, 20, this);
+        colorPickerWidget =
+                new ColorPickerWidget(getX() + getWidth() + 4, getY(), 20, 20, this, config.showShaderColors());
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.extractWidgetRenderState(guiGraphics);
 
-        colorPickerWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+        colorPickerWidget.extractRenderState(guiGraphics);
     }
 
     @Override

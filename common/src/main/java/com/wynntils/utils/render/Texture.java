@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.utils.render;
@@ -84,6 +84,8 @@ public enum Texture {
     BUILD_LOADOUTS_WIDGET_BACKGROUND_DARKGREEN(
             "build_loadouts/scallable_widget_background_darkgreen.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_WIDGET_BACKGROUND_BLUE("build_loadouts/scallable_widget_background_blue.png", 34, 19, 6, 6, 6, 6),
+    BUILD_LOADOUTS_WIDGET_BACKGROUND_DARKBLUE(
+            "build_loadouts/scallable_widget_background_darkblue.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_WIDGET_BACKGROUND_GOLD("build_loadouts/scallable_widget_background_gold.png", 34, 19, 6, 6, 6, 6),
     BUILD_LOADOUTS_TEXT_INPUT_BOX("build_loadouts/text_input_box.png", 50, 20, 6, 6, 6, 6),
     BUILD_LOADOUTS_INFO_WIDGET_BOX("build_loadouts/info_widget_box.png", 50, 20, 2, 2, 2, 2),
@@ -105,6 +107,16 @@ public enum Texture {
     BUILD_LOADOUTS_RENAME_ICON_WITH_INKWELL("build_loadouts/rename_icon_with_inkwell.png", 23, 20),
     BUILD_LOADOUTS_STAR_ICON("build_loadouts/star_icon.png", 12, 12),
     BUILD_LOADOUTS_STAR_ICON_OUTLINE("build_loadouts/star_icon_outline.png", 12, 12),
+    BUILD_LOADOUTS_WYNN_BUILDER_ICON("build_loadouts/wynnbuilder_icon_filled.png", 12, 13),
+    // endregion
+
+    // region Character Info
+    CHARACTER_INFO_SCROLL("character_info/scroll.png", 256, 274),
+    CHARACTER_INFO_BUTTON_LEFT("character_info/button_left.png", 23, 42),
+    CHARACTER_INFO_BUTTON_RIGHT("character_info/button_right.png", 23, 42),
+    CHARACTER_INFO_CENTER_BUTTON("character_info/center_button.png", 113, 42),
+    CHARACTER_INFO_APPLY_SKILL_POINT_ICON("character_info/apply_skill_point_icon.png", 23, 21),
+    CHARACTER_INFO_REFRESH_ICON("character_info/refresh_icon.png", 23, 21),
     // endregion
 
     // region Emote Wheel
@@ -123,6 +135,115 @@ public enum Texture {
     GUIDE_WIDGET_BACKGROUND_HOVERED("guide/widget_background_hovered.png", 16, 16, 4, 4, 4, 4),
     // endregion
 
+    // region Guide Weapons
+    GUIDE_BOW_AIR_1("guide/weapons/archer/air1.png", 128, 128),
+    GUIDE_BOW_AIR_2("guide/weapons/archer/air2.png", 128, 128),
+    GUIDE_BOW_AIR_3("guide/weapons/archer/air3.png", 128, 128),
+    GUIDE_BOW_BASIC_GOLD("guide/weapons/archer/basicgold.png", 128, 128),
+    GUIDE_BOW_BASIC_WOOD("guide/weapons/archer/basicwood.png", 128, 128),
+    GUIDE_BOW_EARTH_1("guide/weapons/archer/earth1.png", 128, 128),
+    GUIDE_BOW_EARTH_2("guide/weapons/archer/earth2.png", 128, 128),
+    GUIDE_BOW_EARTH_3("guide/weapons/archer/earth3.png", 128, 128),
+    GUIDE_BOW_FIRE_1("guide/weapons/archer/fire1.png", 128, 128),
+    GUIDE_BOW_FIRE_2("guide/weapons/archer/fire2.png", 128, 128),
+    GUIDE_BOW_FIRE_3("guide/weapons/archer/fire3.png", 128, 128),
+    GUIDE_BOW_MULTI_1("guide/weapons/archer/multi1.png", 128, 128),
+    GUIDE_BOW_MULTI_2("guide/weapons/archer/multi2.png", 128, 128),
+    GUIDE_BOW_MULTI_3("guide/weapons/archer/multi3.png", 128, 128),
+    GUIDE_BOW_PHOENIX("guide/weapons/archer/phoenix.png", 128, 128),
+    GUIDE_BOW_THUNDER_1("guide/weapons/archer/thunder1.png", 128, 128),
+    GUIDE_BOW_THUNDER_2("guide/weapons/archer/thunder2.png", 128, 128),
+    GUIDE_BOW_THUNDER_3("guide/weapons/archer/thunder3.png", 128, 128),
+    GUIDE_BOW_WATER_1("guide/weapons/archer/water1.png", 128, 128),
+    GUIDE_BOW_WATER_2("guide/weapons/archer/water2.png", 128, 128),
+    GUIDE_BOW_WATER_3("guide/weapons/archer/water3.png", 128, 128),
+    GUIDE_DAGGER_AIR_1("guide/weapons/assassin/air1.png", 128, 128),
+    GUIDE_DAGGER_AIR_2("guide/weapons/assassin/air2.png", 128, 128),
+    GUIDE_DAGGER_AIR_3("guide/weapons/assassin/air3.png", 128, 128),
+    GUIDE_DAGGER_BASIC_GOLD("guide/weapons/assassin/basicgold.png", 128, 128),
+    GUIDE_DAGGER_BASIC_WOOD("guide/weapons/assassin/basicwood.png", 128, 128),
+    GUIDE_DAGGER_EARTH_1("guide/weapons/assassin/earth1.png", 128, 128),
+    GUIDE_DAGGER_EARTH_2("guide/weapons/assassin/earth2.png", 128, 128),
+    GUIDE_DAGGER_EARTH_3("guide/weapons/assassin/earth3.png", 128, 128),
+    GUIDE_DAGGER_FIRE_1("guide/weapons/assassin/fire1.png", 128, 128),
+    GUIDE_DAGGER_FIRE_2("guide/weapons/assassin/fire2.png", 128, 128),
+    GUIDE_DAGGER_FIRE_3("guide/weapons/assassin/fire3.png", 128, 128),
+    GUIDE_DAGGER_MULTI_1("guide/weapons/assassin/multi1.png", 128, 128),
+    GUIDE_DAGGER_MULTI_2("guide/weapons/assassin/multi2.png", 128, 128),
+    GUIDE_DAGGER_MULTI_3("guide/weapons/assassin/multi3.png", 128, 128),
+    GUIDE_DAGGER_PHOENIX("guide/weapons/assassin/phoenix.png", 128, 128),
+    GUIDE_DAGGER_THUNDER_1("guide/weapons/assassin/thunder1.png", 128, 128),
+    GUIDE_DAGGER_THUNDER_2("guide/weapons/assassin/thunder2.png", 128, 128),
+    GUIDE_DAGGER_THUNDER_3("guide/weapons/assassin/thunder3.png", 128, 128),
+    GUIDE_DAGGER_WATER_1("guide/weapons/assassin/water1.png", 128, 128),
+    GUIDE_DAGGER_WATER_2("guide/weapons/assassin/water2.png", 128, 128),
+    GUIDE_DAGGER_WATER_3("guide/weapons/assassin/water3.png", 128, 128),
+    GUIDE_WAND_AIR_1("guide/weapons/mage/air1.png", 128, 128),
+    GUIDE_WAND_AIR_2("guide/weapons/mage/air2.png", 128, 128),
+    GUIDE_WAND_AIR_3("guide/weapons/mage/air3.png", 128, 128),
+    GUIDE_WAND_BASIC_DIAMOND("guide/weapons/mage/basicdiamond.png", 128, 128),
+    GUIDE_WAND_BASIC_GOLD("guide/weapons/mage/basicgold.png", 128, 128),
+    GUIDE_WAND_BASIC_WOOD("guide/weapons/mage/basicwood.png", 128, 128),
+    GUIDE_WAND_EARTH_1("guide/weapons/mage/earth1.png", 128, 128),
+    GUIDE_WAND_EARTH_2("guide/weapons/mage/earth2.png", 128, 128),
+    GUIDE_WAND_EARTH_3("guide/weapons/mage/earth3.png", 128, 128),
+    GUIDE_WAND_FIRE_1("guide/weapons/mage/fire1.png", 128, 128),
+    GUIDE_WAND_FIRE_2("guide/weapons/mage/fire2.png", 128, 128),
+    GUIDE_WAND_FIRE_3("guide/weapons/mage/fire3.png", 128, 128),
+    GUIDE_WAND_MULTI_1("guide/weapons/mage/multi1.png", 128, 128),
+    GUIDE_WAND_MULTI_2("guide/weapons/mage/multi2.png", 128, 128),
+    GUIDE_WAND_MULTI_3("guide/weapons/mage/multi3.png", 128, 128),
+    GUIDE_WAND_PHOENIX("guide/weapons/mage/phoenix.png", 128, 128),
+    GUIDE_WAND_THUNDER_1("guide/weapons/mage/thunder1.png", 128, 128),
+    GUIDE_WAND_THUNDER_2("guide/weapons/mage/thunder2.png", 128, 128),
+    GUIDE_WAND_THUNDER_3("guide/weapons/mage/thunder3.png", 128, 128),
+    GUIDE_WAND_WATER_1("guide/weapons/mage/water1.png", 128, 128),
+    GUIDE_WAND_WATER_2("guide/weapons/mage/water2.png", 128, 128),
+    GUIDE_WAND_WATER_3("guide/weapons/mage/water3.png", 128, 128),
+    GUIDE_RELIK_AIR_1("guide/weapons/shaman/air1.png", 128, 128),
+    GUIDE_RELIK_AIR_2("guide/weapons/shaman/air2.png", 128, 128),
+    GUIDE_RELIK_AIR_3("guide/weapons/shaman/air3.png", 128, 128),
+    GUIDE_RELIK_BASIC_GOLD("guide/weapons/shaman/basicgold.png", 128, 128),
+    GUIDE_RELIK_BASIC_WOOD("guide/weapons/shaman/basicwood.png", 128, 128),
+    GUIDE_RELIK_EARTH_1("guide/weapons/shaman/earth1.png", 128, 128),
+    GUIDE_RELIK_EARTH_2("guide/weapons/shaman/earth2.png", 128, 128),
+    GUIDE_RELIK_EARTH_3("guide/weapons/shaman/earth3.png", 128, 128),
+    GUIDE_RELIK_FIRE_1("guide/weapons/shaman/fire1.png", 128, 128),
+    GUIDE_RELIK_FIRE_2("guide/weapons/shaman/fire2.png", 128, 128),
+    GUIDE_RELIK_FIRE_3("guide/weapons/shaman/fire3.png", 128, 128),
+    GUIDE_RELIK_MULTI_1("guide/weapons/shaman/multi1.png", 128, 128),
+    GUIDE_RELIK_MULTI_2("guide/weapons/shaman/multi2.png", 128, 128),
+    GUIDE_RELIK_MULTI_3("guide/weapons/shaman/multi3.png", 128, 128),
+    GUIDE_RELIK_PHOENIX("guide/weapons/shaman/phoenix.png", 128, 128),
+    GUIDE_RELIK_THUNDER_1("guide/weapons/shaman/thunder1.png", 128, 128),
+    GUIDE_RELIK_THUNDER_2("guide/weapons/shaman/thunder2.png", 128, 128),
+    GUIDE_RELIK_THUNDER_3("guide/weapons/shaman/thunder3.png", 128, 128),
+    GUIDE_RELIK_WATER_1("guide/weapons/shaman/water1.png", 128, 128),
+    GUIDE_RELIK_WATER_2("guide/weapons/shaman/water2.png", 128, 128),
+    GUIDE_RELIK_WATER_3("guide/weapons/shaman/water3.png", 128, 128),
+    GUIDE_SPEAR_AIR_1("guide/weapons/warrior/air1.png", 128, 128),
+    GUIDE_SPEAR_AIR_2("guide/weapons/warrior/air2.png", 128, 128),
+    GUIDE_SPEAR_AIR_3("guide/weapons/warrior/air3.png", 128, 128),
+    GUIDE_SPEAR_BASIC_GOLD("guide/weapons/warrior/basicgold.png", 128, 128),
+    GUIDE_SPEAR_BASIC_WOOD("guide/weapons/warrior/basicwood.png", 128, 128),
+    GUIDE_SPEAR_EARTH_1("guide/weapons/warrior/earth1.png", 128, 128),
+    GUIDE_SPEAR_EARTH_2("guide/weapons/warrior/earth2.png", 128, 128),
+    GUIDE_SPEAR_EARTH_3("guide/weapons/warrior/earth3.png", 128, 128),
+    GUIDE_SPEAR_FIRE_1("guide/weapons/warrior/fire1.png", 128, 128),
+    GUIDE_SPEAR_FIRE_2("guide/weapons/warrior/fire2.png", 128, 128),
+    GUIDE_SPEAR_FIRE_3("guide/weapons/warrior/fire3.png", 128, 128),
+    GUIDE_SPEAR_MULTI_1("guide/weapons/warrior/multi1.png", 128, 128),
+    GUIDE_SPEAR_MULTI_2("guide/weapons/warrior/multi2.png", 128, 128),
+    GUIDE_SPEAR_MULTI_3("guide/weapons/warrior/multi3.png", 128, 128),
+    GUIDE_SPEAR_PHOENIX("guide/weapons/warrior/phoenix.png", 128, 128),
+    GUIDE_SPEAR_THUNDER_1("guide/weapons/warrior/thunder1.png", 128, 128),
+    GUIDE_SPEAR_THUNDER_2("guide/weapons/warrior/thunder2.png", 128, 128),
+    GUIDE_SPEAR_THUNDER_3("guide/weapons/warrior/thunder3.png", 128, 128),
+    GUIDE_SPEAR_WATER_1("guide/weapons/warrior/water1.png", 128, 128),
+    GUIDE_SPEAR_WATER_2("guide/weapons/warrior/water2.png", 128, 128),
+    GUIDE_SPEAR_WATER_3("guide/weapons/warrior/water3.png", 128, 128),
+    // endregion
+
     // region Guild Log
     ECONOMY_LOG_ICON("guild_log/economy_log_icon.png", 16, 16),
     GENERAL_LOG_ICON("guild_log/general_log_icon.png", 16, 16),
@@ -137,6 +258,37 @@ public enum Texture {
     OBJECTIVES_LOG_ICON("guild_log/objectives_log_icon.png", 16, 16),
     PUBLIC_BANK_LOG_ICON("guild_log/public_bank_log_icon.png", 16, 16),
     WARS_LOG_ICON("guild_log/wars_log_icon.png", 16, 16),
+    // endregion
+
+    // region Hades Wheel
+    HADES_WHEEL_6_SLOTS("hades_wheel/ping_wheel_6_slots.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_1_SELECTED("hades_wheel/ping_wheel_6_slots_1_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_2_SELECTED("hades_wheel/ping_wheel_6_slots_2_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_3_SELECTED("hades_wheel/ping_wheel_6_slots_3_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_4_SELECTED("hades_wheel/ping_wheel_6_slots_4_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_5_SELECTED("hades_wheel/ping_wheel_6_slots_5_selected.png", 217, 219),
+    HADES_WHEEL_6_SLOTS_6_SELECTED("hades_wheel/ping_wheel_6_slots_6_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS("hades_wheel/ping_wheel_7_slot.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_1_SELECTED("hades_wheel/ping_wheel_7_slot_1_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_2_SELECTED("hades_wheel/ping_wheel_7_slot_2_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_3_SELECTED("hades_wheel/ping_wheel_7_slot_3_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_4_SELECTED("hades_wheel/ping_wheel_7_slot_4_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_5_SELECTED("hades_wheel/ping_wheel_7_slot_5_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_6_SELECTED("hades_wheel/ping_wheel_7_slot_6_selected.png", 217, 219),
+    HADES_WHEEL_7_SLOTS_7_SELECTED("hades_wheel/ping_wheel_7_slot_7_selected.png", 217, 219),
+    HADES_WHEEL_ATTACK_HERE_ICON("hades_wheel/attack_here_icon.png", 27, 28),
+    HADES_WHEEL_FOCUS_ICON("hades_wheel/focus_icon.png", 27, 28),
+    HADES_WHEEL_GROUP_UP_ICON("hades_wheel/group_up_icon.png", 27, 28),
+    HADES_WHEEL_LOOK_HERE_ICON("hades_wheel/look_here_icon.png", 27, 28),
+    HADES_WHEEL_NEED_HELP_ICON("hades_wheel/need_help_icon.png", 27, 28),
+    HADES_WHEEL_PLAYER_VIEWER_ICON("hades_wheel/player_viewer_icon.png", 27, 28),
+    HADES_WHEEL_WAIT_HERE_ICON("hades_wheel/wait_here_icon.png", 27, 28),
+    HADES_WHEEL_MOUSE_CENTER("hades_wheel/mouse_center.png", 23, 14),
+    HADES_WHEEL_PLUS("hades_wheel/plus.png", 3, 3),
+    HADES_WHEEL_PLUS_SELECTED("hades_wheel/plus_selected.png", 3, 3),
+    HADES_WHEEL_BOTTOM_BANNER("hades_wheel/bottom_banner.png", 141, 31, 14, 20, 16, 15),
+    HADES_WHEEL_VINE_LEFT("hades_wheel/vine_left.png", 12, 50),
+    HADES_WHEEL_VINE_RIGHT("hades_wheel/vine_right.png", 13, 50),
     // endregion
 
     // region Icons
@@ -362,6 +514,38 @@ public enum Texture {
     WOODCUTTING("icons/map/woodcutting.png", 16, 17),
     WOODWORKING_STATION("icons/map/woodworking_station.png", 17, 15),
 
+    // Category Management Screen
+    CATEGORY_MANAGER_ICON("map/managers/category_manager/category_manager_icon.png", 16, 16),
+    CATEGORY_MANAGER_FOLDER_ICON("map/managers/category_manager/folder_icon.png", 12, 12),
+    CATEGORY_MANAGER_FILE_ICON("map/managers/category_manager/file_icon.png", 12, 12),
+
+    // Provider Management Screen
+    PROVIDER_MANAGER_ICON("map/managers/provider_manager/provider_manager_icon.png", 16, 16),
+    PROVIDER_SCROLL_LIST_TOP_BUTTON_RED(
+            "map/managers/provider_manager/scroll_list_top_button_red.png", 40, 18, 13, 13, 10, 2),
+
+    // Map Managers
+    MANAGER_BACKGROUND("map/managers/manager_background.png", 576, 320),
+    MANAGER_WIDGET_BORDER("map/managers/widget_border.png", 34, 19, 6, 6, 6, 6),
+    MANAGER_WIDGET_BACKGROUND("map/managers/widget_background.png", 34, 19, 6, 6, 6, 6),
+    MANAGER_WIDGET_BACKGROUND_RED("map/managers/widget_background_red.png", 34, 19, 6, 6, 6, 6),
+    MANAGER_WIDGET_BACKGROUND_GREEN("map/managers/widget_background_green.png", 34, 19, 6, 6, 6, 6),
+    MANAGER_WIDGET_BACKGROUND_DARKGREEN("map/managers/widget_background_darkgreen.png", 34, 19, 6, 6, 6, 6),
+    MANAGER_SCROLL_BAR_VERTICAL("map/managers/scroll_bar_vertical.png", 9, 65, 5, 4, 13, 13),
+    MANAGER_SCROLL_BAR_HORIZONTAL("map/managers/scroll_bar_horizontal.png", 65, 9, 13, 13, 4, 5),
+    MANAGER_SCROLL_BAR_BUTTON("map/managers/scroll_bar_button.png", 9, 8, 4, 4, 4, 4),
+    MANAGER_SCROLL_BAR_HEADER("map/managers/manager_header.png", 70, 16, 4, 9, 8, 8),
+    MANAGER_TEXT_BACKGROUND_RED("map/managers/manager_text_background_red.png", 50, 14, 5, 5, 5, 5),
+    MANAGER_TEXT_BORDER_BROWN("map/managers/manager_text_border_brown.png", 50, 14, 5, 5, 5, 5),
+    MANAGER_SCROLL_BAR_HEADER_LINE("map/managers/manager_header_line.png", 40, 16, 1, 10, 8, 8),
+    MANAGER_TEXT_BOX_BACKGROUND("map/managers/textbox_background.png", 20, 16, 3, 3, 3, 3),
+    MANAGER_SLIDER_FILLED("map/managers/filled_slider.png", 9, 6, 4, 1, 3, 3),
+    MANAGER_SLIDER_EMPTY("map/managers/empty_slider.png", 9, 6, 1, 4, 3, 3),
+    MANAGER_TOGGLE_BUTTON_OFF("map/managers/toggle_button_off.png", 38, 18),
+    MANAGER_TOGGLE_BUTTON_ON("map/managers/toggle_button_on.png", 38, 18),
+    MANAGER_QUESTION_MARK_ICON("map/managers/question_mark_icon.png", 12, 16),
+    MANAGER_SWATCH_BACKGROUND("map/managers/swatch_background.png", 14, 14),
+
     // Player Viewer
     DUEL_ICON("icons/player_viewer/duel_icon.png", 14, 14),
     FRIEND_ADD_ICON("icons/player_viewer/friend_add_icon.png", 14, 14),
@@ -428,9 +612,7 @@ public enum Texture {
     MAP_BUTTONS_BACKGROUND_LEFT("map/map_components/map_buttons_background_left.png", 2, 26),
     MAP_BUTTONS_BACKGROUND_MIDDLE("map/map_components/map_buttons_background_middle.png", 20, 26),
     MAP_BUTTONS_BACKGROUND_RIGHT("map/map_components/map_buttons_background_right.png", 2, 26),
-    MAP_INFO_NAME_BOX("map/map_components/map_info_name_box.png", 200, 20),
-    MAP_INFO_TOOLTIP_CENTER("map/map_components/map_info_tooltip_center.png", 200, 5),
-    MAP_INFO_TOOLTIP_TOP("map/map_components/map_info_tooltip_top.png", 200, 10),
+    MAP_INFO_TOOLTIP("map/map_components/map_info_tooltip.png", 38, 44, 9, 9, 10, 20),
     MAP_POINTERS("map/map_components/map_pointers.png", 256, 256),
     ZOOM_BAR("map/map_components/zoom_bar.png", 4, 10),
     ZOOM_HANDLE("map/map_components/zoom_handle.png", 12, 5),
@@ -451,6 +633,11 @@ public enum Texture {
 
     // region Players
     LEADERBOARD_BADGES("players/leaderboard_badges.png", 855, 54),
+    // endregion
+
+    // region Progress Bar
+    PROGRESS_BAR("progress_bar/progress_bar.png", 17, 7, 0, 0, 3, 2),
+    PROGRESS_BAR_BACKGROUND("progress_bar/progress_bar_background.png", 26, 15, 4, 5, 6, 4),
     // endregion
 
     // region Render
@@ -483,6 +670,7 @@ public enum Texture {
     BUTTON_RIGHT("ui_components/button_right.png", 48, 56),
     BUTTON_TOP("ui_components/button_top.png", 128, 60),
     COLOR_PICKER_BACKGROUND("ui_components/color_picker_background.png", 442, 208),
+    COLOR_PICKER_SHADERS_BACKGROUND("ui_components/color_picker_shaders_background.png", 442, 208),
     CONFIG_PROFILE_BACKGROUND("ui_components/config_profile_background.png", 160, 200),
     CONTAINER_SIDEBAR("ui_components/container_sidebar.png", 25, 136),
     EMERALD_COUNT_BACKGROUND("ui_components/emerald_count_background.png", 24, 24),

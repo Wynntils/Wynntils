@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.widgets;
@@ -11,13 +11,13 @@ import com.wynntils.models.items.properties.NamedItemProperty;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.screens.guides.GuideItemStack;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import java.util.Optional;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
@@ -48,24 +48,28 @@ public abstract class GuideButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        renderBaseItem(guiGraphics, getColor());
-        renderFavoriteIcon(guiGraphics);
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        extractBaseItem(guiGraphics, getColor());
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics, mouseX, mouseY);
+            extractTooltip(guiGraphics);
         }
     }
 
-    protected void renderBaseItem(GuiGraphics guiGraphics, CustomColor color) {
-        RenderUtils.drawSprite(guiGraphics, Texture.HIGHLIGHT_WYNN, color, getX() - 6, getY() - 6);
-        RenderUtils.renderItem(guiGraphics, itemStack, getX() + 2, getY() + 2);
+    protected void extractBaseItem(GuiGraphicsExtractor guiGraphics, CustomColor color) {
+        RenderUtils.blitSprite(guiGraphics, Texture.HIGHLIGHT_WYNN, color, getX() - 6, getY() - 6);
+        extractIcon(guiGraphics, getX() + 2, getY() + 2);
     }
 
-    protected void renderFavoriteIcon(GuiGraphics guiGraphics) {
+    protected void extractIcon(GuiGraphicsExtractor guiGraphics, int x, int y) {
+        RenderUtils.item(guiGraphics, itemStack, x, y);
+    }
+
+    protected void extractFavoriteIcon(GuiGraphicsExtractor guiGraphics) {
         if (!Services.Favorites.isFavorite(itemName)) return;
 
-        RenderUtils.drawScalingTexturedRect(
+        RenderUtils.blitScaled(
                 guiGraphics,
                 Texture.FAVORITE_ICON.identifier(),
                 getX(),
@@ -76,29 +80,28 @@ public abstract class GuideButton extends WynntilsButton {
                 Texture.FAVORITE_ICON.height());
     }
 
-    protected void renderTextOverlay(
-            GuiGraphics guiGraphics,
+    protected void extractTextOverlay(
+            GuiGraphicsExtractor guiGraphics,
             String text,
             int minXOffset,
             int maxXOffset,
             int yOffset,
             CustomColor color,
             HorizontalAlignment alignment) {
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromString(text),
-                        getX() + minXOffset,
-                        getX() + maxXOffset,
-                        getY() + yOffset,
-                        0,
-                        color,
-                        alignment,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromString(text),
+                getX() + minXOffset,
+                getX() + maxXOffset,
+                getY() + yOffset,
+                0,
+                color,
+                alignment,
+                TextShadow.OUTLINE);
     }
 
-    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        itemStack.renderTooltip(guiGraphics, mouseX, mouseY);
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
+        itemStack.extractTooltip(guiGraphics);
     }
 
     protected abstract CustomColor getColor();

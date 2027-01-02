@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.utils.mc;
@@ -14,7 +14,6 @@ import com.wynntils.models.items.items.game.CraftedConsumableItem;
 import com.wynntils.models.items.items.game.CraftedGearItem;
 import com.wynntils.models.items.items.game.MountItem;
 import com.wynntils.models.items.properties.IdentifiableItemProperty;
-import com.wynntils.utils.render.FontRenderer;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -32,10 +31,14 @@ public final class TooltipUtils {
     }
 
     public static int getTooltipHeight(List<ClientTooltipComponent> lines) {
-        return (lines.size() == 1 ? -2 : 0)
+        return getTooltipHeight(lines, 0);
+    }
+
+    public static int getTooltipHeight(List<ClientTooltipComponent> lines, int linesBeforeExtraSpace) {
+        boolean hasExtraSpace = linesBeforeExtraSpace > 0 && linesBeforeExtraSpace < lines.size();
+        return (hasExtraSpace ? 0 : -2)
                 + lines.stream()
-                        .mapToInt(clientTooltip -> clientTooltip.getHeight(
-                                FontRenderer.getInstance().getFont()))
+                        .mapToInt(clientTooltip -> clientTooltip.getHeight(McUtils.mc().font))
                         .sum();
     }
 

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.inventory;
@@ -19,7 +19,7 @@ import com.wynntils.core.persisted.config.HiddenConfig;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.mc.event.ContainerCloseEvent;
 import com.wynntils.mc.event.ScreenOpenedEvent;
-import com.wynntils.mc.event.SlotRenderEvent;
+import com.wynntils.mc.event.SlotWidgetExtractEvent;
 import com.wynntils.models.containers.containers.reward.RewardContainer;
 import com.wynntils.models.containers.type.FullscreenContainerProperty;
 import com.wynntils.models.items.WynnItem;
@@ -33,6 +33,7 @@ import com.wynntils.utils.wynn.WynnUtils;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.Slot;
@@ -100,13 +101,13 @@ public class ItemFavoriteFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onRenderSlot(SlotRenderEvent.Post event) {
+    public void onSlotWidgetExtractPost(SlotWidgetExtractEvent.Post event) {
         if (Models.Container.getCurrentContainer() instanceof FullscreenContainerProperty) return;
 
         ItemStack itemStack = event.getSlot().getItem();
 
         if (isFavorited(itemStack)) {
-            renderFavoriteItem(event);
+            extractFavoriteItemIcon(event);
         }
     }
 
@@ -128,31 +129,32 @@ public class ItemFavoriteFeature extends Feature {
         return isFavorite;
     }
 
-    private static void renderFavoriteItem(SlotRenderEvent.Post event) {
-        RenderUtils.drawScalingTexturedRect(
+    private static void extractFavoriteItemIcon(SlotWidgetExtractEvent.Post event) {
+        RenderUtils.blitScaled(
                 event.getGuiGraphics(),
                 Texture.FAVORITE_ICON.identifier(),
-                event.getSlot().x + 10,
-                event.getSlot().y,
+                event.itemX() + 10,
+                event.itemY(),
                 9,
                 9,
                 Texture.FAVORITE_ICON.width(),
                 Texture.FAVORITE_ICON.height());
     }
 
-    private void tryChangeFavoriteStateOnHoveredSlot(Slot hoveredSlot) {
-        if (hoveredSlot == null || !hoveredSlot.hasItem()) return;
+    private void tryChangeFavoriteStateOnHoveredSlot(SlotWidget hoveredSlot) {
+        if (hoveredSlot == null || !hoveredSlot.slot().hasItem()) return;
+
+        Slot slot = hoveredSlot.slot();
 
         String itemName = null;
 
         Optional<NamedItemProperty> namedItemPropertyOpt =
-                Models.Item.asWynnItemProperty(hoveredSlot.getItem(), NamedItemProperty.class);
+                Models.Item.asWynnItemProperty(slot.getItem(), NamedItemProperty.class);
         if (namedItemPropertyOpt.isPresent()) {
             itemName = namedItemPropertyOpt.get().getName();
         } else if (allowFavoritingAllItems.get()) {
             itemName = WynnUtils.stripItemNameMarkers(WynnUtils.normalizeBadString(
-                    StyledText.fromComponent((hoveredSlot.getItem().getHoverName()))
-                            .getStringWithoutFormatting()));
+                    StyledText.fromComponent((slot.getItem().getHoverName())).getStringWithoutFormatting()));
         }
 
         if (itemName != null && !itemName.isBlank()) {

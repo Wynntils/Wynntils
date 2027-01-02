@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip.builders;
@@ -14,6 +14,7 @@ import com.wynntils.core.text.fonts.wynnfonts.BannerBoxFont;
 import com.wynntils.core.text.fonts.wynnfonts.TooltipIdentificationMeterFont;
 import com.wynntils.core.text.fonts.wynnfonts.WynncraftKeybindsFont;
 import com.wynntils.handlers.tooltip.TooltipBuilder;
+import com.wynntils.handlers.tooltip.components.HeaderStatsLineBuilder;
 import com.wynntils.handlers.tooltip.components.IdentificationLineBuilder;
 import com.wynntils.handlers.tooltip.components.RequirementsLineBuilder;
 import com.wynntils.handlers.tooltip.type.ItemEmblemSprite;
@@ -32,6 +33,7 @@ import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.LoreUtils;
+import com.wynntils.utils.type.RangedValue;
 import com.wynntils.utils.wynn.ColorScaleUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,9 +43,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 
-public class CraftedConsumableTooltipBuilder extends TooltipBuilder {
+public final class CraftedConsumableTooltipBuilder extends TooltipBuilder {
     private static final int LORE_MAX_WIDTH = 160;
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.HEXAGON, 4);
     private static final Pattern ITEM_NAME_PATTERN =
@@ -90,7 +93,7 @@ public class CraftedConsumableTooltipBuilder extends TooltipBuilder {
                 itemName,
                 Style.EMPTY
                         .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                        .withColor(GearTier.CRAFTED.getChatFormatting()));
+                        .withColor(GearTier.CRAFTED.getTextColor()));
 
         lines.addAll(buildHeader(
                 ITEM_EMBLEM,
@@ -98,7 +101,7 @@ public class CraftedConsumableTooltipBuilder extends TooltipBuilder {
                 nameComponent,
                 BannerBoxFont.buildMessage(
                         GearTier.CRAFTED.getApiName(),
-                        CustomColor.fromChatFormatting(GearTier.CRAFTED.getChatFormatting()),
+                        CustomColor.fromTextColor(GearTier.CRAFTED.getTextColor()),
                         CommonColors.BLACK,
                         ""),
                 BannerBoxFont.buildMessage(
@@ -230,14 +233,7 @@ public class CraftedConsumableTooltipBuilder extends TooltipBuilder {
             if (effect.type() != ConsumableEffect.HEAL) continue;
 
             int healing = effect.value();
-            String value = StringUtils.toSignedCommaString((double) healing / duration, 2) + "/s";
-
-            lines.add(TooltipLine.leftRight(
-                    Component.literal("Health").withStyle(CommonStyles.WHITE_LANGUAGE_WYNNCRAFT),
-                    Component.literal(value)
-                            .withStyle(Style.EMPTY
-                                    .withFont(CommonFonts.WYNNTILS_LANGUAGE_WYNNCRAFT_FONT)
-                                    .withColor(CommonColors.WYNNCRAFT_GREEN.asInt()))));
+            lines.add(HeaderStatsLineBuilder.buildHealingLine(RangedValue.of(healing, healing), duration));
 
             // If the item has a healing effect it should not have any identifications but just in case we still
             // add them below
@@ -299,8 +295,8 @@ public class CraftedConsumableTooltipBuilder extends TooltipBuilder {
     }
 
     @Override
-    protected ChatFormatting getSourceColor() {
-        return GearTier.CRAFTED.getChatFormatting();
+    protected TextColor getSourceColor() {
+        return GearTier.CRAFTED.getTextColor();
     }
 
     @Override

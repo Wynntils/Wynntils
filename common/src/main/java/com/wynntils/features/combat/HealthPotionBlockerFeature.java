@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.combat;
@@ -47,13 +47,6 @@ public class HealthPotionBlockerFeature extends Feature {
 
     @SubscribeEvent
     public void onPotionUseOn(PlayerInteractEvent.Interact event) {
-        if (checkPotionUse()) {
-            event.setCanceled(true);
-        }
-    }
-
-    @SubscribeEvent
-    public void onPotionUseOn(PlayerInteractEvent.InteractAt event) {
         if (checkPotionUse()) {
             event.setCanceled(true);
         }

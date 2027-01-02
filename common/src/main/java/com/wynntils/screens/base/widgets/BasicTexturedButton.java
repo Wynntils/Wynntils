@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.base.widgets;
@@ -11,7 +11,7 @@ import com.wynntils.utils.render.Texture;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -47,9 +47,9 @@ public class BasicTexturedButton extends WynntilsButton implements TooltipProvid
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         if (scaleTexture) {
-            RenderUtils.drawScalingTexturedRect(
+            RenderUtils.blitScaled(
                     guiGraphics,
                     texture.identifier(),
                     this.getX(),
@@ -59,7 +59,7 @@ public class BasicTexturedButton extends WynntilsButton implements TooltipProvid
                     texture.width(),
                     texture.height());
         } else {
-            RenderUtils.drawTexturedRect(guiGraphics, texture, this.getX(), this.getY());
+            RenderUtils.blit(guiGraphics, texture, this.getX(), this.getY());
         }
     }
 

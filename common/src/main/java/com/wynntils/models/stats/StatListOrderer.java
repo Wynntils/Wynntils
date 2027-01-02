@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.stats;
@@ -191,10 +191,8 @@ public final class StatListOrderer {
             List<DefenceStatType> defenceStats,
             List<DamageStatType> damageStats,
             List<SpellStatType> spellStats) {
-        List<StatType> defaultOrdering = new ArrayList<>();
-
         // Default ordering is a lightly curated version of the Wynncraft vanilla ordering
-        defaultOrdering.addAll(skillStats);
+        List<StatType> defaultOrdering = new ArrayList<>(skillStats);
         defaultOrdering.add(new StatListDelimiter());
         defaultOrdering.addAll(miscStats);
         defaultOrdering.add(new StatListDelimiter());
@@ -212,10 +210,8 @@ public final class StatListOrderer {
             List<DefenceStatType> defenceStats,
             List<DamageStatType> damageStats,
             List<SpellStatType> spellStats) {
-        List<StatType> wynncraftOrdering = new ArrayList<>();
-
         // Wynncraft order seem to have grown a bit haphazardly
-        wynncraftOrdering.addAll(skillStats);
+        List<StatType> wynncraftOrdering = new ArrayList<>(skillStats);
         wynncraftOrdering.add(new StatListDelimiter());
         addMiscStats(wynncraftOrdering, miscStats, WYNNCRAFT_MISC_ORDER_1);
         wynncraftOrdering.add(new StatListDelimiter());
@@ -268,10 +264,8 @@ public final class StatListOrderer {
         allStats.addAll(damageStats);
         allStats.addAll(spellStats);
 
-        List<StatType> legacyOrdering = new ArrayList<>();
-
         // We add skill stats separately, as they are not present in the legacy order
-        legacyOrdering.addAll(skillStats);
+        List<StatType> legacyOrdering = new ArrayList<>(skillStats);
 
         // Legacy ordering is determined by a hard-coded list in Athena, which is
         // by LEGACY_ORDER

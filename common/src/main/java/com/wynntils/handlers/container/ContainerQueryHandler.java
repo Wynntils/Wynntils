@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.container;
@@ -93,18 +93,26 @@ public final class ContainerQueryHandler extends Handler {
         }
     }
 
+    public boolean isRunningQuery() {
+        return currentStep != null;
+    }
+
+    public float getProgress() {
+        return currentStep == null ? 0f : currentStep.getProgress();
+    }
+
     public void endAllQueries() {
-        // Close current container and cancel current query
+        // Ending the current query starts the next queued one, so empty the queue first
+        List<ContainerQueryStep> cancelledQueries = List.copyOf(queuedQueries);
+        queuedQueries.clear();
+        cancelledQueries.forEach(query -> query.onError("Container query interrupted by user"));
+
+        if (currentStep == null) return;
+
         if (containerId != NO_CONTAINER) {
             McUtils.sendPacket(new ServerboundContainerClosePacket(containerId));
-            raiseError("Container query interrupted by user");
         }
-
-        // Cancel all queued queries
-        for (ContainerQueryStep queuedQuery : queuedQueries) {
-            queuedQuery.onError("Container query interrupted by user");
-        }
-        queuedQueries.clear();
+        raiseError("Container query interrupted by user");
     }
 
     @SubscribeEvent

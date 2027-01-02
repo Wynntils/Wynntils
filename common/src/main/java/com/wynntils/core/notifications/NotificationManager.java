@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.notifications;
@@ -135,7 +135,8 @@ public final class NotificationManager extends Manager {
         if (oldMessage != null) {
             McUtils.removeMessageFromChat(oldMessage);
         }
-        McUtils.getChat().addMessage(msgContainer.getRenderTask().getText().getComponent());
+        McUtils.getChat()
+                .addClientSystemMessage(msgContainer.getRenderTask().getText().getComponent());
     }
 
     private static boolean shouldSendToChat() {

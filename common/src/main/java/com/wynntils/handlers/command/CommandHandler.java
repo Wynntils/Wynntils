@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.command;
@@ -7,10 +7,12 @@ package com.wynntils.handlers.command;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Handler;
 import com.wynntils.core.components.Models;
+import com.wynntils.mc.event.CommandSentEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.utils.mc.McUtils;
 import java.util.LinkedList;
 import java.util.Queue;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class CommandHandler extends Handler {
@@ -31,6 +33,13 @@ public final class CommandHandler extends Handler {
             McUtils.mc().getConnection().sendCommand(command);
             commandQueueTicks = TICKS_PER_EXECUTE;
         }
+    }
+
+    // Commands sent outside the queue (typed, clicked in chat, or sent immediately) count towards the
+    // server ratelimit too, so queued commands need to wait for them as well
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onCommandSent(CommandSentEvent e) {
+        commandQueueTicks = TICKS_PER_EXECUTE;
     }
 
     /**

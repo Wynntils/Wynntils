@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.sets;
@@ -24,8 +24,9 @@ import com.wynntils.models.stats.type.StatType;
 import com.wynntils.screens.guides.widgets.GuideButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -35,7 +36,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -69,8 +70,8 @@ public class SetGuideButton extends GuideButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawRect(
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.rect(
                 guiGraphics,
                 isHovered ? BUTTON_COLOR_HOVERED : BUTTON_COLOR,
                 this.getX(),
@@ -78,23 +79,22 @@ public class SetGuideButton extends GuideButton {
                 this.width,
                 this.height);
 
-        FontRenderer.getInstance()
-                .renderScrollingAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(BannerBoxFont.buildMessage(
-                                setInfo.cleanName(), setTier.getSecondaryColor(), CommonColors.BLACK, "")),
-                        this.getX() + 2,
-                        this.getX() + this.getWidth() - 4,
-                        this.getY() + 1,
-                        this.getY() + this.getHeight() - 2,
-                        this.width - 4,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.NONE);
+        TextRenderer.scrollingAlignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(BannerBoxFont.buildMessage(
+                        setInfo.cleanName(), setTier.getSecondaryColor(), CommonColors.BLACK, "")),
+                this.getX() + 2,
+                this.getX() + this.getWidth() - 4,
+                this.getY() + 1,
+                this.getY() + this.getHeight() - 2,
+                this.width - 4,
+                CommonColors.BLACK,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.NONE);
 
         if (isHovered) {
-            renderTooltip(guiGraphics, mouseX, mouseY);
+            extractTooltip(guiGraphics);
         }
     }
 
@@ -129,16 +129,16 @@ public class SetGuideButton extends GuideButton {
     }
 
     @Override
-    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    protected void extractTooltip(GuiGraphicsExtractor guiGraphics) {
         if (generatedTooltip == null) {
             generatedTooltip = buildTooltip();
         }
 
         guiGraphics.setTooltipForNextFrame(
-                FontRenderer.getInstance().getFont(),
+                McUtils.mc().font,
                 Lists.transform(generatedTooltip, Component::getVisualOrderText),
-                mouseX,
-                mouseY,
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
                 Identifier.withDefaultNamespace(setTier.getApiName()));
     }
 

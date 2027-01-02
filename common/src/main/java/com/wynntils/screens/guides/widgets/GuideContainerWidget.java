@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.widgets;
@@ -22,8 +22,8 @@ import com.wynntils.utils.EnumUtils;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -34,7 +34,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -144,7 +144,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
             filterPanel =
                     new GuideFilterPanel(getX() + getWidth() - 146, getY() + 28, 146, getHeight() - 28, filterWidgets);
-            filterPanel.visible = true;
+            filterPanel.setVisible(true);
         }
 
         int searchRight =
@@ -159,7 +159,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                     updateSearchFromQuickFilters();
                 },
                 this);
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
 
         favoriteActionButtons = new ArrayList<>();
 
@@ -203,66 +203,63 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawNineSliceScalingTexturedRect(
+    protected void extractWidgetRenderState(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitNineSlice(
                 guiGraphics, Texture.GUIDE_BACKGROUND, getX(), getY() + 28, getBackgroundWidth(), getHeight() - 28);
 
-        RenderUtils.drawTexturedRect(
-                guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
+        RenderUtils.blit(guiGraphics, Texture.GUIDE_TITLE, this.width / 2f - Texture.GUIDE_TITLE.width() / 2f, 8);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f - 56,
-                        this.width / 2f + 56,
-                        9,
-                        8 + Texture.GUIDE_TITLE.height() - 16,
-                        112,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(Component.literal(EnumUtils.toNiceString(getGuideType()) + " Guide")
+                        .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f - 56,
+                this.width / 2f + 56,
+                9,
+                8 + Texture.GUIDE_TITLE.height() - 16,
+                112,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.literal(String.valueOf(getItemCount()))
-                                .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                        this.width / 2f - 56,
-                        this.width / 2f + 56,
-                        8 + 19,
-                        8 + Texture.GUIDE_TITLE.height() - 2,
-                        112,
-                        CommonColors.WHITE,
-                        HorizontalAlignment.CENTER,
-                        VerticalAlignment.MIDDLE,
-                        TextShadow.OUTLINE);
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                StyledText.fromComponent(
+                        Component.literal(String.valueOf(getItemCount())).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                this.width / 2f - 56,
+                this.width / 2f + 56,
+                8 + 19,
+                8 + Texture.GUIDE_TITLE.height() - 2,
+                112,
+                CommonColors.WHITE,
+                HorizontalAlignment.CENTER,
+                VerticalAlignment.MIDDLE,
+                TextShadow.OUTLINE);
 
         RenderUtils.enableScissor(guiGraphics, getX(), getY() + 42, getWidth(), getHeight());
-        guideButtons.forEach(guideButton -> guideButton.render(guiGraphics, mouseX, mouseY, partialTick));
+        guideButtons.forEach(guideButton -> guideButton.extractRenderState(guiGraphics));
         RenderUtils.disableScissor(guiGraphics);
 
-        renderScroll(guiGraphics, mouseX, mouseY);
+        extractScroll(guiGraphics);
 
         if (searchWidget != null) {
-            searchWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+            searchWidget.extractRenderState(guiGraphics);
         }
 
         if (favoriteFilterButton != null) {
-            favoriteFilterButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            favoriteFilterButton.extractRenderState(guiGraphics);
         }
 
         if (toggleFiltersButton != null) {
-            toggleFiltersButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            toggleFiltersButton.extractRenderState(guiGraphics);
         }
 
         if (filterPanel != null) {
-            filterPanel.render(guiGraphics, mouseX, mouseY, partialTick);
+            filterPanel.extractRenderState(guiGraphics);
         }
 
-        favoriteActionButtons.forEach(button -> button.render(guiGraphics, mouseX, mouseY, partialTick));
+        favoriteActionButtons.forEach(button -> button.extractRenderState(guiGraphics));
     }
 
     public void updateSearchFromQuickFilters() {
@@ -300,7 +297,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         rebuildWidgets();
     }
 
-    private void renderScroll(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void extractScroll(GuiGraphicsExtractor guiGraphics) {
         if (getMaxScrollOffset() <= 0) return;
 
         scrollY = getScrollAreaStartY()
@@ -311,11 +308,11 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
                         0,
                         getScrollAreaHeight() - Texture.SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, getScrollBarX(), scrollY);
 
         if (draggingScroll) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
-        } else if (isOverScrollBar(mouseX, mouseY)) {
+        } else if (isOverScrollBar(guiGraphics.mouseX(), guiGraphics.mouseY())) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
@@ -334,7 +331,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
             return searchWidget.mouseClicked(event, isDoubleClick);
         }
 
-        if (filterPanel != null && filterPanel.visible && filterPanel.isMouseOver(event.x(), event.y())) {
+        if (filterPanel != null && filterPanel.isVisible() && filterPanel.isMouseOver(event.x(), event.y())) {
             return filterPanel.mouseClicked(event, isDoubleClick);
         }
 
@@ -384,7 +381,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         int newOffset = Math.round(MathUtils.map(
                 thumbTop, scrollAreaStartY, scrollAreaStartY + scrollAreaHeight, 0, getMaxScrollOffset()));
 
-        newOffset = Math.max(0, Math.min(newOffset, getMaxScrollOffset()));
+        newOffset = Math.clamp(newOffset, 0, getMaxScrollOffset());
 
         scroll(newOffset);
 
@@ -417,7 +414,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
         }
 
         int scrollAmount = (int) (-deltaY * SCROLL_FACTOR);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, getMaxScrollOffset());
         scroll(newOffset);
 
         return true;
@@ -450,12 +447,14 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
     }
 
     @Override
-    public TextInputBoxWidget getFocusedTextInput() {
+    public TextInputBoxWidget wynntils$getFocusedTextInput() {
         return focusedTextInput;
     }
 
     @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+    public void wynntils$setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
+        TextboxScreen.updateFocus(this.focusedTextInput, focusedTextInput);
+
         this.focusedTextInput = focusedTextInput;
     }
 
@@ -470,7 +469,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
             int newY = currentY - scrollOffset;
             widget.setY(newY);
-            widget.visible = newY + 20 >= getY() + 40 && newY < getY() + getHeight();
+            widget.setVisible(newY + 20 >= getY() + 40 && newY < getY() + getHeight());
 
             if ((i + 1) % buttonsPerRow == 0) {
                 currentY += 22;
@@ -531,7 +530,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
 
         for (T item : getGuideItems()) {
             GuideButton guideButton = createGuideButton(renderX, renderY, item);
-            guideButton.visible = renderY > getY() && renderY < getY() + getHeight();
+            guideButton.setVisible(renderY > getY() && renderY < getY() + getHeight());
 
             guideButtons.add(guideButton);
 
@@ -543,7 +542,7 @@ public abstract class GuideContainerWidget<T> extends AbstractWidget implements 
             }
         }
 
-        scroll(Math.max(0, Math.min(scrollOffset, getMaxScrollOffset())));
+        scroll(Math.clamp(scrollOffset, 0, getMaxScrollOffset()));
     }
 
     protected List<T> getGuideItems() {

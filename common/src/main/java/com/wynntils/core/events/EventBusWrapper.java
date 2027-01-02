@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.events;
@@ -61,17 +61,17 @@ public class EventBusWrapper extends EventBus {
                 }
             } else {
                 // Make sure annotation matches the actual thread
-                boolean threadOk =
-                        switch (threadAnnotation.value()) {
-                            case RENDER -> threadName.equals("Render thread");
-                            case IO ->
-                                threadName.startsWith("Netty Epoll Client IO #")
-                                        || threadName.startsWith("Netty Epoll IO #")
-                                        || threadName.startsWith("Netty Client IO #")
-                                        || threadName.startsWith("Netty NIO IO #");
-                            case WORKER -> threadName.toLowerCase(Locale.ROOT).contains("pool");
-                            case ANY -> true;
-                        };
+                boolean threadOk = switch (threadAnnotation.value()) {
+                    case RENDER -> threadName.equals("Render thread");
+                    case IO ->
+                        threadName.startsWith("Netty Epoll Client IO #")
+                                || threadName.startsWith("Netty Epoll IO #")
+                                || threadName.startsWith("Netty Kqueue IO #")
+                                || threadName.startsWith("Netty Client IO #")
+                                || threadName.startsWith("Netty NIO IO #");
+                    case WORKER -> threadName.toLowerCase(Locale.ROOT).contains("pool");
+                    case ANY -> true;
+                };
                 if (!threadOk) {
                     WynntilsMod.warn("Handling event " + eventClass.getSimpleName() + " annotated as "
                             + threadAnnotation.value() + " on thread " + threadName);

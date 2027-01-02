@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.container.widgets;
@@ -12,14 +12,14 @@ import com.wynntils.models.containers.type.QuickJumpButtonIcon;
 import com.wynntils.screens.base.widgets.WynntilsButton;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.RenderDirection;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -50,8 +50,8 @@ public class QuickJumpButton extends WynntilsButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawHoverableTexturedRect(
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.blitHoverable(
                 guiGraphics, Texture.QUICK_JUMP_BUTTON, getX(), getY(), isHovered, RenderDirection.VERTICAL);
 
         CustomColor color = CommonColors.WHITE;
@@ -67,24 +67,23 @@ public class QuickJumpButton extends WynntilsButton {
         }
 
         if (icon == QuickJumpButtonIcon.NONE) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(Component.literal(String.valueOf(destination))
-                                    .withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
-                            getX() + 8,
-                            getY() + 8,
-                            color,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(
+                            Component.literal(String.valueOf(destination)).withStyle(CommonStyles.LANGUAGE_WYNNCRAFT)),
+                    getX() + 8,
+                    getY() + 8,
+                    color,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL);
 
         } else {
-            RenderUtils.drawTexturedRect(guiGraphics, this.icon.getTexture(), color, getX(), getY());
+            RenderUtils.blit(guiGraphics, this.icon.getTexture(), color, getX(), getY());
         }
 
         if (isHovered) {
-            guiGraphics.setTooltipForNextFrame(tooltip, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(tooltip, guiGraphics.mouseX(), guiGraphics.mouseY());
         }
     }
 

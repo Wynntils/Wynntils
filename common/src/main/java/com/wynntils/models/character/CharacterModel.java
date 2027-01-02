@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.character;
@@ -50,10 +50,12 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectFunction;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.world.entity.Display;
@@ -97,7 +99,7 @@ public final class CharacterModel extends Model {
     private ClassType classType = ClassType.NONE;
     private boolean reskinned;
     private int level;
-    private Set<CharacterGamemode> gamemodes;
+    private Set<CharacterGamemode> gamemodes = Collections.emptySet();
 
     // A hopefully unique string for each character ("class"). This is part of the
     // full character uuid, as presented by Wynncraft in the tooltip.
@@ -238,10 +240,10 @@ public final class CharacterModel extends Model {
         StyledText message = StyledTextUtils.unwrap(event.getMessage()).stripAlignment();
 
         if (message.matches(DEIRON_MESSAGE_PATTERN)) {
-            gamemodes = EnumSet.copyOf(gamemodes);
+            gamemodes = new HashSet<>(gamemodes);
             gamemodes.remove(CharacterGamemode.IRONMAN);
         } else if (message.matches(UIM_TO_IM_MESSAGE_PATTERN)) {
-            gamemodes = EnumSet.copyOf(gamemodes);
+            gamemodes = new HashSet<>(gamemodes);
             gamemodes.remove(CharacterGamemode.ULTIMATE_IRONMAN);
             gamemodes.add(CharacterGamemode.IRONMAN);
         }
@@ -280,7 +282,12 @@ public final class CharacterModel extends Model {
 
         if (!queryCharacterInfoMenu.get()
                 && !Models.Guild.queryGuildInfoMenu.get()
-                && !Models.Guild.queryGuildDiplomacyMenu.get()) return;
+                && !Models.Guild.queryGuildDiplomacyMenu.get()) {
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
 
         WynntilsMod.info("Scheduling character info query");
         QueryBuilder queryBuilder = ScriptedContainerQuery.builder("Character Info Query");
@@ -437,7 +444,7 @@ public final class CharacterModel extends Model {
             gamemodesKnownThisSession = true;
         }
 
-        savedCharacterInfo.store(new SavableCharacterInfo(classType, reskinned, gamemodes));
+        savedCharacterInfo.store(new SavableCharacterInfo(classType, reskinned, this.gamemodes));
     }
 
     private void restoreCharacterInfoFromStorage() {
@@ -450,9 +457,11 @@ public final class CharacterModel extends Model {
                 classType = backup.classType();
                 reskinned = backup.reskinned();
             }
-            if (!gamemodesKnownThisSession) {
+
+            if (!gamemodesKnownThisSession && backup.gamemodes() != null) {
                 gamemodes = backup.gamemodes();
             }
+
             hasCharacter = true;
         }
     }
@@ -461,12 +470,15 @@ public final class CharacterModel extends Model {
      * Queries the compass menu for assigned skill points, then (if tomes are unlocked)
      * queries the mastery tome menu for the skill point tome and every other equipped tome.
      */
-    public void queryAssignedAndTomeSkillPoints() {
+    public void queryAssignedAndTomeSkillPoints(Consumer<String> onError, Runnable onComplete) {
         Models.SkillPoint.resetAssignedAndTomeSkillPoints();
         equippedTomes = new ArrayList<>();
 
         ScriptedContainerQuery query = ScriptedContainerQuery.builder("Total and Tome Skill Point Query")
-                .onError(msg -> WynntilsMod.warn("Failed to query skill points: " + msg))
+                .onError(msg -> {
+                    WynntilsMod.warn("Failed to query skill points: " + msg);
+                    onError.accept(msg);
+                })
                 .then(QueryStep.useItemInHotbar(CHARACTER_INFO_SLOT)
                         .expectContainer(CharacterInfoContainer.class)
                         .verifyContentChange((container, changes, changeType) ->
@@ -480,6 +492,7 @@ public final class CharacterModel extends Model {
                                         verifyChange(container, changes, changeType, TOME_MENU_CONTENT_BOOK_SLOT))
                                 .processIncomingContainer(this::processTomeMenu))
                 .execute(Models.SkillPoint::calculateTotalSkillPoints)
+                .execute(onComplete)
                 .build();
 
         query.executeQuery();

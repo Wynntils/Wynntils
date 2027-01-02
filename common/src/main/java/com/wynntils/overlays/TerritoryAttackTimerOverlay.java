@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -14,16 +14,15 @@ import com.wynntils.core.persisted.config.Config;
 import com.wynntils.handlers.scoreboard.event.ScoreboardSegmentAdditionEvent;
 import com.wynntils.models.territories.GuildAttackScoreboardPart;
 import com.wynntils.models.territories.TerritoryAttackTimer;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import java.util.Comparator;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -60,38 +59,36 @@ public class TerritoryAttackTimerOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        FontRenderer.getInstance()
-                .renderTextsWithAlignment(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        Models.GuildAttackTimer.getAttackTimers().stream()
-                                .sorted(Comparator.comparing(TerritoryAttackTimer::asSeconds))
-                                .map(territoryAttackTimer ->
-                                        new TextRenderTask(territoryAttackTimer.asString(), textRenderSetting))
-                                .toList(),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment());
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
+        TextRenderer.alignedTextLines(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                Models.GuildAttackTimer.getAttackTimers().stream()
+                        .sorted(Comparator.comparing(TerritoryAttackTimer::asSeconds))
+                        .map(territoryAttackTimer ->
+                                new TextRenderTask(territoryAttackTimer.asString(), textRenderSetting))
+                        .toList(),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment());
     }
 
     @Override
-    public void renderPreview(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
-        FontRenderer.getInstance()
-                .renderTextWithAlignment(
-                        guiGraphics,
-                        this.getRenderX(),
-                        this.getRenderY(),
-                        new TextRenderTask(
-                                ChatFormatting.GRAY + "Detlas" + ChatFormatting.RED + " (High)" + ChatFormatting.AQUA
-                                        + " 02:31",
-                                textRenderSetting),
-                        this.getWidth(),
-                        this.getHeight(),
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment());
+    public void extractOverlayPreview(GuiGraphicsExtractor guiGraphics, Window window) {
+        TextRenderer.alignedText(
+                guiGraphics,
+                this.getRenderX(),
+                this.getRenderY(),
+                new TextRenderTask(
+                        ChatFormatting.GRAY + "Detlas" + ChatFormatting.RED + " (High)" + ChatFormatting.AQUA
+                                + " 02:31",
+                        textRenderSetting),
+                this.getWidth(),
+                this.getHeight(),
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment());
     }
 
     @Override

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.models.wynnalphabet;
@@ -12,15 +12,16 @@ import com.wynntils.core.text.StyledTextPart;
 import com.wynntils.core.text.type.StyleType;
 import com.wynntils.models.wynnalphabet.type.TranscribeCondition;
 import com.wynntils.utils.StringUtils;
+import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
@@ -70,7 +71,7 @@ public final class WynnAlphabetModel extends Model {
             StyledTextPart originalPart,
             WynnAlphabet alphabet,
             boolean useColors,
-            ChatFormatting colorToUse,
+            CustomColor colorToUse,
             boolean originalTextAsTooltip) {
         String originalString = originalPart.getString(null, StyleType.NONE);
         StringBuilder transcriptedStringBuilder = new StringBuilder(originalString.length());
@@ -232,9 +233,9 @@ public final class WynnAlphabetModel extends Model {
 
         number -= (tens * 10);
 
-        wynnicNums.append(String.valueOf(getOneHundred()).repeat(Math.max(0, hundreds)));
-        wynnicNums.append(String.valueOf(getFifty()).repeat(Math.max(0, fifties)));
-        wynnicNums.append(String.valueOf(getTen()).repeat(Math.max(0, tens)));
+        wynnicNums.repeat(Objects.requireNonNull(String.valueOf(getOneHundred())), Math.max(0, hundreds));
+        wynnicNums.repeat(Objects.requireNonNull(String.valueOf(getFifty())), Math.max(0, fifties));
+        wynnicNums.repeat(Objects.requireNonNull(String.valueOf(getTen())), Math.max(0, tens));
 
         if (number > 0) {
             wynnicNums.append(wynnicNumbers.get(englishNumbers.indexOf(number)));

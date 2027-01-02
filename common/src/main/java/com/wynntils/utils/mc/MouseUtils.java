@@ -1,19 +1,20 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.utils.mc;
 
-import net.minecraft.network.protocol.game.ServerboundSwingPacket;
+import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.component.SwingAnimation;
 
 public final class MouseUtils {
     public static void sendLeftClickInput(boolean weaponSwing) {
+        McUtils.sendPacket(new ServerboundPunchPacket());
+
         if (weaponSwing) {
-            McUtils.player().swing(InteractionHand.MAIN_HAND);
-        } else {
-            McUtils.sendPacket(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+            McUtils.player().swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         }
     }
 

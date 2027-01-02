@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.emotewheel;
@@ -11,7 +11,6 @@ import com.wynntils.core.components.Models;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.features.ui.EmoteWheelFeature;
 import com.wynntils.screens.base.widgets.HoverableTexturedButton;
-import com.wynntils.screens.base.widgets.TextInputBoxWidget;
 import com.wynntils.screens.emotewheel.widgets.EmoteConfigButton;
 import com.wynntils.screens.emotewheel.widgets.EmoteSearchWidget;
 import com.wynntils.utils.MathUtils;
@@ -25,7 +24,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -47,7 +46,6 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
 
     // Renderables
     private final EmoteSearchWidget searchWidget;
-    private TextInputBoxWidget focusedTextInput;
 
     // UI size, positions, etc
     private boolean draggingScrollWheel = false;
@@ -73,7 +71,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
                 },
                 this);
 
-        setFocusedTextInput(searchWidget);
+        wynntils$setFocusedTextInput(searchWidget);
     }
 
     public static Screen create(Screen returnScreen, EmoteWheelFeature emoteWheelFeature) {
@@ -100,30 +98,34 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.EMOTE_CONFIG_GUI, offsetX, offsetY);
+        RenderUtils.blit(guiGraphics, Texture.EMOTE_CONFIG_GUI, offsetX, offsetY);
 
-        searchWidget.render(guiGraphics, mouseX, mouseY, partialTick);
+        searchWidget.extractRenderState(guiGraphics);
 
         checkForRecentRefresh();
-        renderWidgets(guiGraphics, mouseX, mouseY, partialTick);
+        extractWidgetRenderStates(guiGraphics);
 
         // Add one because of the extra space at the top and bottom
         if (emoteList.size() + 1 > MAX_EMOTES_PER_PAGE) {
-            renderScrollWheel(guiGraphics);
+            extractScrollWheel(guiGraphics);
         }
 
         if (draggingScrollWheel) {
             guiGraphics.requestCursor(CursorTypes.RESIZE_NS);
         } else if (MathUtils.isInside(
-                mouseX, mouseY, offsetX + 136, offsetX + 136 + Texture.SCROLL_BUTTON.width(), (int) scrollWheelY, (int)
-                        (scrollWheelY + Texture.SCROLL_BUTTON.height()))) {
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
+                offsetX + 136,
+                offsetX + 136 + Texture.SCROLL_BUTTON.width(),
+                (int) scrollWheelY,
+                (int) (scrollWheelY + Texture.SCROLL_BUTTON.height()))) {
             guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
 
-        renderTooltips(guiGraphics, mouseX, mouseY);
+        extractTooltips(guiGraphics);
     }
 
     private void checkForRecentRefresh() {
@@ -134,9 +136,9 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
         }
     }
 
-    private void renderWidgets(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    private void extractWidgetRenderStates(GuiGraphicsExtractor guiGraphics) {
         for (HoverableTexturedButton optionsButton : optionButtons) {
-            optionsButton.render(guiGraphics, mouseX, mouseY, partialTick);
+            optionsButton.extractRenderState(guiGraphics);
         }
 
         scissorTopY = 37 + offsetY;
@@ -145,19 +147,19 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
         RenderUtils.enableScissor(guiGraphics, 9 + offsetX, scissorTopY, 122, scissorHeight);
 
         for (AbstractWidget widget : emoteButtons) {
-            widget.render(guiGraphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(guiGraphics);
         }
 
         RenderUtils.disableScissor(guiGraphics);
     }
 
-    private void renderScrollWheel(GuiGraphics guiGraphics) {
+    private void extractScrollWheel(GuiGraphicsExtractor guiGraphics) {
         scrollWheelY = 32
                 + offsetY
                 + MathUtils.map(
                         scrollOffset, 0, getMaxScrollOffset(), 0, 177 - Texture.CONFIG_BOOK_SCROLL_BUTTON.height());
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.SCROLL_BUTTON, 136 + offsetX, scrollWheelY);
+        RenderUtils.blit(guiGraphics, Texture.SCROLL_BUTTON, 136 + offsetX, scrollWheelY);
     }
 
     private int getMaxScrollOffset() {
@@ -249,7 +251,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         int scrollAmount = (int) (-scrollY * 10F);
-        int newOffset = Math.max(0, Math.min(scrollOffset + scrollAmount, getMaxScrollOffset()));
+        int newOffset = Math.clamp(scrollOffset + scrollAmount, 0, Math.max(0, getMaxScrollOffset()));
         scrollEmotesList(newOffset);
 
         return true;
@@ -257,17 +259,8 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        return focusedTextInput != null && focusedTextInput.charTyped(event);
-    }
-
-    @Override
-    public TextInputBoxWidget getFocusedTextInput() {
-        return focusedTextInput;
-    }
-
-    @Override
-    public void setFocusedTextInput(TextInputBoxWidget focusedTextInput) {
-        this.focusedTextInput = focusedTextInput;
+        return wynntils$getFocusedTextInput() != null
+                && wynntils$getFocusedTextInput().charTyped(event);
     }
 
     private Stream<GuiEventListener> getWidgetsForIteration() {
@@ -331,8 +324,8 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
             int newY = 42 + offsetY + (emoteButtons.indexOf(overlay) * EMOTE_BUTTON_SIZE) - scrollOffset;
 
             overlay.setY(newY);
-            overlay.visible = newY >= (42 + offsetY - EMOTE_BUTTON_SIZE)
-                    && newY <= (42 + offsetY + (MAX_EMOTES_PER_PAGE) * EMOTE_BUTTON_SIZE);
+            overlay.setVisible(newY >= (42 + offsetY - EMOTE_BUTTON_SIZE)
+                    && newY <= (42 + offsetY + (MAX_EMOTES_PER_PAGE) * EMOTE_BUTTON_SIZE));
         }
     }
 
@@ -366,7 +359,7 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
                 Texture.EMOTE_CONFIG_GUI.height() - 4 + offsetY,
                 Texture.EMOTE_CONFIG_BUTTON.width(),
                 Texture.EMOTE_CONFIG_BUTTON.height() / 2,
-                StyledText.fromComponent(Component.translatable("screens.wynntils.emoteWheelConfig.close")),
+                StyledText.fromComponent(Component.translatable("common.wynntils.close")),
                 (button) -> {
                     onClose();
                     McUtils.setScreen(previousScreen);
@@ -381,12 +374,12 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
         optionButtons.add(closeButton);
     }
 
-    private void renderTooltips(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void extractTooltips(GuiGraphicsExtractor guiGraphics) {
         // The option buttons have a slight bit rendered underneath the background,
         // we don't want to render the tooltip when hovering that bit.
         if (MathUtils.isInside(
-                mouseX,
-                mouseY,
+                guiGraphics.mouseX(),
+                guiGraphics.mouseY(),
                 offsetX,
                 Texture.EMOTE_CONFIG_GUI.width(),
                 offsetY,
@@ -397,7 +390,9 @@ public final class EmoteWheelConfigScreen extends EmoteWheelScreen {
         for (GuiEventListener button : optionButtons) {
             if (button instanceof HoverableTexturedButton hoverable && hoverable.isHovered()) {
                 guiGraphics.setTooltipForNextFrame(
-                        Lists.transform(hoverable.getTooltipLines(), Component::getVisualOrderText), mouseX, mouseY);
+                        Lists.transform(hoverable.getTooltipLines(), Component::getVisualOrderText),
+                        guiGraphics.mouseX(),
+                        guiGraphics.mouseY());
                 break;
             }
         }

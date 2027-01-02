@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.players;
@@ -12,7 +12,7 @@ import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
 import com.wynntils.core.persisted.config.ConfigProfile;
-import com.wynntils.mc.event.PlayerRenderLayerEvent;
+import com.wynntils.mc.event.PlayerLayerSubmitEvent;
 import com.wynntils.mc.event.RenderTranslucentCheckEvent;
 import com.wynntils.mc.extension.EntityRenderStateExtension;
 import com.wynntils.services.cosmetics.event.PlayerArmorVisibilityEvent;
@@ -36,7 +36,7 @@ public class PlayerGhostTransparencyFeature extends Feature {
 
     @SubscribeEvent
     public void onTranslucentCheck(RenderTranslucentCheckEvent.Body e) {
-        Entity entity = ((EntityRenderStateExtension) e.getEntityRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) e.getEntityRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         if (Models.Player.isPlayerGhost(player)) {
@@ -46,7 +46,7 @@ public class PlayerGhostTransparencyFeature extends Feature {
 
     @SubscribeEvent
     public void onTranslucentCheckForCape(RenderTranslucentCheckEvent.Cape e) {
-        Entity entity = ((EntityRenderStateExtension) e.getEntityRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) e.getEntityRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         if (Models.Player.isPlayerGhost(player)) {
@@ -55,9 +55,9 @@ public class PlayerGhostTransparencyFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onPlayerArmorRender(PlayerRenderLayerEvent.Armor event) {
+    public void onPlayerArmorSubmit(PlayerLayerSubmitEvent.Armor event) {
         if (!transparentPlayerGhostArmor.get()) return;
-        Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getHumanoidRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         if (Models.Player.isPlayerGhost(player)) {
@@ -68,7 +68,7 @@ public class PlayerGhostTransparencyFeature extends Feature {
     @SubscribeEvent
     public void onPlayerArmorVisibilityCheck(PlayerArmorVisibilityEvent event) {
         if (!transparentPlayerGhostArmor.get()) return;
-        Entity entity = ((EntityRenderStateExtension) event.getRenderState()).getEntity();
+        Entity entity = ((EntityRenderStateExtension) event.getRenderState()).wynntils$getEntity();
         if (!(entity instanceof AbstractClientPlayer player)) return;
 
         if (Models.Player.isPlayerGhost(player)) {

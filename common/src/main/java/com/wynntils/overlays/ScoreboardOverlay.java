@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2025-2026.
+ * Copyright © Wynntils 2025-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays;
@@ -14,11 +14,12 @@ import com.wynntils.core.text.StyledText;
 import com.wynntils.handlers.scoreboard.ScoreboardPart;
 import com.wynntils.handlers.scoreboard.ScoreboardSegment;
 import com.wynntils.handlers.scoreboard.event.ScoreboardUpdatedEvent;
-import com.wynntils.mc.event.RenderEvent;
+import com.wynntils.mc.event.ExtractRenderStateEvent;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
@@ -27,9 +28,8 @@ import com.wynntils.utils.type.RenderElementType;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -76,12 +76,10 @@ public class ScoreboardOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         if (linesToRender.isEmpty()) return;
 
-        FontRenderer fontRenderer = FontRenderer.getInstance();
-
-        float totalUnscaledHeight = fontRenderer.getFont().lineHeight + contentHeight;
+        float totalUnscaledHeight = McUtils.mc().font.lineHeight + contentHeight;
         float scaledContentWidth = longestLineWidth * fontScale.get();
         float scaledTotalHeight = totalUnscaledHeight * fontScale.get();
 
@@ -90,23 +88,21 @@ public class ScoreboardOverlay extends Overlay {
         float y1 = getRenderY();
         float y2 = y1 + getHeight();
 
-        float bgX =
-                switch (getRenderHorizontalAlignment()) {
-                    case RIGHT -> x2 - scaledContentWidth;
-                    case CENTER -> (x1 + x2) * 0.5f - scaledContentWidth * 0.5f;
-                    case LEFT -> x1;
-                };
+        float bgX = switch (getRenderHorizontalAlignment()) {
+            case RIGHT -> x2 - scaledContentWidth;
+            case CENTER -> (x1 + x2) * 0.5f - scaledContentWidth * 0.5f;
+            case LEFT -> x1;
+        };
 
-        float bgY =
-                switch (getRenderVerticalAlignment()) {
-                    case TOP -> y1;
-                    case MIDDLE -> (y1 + y2) * 0.5f + (scaledTotalHeight / 3f) - scaledTotalHeight;
-                    case BOTTOM -> y2 - scaledTotalHeight;
-                };
+        float bgY = switch (getRenderVerticalAlignment()) {
+            case TOP -> y1;
+            case MIDDLE -> (y1 + y2) * 0.5f + (scaledTotalHeight / 3f) - scaledTotalHeight;
+            case BOTTOM -> y2 - scaledTotalHeight;
+        };
 
-        float headerBoxHeight = fontRenderer.getFont().lineHeight * fontScale.get();
+        float headerBoxHeight = McUtils.mc().font.lineHeight * fontScale.get();
         if (renderHeader.get()) {
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     headerBackgroundColor.get(),
                     bgX - 2f,
@@ -114,7 +110,7 @@ public class ScoreboardOverlay extends Overlay {
                     scaledContentWidth + 4f,
                     headerBoxHeight);
 
-            fontRenderer.renderAlignedTextInBox(
+            TextRenderer.alignedTextInBox(
                     guiGraphics,
                     StyledText.fromComponent(SCOREBOARD_TITLE_COMPONENT),
                     bgX - 2f,
@@ -129,7 +125,7 @@ public class ScoreboardOverlay extends Overlay {
                     fontScale.get());
         }
 
-        RenderUtils.drawRect(
+        RenderUtils.rect(
                 guiGraphics,
                 contentBackgroundColor.get(),
                 bgX - 2f,
@@ -141,7 +137,7 @@ public class ScoreboardOverlay extends Overlay {
         float currentY = bgY - 2f + headerBoxHeight + fontScale.get();
 
         for (StyledText line : linesToRender) {
-            fontRenderer.renderText(
+            TextRenderer.text(
                     guiGraphics,
                     line,
                     textX,
@@ -151,7 +147,7 @@ public class ScoreboardOverlay extends Overlay {
                     VerticalAlignment.TOP,
                     textShadow.get(),
                     fontScale.get());
-            currentY += fontRenderer.getFont().lineHeight * fontScale.get();
+            currentY += McUtils.mc().font.lineHeight * fontScale.get();
         }
     }
 
@@ -186,7 +182,7 @@ public class ScoreboardOverlay extends Overlay {
     }
 
     @SubscribeEvent
-    public void onScoreboardRender(RenderEvent.Pre event) {
+    public void onExtractScoreboardRenderStatePre(ExtractRenderStateEvent.Pre event) {
         if (event.getType() != RenderElementType.SCOREBOARD) return;
         if (shouldDisplayOriginal.get()) return;
 
@@ -201,7 +197,7 @@ public class ScoreboardOverlay extends Overlay {
     private void updateLines() {
         linesToRender = new ArrayList<>(scoreboardLines);
 
-        Font font = FontRenderer.getInstance().getFont();
+        Font font = McUtils.mc().font;
 
         if (!renderHeader.get() && !linesToRender.isEmpty()) {
             String firstLine = linesToRender.getFirst().getString();

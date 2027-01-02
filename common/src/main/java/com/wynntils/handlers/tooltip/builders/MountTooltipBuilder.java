@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.tooltip.builders;
@@ -32,7 +32,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
-public class MountTooltipBuilder extends TooltipBuilder {
+public final class MountTooltipBuilder extends TooltipBuilder {
     private static final ItemEmblem ITEM_EMBLEM = new ItemEmblem(ItemEmblem.ItemEmblemShape.BADGE, 4);
     private static final CustomColor MOUNT_PRIMARY_COLOR = CustomColor.fromInt(0xede0d4);
     private static final CustomColor MOUNT_SECONDARY_COLOR = CustomColor.fromInt(0xbc8f62);

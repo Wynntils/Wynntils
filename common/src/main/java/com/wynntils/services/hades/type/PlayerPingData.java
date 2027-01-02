@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.services.hades.type;
@@ -9,7 +9,7 @@ import com.wynntils.hades.protocol.packets.server.HSPacketPlayerPing;
 import com.wynntils.utils.mc.type.Location;
 import net.minecraft.core.Direction;
 
-public class PlayerPingData {
+public final class PlayerPingData {
     private final String username;
     private final Location location;
     private final Direction direction;

@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays.minimap;
@@ -18,14 +18,13 @@ import com.wynntils.features.map.MinimapFeature;
 import com.wynntils.handlers.actionbar.event.ActionBarRenderEvent;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import com.wynntils.utils.type.CardinalDirection;
 import com.wynntils.utils.wynn.LocationUtils;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -68,23 +67,22 @@ public class CoordinatesOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float renderX = this.getRenderX();
         float renderY = this.getRenderY();
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        guiGraphics,
-                        coordinatesText,
-                        renderX,
-                        renderX + this.getWidth(),
-                        renderY,
-                        renderY + this.getHeight(),
-                        0,
-                        CommonColors.WHITE,
-                        this.getRenderHorizontalAlignment(),
-                        this.getRenderVerticalAlignment(),
-                        TextShadow.NONE,
-                        fontScale.get());
+        TextRenderer.alignedTextInBox(
+                guiGraphics,
+                coordinatesText,
+                renderX,
+                renderX + this.getWidth(),
+                renderY,
+                renderY + this.getHeight(),
+                0,
+                CommonColors.WHITE,
+                this.getRenderHorizontalAlignment(),
+                this.getRenderVerticalAlignment(),
+                TextShadow.NONE,
+                fontScale.get());
     }
 
     @Override
@@ -110,7 +108,7 @@ public class CoordinatesOverlay extends Overlay {
     public void tick() {
         BlockPos currentPos = McUtils.player().blockPosition();
         CardinalDirection cardinalDirection = LocationUtils.getCardinalDirection(
-                McUtils.mc().gameRenderer.getMainCamera().yRot());
+                McUtils.mc().gameRenderer.mainCamera().yRot());
 
         if (currentPos.equals(lastBlockPos) && cardinalDirection == lastCardinalDirection) return;
 

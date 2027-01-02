@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -19,29 +19,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Entity.class)
 public abstract class EntityMixin implements EntityExtension {
     @Unique
-    private CustomColor wynntilsGlowColor = CustomColor.NONE;
+    private CustomColor wynntils$wynntilsGlowColor = CustomColor.NONE;
 
     @Unique
-    private boolean wynntilsRendered = true;
+    private boolean wynntils$wynntilsRendered = true;
 
     @Override
-    public CustomColor getGlowColor() {
-        return wynntilsGlowColor;
+    public CustomColor wynntils$getGlowColor() {
+        return wynntils$wynntilsGlowColor;
     }
 
     @Override
-    public void setGlowColor(CustomColor color) {
-        wynntilsGlowColor = color;
+    public void wynntils$setGlowColor(CustomColor color) {
+        wynntils$wynntilsGlowColor = color;
     }
 
     @Override
-    public boolean isRendered() {
-        return wynntilsRendered;
+    public boolean wynntils$isRendered() {
+        return wynntils$wynntilsRendered;
     }
 
     @Override
-    public void setRendered(boolean rendered) {
-        wynntilsRendered = rendered;
+    public void wynntils$setRendered(boolean rendered) {
+        wynntils$wynntilsRendered = rendered;
     }
 
     @Inject(method = "playSound(Lnet/minecraft/sounds/SoundEvent;FF)V", at = @At("HEAD"), cancellable = true)

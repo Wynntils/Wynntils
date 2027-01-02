@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2025.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.mc.mixin;
@@ -13,17 +13,17 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(EntityRenderState.class)
 public class EntityRenderStateMixin implements EntityRenderStateExtension {
     @Unique
-    private Entity entity;
+    private Entity wynntils$entity;
 
     @Unique
     @Override
-    public void setEntity(Entity entity) {
-        this.entity = entity;
+    public void wynntils$setEntity(Entity entity) {
+        this.wynntils$entity = entity;
     }
 
     @Unique
     @Override
-    public Entity getEntity() {
-        return this.entity;
+    public Entity wynntils$getEntity() {
+        return this.wynntils$entity;
     }
 }

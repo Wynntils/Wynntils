@@ -1,12 +1,10 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.overlays.minimap;
 
 import com.mojang.blaze3d.platform.Window;
-import com.wynntils.core.components.Managers;
-import com.wynntils.core.components.Models;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.consumers.overlays.Overlay;
 import com.wynntils.core.consumers.overlays.OverlayPosition;
@@ -14,43 +12,54 @@ import com.wynntils.core.consumers.overlays.OverlaySize;
 import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.text.StyledText;
-import com.wynntils.features.map.MainMapFeature;
+import com.wynntils.models.seaskipper.type.SeaskipperDestinationArea;
+import com.wynntils.models.territories.providers.TerritoryAttackArea;
+import com.wynntils.services.hades.providers.PlayerProvider;
 import com.wynntils.services.hades.type.PlayerRelation;
 import com.wynntils.services.map.MapTexture;
-import com.wynntils.services.map.pois.PlayerMiniMapPoi;
-import com.wynntils.services.map.pois.Poi;
-import com.wynntils.services.map.pois.WaypointPoi;
+import com.wynntils.services.mapdata.MapFeatureRenderer;
+import com.wynntils.services.mapdata.attributes.resolving.ResolvedMapAttributes;
+import com.wynntils.services.mapdata.attributes.type.MapAttributes;
+import com.wynntils.services.mapdata.features.builtin.TerritoryArea;
+import com.wynntils.services.mapdata.features.type.MapFeature;
+import com.wynntils.services.mapdata.features.type.MapLocation;
+import com.wynntils.services.mapdata.type.MapIcon;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.StringUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.McUtils;
-import com.wynntils.utils.mc.type.PoiLocation;
-import com.wynntils.utils.render.FontRenderer;
+import com.wynntils.utils.mc.type.Location;
 import com.wynntils.utils.render.MapRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.TextRenderSetting;
 import com.wynntils.utils.render.TextRenderTask;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
+import com.wynntils.utils.render.state.MaskedGuiRenderState;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.PointerType;
 import com.wynntils.utils.render.type.TextShadow;
 import com.wynntils.utils.render.type.VerticalAlignment;
 import com.wynntils.utils.type.BoundingBox;
+import com.wynntils.utils.type.Pair;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.joml.Vector2f;
 
 public class MinimapOverlay extends Overlay {
     private static final int DEFAULT_SIZE = 130;
+    private static final float MINIMUM_RENDER_ALPHA = 0.1f;
 
     @Persisted
     private final Config<Float> zoomLevel = new Config<>(MapRenderer.DEFAULT_ZOOM_LEVEL);
 
     @Persisted
-    private final Config<Float> poiScale = new Config<>(0.6f);
+    private final Config<Float> mapFeatureScale = new Config<>(0.6f);
 
     @Persisted
     private final Config<Float> pointerScale = new Config<>(0.8f);
@@ -77,25 +86,19 @@ public class MinimapOverlay extends Overlay {
     private final Config<CompassRenderType> showCompass = new Config<>(CompassRenderType.ALL);
 
     @Persisted
-    private final Config<Boolean> renderRemoteFriendPlayers = new Config<>(true);
-
-    @Persisted
     private final Config<Boolean> alwaysRenderRemoteFriendPlayers = new Config<>(false);
 
     @Persisted
-    private final Config<Boolean> renderRemotePartyPlayers = new Config<>(true);
-
-    @Persisted
     private final Config<Boolean> alwaysRenderRemotePartyPlayers = new Config<>(false);
-
-    @Persisted
-    private final Config<Boolean> renderRemoteGuildPlayers = new Config<>(true);
 
     @Persisted
     private final Config<Boolean> alwaysRenderRemoteGuildPlayers = new Config<>(false);
 
     @Persisted
     public final Config<Float> remotePlayersHeadScale = new Config<>(0.4f);
+
+    @Persisted
+    private final Config<Boolean> renderTerritories = new Config<>(false);
 
     public MinimapOverlay() {
         super(
@@ -123,7 +126,7 @@ public class MinimapOverlay extends Overlay {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Window window) {
+    public void extractOverlay(GuiGraphicsExtractor guiGraphics, Window window) {
         float width = getWidth();
         float height = getHeight();
         float renderX = getRenderX();
@@ -161,74 +164,67 @@ public class MinimapOverlay extends Overlay {
         if (hideWhenUnmapped.get() != UnmappedOption.NEITHER && maps.isEmpty()) return;
 
         // enable mask
-        RenderUtils.enableScissor(guiGraphics, (int) renderX, (int) renderY, (int) width, (int) height);
+        boolean circular = maskType.get() == MapMaskType.CIRCLE;
+        GuiGraphicsExtractor mapGraphics = guiGraphics;
+        if (circular) {
+            mapGraphics =
+                    MaskedGuiRenderState.createMask(guiGraphics, Texture.CIRCLE_MASK, renderX, renderY, width, height);
+        } else {
+            // Round the scissor bounds outward (floor min, ceil max) so it never clips inside the true
+            // float bounds - the border is drawn afterwards using the exact floats, so any inward
+            // truncation here would cut the background/map content short of the border, leaving a gap.
+            int scissorX1 = (int) Math.floor(renderX);
+            int scissorY1 = (int) Math.floor(renderY);
+            int scissorX2 = (int) Math.ceil(renderX + width);
+            int scissorY2 = (int) Math.ceil(renderY + height);
+            RenderUtils.enableScissor(guiGraphics, scissorX1, scissorY1, scissorX2 - scissorX1, scissorY2 - scissorY1);
+        }
 
         // Always draw a black background to cover transparent map areas
-        if (maskType.get() == MapMaskType.RECTANGULAR) {
-            RenderUtils.drawRect(
-                    guiGraphics, CommonColors.BLACK, (int) renderX, (int) renderY, (int) width, (int) height);
-        } else {
-            MapRenderer.renderCircularBackground(guiGraphics, CommonColors.BLACK, renderX, renderY, width, height);
-        }
+        RenderUtils.rect(mapGraphics, CommonColors.BLACK, renderX, renderY, width, height);
 
         // enable rotation if necessary
         if (followPlayerRotation.get()) {
-            guiGraphics.pose().pushMatrix();
+            mapGraphics.pose().pushMatrix();
             RenderUtils.rotatePose(
-                    guiGraphics.pose(),
+                    mapGraphics.pose(),
                     centerX,
                     centerZ,
-                    180 - McUtils.mc().gameRenderer.getMainCamera().yRot());
+                    180 - McUtils.mc().gameRenderer.mainCamera().yRot());
         }
 
         for (MapTexture map : maps) {
-            if (maskType.get() == MapMaskType.RECTANGULAR) {
-                MapRenderer.renderMapTile(
-                        guiGraphics,
-                        map,
-                        (float) playerX,
-                        (float) playerZ,
-                        centerX,
-                        centerZ,
-                        zoomRenderScale,
-                        visibleWorldBox);
-            } else {
-                MapRenderer.renderCircularMapTile(
-                        guiGraphics,
-                        map,
-                        (float) playerX,
-                        (float) playerZ,
-                        centerX,
-                        centerZ,
-                        zoomRenderScale,
-                        visibleWorldBox,
-                        renderX,
-                        renderY,
-                        width,
-                        height);
-            }
+            MapRenderer.extractMapTile(
+                    mapGraphics,
+                    map,
+                    (float) playerX,
+                    (float) playerZ,
+                    centerX,
+                    centerZ,
+                    zoomRenderScale,
+                    visibleWorldBox);
         }
 
         // disable rotation if necessary
         if (followPlayerRotation.get()) {
-            guiGraphics.pose().popMatrix();
+            mapGraphics.pose().popMatrix();
         }
 
-        renderPois(
-                guiGraphics,
+        extractMapFeatures(
+                mapGraphics,
                 centerX,
                 centerZ,
                 width,
                 height,
                 playerX,
                 playerZ,
-                zoomRenderScale,
                 zoomLevel.get(),
+                zoomRenderScale,
                 visibleWorldBox);
 
         // cursor
-        MapRenderer.renderCursor(
-                guiGraphics,
+        MapRenderer.extractCursor(
+                mapGraphics,
                 centerX,
                 centerZ,
                 this.pointerScale.get(),
@@ -237,173 +233,152 @@ public class MinimapOverlay extends Overlay {
                 followPlayerRotation.get());
 
         // disable mask & render border
-        RenderUtils.disableScissor(guiGraphics);
+        if (!circular) {
+            RenderUtils.disableScissor(guiGraphics);
+        }
 
-        // render border
-        renderMapBorder(guiGraphics, renderX, renderY, width, height);
+        extractMapBorder(guiGraphics, renderX, renderY, width, height);
 
         // render always shown players above the map border so they aren't cut off
-        renderAlwaysShownMiniPlayers(
+        extractAlwaysShownMiniPlayers(
                 guiGraphics, centerX, centerZ, width, height, playerX, playerZ, zoomRenderScale, zoomLevel.get());
 
         // Directional Text
-        renderCardinalDirections(guiGraphics, width, height, centerX, centerZ);
+        extractCardinalDirections(guiGraphics, width, height, centerX, centerZ);
     }
 
-    private void renderPois(
-            GuiGraphics guiGraphics,
+    private void extractMapFeatures(
+            GuiGraphicsExtractor guiGraphics,
             float centerX,
             float centerZ,
             float width,
             float height,
             double playerX,
             double playerZ,
-            float zoomRenderScale,
             float zoomLevel,
+            float zoomRenderScale,
             BoundingBox visibleWorldBox) {
-        Stream<? extends Poi> poisToRender = Services.Poi.getServicePois();
-        poisToRender = Stream.concat(poisToRender, Services.Poi.getCombatPois());
-        poisToRender = Stream.concat(
-                poisToRender, Managers.Feature.getFeatureInstance(MainMapFeature.class).customPois.get().stream());
-        poisToRender = Stream.concat(poisToRender, Services.Poi.getProvidedCustomPois().stream());
-        poisToRender = Stream.concat(poisToRender, Models.Marker.getAllPois());
-        poisToRender = Stream.concat(
-                poisToRender,
-                getMiniPlayerPois(
-                                renderRemotePartyPlayers.get(),
-                                renderRemoteFriendPlayers.get(),
-                                renderRemoteGuildPlayers.get())
-                        .filter(poi -> !shouldAlwaysRenderRemotePlayer(poi.getRelation())));
-        poisToRender = Stream.concat(poisToRender, Services.Poi.getFilteredGatheringNodePois());
+        float sinRotationRadians;
+        float cosRotationRadians;
 
-        Poi[] pois = poisToRender.toArray(Poi[]::new);
-        for (Poi poi : pois) {
-            float poiWorldX = poi.getLocation().getX();
-            float poiWorldZ = poi.getLocation().getZ();
-
-            if (!visibleWorldBox.contains(poiWorldX, poiWorldZ)) continue;
-
-            float poiRenderX = MapRenderer.getRenderX(poi, (float) playerX, centerX, zoomRenderScale);
-            float poiRenderZ = MapRenderer.getRenderZ(poi, (float) playerZ, centerZ, zoomRenderScale);
-
-            if (followPlayerRotation.get()) {
-                float dx = poiRenderX - centerX;
-                float dz = poiRenderZ - centerZ;
-
-                float yaw = McUtils.mc().gameRenderer.getMainCamera().yRot();
-                float rot = (float) Math.toRadians(180 - yaw);
-
-                float sin = (float) Math.sin(rot);
-                float cos = (float) Math.cos(rot);
-
-                float rdX = dx * cos - dz * sin;
-                float rdZ = dx * sin + dz * cos;
-
-                poiRenderX = centerX + rdX;
-                poiRenderZ = centerZ + rdZ;
-            }
-
-            renderPoi(
-                    guiGraphics,
-                    centerX,
-                    centerZ,
-                    width,
-                    height,
-                    poi,
-                    poiRenderX,
-                    poiRenderZ,
-                    zoomRenderScale,
-                    zoomLevel);
+        if (followPlayerRotation.get()) {
+            double rotationRadians =
+                    Math.toRadians(McUtils.mc().gameRenderer.mainCamera().yRot());
+            sinRotationRadians = (float) StrictMath.sin(rotationRadians);
+            cosRotationRadians = (float) -StrictMath.cos(rotationRadians);
+        } else {
+            sinRotationRadians = 0f;
+            cosRotationRadians = 1f;
         }
 
-        // Compass icon
         float currentZoom = 1f / zoomRenderScale;
 
-        List<WaypointPoi> waypointPois =
-                Models.Marker.USER_WAYPOINTS_PROVIDER.getPois().toList();
-        for (WaypointPoi waypointPoi : waypointPois) {
-            PoiLocation compassLocation = waypointPoi.getLocation();
-            if (compassLocation == null) return;
+        // Get all MapData features
+        Stream<Pair<MapFeature, ResolvedMapAttributes>> mapFeatures = Services.MapData.getFeatures()
+                .filter(feature -> !(feature instanceof TerritoryArea) || renderTerritories.get())
+                .filter(feature -> !(feature instanceof SeaskipperDestinationArea))
+                .filter(feature -> !(feature instanceof TerritoryAttackArea))
+                .filter(feature -> feature.isVisible(visibleWorldBox))
+                .map(feature -> Pair.of(feature, Services.MapData.resolveMapAttributes(feature)))
+                .sorted(Comparator.comparing(pair -> pair.b().priority()));
 
-            float poiRenderX = MapRenderer.getRenderX(waypointPoi, (float) playerX, centerX, zoomRenderScale);
-            float poiRenderZ = MapRenderer.getRenderZ(waypointPoi, (float) playerZ, centerZ, zoomRenderScale);
+        Vector2f mapCenter = new Vector2f((float) playerX, (float) playerZ);
+        Vector2f screenCenter = new Vector2f(centerX, centerZ);
+        Vector2f rotationVector = new Vector2f(cosRotationRadians, sinRotationRadians);
+
+        List<Pair<MapFeature, ResolvedMapAttributes>> renderedMapFeatures = mapFeatures.toList();
+        for (Pair<MapFeature, ResolvedMapAttributes> featurePair : renderedMapFeatures) {
+            MapFeature feature = featurePair.a();
+            ResolvedMapAttributes attributes = featurePair.b();
+
+            MapFeatureRenderer.extractMapFeature(
+                    guiGraphics,
+                    feature,
+                    attributes,
+                    mapCenter,
+                    screenCenter,
+                    rotationVector,
+                    zoomLevel,
+                    zoomRenderScale,
+                    feature instanceof PlayerProvider.RemotePlayerLocation
+                            ? remotePlayersHeadScale.get()
+                            : mapFeatureScale.get(),
+                    false,
+                    false);
+        }
+
+        // Render all marked features (user waypoints/compass markers)
+        List<MapLocation> userMarkers = Services.UserMarker.getMarkedFeatures()
+                .filter(feature -> feature instanceof MapLocation)
+                .toList();
+        for (MapLocation userMarker : userMarkers) {
+            Location compassLocation = userMarker.getLocation();
+            if (compassLocation == null) continue;
+
+            ResolvedMapAttributes attributes = Services.MapData.resolveMapAttributes(userMarker);
+            float iconAlpha = Services.MapData.calculateVisibility(attributes.iconVisibility(), zoomLevel);
+            Optional<MapIcon> icon = Services.MapData.getIcon(attributes.iconId());
+            boolean drawIcon = iconAlpha > MINIMUM_RENDER_ALPHA;
+
+            if (!drawIcon || icon.isEmpty()) continue;
+
+            float compassOffsetX = (compassLocation.x() - (float) playerX) * zoomRenderScale;
+            float compassOffsetZ = (compassLocation.z() - (float) playerZ) * zoomRenderScale;
 
             if (followPlayerRotation.get()) {
-                float dx = poiRenderX - centerX;
-                float dz = poiRenderZ - centerZ;
+                float tempCompassOffsetX = compassOffsetX * cosRotationRadians - compassOffsetZ * sinRotationRadians;
 
-                float yaw = McUtils.mc().gameRenderer.getMainCamera().yRot();
-                float rot = (float) Math.toRadians(180 - yaw);
-
-                float sin = (float) Math.sin(rot);
-                float cos = (float) Math.cos(rot);
-
-                float rdX = dx * cos - dz * sin;
-                float rdZ = dx * sin + dz * cos;
-
-                poiRenderX = centerX + rdX;
-                poiRenderZ = centerZ + rdZ;
+                compassOffsetZ = compassOffsetX * sinRotationRadians + compassOffsetZ * cosRotationRadians;
+                compassOffsetX = tempCompassOffsetX;
             }
 
             final float compassSize = Math.max(
-                            waypointPoi.getWidth(currentZoom, poiScale.get()),
-                            waypointPoi.getHeight(currentZoom, poiScale.get()))
+                            icon.get().getWidth() * mapFeatureScale.get(),
+                            icon.get().getHeight() * mapFeatureScale.get())
                     * 0.8f;
 
-            float compassOffsetX = poiRenderX - centerX;
-            float compassOffsetZ = poiRenderZ - centerZ;
+            float compassRenderX = compassOffsetX + centerX;
+            float compassRenderZ = compassOffsetZ + centerZ;
 
+            // Normalize offset for later
             float distance = MathUtils.magnitude(compassOffsetX, compassOffsetZ);
+            compassOffsetX /= distance;
+            compassOffsetZ /= distance;
 
-            float normX = compassOffsetX / distance;
-            float normZ = compassOffsetZ / distance;
-
+            // Subtract compassSize so scaled remains within boundary
             float scaledWidth = width - 2 * compassSize;
             float scaledHeight = height - 2 * compassSize;
 
             float toBorderScale = 1f;
 
             if (maskType.get() == MapMaskType.RECTANGULAR) {
-                toBorderScale = Math.min(scaledWidth / Math.abs(normX), scaledHeight / Math.abs(normZ)) / 2f;
+                toBorderScale =
+                        Math.min(scaledWidth / Math.abs(compassOffsetX), scaledHeight / Math.abs(compassOffsetZ)) / 2f;
             } else if (maskType.get() == MapMaskType.CIRCLE) {
-                toBorderScale = scaledWidth / (MathUtils.magnitude(normX, normZ * scaledWidth / scaledHeight)) / 2f;
+                toBorderScale = scaledWidth
+                        / (MathUtils.magnitude(compassOffsetX, compassOffsetZ * scaledWidth / scaledHeight))
+                        / 2f;
             }
-
-            float compassRenderX = poiRenderX;
-            float compassRenderZ = poiRenderZ;
 
             if (toBorderScale < distance) {
                 // Scale to border
-                compassRenderX = centerX + normX * toBorderScale;
-                compassRenderZ = centerZ + normZ * toBorderScale;
+                compassRenderX = centerX + compassOffsetX * toBorderScale;
+                compassRenderZ = centerZ + compassOffsetZ * toBorderScale;
 
                 // Replace with pointer
-                float angle = (float) Math.toDegrees(StrictMath.atan2(normZ, normX)) + 90f;
+                float angle = (float) Math.toDegrees(StrictMath.atan2(compassOffsetZ, compassOffsetX)) + 90f;
 
                 guiGraphics.pose().pushMatrix();
                 RenderUtils.rotatePose(guiGraphics.pose(), compassRenderX, compassRenderZ, angle);
-                waypointPoi
-                        .getPointerPoi()
-                        .renderAt(
-                                guiGraphics,
-                                compassRenderX,
-                                compassRenderZ,
-                                false,
-                                poiScale.get(),
-                                currentZoom,
-                                zoomLevel,
-                                false);
-                guiGraphics.pose().popMatrix();
-            } else {
-                waypointPoi.renderAt(
+                RenderUtils.blitScaled(
                         guiGraphics,
-                        compassRenderX,
-                        compassRenderZ,
-                        false,
-                        poiScale.get(),
-                        currentZoom,
-                        zoomLevel,
-                        false);
+                        Texture.POINTER,
+                        attributes.iconColor().withAlpha(iconAlpha),
+                        compassRenderX - compassSize / 2f,
+                        compassRenderZ - compassSize / 2f,
+                        compassSize,
+                        compassSize);
+                guiGraphics.pose().popMatrix();
             }
 
             guiGraphics.pose().pushMatrix();
@@ -411,20 +386,19 @@ public class MinimapOverlay extends Overlay {
             guiGraphics.pose().scale(0.8f, 0.8f);
             guiGraphics.pose().translate(-centerX, -centerZ);
 
-            FontRenderer fontRenderer = FontRenderer.getInstance();
-            Font font = fontRenderer.getFont();
+            Font font = McUtils.mc().font;
 
             String text = StringUtils.integerToShortString(Math.round(distance * currentZoom)) + "m";
             float w = font.width(text) / 2f, h = font.lineHeight / 2f;
 
-            RenderUtils.drawRect(
+            RenderUtils.rect(
                     guiGraphics,
                     new CustomColor(0f, 0f, 0f, 0.7f),
                     compassRenderX - w - 3f,
                     compassRenderZ - h - 1f,
                     2 * w + 6,
                     2 * h + 1);
-            fontRenderer.renderText(
+            TextRenderer.text(
                     guiGraphics,
                     StyledText.fromString(text),
                     compassRenderX,
@@ -438,46 +412,8 @@ public class MinimapOverlay extends Overlay {
         }
     }
 
-    private void renderPoi(
-            GuiGraphics guiGraphics,
-            float centerX,
-            float centerZ,
-            float width,
-            float height,
-            Poi poi,
-            float renderX,
-            float renderZ,
-            float zoomRenderScale,
-            float zoomLevel) {
-        // Just render as normal
-        if (maskType.get() == MapMaskType.RECTANGULAR) {
-            poi.renderAt(guiGraphics, renderX, renderZ, false, poiScale.get(), zoomRenderScale, zoomLevel, false);
-            return;
-        }
-
-        float radiusX = width / 2f;
-        float radiusY = height / 2f;
-        if (radiusX <= 0f || radiusY <= 0f) return;
-
-        for (int i = 0; i < MapRenderer.CIRCLE_MASK_SEGMENTS; i++) {
-            float y1 = centerZ - radiusY + height * i / MapRenderer.CIRCLE_MASK_SEGMENTS;
-            float y2 = centerZ - radiusY + height * (i + 1) / MapRenderer.CIRCLE_MASK_SEGMENTS;
-            float normalizedY = ((y1 + y2) / 2f - centerZ) / radiusY;
-            float halfWidth = radiusX * (float) Math.sqrt(Math.max(0f, 1f - normalizedY * normalizedY));
-
-            RenderUtils.enableScissor(
-                    guiGraphics,
-                    (int) Math.floor(centerX - halfWidth),
-                    (int) Math.floor(y1),
-                    (int) Math.ceil(halfWidth * 2f),
-                    (int) Math.ceil(y2 - y1));
-            poi.renderAt(guiGraphics, renderX, renderZ, false, poiScale.get(), zoomRenderScale, zoomLevel, false);
-            RenderUtils.disableScissor(guiGraphics);
-        }
-    }
-
-    private void renderAlwaysShownMiniPlayers(
-            GuiGraphics guiGraphics,
+    private void extractAlwaysShownMiniPlayers(
+            GuiGraphicsExtractor guiGraphics,
             float centerX,
             float centerZ,
             float width,
@@ -486,20 +422,24 @@ public class MinimapOverlay extends Overlay {
             double playerZ,
             float zoomRenderScale,
             float zoomLevel) {
-        List<PlayerMiniMapPoi> playerPois = getMiniPlayerPois(
-                        renderRemotePartyPlayers.get(), renderRemoteFriendPlayers.get(), renderRemoteGuildPlayers.get())
-                .filter(poi -> shouldAlwaysRenderRemotePlayer(poi.getRelation()))
+        List<PlayerProvider.RemotePlayerLocation> remotePlayerLocations = Services.MapData.getFeatures()
+                .filter(feature -> feature instanceof PlayerProvider.RemotePlayerLocation)
+                .map(feature -> (PlayerProvider.RemotePlayerLocation) feature)
+                .filter(feature ->
+                        shouldAlwaysRenderRemotePlayer(feature.getHadesUser().getRelation()))
                 .toList();
 
-        for (PlayerMiniMapPoi poi : playerPois) {
-            float poiRenderX = MapRenderer.getRenderX(poi, (float) playerX, centerX, zoomRenderScale);
-            float poiRenderZ = MapRenderer.getRenderZ(poi, (float) playerZ, centerZ, zoomRenderScale);
+        for (PlayerProvider.RemotePlayerLocation remotePlayerLocation : remotePlayerLocations) {
+            float poiRenderX = MapRenderer.getRenderX(
+                    remotePlayerLocation.getLocation().x(), (float) playerX, centerX, zoomRenderScale);
+            float poiRenderZ = MapRenderer.getRenderZ(
+                    remotePlayerLocation.getLocation().z(), (float) playerZ, centerZ, zoomRenderScale);
 
             if (followPlayerRotation.get()) {
                 float dx = poiRenderX - centerX;
                 float dz = poiRenderZ - centerZ;
 
-                float yaw = McUtils.mc().gameRenderer.getMainCamera().yRot();
+                float yaw = McUtils.mc().gameRenderer.mainCamera().yRot();
                 float rot = (float) Math.toRadians(180 - yaw);
 
                 float sin = (float) Math.sin(rot);
@@ -516,7 +456,17 @@ public class MinimapOverlay extends Overlay {
             poiRenderX = clamped[0];
             poiRenderZ = clamped[1];
 
-            poi.renderAt(guiGraphics, poiRenderX, poiRenderZ, false, poiScale.get(), zoomRenderScale, zoomLevel, false);
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate(poiRenderX, poiRenderZ);
+            guiGraphics.pose().scale(remotePlayersHeadScale.get(), remotePlayersHeadScale.get());
+
+            // hacky, but render the player icon
+            remotePlayerLocation
+                    .getAttributes()
+                    .flatMap(MapAttributes::getIconDecoration)
+                    .ifPresent(decoration -> decoration.extractRenderState(guiGraphics, false, false, zoomLevel));
+
+            guiGraphics.pose().popMatrix();
         }
     }
 
@@ -555,17 +505,8 @@ public class MinimapOverlay extends Overlay {
         return new float[] {renderX, renderZ};
     }
 
-    private Stream<PlayerMiniMapPoi> getMiniPlayerPois(
-            boolean renderRemotePartyPlayers, boolean renderRemoteFriendPlayers, boolean renderRemoteGuildPlayers) {
-        return Services.Hades.getHadesUsers()
-                .filter(hadesUser -> (hadesUser.getRelation() == PlayerRelation.PARTY && renderRemotePartyPlayers)
-                        || (hadesUser.getRelation() == PlayerRelation.FRIEND && renderRemoteFriendPlayers)
-                        || (hadesUser.getRelation() == PlayerRelation.GUILD && renderRemoteGuildPlayers))
-                .map(PlayerMiniMapPoi::new);
-    }
-
-    private void renderCardinalDirections(
-            GuiGraphics guiGraphics, float width, float height, float centerX, float centerZ) {
+    private void extractCardinalDirections(
+            GuiGraphicsExtractor guiGraphics, float width, float height, float centerX, float centerZ) {
         if (showCompass.get() == CompassRenderType.NONE) return;
 
         float northDX;
@@ -573,7 +514,7 @@ public class MinimapOverlay extends Overlay {
 
         if (followPlayerRotation.get()) {
             float yawRadians = (float)
-                    Math.toRadians(McUtils.mc().gameRenderer.getMainCamera().yRot());
+                    Math.toRadians(McUtils.mc().gameRenderer.mainCamera().yRot());
             northDX = (float) StrictMath.sin(yawRadians);
             northDY = (float) StrictMath.cos(yawRadians);
 
@@ -593,12 +534,8 @@ public class MinimapOverlay extends Overlay {
             northDY = -height / 2;
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        centerX + northDX,
-                        centerZ + northDY,
-                        new TextRenderTask("N", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX + northDX, centerZ + northDY, new TextRenderTask("N", TextRenderSetting.CENTERED));
 
         if (showCompass.get() == CompassRenderType.NORTH) return;
 
@@ -625,27 +562,16 @@ public class MinimapOverlay extends Overlay {
             eastDY = 0;
         }
 
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        centerX + eastDX,
-                        centerZ + eastDY,
-                        new TextRenderTask("E", TextRenderSetting.CENTERED));
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        centerX - northDX,
-                        centerZ - northDY,
-                        new TextRenderTask("S", TextRenderSetting.CENTERED));
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        centerX - eastDX,
-                        centerZ - eastDY,
-                        new TextRenderTask("W", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX + eastDX, centerZ + eastDY, new TextRenderTask("E", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX - northDX, centerZ - northDY, new TextRenderTask("S", TextRenderSetting.CENTERED));
+        TextRenderer.text(
+                guiGraphics, centerX - eastDX, centerZ - eastDY, new TextRenderTask("W", TextRenderSetting.CENTERED));
     }
 
-    private void renderMapBorder(GuiGraphics guiGraphics, float renderX, float renderY, float width, float height) {
+    private void extractMapBorder(
+            GuiGraphicsExtractor guiGraphics, float renderX, float renderY, float width, float height) {
         Texture texture = borderType.get().texture();
         int grooves = borderType.get().groovesSize();
         BorderInfo borderInfo = maskType.get() == MapMaskType.CIRCLE
@@ -660,7 +586,7 @@ public class MinimapOverlay extends Overlay {
         float groovesWidth = grooves * width / DEFAULT_SIZE;
         float groovesHeight = grooves * height / DEFAULT_SIZE;
 
-        RenderUtils.drawTexturedRect(
+        RenderUtils.blit(
                 guiGraphics,
                 texture,
                 renderX - groovesWidth,

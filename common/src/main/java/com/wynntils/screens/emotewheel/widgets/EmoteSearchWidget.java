@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.emotewheel.widgets;
@@ -10,7 +10,7 @@ import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.RenderUtils;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class EmoteSearchWidget extends SearchWidget {
     private static final CustomColor BORDER_COLOR = new CustomColor(80, 53, 45, 255);
@@ -22,9 +22,9 @@ public class EmoteSearchWidget extends SearchWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphics guiGraphics) {
-        RenderUtils.drawRect(guiGraphics, FILL_COLOR, this.getX(), this.getY(), this.width, this.height);
-        RenderUtils.drawRectBorders(
+    protected void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        RenderUtils.rect(guiGraphics, FILL_COLOR, this.getX(), this.getY(), this.width, this.height);
+        RenderUtils.rectBorders(
                 guiGraphics,
                 isHovered ? CommonColors.LIGHT_GRAY : BORDER_COLOR,
                 this.getX(),

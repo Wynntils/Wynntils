@@ -1,19 +1,21 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.utils.wynn;
 
+import com.wynntils.models.inventory.type.InventoryArmor;
 import com.wynntils.utils.mc.McUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.minecraft.network.HashedStack;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 
 public final class InventoryUtils {
@@ -38,9 +40,15 @@ public final class InventoryUtils {
                 McUtils.inventoryMenu().getStateId(),
                 (short) slotNumber,
                 (byte) mouseButton.ordinal(),
-                ClickType.PICKUP,
+                ContainerInput.PICKUP,
                 changedSlots,
                 HashedStack.EMPTY));
+    }
+
+    public static List<ItemStack> getArmor(Player player) {
+        return Arrays.stream(InventoryArmor.values())
+                .map(armor -> player.getInventory().getItem(armor.getInventorySlot()))
+                .toList();
     }
 
     public static List<ItemStack> getAccessories(Player player) {

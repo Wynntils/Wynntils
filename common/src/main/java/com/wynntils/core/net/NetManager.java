@@ -1,10 +1,11 @@
 /*
- * Copyright © Wynntils 2022-2026.
+ * Copyright © Wynntils 2022-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.core.net;
 
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.Blaze3D;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Manager;
 import com.wynntils.core.components.Managers;
@@ -23,7 +24,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
-import net.minecraft.util.Util;
 import org.apache.commons.codec.digest.DigestUtils;
 
 public final class NetManager extends Manager {
@@ -31,11 +31,10 @@ public final class NetManager extends Manager {
 
     private static final File CACHE_DIR = WynntilsMod.getModStorageDir("cache");
     private static final String USER_AGENT = String.format(
-            "Wynntils Artemis\\%s+MC-%s (%s) %s",
+            "Wynntils Artemis\\%s+MC-%s (%s) FABRIC",
             WynntilsMod.getVersion(),
             SharedConstants.getCurrentVersion().name(),
-            WynntilsMod.isDevelopmentEnvironment() ? "dev" : "client",
-            WynntilsMod.getModLoader());
+            WynntilsMod.isDevelopmentEnvironment() ? "dev" : "client");
 
     @Persisted
     private final Storage<Integer> timeoutMillis = new Storage<>(10000);
@@ -124,7 +123,7 @@ public final class NetManager extends Manager {
     }
 
     public void openLink(URI url) {
-        Util.getPlatform().openUri(url);
+        Blaze3D.openUri(url);
     }
 
     public void openLink(UrlId urlId, Map<String, String> arguments) {

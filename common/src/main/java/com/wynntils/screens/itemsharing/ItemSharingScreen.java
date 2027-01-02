@@ -1,9 +1,10 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.itemsharing;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.WynntilsMod;
 import com.wynntils.core.components.Handlers;
 import com.wynntils.core.components.Models;
@@ -28,8 +29,8 @@ import com.wynntils.utils.mc.ComponentUtils;
 import com.wynntils.utils.mc.LoreUtils;
 import com.wynntils.utils.mc.McUtils;
 import com.wynntils.utils.mc.TooltipUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
+import com.wynntils.utils.render.TextRenderer;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
 import com.wynntils.utils.render.type.TextShadow;
@@ -38,7 +39,7 @@ import com.wynntils.utils.type.ErrorOr;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -127,28 +128,27 @@ public final class ItemSharingScreen extends WynntilsScreen {
     }
 
     @Override
-    public void doRender(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.doRender(guiGraphics, mouseX, mouseY, partialTick);
-        FontRenderer.getInstance()
-                .renderText(
-                        guiGraphics,
-                        StyledText.fromComponent(Component.translatable("screens.wynntils.itemSharing.sharingOptions")
-                                .withStyle(ChatFormatting.BOLD)),
-                        backgroundX + 10,
-                        backgroundY + 10,
-                        CommonColors.BLACK,
-                        HorizontalAlignment.LEFT,
-                        VerticalAlignment.TOP,
-                        TextShadow.NONE);
+    public void doExtractRenderState(GuiGraphicsExtractor guiGraphics) {
+        super.doExtractRenderState(guiGraphics);
+        TextRenderer.text(
+                guiGraphics,
+                StyledText.fromComponent(Component.translatable("screens.wynntils.itemSharing.sharingOptions")
+                        .withStyle(ChatFormatting.BOLD)),
+                backgroundX + 10,
+                backgroundY + 10,
+                CommonColors.BLACK,
+                HorizontalAlignment.LEFT,
+                VerticalAlignment.TOP,
+                TextShadow.NONE);
 
-        renderPreview(guiGraphics);
+        extractPreview(guiGraphics);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
+        super.extractBackground(guiGraphics);
 
-        RenderUtils.drawTexturedRect(guiGraphics, Texture.ITEM_SHARING_BACKGROUND, backgroundX, backgroundY);
+        RenderUtils.blit(guiGraphics, Texture.ITEM_SHARING_BACKGROUND, backgroundX, backgroundY);
     }
 
     @Override
@@ -158,7 +158,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
 
     @Override
     public boolean doMouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        if (event.button() == 0
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT
                 && !isInsideOptionsPanel(event.x(), event.y())
                 && previewItemStack instanceof FakeItemStack fakeItemStack
                 && fakeItemStack.cyclePage()) {
@@ -174,33 +174,33 @@ public final class ItemSharingScreen extends WynntilsScreen {
                 && y < backgroundY + Texture.ITEM_SHARING_BACKGROUND.height();
     }
 
-    private void renderPreview(GuiGraphics guiGraphics) {
+    private void extractPreview(GuiGraphicsExtractor guiGraphics) {
         int centerY = backgroundY + Texture.ITEM_SHARING_BACKGROUND.height() / 2;
         if (parsingMessage != null) {
-            FontRenderer.getInstance()
-                    .renderText(
-                            guiGraphics,
-                            StyledText.fromComponent(parsingMessage),
-                            tooltipX + tooltipWidth / 2f,
-                            centerY,
-                            CommonColors.WHITE,
-                            HorizontalAlignment.CENTER,
-                            VerticalAlignment.MIDDLE,
-                            TextShadow.NORMAL,
-                            2f);
+            TextRenderer.text(
+                    guiGraphics,
+                    StyledText.fromComponent(parsingMessage),
+                    tooltipX + tooltipWidth / 2f,
+                    centerY,
+                    CommonColors.WHITE,
+                    HorizontalAlignment.CENTER,
+                    VerticalAlignment.MIDDLE,
+                    TextShadow.NORMAL,
+                    2f);
             return;
         }
         if (previewItemStack == null) return;
 
-        guiGraphics.renderTooltip(
+        guiGraphics.tooltip(
                 McUtils.mc().font,
                 TooltipUtils.getClientTooltipComponent(LoreUtils.getTooltipLines(previewItemStack)),
                 tooltipX,
                 centerY,
                 (screenWidth, screenHeight, x, y, actualWidth, actualHeight) -> new Vector2i(
-                        Math.max(4, Math.min(x, screenWidth - actualWidth - 4)),
-                        Math.max(4, Math.min(y - actualHeight / 2, screenHeight - actualHeight - 4))),
-                previewItemStack.get(DataComponents.TOOLTIP_STYLE));
+                        Math.clamp(x, 4, Math.max(4, screenWidth - actualWidth - 4)),
+                        Math.clamp(y - actualHeight / 2, 4, Math.max(4, screenHeight - actualHeight - 4))),
+                previewItemStack.get(DataComponents.TOOLTIP_STYLE),
+                0);
     }
 
     private void refreshPreview() {
@@ -355,13 +355,13 @@ public final class ItemSharingScreen extends WynntilsScreen {
         // region Share buttons
         int shareButtonWidth = (Texture.ITEM_SHARING_BACKGROUND.width() - 20) / 2 - 5;
 
-        options.add(this.addRenderableWidget(new Button.Builder(
+        options.add(this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.itemSharing.shareParty"), (b) -> shareItem("party"))
                 .pos(backgroundX + 10, backgroundY + 45)
                 .size(shareButtonWidth, 20)
                 .build()));
 
-        options.add(this.addRenderableWidget(new Button.Builder(
+        options.add(this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.itemSharing.shareGuild"), (b) -> shareItem("guild"))
                 .pos(backgroundX + 20 + shareButtonWidth, backgroundY + 45)
                 .size(shareButtonWidth, 20)
@@ -372,7 +372,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
                 ? Component.translatable("screens.wynntils.itemSharing.openRecord")
                 : Component.translatable("screens.wynntils.itemSharing.save");
 
-        saveButton = new Button.Builder(saveButtonMessage, (b) -> {
+        saveButton = Button.builder(saveButtonMessage, (b) -> {
                     if (!savedItem) {
                         shareItem("save");
                     } else {
@@ -387,7 +387,7 @@ public final class ItemSharingScreen extends WynntilsScreen {
 
         options.add(saveButton);
 
-        options.add(this.addRenderableWidget(new Button.Builder(
+        options.add(this.addRenderableWidget(Button.builder(
                         Component.translatable("screens.wynntils.itemSharing.copy"), (b) -> shareItem("clipboard"))
                 .pos(backgroundX + 20 + shareButtonWidth, backgroundY + Texture.ITEM_SHARING_BACKGROUND.height() - 30)
                 .size(shareButtonWidth, 20)
@@ -396,11 +396,10 @@ public final class ItemSharingScreen extends WynntilsScreen {
     }
 
     private void addError(String error) {
-        this.addRenderableWidget(
-                new Button.Builder(Component.translatable("screens.wynntils.itemSharing.error"), (b) -> {})
-                        .pos(backgroundX + 10, backgroundY + Texture.ITEM_SHARING_BACKGROUND.height() - 30)
-                        .size(Texture.ITEM_SHARING_BACKGROUND.width() - 20, 20)
-                        .tooltip(Tooltip.create(Component.literal(error)))
-                        .build());
+        this.addRenderableWidget(Button.builder(Component.translatable("screens.wynntils.itemSharing.error"), (b) -> {})
+                .pos(backgroundX + 10, backgroundY + Texture.ITEM_SHARING_BACKGROUND.height() - 30)
+                .size(Texture.ITEM_SHARING_BACKGROUND.width() - 20, 20)
+                .tooltip(Tooltip.create(Component.literal(error)))
+                .build());
     }
 }

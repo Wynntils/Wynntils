@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2026.
+ * Copyright © Wynntils 2026-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.screens.guides.augment;
@@ -8,7 +8,7 @@ import com.wynntils.screens.guides.widgets.GuideButton;
 import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.render.type.HorizontalAlignment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class AugmentGuideButton extends GuideButton {
     private static final CustomColor TIER_COLOR = new CustomColor(0, 255, 255);
@@ -22,12 +22,12 @@ public class AugmentGuideButton extends GuideButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         CustomColor color = getColor();
-        renderBaseItem(guiGraphics, color);
+        extractBaseItem(guiGraphics, color);
 
         if (augmentItemStack.getTier() > 0) {
-            renderTextOverlay(
+            extractTextOverlay(
                     guiGraphics,
                     MathUtils.toRoman(augmentItemStack.getTier()),
                     4,
@@ -37,15 +37,15 @@ public class AugmentGuideButton extends GuideButton {
                     HorizontalAlignment.CENTER);
         }
 
-        renderFavoriteIcon(guiGraphics);
+        extractFavoriteIcon(guiGraphics);
 
         if (isHovered) {
-            renderTooltip(guiGraphics, mouseX, mouseY);
+            extractTooltip(guiGraphics);
         }
     }
 
     @Override
     protected CustomColor getColor() {
-        return CustomColor.fromChatFormatting(augmentItemStack.getGearTier().getChatFormatting());
+        return CustomColor.fromTextColor(augmentItemStack.getGearTier().getTextColor());
     }
 }

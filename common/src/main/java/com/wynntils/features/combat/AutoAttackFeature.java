@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2024-2026.
+ * Copyright © Wynntils 2024-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.features.combat;
@@ -12,9 +12,9 @@ import com.wynntils.core.persisted.Persisted;
 import com.wynntils.core.persisted.config.Category;
 import com.wynntils.core.persisted.config.Config;
 import com.wynntils.core.persisted.config.ConfigCategory;
-import com.wynntils.mc.event.ArmSwingEvent;
 import com.wynntils.mc.event.ChangeCarriedItemEvent;
 import com.wynntils.mc.event.PlayerInteractEvent;
+import com.wynntils.mc.event.PlayerPunchEvent;
 import com.wynntils.mc.event.SetSlotEvent;
 import com.wynntils.mc.event.TickEvent;
 import com.wynntils.mc.event.UseItemEvent;
@@ -23,6 +23,7 @@ import com.wynntils.models.spells.QueuedMeleeScheduler;
 import com.wynntils.utils.mc.McUtils;
 import java.util.List;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.neoforged.bus.api.SubscribeEvent;
 
 @ConfigCategory(Category.COMBAT)
@@ -55,7 +56,7 @@ public class AutoAttackFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onSwing(ArmSwingEvent event) {
+    public void onPunch(PlayerPunchEvent event) {
         if (Models.Character.getClassType() != ClassType.ARCHER && spellInputs == 0) return;
 
         handleInput(false);
@@ -69,12 +70,12 @@ public class AutoAttackFeature extends Feature {
     }
 
     @SubscribeEvent
-    public void onInteract(PlayerInteractEvent.InteractAt event) {
+    public void onInteract(PlayerInteractEvent.Interact event) {
         if (Models.Character.getClassType() == ClassType.ARCHER && spellInputs == 0) return;
 
-        if (event.getEntityHitResult() != null) {
-            EntityType<?> entityType = event.getEntityHitResult().getEntity().getType();
-            if (entityType == EntityType.INTERACTION) return;
+        if (event.getTarget() != null) {
+            EntityType<?> entityType = event.getTarget().getType();
+            if (entityType == EntityTypes.INTERACTION) return;
         }
 
         handleInput(true);
