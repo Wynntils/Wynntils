@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2023-2026.
+ * Copyright © Wynntils 2023-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.handlers.command;
@@ -12,13 +12,14 @@ import com.wynntils.mc.event.TickEvent;
 import com.wynntils.utils.mc.McUtils;
 import java.util.LinkedList;
 import java.util.Queue;
+import java.util.function.BooleanSupplier;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class CommandHandler extends Handler {
     private static final int TICKS_PER_EXECUTE = 7;
 
-    private final Queue<String> commandQueue = new LinkedList<>();
+    private final Queue<QueuedCommand> commandQueue = new LinkedList<>();
     private int commandQueueTicks = 0;
 
     @SubscribeEvent
@@ -28,9 +29,11 @@ public final class CommandHandler extends Handler {
         commandQueueTicks--;
 
         if (commandQueueTicks <= 0 && !commandQueue.isEmpty()) {
-            String command = commandQueue.poll();
-            WynntilsMod.info("Executing queued command: " + command);
-            McUtils.mc().getConnection().sendCommand(command);
+            QueuedCommand command = commandQueue.remove();
+            if (!command.shouldSend().getAsBoolean()) return;
+
+            WynntilsMod.info("Executing queued command: " + command.text());
+            McUtils.mc().getConnection().sendCommand(command.text());
             commandQueueTicks = TICKS_PER_EXECUTE;
         }
     }
@@ -51,12 +54,22 @@ public final class CommandHandler extends Handler {
      * @param command The command to queue. The leading '/' should not be included.
      */
     public void queueCommand(String command) {
+        queueCommand(command, () -> true);
+    }
+
+    /**
+     * Queues a command that should be discarded if it is no longer needed when it can be sent.
+     * The supplied condition is evaluated immediately before sending.
+     */
+    public void queueCommand(String command, BooleanSupplier shouldSend) {
         if (commandQueueTicks <= 0) {
+            if (!shouldSend.getAsBoolean()) return;
+
             WynntilsMod.info("Executing queued command immediately: " + command);
             McUtils.mc().getConnection().sendCommand(command);
             commandQueueTicks = TICKS_PER_EXECUTE;
         } else {
-            commandQueue.add(command);
+            commandQueue.add(new QueuedCommand(command, shouldSend));
         }
     }
 
@@ -70,4 +83,6 @@ public final class CommandHandler extends Handler {
         WynntilsMod.info("Executing immediate command: " + command);
         McUtils.mc().getConnection().sendCommand(command);
     }
+
+    private record QueuedCommand(String text, BooleanSupplier shouldSend) {}
 }
