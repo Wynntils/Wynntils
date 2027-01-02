@@ -43,20 +43,20 @@ public final class PlayerListHandler extends Handler {
             Action.UPDATE_GAME_MODE,
             Action.UPDATE_DISPLAY_NAME);
 
-    private final Map<String, Column> columns = new HashMap<>();
+    private final Map<String, PlayerListColumn> columns = new HashMap<>();
     private final List<PlayerInfo> listedPlayers = new ArrayList<>(MAX_PLAYERS);
 
     private boolean dirty;
     private boolean inWorld;
 
     public void registerColumn(String title) {
-        columns.putIfAbsent(title, new Column(MAX_ROWS - 1));
+        columns.putIfAbsent(title, new PlayerListColumn(MAX_ROWS - 1));
     }
 
     @SubscribeEvent
     public void onWorldStateChange(WorldStateEvent event) {
         inWorld = event.getNewState() == WorldState.WORLD;
-        for (Column column : columns.values()) {
+        for (PlayerListColumn column : columns.values()) {
             column.setPreviousUpdate(null);
             column.setReportedMissing(false);
         }
@@ -104,7 +104,7 @@ public final class PlayerListHandler extends Handler {
         int columnCount = (playerCount + MAX_ROWS - 1) / MAX_ROWS;
         int rowsPerColumn = columnCount == 0 ? 0 : (playerCount + columnCount - 1) / columnCount;
 
-        for (Column column : columns.values()) {
+        for (PlayerListColumn column : columns.values()) {
             column.setSeen(false);
         }
 
@@ -113,7 +113,7 @@ public final class PlayerListHandler extends Handler {
             if (title == null) continue;
 
             String name = ChatFormatting.stripFormatting(title.getString()).strip();
-            Column column = columns.get(name);
+            PlayerListColumn column = columns.get(name);
             if (column == null) continue;
 
             column.setSeen(true);
@@ -149,8 +149,8 @@ public final class PlayerListHandler extends Handler {
         }
         listedPlayers.clear();
 
-        for (Map.Entry<String, Column> entry : columns.entrySet()) {
-            Column column = entry.getValue();
+        for (Map.Entry<String, PlayerListColumn> entry : columns.entrySet()) {
+            PlayerListColumn column = entry.getValue();
             if (column.isSeen() || column.isReportedMissing()) continue;
 
             column.setPreviousUpdate(null);

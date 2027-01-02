@@ -9,13 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 
-final class Column {
+final class PlayerListColumn {
     private final List<Component> onlineRows;
     private PlayerListColumnUpdatedEvent previousUpdate;
     private boolean seen;
     private boolean reportedMissing;
 
-    Column(int memberCapacity) {
+    PlayerListColumn(int memberCapacity) {
         onlineRows = new ArrayList<>(memberCapacity);
     }
 
