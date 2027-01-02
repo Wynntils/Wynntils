@@ -1,5 +1,5 @@
 /*
- * Copyright © Wynntils 2021-2026.
+ * Copyright © Wynntils 2021-2027.
  * This file is released under LGPLv3. See LICENSE for full license details.
  */
 package com.wynntils.utils;
