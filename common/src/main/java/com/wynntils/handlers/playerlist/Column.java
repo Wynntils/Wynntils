@@ -9,13 +9,15 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.chat.Component;
 
-class Column {
-    private static final int MAX_ROWS = 20;
-
-    private final List<Component> onlineRows = new ArrayList<>(MAX_ROWS - 1);
+final class Column {
+    private final List<Component> onlineRows;
     private PlayerListColumnUpdatedEvent previousUpdate;
     private boolean seen;
     private boolean reportedMissing;
+
+    Column(int memberCapacity) {
+        onlineRows = new ArrayList<>(memberCapacity);
+    }
 
     public boolean isSeen() {
         return seen;
