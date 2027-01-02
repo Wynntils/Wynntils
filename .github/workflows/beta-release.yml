@@ -133,7 +133,6 @@ jobs:
         id: date
         run: |
           echo "today=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
-          echo "long=$(date +'%Y-%m-%d %H:%M')" >> $GITHUB_OUTPUT
 
       - name: Build GitHub release body
         id: build_release_body
@@ -164,37 +163,13 @@ jobs:
           files: |
             build/libs/*-fabric+MC-*.jar
 
-      - name: Generate artifact links
-        id: artifact_links
-        run: |
-          TAG="v${{ needs.set-version.outputs.tag }}"
-          BASE_URL="https://github.com/Wynntils/Wynntils/releases/download/$TAG"
-
-          {
-            echo "links<<EOF"
-            find build/libs -name "*-fabric+MC-*[0-9].jar" \
-              | sort \
-              | while IFS= read -r f; do
-                  NAME=$(basename "$f")
-                  URL="$BASE_URL/${NAME//+/%2B}"
-                  echo "- [$NAME]($URL)"
-                done
-            echo "EOF"
-          } >> $GITHUB_OUTPUT
-
       - name: Post release on Discord
-        uses: tsickert/discord-webhook@v6.0.0
-        with:
-          webhook-url: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
-          embed-color: "9498256"
-          embed-title: ${{ format('Wynntils v{0}', needs.set-version.outputs.tag) }}
-          embed-url: https://github.com/Wynntils/Wynntils/releases/tag/v${{ needs.set-version.outputs.tag }}
-          embed-description: |
-            # v${{ needs.set-version.outputs.tag }} (${{ steps.date.outputs.today }})
-
-            **Download Links**
-            ${{ steps.artifact_links.outputs.links }}
-          embed-timestamp: ${{ steps.date.outputs.long }}
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_TOKEN }}
+          WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
+          RELEASE_ID: ${{ steps.release.outputs.id }}
+          PREVIOUS_TAG: ${{ steps.prev.outputs.previous }}
+        run: bash .github/scripts/discord-release.sh
 
       - name: Post changelog on Discord
         env:
@@ -208,7 +183,7 @@ jobs:
 
           # Function to post each chunk
           post_chunk() {
-            jq -Rs '{content: .}' <<< "$1" | \
+            jq -Rs '{content: ., allowed_mentions: {parse: []}}' <<< "$1" | \
               curl -s -X POST -H "Content-Type: application/json" \
               -d @- "$WEBHOOK_URL"
           }
